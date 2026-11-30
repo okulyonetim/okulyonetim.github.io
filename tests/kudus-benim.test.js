@@ -302,7 +302,7 @@ function statikTesti(){
   ['kudüs','kudus','mescid-i aksa','ek-1'].forEach(q=>assert(N.search(q).some(x=>x.id==='kudus-benim'),`Arama: ${q}`));
   assert(nav.includes("GLYPHS['kudus-benim']"),'Simge.');
   assert(/if\(name==='kudus-benim'\)\{[\s\S]*?KudusBenimModule\.open\(page\)/.test(shell),'Rota modülü sayfa anahtarıyla açar.');
-  const pinler=['word-belge.js?v=1','kudus-benim-veri.js?v=1','kudus-benim-belge.js?v=1','kudus-benim.js?v=1','report-engine.js?v=10','sinif-baglam.js?v=2'];
+  const pinler=['word-belge.js?v=1','kudus-benim-veri.js?v=1','kudus-benim-belge.js?v=1','kudus-benim.js?v=1','report-engine.js?v=11','sinif-baglam.js?v=2'];
   pinler.forEach(p=>assert(shell.includes(p),`Rota ${p} yükler.`));
   pinler.slice(0,4).forEach(p=>assert(sw.includes(`./js/modules/${p}`),`Önbelleğe alınır: ${p}`));
   ['word-belge','kudus-benim-veri','kudus-benim-belge','kudus-benim'].forEach(f=>assert(fs.existsSync(`js/modules/${f}.js`),`${f}.js var.`));
