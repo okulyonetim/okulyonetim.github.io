@@ -350,6 +350,24 @@ const FOOD_COL_LABEL=q=>q.replace(/\s*\([^()]*\)\s*$/,'');
 const FOOD_WD_SHORT=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const foodDateTr=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
 const FOOD_AUDIT_CSS='<style>.fa-sheet{font-family:Arial,sans-serif;color:#111!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}.fa-sheet .fa-page{box-sizing:border-box;height:180mm;display:flex!important;flex-direction:column;page-break-after:always;break-after:page}.fa-sheet .fa-page:last-child{page-break-after:auto;break-after:auto}.fa-sheet .fa-head{border:1.2px solid #111;text-align:center;padding:1.4mm 0;line-height:1.35}.fa-sheet .fa-head .a{font-size:11px;font-weight:700}.fa-sheet .fa-head .b{font-size:13.5px;font-weight:700}.fa-sheet .fa-head .c{font-size:9px}.fa-sheet .fa-info{display:flex;justify-content:space-between;font-size:9px;margin:1mm 0}.fa-sheet .fa-table{width:100%;border-collapse:collapse;table-layout:fixed;border:0}.fa-sheet .fa-table th,.fa-sheet .fa-table td{border:1px solid #111!important;text-align:center;color:#111!important;box-shadow:none;padding:0!important;line-height:1.1!important}.fa-sheet .fa-table th{background:#eef1f0!important;font-size:8.5px!important;font-weight:700!important;padding:1.5mm 1mm!important;vertical-align:bottom!important;height:50mm}.fa-sheet .fa-table th.m{padding:1mm 0!important}.fa-sheet .fa-table td{height:var(--fa-row,7.4mm);font-size:9px!important;background:#fff!important;vertical-align:middle!important}.fa-sheet .fa-table tr{height:var(--fa-row,7.4mm)}.fa-sheet .fa-table td.tar{font-size:10px!important;white-space:nowrap}.fa-sheet .fa-table td.tar span{font-size:8px;color:#555!important}.fa-sheet .fa-table td.ad{font-size:8.5px!important;padding:0 1.5mm!important;text-align:left!important}.fa-sheet .fa-table tbody tr:nth-child(even) td{background:#f7f9f8!important}.fa-sheet .fa-table tbody tr.fa-hol td{background:#d6e4f2!important}.fa-sheet .fa-table td.hol{font-size:10px!important;font-weight:700;letter-spacing:.3px}.fa-sheet .fa-sig{margin-top:auto;display:flex;justify-content:space-between;font-size:11px;padding-top:2mm}.fa-sheet .fa-sig div{width:80mm;text-align:center}.fa-sheet .fa-sig i{display:block;height:11mm}.fa-sheet .fa-sig b{display:block;margin-bottom:2px;min-height:4mm}.fa-sheet .fa-sig span{display:block;line-height:1.3}</style>';
+/* Dikey başlık: yazı tuval (canvas) üzerinde döndürülüp görsel olarak basılır. CSS writing-mode ve SVG metni bazı telefon yazdırma/önizleme yollarında
+ * (özellikle ilk sayfada) bozuk çıktığı için yazı düzeni cihazdan bağımsız, tek bir görselde sabitlenir. Tuval yoksa SVG'ye düşer. Ölçüler mm. */
+function foodVertImage(text){
+ const doc=global.document;
+ try{
+  const canvas=doc?.createElement?.('canvas'),ctx=canvas?.getContext?.('2d');
+  if(!ctx)return foodVertSvg(text);
+  const W=13.2,H=48,K=16,fs=2.25,lh=2.55,maxW=45;
+  canvas.width=Math.round(W*K);canvas.height=Math.round(H*K);
+  ctx.font=(fs*K)+'px Arial,Helvetica,sans-serif';ctx.fillStyle='#111';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  const words=String(text).split(/\s+/),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(cur&&ctx.measureText(t).width>maxW*K){lines.push(cur);cur=w}else cur=t}
+  if(cur)lines.push(cur);
+  const x0=(W-lines.length*lh)/2+fs*0.78;
+  lines.forEach((l,i)=>{ctx.save();ctx.translate((x0+i*lh)*K,(H-1)*K);ctx.rotate(-Math.PI/2);ctx.fillText(l,0,0);ctx.restore()});
+  return'<img class="fa-vt" alt="'+esc(text)+'" src="'+canvas.toDataURL('image/png')+'" style="display:block;width:100%;height:'+H+'mm;object-fit:contain;object-position:center bottom">';
+ }catch(_){return foodVertSvg(text)}
+}
 /* Dikey başlık: yazı SVG içinde döndürülür (CSS writing-mode bazı telefon yazdırma yollarında uygulanmıyor). Ölçüler mm. */
 function foodVertSvg(text){
  const W=13.2,H=48,fs=2.2,lh=2.5,maxW=45,cw=fs*0.54,words=String(text).split(/\s+/),lines=[];let cur='';
@@ -363,7 +381,7 @@ function foodAuditBody(key){
  const sc=foodSchool(),ins=foodInspectors(),count=foodServiceStudentCount(),gardens=foodGardenPlaceIds(),days=foodAuditDays(key),pages=foodAuditPages(days);
  const y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1,mon=trd(new Date(y,m,1),{month:'long'}).toLocaleUpperCase('tr-TR');
  const top=[sc.il&&sc.il.toLocaleUpperCase('tr-TR')+' İLİ',sc.ilce&&sc.ilce.toLocaleUpperCase('tr-TR')+' İLÇESİ',String(sc.okulAdi||'').toLocaleUpperCase('tr-TR')].filter(Boolean).join(' - ');
- const ths=FOOD_CHECKS.map(q=>'<th class="m">'+foodVertSvg(FOOD_COL_LABEL(q))+'</th>').join('');
+ const ths=FOOD_CHECKS.map(q=>'<th class="m">'+foodVertImage(FOOD_COL_LABEL(q))+'</th>').join('');
  const maxRows=Math.max(1,...pages.map(p=>p.length)),rowH=maxRows<=11?7.2:maxRows<=12?6.8:maxRows<=13?6.4:maxRows<=14?6:5.6;
  const yard=foodInspectorName(ins.yard),mudur=foodInspectorName(ins.mudur);
  const sig='<div class="fa-sig"><div><i></i><b>'+esc(yard)+'</b><span>Denetleyen<br>Müdür Yardımcısı</span></div><div><i></i><b>'+esc(mudur)+'</b><span>Denetleyen<br>Okul Müdürü</span></div></div>';
