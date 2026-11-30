@@ -18,7 +18,8 @@ const DATA={
   okulBilgileri:[{id:'ayarlar',il:'Elazığ',ilce:'Merkez',okulAdi:'Koruk İlk-Ortaokulu',mudurId:'m1'}],
   yemekMenuleri:[]
 };
-const win={AppStore:{data:t=>DATA[t]||[],subscribe:()=>()=>{}},COL:{},addEventListener(){},console};
+/* Ayarlar > Tatil Modu (ara tatil) merkezi kaynaktan gelir. */
+const win={DutyHolidayModeSource:{holidayForDate:iso=>iso>='2026-11-16'&&iso<='2026-11-20'?{aciklama:'Ara Tatil'}:null},AppStore:{data:t=>DATA[t]||[],subscribe:()=>()=>{}},COL:{},addEventListener(){},console};
 win.window=win;
 vm.runInNewContext(src,win,{filename:'food-menu.js'});
 const html=win.FoodMenuModule.auditBody('2026-11');
@@ -32,8 +33,10 @@ assert(html.includes('ELAZIĞ İLİ - MERKEZ İLÇESİ - KORUK İLK-ORTAOKULU'),
 /* Hafta sonu satırı yok; iş günleri var. */
 assert(!html.includes('01.11.2026')&&!html.includes('07.11.2026')&&!html.includes('08.11.2026'),'Hafta sonu satırı olmamalı.');
 assert(html.includes('02.11.2026')&&html.includes('30.11.2026'),'İş günleri listelenmeli.');
-/* Resmî tatil birleşik satır. */
-assert(html.includes('RESMÎ TATİL — Atatürk’ü Anma'),'Resmî tatil satırı olmalı.');
+const holRows=html.match(/<tr class="fa-hol">.*?<\/tr>/g)||[];
+assert.strictEqual(holRows.length,6,'Resmî tatil (1) + ara tatil (5) renkli satır olmalı.');
+assert(holRows.some(r=>r.includes('>ATATÜRK’Ü ANMA<'))&&holRows.filter(r=>r.includes('>ARA TATİL<')).length===5,'Satırda tatilin adı yazmalı.');
+assert(holRows.every(r=>!/<td>\d+<\/td>/.test(r)),'Tatil satırında öğrenci sayısı boş olmalı.');
 /* Öğrenci sayısı yalnız servise yerleşenler (50). */
 assert(html.includes('<td>50</td>')&&!html.includes('<td>60</td>')&&!html.includes('<td>55</td>'),'Öğrenci sayısı servise yerleşenler olmalı.');
 /* Bahçe nöbetçisi o günün atamasından (öğretmen kaydındaki güncel ad); bahçe dışı yer yazılmaz. */
@@ -41,6 +44,7 @@ assert(html.includes('<td class="ad">Ayşe Yılmaz</td>'),'Bahçe nöbetçisi ya
 assert(!/02\.11\.2026[^]*?Mehmet Kaya/.test(html.split('03.11.2026')[0]),'Bina nöbetçisi bahçe sütununa yazılmamalı.');
 /* Sütun başlıkları numara değil madde metni. */
 assert(html.includes('Yemekler paslanmaz çelik-krom')&&html.includes('temizliği yapıldı mı?'),'Madde metinleri başlıkta olmalı.');
+assert((html.match(/writing-mode:vertical-rl!important/g)||[]).length>=24,'Madde başlıkları (her sayfada 12) dikey yazılmalı.');
 /* Sayfa başına üst/alt boşluğu rapor motoru verir: yatay A4 ve kenarBosluk. */
 assert(/yon:'yatay'[^;]*kenarBosluk:10/.test(src.slice(src.indexOf("foodAuditBody(key)"))),'Çıktı yatay ve kenar boşluklu olmalı.');
 /* Her ay şekli 2 sayfa: 22-23 iş günlü aylar da. */
