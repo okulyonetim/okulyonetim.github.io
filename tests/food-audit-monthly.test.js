@@ -44,7 +44,10 @@ assert(html.includes('<td class="ad">Ayşe Yılmaz</td>'),'Bahçe nöbetçisi ya
 assert(!/02\.11\.2026[^]*?Mehmet Kaya/.test(html.split('03.11.2026')[0]),'Bina nöbetçisi bahçe sütununa yazılmamalı.');
 /* Sütun başlıkları numara değil madde metni. */
 assert(html.includes('Yemekler paslanmaz çelik-krom')&&html.includes('temizliği yapıldı mı?'),'Madde metinleri başlıkta olmalı.');
-assert((html.match(/writing-mode:vertical-rl!important/g)||[]).length>=24,'Madde başlıkları (her sayfada 12) dikey yazılmalı.');
+assert((html.match(/<svg class="fa-vt"/g)||[]).length===24&&html.includes('rotate(-90)'),'Madde başlıkları (her sayfada 12) dikey yazılmalı.');
+assert(html.includes('<th>NÖBETÇİ ÖĞRETMEN</th>')&&!html.includes('ADI SOYADI'),'Sütun başlığı yalnız Nöbetçi Öğretmen olmalı.');
+assert(html.includes('td.ad{font-size:8.5px!important;padding:0 1.5mm!important;text-align:left!important}'),'Nöbetçi isimleri sola dayalı olmalı.');
+assert(/<i><\/i><b>Sedat Karagöz<\/b>/.test(html)&&/<i><\/i><b>Bilal Baykar<\/b>/.test(html),'İmza boşluğu isimlerin üstünde olmalı.');
 /* Sayfa başına üst/alt boşluğu rapor motoru verir: yatay A4 ve kenarBosluk. */
 assert(/yon:'yatay'[^;]*kenarBosluk:10/.test(src.slice(src.indexOf("foodAuditBody(key)"))),'Çıktı yatay ve kenar boşluklu olmalı.');
 /* Her ay şekli 2 sayfa: 22-23 iş günlü aylar da. */
