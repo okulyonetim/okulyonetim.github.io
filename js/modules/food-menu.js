@@ -430,7 +430,7 @@ async function printMode(mode){
    await global.ReportEngine.printReport('Günlük Yemek Menüsü',foodDayPrintBody(iso),{yon:'dikey',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:8,fontSize:8,compact:true,fileName:'Gunluk_Yemek_Menusu_'+iso});
   }else{
    const key=foodState.month||monthKeyOf(new Date());
-   await global.ReportEngine.printReport('Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu',foodAuditBody(key),{yon:'yatay',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:10,fontSize:8,compact:true,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key});
+   await global.ReportEngine.printReport('Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu',foodAuditBody(key),{yon:'yatay',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:10,fontSize:8,compact:true,ozellestirilebilir:false,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key});
   }
  }catch(e){toast?.('A4 çıktı hazırlanamadı: '+(e?.message||e))}
 }
