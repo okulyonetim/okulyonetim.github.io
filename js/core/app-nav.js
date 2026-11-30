@@ -235,7 +235,7 @@ const KATALOG=[
   ['transport','Servisler','bus','Servisler ve güzergâhlar','transport','services',{y:1}],
   ['bus-seats','Servis Oturma Planı','bus','Servis oturma planı','transport','busSeats'],
   ['food','Yemek Menüsü','food','Günlük, haftalık, aylık menü','food','daily'],
-  ['food-audit','Yemek Denetim Formu','food','Yemek denetim kaydı','food','audit',{y:1}]
+  ['food-audit','Aylık Yemek Denetim Formu','food','Aylık denetim çizelgesi','food','audit',{y:1}]
  ]],
  ['iletisim','İletişim','message','cyan',[
   ['messages','Mesajlaşma','message','Kişi ve grup mesajları','communication','messages'],

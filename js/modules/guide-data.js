@@ -968,7 +968,7 @@ const D={
           ]
         },
         {
-          id:'yemek-denetim',baslik:'Yemek denetim formu',dosya:'yemek-denetim.webp',alt:'Yemek Denetim Formu sayfası: yemek sunulan öğrenci sayısı, denetim tarihi, denetleyen öğretmen ve yazdır düğmesi',baglam:'#food-count',
+          id:'yemek-denetim',baslik:'Aylık yemek denetim formu',dosya:'yemek-denetim.webp',alt:'Aylık Yemek Denetim Formu sayfası: ay seçimi, otomatik gelen okul, müdür, müdür yardımcısı ve öğrenci sayısı ile yazdır düğmesi',baglam:'[data-food-print]',
           cekim:{rota:['food','audit']},
           isaretler:[
             {n:1,baslik:'A4 / PDF Yazdır',aciklama:'Formu A4 çıktı olarak hazırlar. Evet, Hayır ve Açıklamalar alanları uygulamada doldurulmaz; çıktı üzerinde elle doldurulur.',sec:'[data-food-print]'},
@@ -984,13 +984,13 @@ const D={
         {baslik:'Aylık menüde yemek ekleyin',metin:'**Aylık Menü** sayfasında ayı seçin, günün altındaki **+ Yemek ekle**ye dokunun ve yemeğin adını yazın. Silmek için kutunun yanındaki **×**’e dokunun.',ekran:'yemek-aylik',isaret:6},
         {baslik:'Kaydedin',metin:'**Kaydet**e dokunun. “Yemek menüsü kaydedildi ve senkronizasyon kuyruğuna alındı.” bildirimi çıkar.',ekran:'yemek-aylik',isaret:3},
         {baslik:'Çıktı alın',metin:'Herhangi bir menü sayfasında **A4 çıktı**ya dokunarak yazdırma ya da PDF olarak kaydetme ekranını açın.',ekran:'yemek-aylik',isaret:4},
-        {baslik:'Denetim formunu hazırlayın',metin:'**Yemek Denetimi** sayfasında öğrenci sayısını, tarihi ve denetleyen öğretmeni seçip **A4 / PDF Yazdır**a dokunun; formu çıktı üzerinde elle doldurun.',ekran:'yemek-denetim',isaret:1}
+        {baslik:'Denetim formunu hazırlayın',metin:'**Yemek Denetimi** sayfasında ayı seçip **A4 / PDF Yazdır**a dokunun. Okul adı, müdür, müdür yardımcısı, öğrenci sayısı (servise yerleşenler) ve her günün bahçe nöbetçisi otomatik gelir; ay iki yatay sayfada çıkar. Evet / Hayır işaretlerini ve nöbetçi öğretmen imzalarını çıktı üzerinde elle doldurun.',ekran:'yemek-denetim',isaret:1}
       ],
       kayit:'Aylık menüde yemek adı yazdıkça, **+ Yemek ekle** ya da **×** kullandıkça değişiklik cihaza hemen işlenir. **Kaydet**e dokunduğunuzda menü kaydedilir ve “Yemek menüsü kaydedildi ve senkronizasyon kuyruğuna alındı.” bildirimi çıkar; menü internet bağlantısı olduğunda diğer cihazlarla eşitlenir. Yetkiniz yoksa “Yemek menüsü ekleme yetkiniz yok.”, “Yemek menüsü silme yetkiniz yok.” ya da “Yemek menüsü düzenleme yetkiniz yok.” bildirimi gösterilir.',
       uyarilar:[
         'Günlük ve Haftalık menü sayfalarında yemek eklenemez; bir günün menüsü boşsa “Aylık menüde ekle” bağlantısını kullanın.',
         'Çıktı alma, cihazın yazdırma ya da PDF kaydetme ekranını açar. Çıktı hazırlanamazsa “A4 çıktı hazırlanamadı” bildirimi görünür.',
-        'Yemek Denetim Formu’nda Evet/Hayır işaretleri uygulamaya kaydedilmez; form yalnızca yazdırılır.'
+        'Aylık Yemek Denetim Formu’nda Evet/Hayır işaretleri uygulamaya kaydedilmez; form yalnızca yazdırılır. Bahçe nöbetçisi boş çıkıyorsa Nöbet Programı’nda o güne “Bahçe” yerine nöbetçi atanmış olmalıdır.'
       ],
       sorunlar:[
         {s:'“Bu gün için menü girilmemiş” yazıyor.',c:'O güne henüz yemek eklenmemiştir. **Aylık menüde ekle**ye dokunun ya da Aylık Menü sayfasında günü bulup yemekleri ekleyin.'},
