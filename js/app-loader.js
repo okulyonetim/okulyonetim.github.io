@@ -31,7 +31,7 @@ define('academic',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','j
 define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/management.js?v=900']);
 define('communication',['js/modules/communication.js?v=843','js/modules/assistant.js']);
 define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/transport.js?v=956']);
-define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/food-menu.js?v=1041']);
+define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/food-menu.js?v=1042']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/reports.js?v=23']);
 define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=10','js/modules/tools.js?v=10','js/modules/rubric-settings.js?v=1069','js/modules/rubric-tools.js']);
