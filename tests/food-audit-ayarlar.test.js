@@ -30,3 +30,11 @@ assert(!find(h,'25.11.2026').includes('Ayşe'),'Boş bırak seçilen günde nöb
 assert(src.includes('foodIsAuditId(r.id)')&&src.includes('.concat(foodAuditRows())'),'Denetim kaydı menü kayıtlarına karışmamalı ve yerelde korunmalı.');
 assert(['data-fa-hadd','data-fa-sayimod','data-fa-nobet'].every(k=>src.includes(k)),'Ayar arayüzü olmalı.');
 console.log('food-audit-ayarlar: OK');
+/* Kaydet düğmesi: değişiklikler taslakta kalır, yalnız Kaydet ile kalıcı olur; çıktı kaydedilmiş ayarı kullanır. */
+for(const k of ['data-fa-save','data-fa-discard','foodAuditDrafts','foodAuditEff(','foodAuditUnsavedGuard('])assert(src.includes(k),'Eksik: '+k);
+const bind=src.slice(src.indexOf("const key=foodState.month,again="));
+assert(/again=patch=>\{foodAuditDrafts\[key\]=/.test(bind),'Değişiklikler önce taslağa yazılmalı.');
+assert(!/again=async/.test(bind)&&bind.indexOf('foodAuditSave(key,foodAuditDrafts[key]')>0,'Kalıcı kayıt yalnız Kaydet düğmesinde olmalı.');
+assert((src.match(/foodAuditUnsavedGuard\(key\)\)return/g)||[]).length>=2,'Yazdır ve PDF kaydedilmemiş taslakta uyarmalı.');
+assert(/function foodAuditBody\(key,only\)\{\n const cfg=foodAuditCfg\(key\)/.test(src),'Çıktı kaydedilmiş ayarı (taslağı değil) kullanmalı.');
+console.log('food-audit-kaydet: OK');

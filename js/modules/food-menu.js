@@ -106,6 +106,10 @@ function foodAuditCfg(key){
   nobet:r.nobet&&typeof r.nobet==='object'?r.nobet:{}
  };
 }
+/* Ayar değişiklikleri önce taslakta tutulur; yalnız “Kaydet” ile kalıcı olur. Çıktı (yazdır / PDF) kaydedilmiş ayarları kullanır. */
+const foodAuditDrafts={};
+const foodAuditDirty=key=>!!foodAuditDrafts[key];
+function foodAuditEff(key){return{...foodAuditCfg(key),...(foodAuditDrafts[key]||{})}}
 async function foodAuditSave(key,patch){
  if(!global.DeviceData?.set||!global.COL?.yemekMenuleri)return false;
  const cfg={...foodAuditCfg(key),...patch};
@@ -424,6 +428,11 @@ function foodAuditBody(key,only){
  const html=(Number.isInteger(only)?parts.slice(only,only+1):parts).join('');
  return'<div class="fa-sheet">'+FOOD_AUDIT_CSS+html+'</div>';
 }
+function saveBar(key){
+ const d=foodAuditDirty(key);
+ return'<div class="ka-card ka-fm-savebar'+(d?' is-dirty':'')+'"><div class="ka-card__body ka-stack"><p class="ka-muted" role="status" data-fa-savestate>'+(d?'⚠ Kaydedilmemiş değişiklikler var. Çıktıda kaydedilmiş ayarlar kullanılır.':'✓ Ayarlar kayıtlı.')+'</p>'
+  +'<div class="ka-fm-actions"><button class="ka-btn" type="button" data-fa-save'+(d?'':' disabled')+'>💾 Kaydet</button>'+(d?'<button class="ka-btn ka-btn--secondary" type="button" data-fa-discard>Vazgeç</button>':'')+'</div></div></div>';
+}
 function auditSettingsView(key,cfg,days,auto,gardens){
  const fmt=iso=>{const d=new Date(iso+'T00:00:00');return foodDateTr(d)+' '+FOOD_WD_SHORT[d.getDay()]};
  const first=days[0]?.iso||key+'-01',last=foodAuditDays(key).length?days[days.length-1].iso:key+'-28';
@@ -442,10 +451,10 @@ function auditSettingsView(key,cfg,days,auto,gardens){
   +work.map(d=>{const o=cfg.nobet[d.iso]||'',names=o&&o!=='__bos__'&&!teachers.includes(o)?teachers.concat(o):teachers,a=foodGardenDuty(d.iso,gardens);
    return'<div class="ka-row ka-row--between"><span>'+esc(fmt(d.iso))+'</span><select class="ka-select" data-fa-nobet="'+d.iso+'"><option value="">Otomatik'+(a?' ('+esc(a)+')':' (atama yok)')+'</option><option value="__bos__"'+(o==='__bos__'?' selected':'')+'>Boş bırak</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(o===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'}).join('')
   +'</details></div></div>';
- return hol+cnt+duty;
+ return saveBar(key)+hol+cnt+duty;
 }
 function auditView(){
- const key=foodState.month,cfg=foodAuditCfg(key),days=foodAuditDays(key),ins=foodInspectors(),sc=foodSchool(),auto=foodServiceStudentCount(),count=foodAuditCount(cfg,auto),gardens=foodGardenPlaceIds();
+ const key=foodState.month,cfg=foodAuditEff(key),days=foodAuditDays(key),ins=foodInspectors(),sc=foodSchool(),auto=foodServiceStudentCount(),count=foodAuditCount(cfg,auto),gardens=foodGardenPlaceIds();
  const work=days.filter(d=>!foodHoliday(d.iso,cfg)),missing=gardens.length?work.filter(d=>!foodAuditDuty(d.iso,gardens,cfg)):work.filter(d=>!foodAuditDuty(d.iso,gardens,cfg));
  const row=(k,v)=>'<div class="ka-row ka-row--between"><span class="ka-muted">'+k+'</span><b>'+(v?esc(v):'—')+'</b></div>';
  const bar='<div class="ka-card ka-fm-bar"><div class="ka-card__body ka-stack"><div class="ka-fm-stepper">'+stepBtn('data-fa-step','-1','Önceki ay','‹')
@@ -466,9 +475,12 @@ function auditView(){
 const FOOD_AUDIT_TITLE='Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu';
 const FOOD_AUDIT_OPTS={yon:'yatay',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:10,fontSize:8,compact:true,ozellestirilebilir:false};
 /* Önizleme açmadan: her form sayfası ayrı görüntülenir, tek PDF olarak paylaşılır/kaydedilir. */
+function foodAuditUnsavedGuard(key){if(!foodAuditDirty(key))return false;toast('Kaydedilmemiş ayar değişiklikleri var. Önce “Kaydet”e basın.');return true}
 async function auditPdf(btn){
  if(!global.ReportEngine?.reportToPdf){toast?.('PDF bileşeni yüklenemedi.');return}
- const key=foodState.month||monthKeyOf(new Date()),n=foodAuditPages(foodAuditDays(key)).length,old=btn?.textContent;
+
+ const key=foodState.month||monthKeyOf(new Date());if(foodAuditUnsavedGuard(key))return;
+ const n=foodAuditPages(foodAuditDays(key)).length,old=btn?.textContent;
  if(btn){btn.disabled=true;btn.textContent='PDF hazırlanıyor…'}
  try{await global.ReportEngine.reportToPdf(FOOD_AUDIT_TITLE,Array.from({length:n},(_,i)=>foodAuditBody(key,i)),FOOD_AUDIT_OPTS,{share:true,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key})}
  catch(e){if(e?.name!=='AbortError')toast?.('PDF hazırlanamadı: '+(e?.message||e))}
@@ -488,6 +500,7 @@ async function printMode(mode){
    await global.ReportEngine.printReport('Günlük Yemek Menüsü',foodDayPrintBody(iso),{yon:'dikey',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:8,fontSize:8,compact:true,fileName:'Gunluk_Yemek_Menusu_'+iso});
   }else{
    const key=foodState.month||monthKeyOf(new Date());
+   if(foodAuditUnsavedGuard(key))return;
    await global.ReportEngine.printReport(FOOD_AUDIT_TITLE,foodAuditBody(key),{...FOOD_AUDIT_OPTS,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key});
   }
  }catch(e){toast?.('A4 çıktı hazırlanamadı: '+(e?.message||e))}
@@ -587,16 +600,18 @@ function render(){
   out.querySelectorAll('[data-fa-step]').forEach(b=>b.addEventListener('click',()=>{foodState.month=foodMenuShiftMonth(foodState.month,Number(b.dataset.faStep));render()}));
   out.querySelector('[data-food-print]')?.addEventListener('click',()=>printMode('audit'));
   out.querySelector('[data-food-pdf]')?.addEventListener('click',e=>auditPdf(e.currentTarget));
-  const key=foodState.month,again=async patch=>{if(await foodAuditSave(key,patch))render();else toast('Kaydedilemedi.')};
+  const key=foodState.month,again=patch=>{foodAuditDrafts[key]={...(foodAuditDrafts[key]||{}),...patch};render()};
+  out.querySelector('[data-fa-save]')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;if(await foodAuditSave(key,foodAuditDrafts[key]||{})){delete foodAuditDrafts[key];toast('Ayarlar kaydedildi.');render()}else{b.disabled=false;toast('Kaydedilemedi, tekrar deneyin.')}});
+  out.querySelector('[data-fa-discard]')?.addEventListener('click',()=>{delete foodAuditDrafts[key];render()});
   out.querySelector('[data-fa-hadd]')?.addEventListener('click',()=>{
    const d=out.querySelector('[data-fa-hdate]')?.value||'',ad=(out.querySelector('[data-fa-hname]')?.value||'').trim();
    if(!d||d.slice(0,7)!==key){toast('Gösterilen aya ait bir tarih seçin.');return}
-   const cfg=foodAuditCfg(key);again({ozelTatiller:cfg.ozelTatiller.filter(t=>t.tarih!==d).concat({tarih:d,ad})});
+   const cfg=foodAuditEff(key);again({ozelTatiller:cfg.ozelTatiller.filter(t=>t.tarih!==d).concat({tarih:d,ad})});
   });
-  out.querySelectorAll('[data-fa-hdel]').forEach(b=>b.addEventListener('click',()=>again({ozelTatiller:foodAuditCfg(key).ozelTatiller.filter(t=>t.tarih!==b.dataset.faHdel)})));
+  out.querySelectorAll('[data-fa-hdel]').forEach(b=>b.addEventListener('click',()=>again({ozelTatiller:foodAuditEff(key).ozelTatiller.filter(t=>t.tarih!==b.dataset.faHdel)})));
   out.querySelectorAll('[data-fa-sayimod]').forEach(r=>r.addEventListener('change',()=>again({sayiMod:r.value})));
   out.querySelector('[data-fa-sayi]')?.addEventListener('change',e=>again({sayi:Math.max(0,parseInt(e.target.value,10)||0)}));
-  out.querySelectorAll('[data-fa-nobet]').forEach(sel=>sel.addEventListener('change',()=>{const n={...foodAuditCfg(key).nobet};if(sel.value)n[sel.dataset.faNobet]=sel.value;else delete n[sel.dataset.faNobet];again({nobet:n})}));
+  out.querySelectorAll('[data-fa-nobet]').forEach(sel=>sel.addEventListener('change',()=>{const n={...foodAuditEff(key).nobet};if(sel.value)n[sel.dataset.faNobet]=sel.value;else delete n[sel.dataset.faNobet];again({nobet:n})}));
  }
  global.PermissionService?.apply?.(document.getElementById('v2ModuleRoot')||document);
 }
