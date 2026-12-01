@@ -409,11 +409,12 @@ function auditView(){
  let warn='';
  if(!gardens.length)warn='Nöbet yerleri arasında “Bahçe” bulunamadı; nöbetçi öğretmen sütunu boş çıkar.';
  else if(missing.length)warn=missing.length+' iş gününde bahçe nöbetçisi atanmamış; bu satırlarda nöbetçi öğretmen adı boş çıkar.';
+ const missDates=gardens.length?missing.map(d=>foodDateTr(d.dt).slice(0,5)+' '+FOOD_WD_SHORT[d.dow]):[];
  if(!count)warn=(warn?warn+' ':'')+'Servise yerleştirilmiş öğrenci bulunamadı; öğrenci sayısı boş çıkar.';
  return bar+'<div class="ka-card"><div class="ka-card__body ka-stack">'
   +row('Okul',sc.okulAdi)+row('Okul müdürü',foodInspectorName(ins.mudur))+row('Müdür yardımcısı',foodInspectorName(ins.yard))
   +row('Yemek sunulan öğrenci (servise yerleşen)',count?String(count):'')+row('Ders günü (tatil hariç)',String(work.length))+(days.length>work.length?row('Tatil günü',String(days.length-work.length)):'')
-  +(warn?'<p class="ka-muted">'+esc(warn)+'</p>':'')
+  +(warn?'<div class="ka-fm-warn" role="status"><b>⚠ Eksik bilgi</b><p>'+esc(warn)+'</p>'+(missDates.length?'<p class="ka-fm-warn__days" data-fa-missing>'+missDates.map(x=>'<span>'+esc(x)+'</span>').join('')+'</p><small>Nöbet çizelgesinden bu günlere bahçe nöbetçisi atayın; form otomatik güncellenir.</small>':'')+'</div>':'')
   +'<p class="ka-muted">Tarihler, öğrenci sayısı, bahçe nöbetçisi ve imza adları otomatik gelir. Evet / Hayır ve Açıklama alanları ile nöbetçi öğretmen imzası çıktı üzerinde elle doldurulur.</p></div></div>';
 }
 

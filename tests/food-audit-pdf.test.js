@@ -12,3 +12,8 @@ assert(src.includes('data-food-pdf')&&src.includes('auditPdf'),'Ekranda PDF payl
 assert(/reportToPdf,imagesToPdf/.test(engine)&&engine.includes('async function reportToPdf('),'Rapor motoru reportToPdf sunmalı.');
 assert(engine.includes("orientation:o.yon==='yatay'?'landscape':'portrait'"),'PDF yatay/dikey yönü korumalı.');
 console.log('food-audit-pdf: OK');
+/* Atanmamış bahçe nöbeti günleri ekranda tarihleriyle uyarılır. */
+assert(src.includes('data-fa-missing')&&src.includes('ka-fm-warn'),'Eksik nöbet günleri tarihleriyle listelenmeli.');
+assert(require('./helpers/design-css.js')().includes('.ka-fm-warn{'),'Uyarı kutusunun merkezi stili olmalı.');
+assert(!/\.ka-fm-warn\{[^}]*color:#fff/.test(require('./helpers/design-css.js')()),'Sarı uyarı üzerinde beyaz yazı olmaz.');
+console.log('food-audit-warn: OK');
