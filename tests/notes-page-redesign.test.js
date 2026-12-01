@@ -4,7 +4,7 @@ const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const css=fs.readFileSync(path.join(root,'css/design-system.css'),'utf8');
+const css=require('./helpers/design-css.js')();
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
 const marker='/* ===== NOTES PAGE REDESIGN V2 ===== */';

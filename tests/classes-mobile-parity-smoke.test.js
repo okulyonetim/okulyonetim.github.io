@@ -6,7 +6,7 @@ const seating=fs.readFileSync('js/modules/class-seating.js','utf8');
 const grid=fs.readFileSync('js/modules/class-seating-grid.js','utf8');
 const loader=fs.readFileSync('js/app-loader.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const rules=fs.readFileSync('firestore.rules','utf8');
 
 new Function(classes);

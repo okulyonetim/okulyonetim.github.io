@@ -3,7 +3,7 @@ const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const map=fs.readFileSync('js/modules/map-ui.js','utf8');
 const tools=fs.readFileSync('js/modules/tools.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 for(const token of ['data-map-workspace','ka-map-hero','ULAŞIM &amp; GÜZERGÂH','Güzergâh Haritası','Yer adı ara (örn: Koruk Köyü)...','ka-map-canvas-wrap','mapFavoriteCount','mapRouteCount','Servise Kaydet','ka-map-hint'])assert(map.includes(token),`Yeni Harita görünümü eksik: ${token}`);
 for(const token of ["global.HaritaUI.mount(content)","content.querySelector('[data-map-workspace]')","previous==='map'&&page!=='map'","global.HaritaUI?.unmount?.()","ka-tools-map-active"])assert(tools.includes(token),`Tools→Harita canonical lifecycle eksik: ${token}`);

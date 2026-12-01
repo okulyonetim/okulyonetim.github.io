@@ -3,7 +3,7 @@ const assert = require('assert');
 
 const report = fs.readFileSync('js/modules/report-engine.js', 'utf8');
 const tools = fs.readFileSync('js/modules/tools.js', 'utf8');
-const design = fs.readFileSync('css/design-system.css', 'utf8');
+const design = require('./helpers/design-css.js')();
 const loader = fs.readFileSync('js/app-loader.js', 'utf8');
 
 new Function(report);

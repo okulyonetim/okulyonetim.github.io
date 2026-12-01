@@ -2,7 +2,7 @@ const fs = require('fs');
 const assert = require('assert');
 
 const viewer = fs.readFileSync('js/modules/document-viewer.js', 'utf8');
-const design = fs.readFileSync('css/design-system.css', 'utf8');
+const design = require('./helpers/design-css.js')();
 const documents = fs.readFileSync('js/modules/documents.js', 'utf8');
 const platform = fs.readFileSync('js/core/platform/widget-adapter.js','utf8');
 

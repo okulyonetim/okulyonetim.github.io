@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const src=fs.readFileSync('js/modules/management.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const report=fs.readFileSync('js/modules/report-engine.js','utf8');
 assert(src.includes('const DUTY_REPORT_COLUMNS=['));
 for(const header of ['BAHÇE','OKUL BİNASI','GİRİŞ - BAHÇE','NÖBETÇİ AMİR']) assert(src.includes(header));

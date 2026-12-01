@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const v2='/* ===== DASHBOARD SCHOOL SUMMARY READABILITY V2 ===== */';
 const v3='/* ===== DASHBOARD SCHOOL SUMMARY READABILITY V3 ===== */';
 test('obsolete school summary css layer is retired',()=>{

@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const dash=fs.readFileSync('js/modules/dashboard.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const settings=fs.readFileSync('js/modules/settings.js','utf8');

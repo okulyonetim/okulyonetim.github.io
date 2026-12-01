@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const academic=fs.readFileSync('js/modules/academic.js','utf8');
 const dash=fs.readFileSync('js/modules/dashboard.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 new Function(academic);new Function(dash);
 assert(academic.includes('function trialAutomaticStartMs')&&academic.includes("status:'scheduled'")&&academic.includes("activeCount=list.filter(s=>trialCounterState(s).running).length"),'Academic deneme sayacı tarih+saat üzerinden otomatik duruma geçmeli.');
 assert(academic.includes("return scoped===true||legacy===true"),'Deneme ekleme butonu canonical ve legacy sınav düzenleme yetkisini birlikte tanımalı.');

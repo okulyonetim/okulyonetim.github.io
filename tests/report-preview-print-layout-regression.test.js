@@ -1,5 +1,5 @@
 const fs=require('fs');const assert=require('assert');
-const engine=fs.readFileSync('js/modules/report-engine.js','utf8');const css=fs.readFileSync('css/design-system.css','utf8');const schedule=fs.readFileSync('js/core/schedule-report-redesign.js','utf8');const index=fs.readFileSync('index.html','utf8');const init=fs.readFileSync('js/firebase-init.js','utf8');const sw=fs.readFileSync('service-worker.js','utf8');
+const engine=fs.readFileSync('js/modules/report-engine.js','utf8');const css=require('./helpers/design-css.js')();const schedule=fs.readFileSync('js/core/schedule-report-redesign.js','utf8');const index=fs.readFileSync('index.html','utf8');const init=fs.readFileSync('js/firebase-init.js','utf8');const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(engine);new Function(schedule);
 assert(engine.includes('async function inlineReportAssets(html)'),'Rapor logosu HTML içine gömülmeli.');
 assert(engine.includes('box-sizing:border-box;width:${w}!important;min-height:${h}!important'),'A4 rapor padding dahil sayfa ölçüsünde kalmalı.');

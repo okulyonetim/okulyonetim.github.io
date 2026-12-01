@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const rubric=fs.readFileSync('js/modules/rubric-settings.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 for(const type of ['sosyalKulupler','belirliGunler','zumre','sok','bepPlani','maarifRapor','digerEvrak'])assert(rubric.includes(`${type}:`),`Sayfa UI metası eksik: ${type}`);
 assert(rubric.includes('function modernPageHead(type)')&&rubric.includes('ka-cizelge-page-head'),'Yedi çizelge sayfası ortak responsive başlık rendererını kullanmalı.');
 for(const token of ['data-cizelge-report','data-cizelge-excel','data-cizelge-bulk','data-cizelge-add','data-cizelge-edit','data-cizelge-check'])assert(rubric.includes(token),`Mevcut davranış kancası korunmalı: ${token}`);

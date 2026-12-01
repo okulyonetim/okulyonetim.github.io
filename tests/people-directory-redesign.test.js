@@ -76,6 +76,6 @@ const missing=[...used].filter(n=>!new RegExp(`${n}\\s*:`).test(css));
 assert.deepStrictEqual(missing,[],'Tanımsız CSS belirteci: '+missing.join(', '));
 
 /* Sürümler */
-assert(/design-system-base\.css\?v=(\d+)/.test(fs.readFileSync('css/design-system.css','utf8')),'design-system-base.css sürümü bulunmalı.');
+assert(/design-system-base\.css\?v=(\d+)/.test(require('./helpers/design-css.js')()),'design-system-base.css sürümü bulunmalı.');
 assert(Number(sw.match(/CACHE_ADI='oy-cache-v(\d+)'/)?.[1]||0)>=1301,'Service worker cache sürümü bu yayından geri kalmamalı.');
 console.log('people-directory-redesign: OK');

@@ -41,5 +41,5 @@ assert(tools.includes("attendanceDraftKey")&&tools.includes("data-att-status=\"$
 assert(tools.includes('ka-attendance-summary')&&tools.includes("counts={toplam:students.length,var:0,yok:0,gec:0,izinli:0}"),'Yoklama Toplam/Var/Yok/Geç/İzinli canlı özetini canonical renderer içinde üretmeli.');
 assert(tools.includes("gunOzetiGetir?.(selectedDate)")&&tools.includes("gununDevamsizlariGetir?.(selectedDate)")&&tools.includes('data-att-admin-view'),'Yönetici Tüm Sınıflar ve Devamsızlar görünümü mevcut YoklamaService APIlerinden beslenmeli.');
 assert(!tools.includes('attendanceStatusOptions('),'Eski öğrenci başına select ile anında kayıt yoklama görünümü geri dönmemeli.');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 assert(design.includes('STUDENT ATTENDANCE — REFERENCE VISIBLE WORKSPACE')&&design.includes('.ka-attendance-status.is-var.is-selected')&&design.includes('.ka-attendance-savebar'),'Yoklama açık/koyu uyumlu görünür sözleşmesi tek design-system içinde bulunmalı.');

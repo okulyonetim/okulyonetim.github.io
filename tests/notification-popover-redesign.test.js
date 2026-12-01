@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const ui=fs.readFileSync('js/core/shell-ui.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const index=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 assert(ui.includes("if(document.querySelector('.ka-notification-popover')){closeHeaderPopover();return;}"),'Bildirim ziline ikinci basış ekranda açık olan pencereyi DOM üzerinden kapatmalı.');

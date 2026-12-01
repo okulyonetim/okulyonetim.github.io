@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const src=fs.readFileSync('js/modules/settings.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const firebase=fs.readFileSync('js/firebase-init.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(src);

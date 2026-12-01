@@ -4,7 +4,7 @@ const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const app=fs.readFileSync('js/app-loader.js','utf8');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
 const settings=fs.readFileSync('js/modules/settings.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 assert(app.includes("menuLayout=r.menuLayout&&typeof r.menuLayout==='object'?r.menuLayout:{groups:{}}"),'AppConfig gerçek menuLayout alanını korumalı.');
 assert(app.includes("menuLayout:{groups:{}}"),'Varsayılana dönüş classic menuLayout alanını da sıfırlamalı.');

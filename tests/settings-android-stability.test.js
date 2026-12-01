@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const settings=fs.readFileSync('js/modules/settings.js','utf8');
 const runtime=fs.readFileSync('js/core/platform/mobile-runtime-fixes.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 const index=fs.readFileSync('index.html','utf8');
 new Function(settings);new Function(runtime);

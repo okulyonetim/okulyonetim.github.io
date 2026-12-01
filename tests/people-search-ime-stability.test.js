@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const classic=fs.readFileSync('js/modules/people-classic-ui.js','utf8');
 const people=fs.readFileSync('js/modules/people.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(classic);
 new Function(people);

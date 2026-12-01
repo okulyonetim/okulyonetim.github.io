@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const management=fs.readFileSync('js/modules/management.js','utf8');
 const classic=fs.readFileSync('js/modules/classic-personnel-parity.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 
 new Function(management);
 

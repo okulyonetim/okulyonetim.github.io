@@ -1,6 +1,6 @@
 const fs=require('fs');
 const documents=fs.readFileSync('js/modules/documents.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const index=fs.readFileSync('index.html','utf8');
 if(!documents.includes('ka-evrak-page'))throw new Error('Evrak Takibi kök konteyneri responsive sınıfını taşımalı.');
 if(!documents.includes('ka-evrak-filter-row'))throw new Error('Evrak durum filtreleri taşmayı önleyen grid konteynerini kullanmalı.');

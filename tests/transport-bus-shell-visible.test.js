@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const index=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 const marker='/* Servis Oturma — eski ekran birebir düzeltme v3';

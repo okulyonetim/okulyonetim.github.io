@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const transport=fs.readFileSync('js/modules/transport.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 new Function(transport);
 for(const token of ['function openBusEditor','function renderBusEditor','function sbeObject','function sbeStudents','function sbeAssign','function sbeDelete','function sbeAlign','function sbeSave','function sbePointer','function sbeBind'])assert(transport.includes(token),`Object tabanlı servis oturma editörü fonksiyonu eksik: ${token}`);
 for(const token of ['data-sbe-plan-name','data-sbe-template','data-sbe-save','data-sbe-print','data-sbe-pdf','data-sbe-student-search','data-sbe-students','data-sbe-canvas','data-sbe-id','data-sbe-undo','data-sbe-redo'])assert(transport.includes(token),`Yeni servis oturma UI sözleşmesi eksik: ${token}`);
