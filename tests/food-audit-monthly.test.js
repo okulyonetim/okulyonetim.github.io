@@ -49,7 +49,7 @@ assert(html.includes('<th>NÖBETÇİ ÖĞRETMEN</th>')&&!html.includes('ADI SOYA
 assert(html.includes('td.ad{font-size:8.5px!important;padding:0 1.5mm!important;text-align:left!important}'),'Nöbetçi isimleri sola dayalı olmalı.');
 assert(/<i><\/i><b>Sedat Karagöz<\/b>/.test(html)&&/<i><\/i><b>Bilal Baykar<\/b>/.test(html),'İmza boşluğu isimlerin üstünde olmalı.');
 /* Sayfa başına üst/alt boşluğu rapor motoru verir: yatay A4 ve kenarBosluk. */
-assert(/yon:'yatay'[^;]*kenarBosluk:10/.test(src.slice(src.indexOf("foodAuditBody(key)"))),'Çıktı yatay ve kenar boşluklu olmalı.');
+assert(/FOOD_AUDIT_OPTS=\{yon:'yatay'[^}]*kenarBosluk:10/.test(src)&&src.includes('...FOOD_AUDIT_OPTS'),'Çıktı yatay ve kenar boşluklu olmalı.');
 /* Her ay şekli 2 sayfa: 22-23 iş günlü aylar da. */
 for(const k of ['2026-10','2026-12','2027-02','2027-03','2027-05']){
   assert.strictEqual((win.FoodMenuModule.auditBody(k).match(/<section class="fa-page"/g)||[]).length,2,k+' 2 sayfa olmalı.');

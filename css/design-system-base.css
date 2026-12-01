@@ -11163,6 +11163,10 @@ input.ka-spine-range{width:100%;min-height:0;padding:0;border:0;background:trans
 .ka-fm-meter__text{margin-top:calc(var(--ka-sp-6) * -1);font-size:var(--ka-fs-12-5);color:var(--ka-text-muted)}
 .ka-fm-actions{display:flex;flex-wrap:wrap;gap:var(--ka-sp-10)}
 .ka-fm-actions .ka-btn{flex:1 1 auto}
+.ka-fm-warn{display:flex;flex-direction:column;gap:var(--ka-sp-6,6px);padding:var(--ka-sp-10) var(--ka-sp-12,12px);border-radius:var(--ka-radius-md,12px);border:1px solid color-mix(in srgb,var(--ka-warning) 55%,transparent);background:color-mix(in srgb,#ffd24a 38%,var(--ka-surface,#fff));color:#2b1d00}
+.ka-fm-warn p,.ka-fm-warn small{margin:0;color:#2b1d00}
+.ka-fm-warn__days{display:flex;flex-wrap:wrap;gap:4px}
+.ka-fm-warn__days span{padding:2px 8px;border-radius:99px;background:#fff;border:1px solid color-mix(in srgb,var(--ka-warning) 50%,transparent);font-size:12px;font-weight:700;color:#2b1d00}
 
 /* — hafta bölümü ve gün kartı (telefon: sol renkli gün sekmesi + sağda yemekler) — */
 .ka-fm-week{display:grid;gap:var(--ka-sp-8)}
