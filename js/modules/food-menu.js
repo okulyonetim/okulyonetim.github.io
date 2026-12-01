@@ -12,6 +12,33 @@ function toast(msg){global.toast?.(msg)}
 
 const FOOD_DATA_TYPE='yemekMenuleri';
 
+/* 2026 Aralık Taşımalı Okullar Ortak Yemek Listesi (30.11.2026 onaylı) — yalnızca Aralık 2026 menüsü boşsa ilk kurulum verisi olarak kullanılır. */
+const OFFICIAL_FOOD_MENU_2026_12=Object.freeze({
+  1:['Kuru Köfte','Makarna','Ayran','Ekmek(75 g)'],
+  2:['Etli Kuru Fasulye','Pirinç Pilavı','Kakaolu Kek','Ekmek(75 g)'],
+  3:['Orman Kebabı','Bulgur Pilavı','Mevsim Meyvesi','Ekmek(75 g)'],
+  4:['Tavuk Sote','Şehriyeli Pirinç Pilavı','Yoğurt','Ekmek(75 g)'],
+  7:['Mevsim Türlü','Makarna','Ayran','Ekmek(75 g)'],
+  8:['Etli Nohut','Bulgur Pilavı','Turşu','Ekmek(75 g)'],
+  9:['Patates Musakka','Makarna','Mevsim Meyvesi','Ekmek(75 g)'],
+  10:['Tavuk Haşlama','Bulgur Pilavı','Salata','Ekmek(75 g)'],
+  11:['Tas Kebabı','Mercimek Çorbası','Meyve','Ekmek(75 g)'],
+  14:['Patlıcan Musakka','Bulgur Pilavı','Havuçlu Tarçınlı Kek','Ekmek(75 g)'],
+  15:['Terbiyeli Köfte','Makarna','Ayran','Ekmek(75 g)'],
+  16:['Tavuk Sote','Pirinç Pilavı','İrmik Helvası','Ekmek(75 g)'],
+  17:['Etli Barbunya','Pirinç Pilavı','Mevsim Salata','Ekmek(75 g)'],
+  18:['Salçalı Tavuk','Pirinç Pilavı','Cacık','Ekmek(75 g)'],
+  21:['Tas Kebabı','Bulgur Pilavı','Ayran','Ekmek(75 g)'],
+  22:['Kıymalı Makarna','Ezogelin Çorba','Yoğurt','Ekmek(75 g)'],
+  23:['Etli Sulu Patates','Şehriyeli Pirinç Pilavı','Mevsim Salata','Ekmek(75 g)'],
+  24:['Haşlanmış Tavuk','Salça Soslu Bulgur Pilavı','Haydari','Ekmek(75 g)'],
+  25:['Etli Kuru Fasulye','Pirinç Pilavı','Karışık Turşu','Ekmek(75 g)'],
+  28:['Etli Havuçlu Bezelye','Köri Soslu Makarna','Mevsim Salata','Ekmek(75 g)'],
+  29:['Mercimek Çorbası','Tavuklu Bulgur Pilavı','Meyve','Ekmek(75 g)'],
+  30:['İzmir Köfte','Soslu Makarna','Ayran','Ekmek(75 g)'],
+  31:['Etli Nohut','Bulgur Pilavı','Şam Tatlısı','Ekmek(75 g)']
+});
+
 /* 2026 Kasım Ortak Yemek Listesi — yalnızca Kasım 2026 menüsü boşsa ilk kurulum verisi olarak kullanılır. */
 const OFFICIAL_FOOD_MENU_2026_11=Object.freeze({
   2:['Tavuklu Bahçıvan Kebabı','Bulgur Pilavı','Ayran','Ekmek(75 g)'],
@@ -58,6 +85,9 @@ const OFFICIAL_FOOD_MENU_2026_10=Object.freeze({
   30:['Kıymalı Kabak Musakka','Soslu Makarna','Şekerpare','Ekmek(75 g)']
 });
 
+/* Ay anahtarı → resmî ortak yemek listesi. Yeni ay eklemek için yalnızca sabit tanımlayıp bu tabloya yazmak yeterlidir. */
+const OFFICIAL_FOOD_MENUS=Object.freeze({'2026-10':OFFICIAL_FOOD_MENU_2026_10,'2026-11':OFFICIAL_FOOD_MENU_2026_11,'2026-12':OFFICIAL_FOOD_MENU_2026_12});
+
 function localIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let active='monthly',mounted=false,unsubs=[],pendingPage=null;
 let foodMenuCurrentMonth=foodMenuMonthKey(localIso(new Date())),foodMenuViewDate=localIso(new Date()),foodMenuCache={};
@@ -67,30 +97,19 @@ const trd=(d,o)=>d.toLocaleDateString('tr-TR',o);
 
 function foodMenuMonthKey(date){const d=new Date(date+'T00:00:00');return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 
-async function seedOfficialOctober2026(){
- const key='2026-10';
+async function seedOfficialMonths(){
  const all=foodMenuLoad();
- const existing=all[key]||{};
- const hasExisting=Object.values(existing).some(v=>foodDayItems(v).length);
- if(hasExisting)return false;
- const menu={};
- for(let day=1;day<=31;day++)menu[day]={items:Array.isArray(OFFICIAL_FOOD_MENU_2026_10[day])?[...OFFICIAL_FOOD_MENU_2026_10[day]]:[]};
- all[key]=menu;
+ let changed=false;
+ for(const[key,data]of Object.entries(OFFICIAL_FOOD_MENUS)){
+  if(Object.values(all[key]||{}).some(v=>foodDayItems(v).length))continue;
+  const[y,m]=key.split('-').map(Number),days=new Date(y,m,0).getDate(),menu={};
+  for(let day=1;day<=days;day++)menu[day]={items:Array.isArray(data[day])?[...data[day]]:[]};
+  all[key]=menu;
+  changed=true;
+ }
+ if(!changed)return false;
  const saved=await foodMenuLocalSave();
- if(saved)console.info('[FoodMenu] 2026 Ekim ortak yemek listesi cihaza aktarıldı.');
- return saved;
-}
-async function seedOfficialNovember2026(){
- const key='2026-11';
- const all=foodMenuLoad();
- const existing=all[key]||{};
- const hasExisting=Object.values(existing).some(v=>foodDayItems(v).length);
- if(hasExisting)return false;
- const menu={};
- for(let day=1;day<=30;day++)menu[day]={items:Array.isArray(OFFICIAL_FOOD_MENU_2026_11[day])?[...OFFICIAL_FOOD_MENU_2026_11[day]]:[]};
- all[key]=menu;
- const saved=await foodMenuLocalSave();
- if(saved)console.info('[FoodMenu] 2026 Kasım ortak yemek listesi cihaza aktarıldı.');
+ if(saved)console.info('[FoodMenu] Resmî ortak yemek listeleri cihaza aktarıldı.');
  return saved;
 }
 /* Aylık denetim ayarları aynı koleksiyonda 'denetim-YYYY-MM' kaydında tutulur (menü kayıtlarından ayrı; menü kaydı merge:false ile yazıldığı için karışmaz). */
@@ -624,8 +643,7 @@ async function prepareLocal(){
  global.SyncEngine.register?.('resmiTatiller',global.COL?.resmiTatiller);
  await global.SyncEngine.localHydrate?.(['yemekMenuleri','resmiTatiller']);
  try{await global.DutyHolidayModeSource?.ensureSettingsLoaded?.()}catch(_){}
- await seedOfficialOctober2026();
- await seedOfficialNovember2026();
+ await seedOfficialMonths();
  if(global.navigator?.onLine&&typeof global.SyncEngine.sync==='function'){
   try{await global.SyncEngine.sync(['yemekMenuleri'])}
   catch(e){console.warn('[FoodMenu] Uzak menü senkronizasyonu başarısız:',e?.message||e);global.SyncEngine.schedule?.(100)}
