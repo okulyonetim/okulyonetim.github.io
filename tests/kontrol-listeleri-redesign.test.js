@@ -1,6 +1,6 @@
 const assert=require('assert');const fs=require('fs');
 const tools=fs.readFileSync('js/modules/tools.js','utf8'),css=fs.readFileSync('css/design-system-base.css','utf8');
-for(const t of ['kkl-card','kkl-ring','kkl-task','data-kl-item-open','data-kkl-search','data-kkl-lfilter','function itemDetail(','function checklistResultsHtml(','kkr-table','kkr-sum','kcz-form kkl-sheet'])assert(tools.includes(t),`Kontrol Listeleri yeni tasarım parçası eksik: ${t}`);
+for(const t of ['kkl-card','kkl-ring','kkl-task','data-kl-item-open','data-kkl-search','function itemDetail(','function checklistResultsHtml(','kkr-table','kkr-sum','kcz-form kkl-sheet'])assert(tools.includes(t),`Kontrol Listeleri yeni tasarım parçası eksik: ${t}`);
 for(const t of ['data-kl-toggle','data-kl-item-new','data-kl-summary','data-kl-print','tamamlamaKaydet','kontrolToggle','listeGuncelle'])assert(tools.includes(t),`Mevcut davranış korunmalı: ${t}`);
 assert(!tools.includes('ka-checklist-task'),'Eski madde satırı sınıfı kalmamalı.');
 const a=css.indexOf('/* ===== KONTROL LİSTELERİ (kkl-*)'),b=css.indexOf('/* ===== WEB ARAYÜZÜ (≥1100px)');

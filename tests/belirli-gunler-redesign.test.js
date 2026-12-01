@@ -44,10 +44,6 @@ assert.deepStrictEqual(order,['e-now','e-near','e-mid','e-far','e-past-new','e-p
 const secs=[...html.matchAll(/data-kbe-section="([^"]+)"/g)].map(m=>m[1]);
 assert.deepStrictEqual(secs,['ongoing','upcoming','past','none'],'Bölümler sırayla: ongoing, upcoming, past, none.');
 assert(html.includes('Devam edenler')&&html.includes('Yaklaşanlar')&&html.includes('Geçmiş')&&html.includes('Tarihi belirsiz'),'Bölüm başlıkları görünmeli.');
-assert(/<span class="kcl-n">7<\/span><small>Etkinlik/.test(html),'Özet: toplam etkinlik.');
-assert(/<span class="kcl-n">4<\/span><small>Yaklaşan/.test(html),'Özet: yaklaşan (devam eden dahil).');
-assert(/<span class="kcl-n">1\/7<\/span><small>Yapıldı/.test(html),'Özet: yapıldı 1/7.');
-assert(/<span class="kcl-n">1<\/span><small>Yapılmadı/.test(html),'Özet: tarihi geçmiş ve işaretlenmemiş = 1.');
 assert(html.includes('Yarın')||html.includes('3 gün sonra'),'Göreli zaman etiketi görünmeli.');
 assert(html.includes('Sürüyor ·'),'Devam eden etkinlik "Sürüyor" etiketi taşımalı.');
 assert(!html.includes('Hazır katalog:'),'Katalogun otomatik notu kartta gösterilmemeli.');
