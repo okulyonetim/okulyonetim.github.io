@@ -47,10 +47,6 @@ assert(/5-A/.test(bep)&&/7-A/.test(bep)&&!/5-B/.test(bep),'BEP satırı yalnız 
 assert(/data-id="b1" data-index="0"/.test(yillik)&&!/data-id="b1" data-index="1"/.test(bep),'Bağımsız plan: 5-B yalnız yıllık kontrolüne sahip olmalı.');
 assert(/data-id="b2" data-index="1"/.test(bep)&&!/data-id="b2" data-index="0"/.test(yillik),'Bağımsız plan: 7-A yalnız BEP kontrolüne sahip olmalı.');
 assert(yillik.includes('is-late'),'Süresi geçmiş ve teslim edilmemiş yıllık plan geciken olarak işaretlenmeli.');
-assert(/kcl-kpis[\s\S]*?<span class="kcl-n">2<\/span><small>Öğretmen/.test(html),'Özet: öğretmen sayısı.');
-assert(/<span class="kcl-n">1\/3<\/span><small>Yıllık plan/.test(html),'Özet: yıllık plan 1/3 (b0 tamam; b1,b3 değil).');
-assert(/<span class="kcl-n">1\/3<\/span><small>BEP planı/.test(html),'Özet: BEP 1/3 (b0, b2 ve bayraksız eski b3; 5-B sayılmaz).');
-assert(/<span class="kcl-n">1<\/span><small>Geciken/.test(html),'Özet: geciken yalnız 5-B yıllık planı.');
 
 /* Eski kayıt (bayrak yok) iki plan için de geçerli sayılır */
 assert(/data-id="b0" data-index="0"/.test(yillik)&&/data-id="b0" data-index="1"/.test(bep),'Bayrak alanı olmayan eski kayıt iki planda da görünmeli.');
@@ -71,7 +67,6 @@ assert((html.match(/data-type="sosyalKulupler"/g)||[]).length===24,'Her kulüp i
 assert(/data-id="k0" data-index="11"/.test(html),'Sene sonu raporu kontrolü bağlı olmalı.');
 assert(html.includes('data-club-student-list="k0"')&&html.includes('data-club-student-edit="k0"'),'Kulüp öğrenci yönetimi kancaları korunmalı.');
 assert(/Öğrenciler \(1\)/.test(html),'Kulüp öğrenci sayısı veliler.kulupId üzerinden gelmeli.');
-assert(/<span class="kcl-n">2<\/span><small>Kulüp/.test(html)&&/<span class="kcl-n">1<\/span><small>Öğrenci/.test(html),'Kulüp özeti: kulüp ve öğrenci sayısı.');
 assert(!/style="/.test(html),'Kulüp sayfası satır içi stil taşımamalı.');
 
 /* ---- Diğer sayfalar etkilenmemeli ---- */

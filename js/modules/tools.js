@@ -222,7 +222,6 @@ function statusText(s){return s.key==='bos'?'Madde yok':s.key==='tamam'?'Tamamla
 function statusTone(s){return s.key==='tamam'?'is-done':s.key==='geciken'?'is-late':s.upcoming?'is-soon':''}
 function applyKklVars(scope){scope?.querySelectorAll?.('[data-kkl-p]').forEach(el=>el.style.setProperty('--kkl-p',String(Number(el.dataset.kklP)||0)));scope?.querySelectorAll?.('[data-kkl-accent]').forEach(el=>el.style.setProperty('--kkl-accent',el.dataset.kklAccent||''))}
 function kklKpis(list){return `<div class="kcl-kpis kcz-kpis">${list.map(([n,l,c])=>`<div${c?` class="${c}"`:''}><span class="kcl-n">${esc(n)}</span><small>${esc(l)}</small></div>`).join('')}</div>`}
-function kklSeg(items,cur,attr){return `<div class="kpd-seg kpd-seg--wide kcz-seg" role="group" aria-label="Durum süzgeci">${items.map(([v,l,n])=>`<button type="button" class="${cur===v?'active':''}" ${attr}="${v}" aria-pressed="${cur===v}">${esc(l)}<small>${n}</small></button>`).join('')}</div>`}
 function kklEmpty(title,text){return `<div class="kcl-empty"><b>${esc(title)}</b><span>${esc(text)}</span></div>`}
 
 function checklistCard(list){
@@ -247,7 +246,7 @@ function checklistOverview(lists){
   const st=lists.map(checklistStats),total=st.reduce((n,s)=>n+s.total,0),done=st.reduce((n,s)=>n+s.done,0),late=st.reduce((n,s)=>n+s.late,0),up=st.reduce((n,s)=>n+s.upcoming,0),
     count=f=>lists.filter(l=>checklistListMatches(l,f,'')).length,items=[['hepsi','Tümü',lists.length],['devam','Devam',count('devam')],['tamam','Tamamlanan',count('tamam')],['geciken','Geciken',count('geciken')]];
   if(canEditChecklists()&&lists.some(l=>l.yayinda===false))items.push(['taslak','Taslak',count('taslak')]);
-  return `<section class="kcl-overview" aria-label="Kontrol listeleri özeti">${kklKpis([[lists.length,'Liste'],[`${done}/${total}`,'Madde tamamlandı'],[up,'Yaklaşan'],[late,'Geciken',late?'is-warn':'']])}${lists.length?kklSeg(items,checklistListFilter,'data-kkl-lfilter'):''}</section>`}
+  return ``}
 
 function checklistTask(row,list){
   const item=row.item,editable=canEditChecklists(),target=editable?itemTargetLabel(item):'',tone=row.done?'is-done':row.late?'is-late':row.upcoming?'is-soon':'',
@@ -273,7 +272,7 @@ function renderChecklists(){
   content.innerHTML=`<section class="kcl-page kkl-page kkl-work" data-kkl-page><header class="kkl-wh"><button class="kcl-icon" type="button" data-kl-back aria-label="Listelere dön">${KLICON.back}</button><div class="kkl-wh__title"><small class="ka-people-kicker">KONTROL LİSTESİ</small><h1>${esc(list.ad||'Kontrol Listesi')}</h1><p class="ka-muted">${esc(list.aciklama||`${s.total} madde`)}</p></div></header>
   ${checklistSummary(rows)}
   <div class="kkl-actions"><button class="ka-btn ka-btn--secondary" type="button" data-kl-print>${KLICON.print}<span>PDF / Yazdır</span></button>${editable?`<button class="ka-btn ka-btn--secondary" type="button" data-kl-summary>${KLICON.chart}<span>Özet</span></button><button class="ka-btn ka-btn--secondary" type="button" data-kl-settings="${esc(list.id)}">${KLICON.gear}<span>Ayarlar</span></button><button class="ka-btn ka-class-add" type="button" data-kl-item-new>${KLICON.plus}<span>Madde</span></button>`:''}</div>
-  <section class="kcl-overview" aria-label="Liste özeti">${kklKpis([[s.total,'Madde'],[s.done,'Tamamlanan'],[s.upcoming,'Yaklaşan'],[s.late,'Geciken',s.late?'is-warn':'']])}${rows.length?kklSeg([['tumu','Tümü',fc('tumu')],['bekleyen','Bekleyen',fc('bekleyen')],['tamam','Tamamlanan',fc('tamam')],['yaklasan','Yaklaşan',fc('yaklasan')],['geciken','Geciken',fc('geciken')]],checklistFilter,'data-kl-filter'):''}</section>
+  
   <div class="kkl-tasks">${shown.length?shown.map(x=>checklistTask(x,list)).join(''):kklEmpty(rows.length?'Bu süzgeçte madde yok':'Bu listede henüz madde yok',rows.length?'Başka bir durum süzgeci seçin.':editable?'Madde düğmesiyle ilk görevi ekleyin.':'Yöneticiniz madde eklediğinde burada görünür.')}</div>
   ${editable?`<div class="kkl-danger"><button class="ka-btn ka-btn--danger ka-btn--sm" type="button" data-kl-delete-list>${KLICON.trash}<span>Listeyi sil</span></button></div>`:''}</section>`;
   bindChecklists()}
@@ -364,7 +363,6 @@ function bindChecklists(){
   const search=content.querySelector('[data-kkl-search]'),results=content.querySelector('[data-kkl-results]'),redraw=()=>{if(!results)return;results.innerHTML=checklistResultsHtml();bindListResults(results)};
   if(search)search.oninput=()=>{checklistQuery=search.value;redraw()};
   content.querySelector('[data-kkl-clear]')?.addEventListener('click',()=>{checklistQuery='';if(search){search.value='';search.focus()}redraw()});
-  content.querySelectorAll('[data-kkl-lfilter]').forEach(b=>b.onclick=()=>{checklistListFilter=b.dataset.kklLfilter||'hepsi';renderChecklists()});
   content.querySelector('[data-kl-back]')?.addEventListener('click',()=>{checklistOpenId='';checklistFilter='tumu';renderChecklists()});
   content.querySelectorAll('[data-kl-filter]').forEach(b=>b.onclick=()=>{checklistFilter=b.dataset.klFilter||'tumu';renderChecklists()});
   content.querySelectorAll('[data-kl-toggle]').forEach(cb=>cb.onchange=async()=>{const old=!cb.checked;cb.disabled=true;try{await toggleChecklistItem(cb.dataset.klToggle,cb.checked);renderChecklists()}catch(e){cb.checked=old;global.toast?.(e?.message==='yetkisiz'?'Bu işlem için yetkiniz yok.':e?.message||'Görev güncellenemedi.')}finally{if(cb.isConnected)cb.disabled=false}});
