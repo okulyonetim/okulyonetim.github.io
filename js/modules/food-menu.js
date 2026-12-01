@@ -97,19 +97,31 @@ const trd=(d,o)=>d.toLocaleDateString('tr-TR',o);
 
 function foodMenuMonthKey(date){const d=new Date(date+'T00:00:00');return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 
-async function seedOfficialMonths(){
- const all=foodMenuLoad();
- let changed=false;
+/* Resmî listeler yalnızca sunucudan güncel veri alındıktan sonra (publish=true) ve yalnızca hâlâ boş kalan aylar için tohumlanır.
+ * Düzenleme yetkisi olan kullanıcıda menü senkronizasyon kuyruğuna da yazılır; böylece sonraki eşitleme yerel satırı silmez ve diğer cihazlar menüyü alır.
+ * Yetkisi olmayan ya da çevrimdışı cihazda yalnızca yerel taslak olarak yazılır. */
+const foodCanPublish=()=>{const u=global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};return u.admin===true||global.PermissionService?.can?.('food.menu.edit','edit')===true};
+async function seedOfficialMonths(publish=false){
+ const all=foodMenuLoad(),seeded={};
  for(const[key,data]of Object.entries(OFFICIAL_FOOD_MENUS)){
   if(Object.values(all[key]||{}).some(v=>foodDayItems(v).length))continue;
   const[y,m]=key.split('-').map(Number),days=new Date(y,m,0).getDate(),menu={};
   for(let day=1;day<=days;day++)menu[day]={items:Array.isArray(data[day])?[...data[day]]:[]};
-  all[key]=menu;
-  changed=true;
+  all[key]=menu;seeded[key]=menu;
  }
- if(!changed)return false;
+ const keys=Object.keys(seeded);
+ if(!keys.length)return false;
+ if(publish&&foodCanPublish()&&global.DeviceData?.set&&global.COL?.yemekMenuleri){
+  foodSelfSaving=true;
+  try{
+   for(const key of keys)await global.DeviceData.set(FOOD_DATA_TYPE,global.COL.yemekMenuleri,key,{menu:seeded[key]},{merge:false});
+   console.info('[FoodMenu] Resmî ortak yemek listeleri kaydedildi ve senkronizasyon kuyruğuna alındı.');
+   return true;
+  }catch(e){console.warn('[FoodMenu] Resmî liste kuyruğa alınamadı:',e?.message||e);return false}
+  finally{foodSelfSaving=false}
+ }
  const saved=await foodMenuLocalSave();
- if(saved)console.info('[FoodMenu] Resmî ortak yemek listeleri cihaza aktarıldı.');
+ if(saved)console.info('[FoodMenu] Resmî ortak yemek listeleri cihaza taslak olarak aktarıldı.');
  return saved;
 }
 /* Aylık denetim ayarları aynı koleksiyonda 'denetim-YYYY-MM' kaydında tutulur (menü kayıtlarından ayrı; menü kaydı merge:false ile yazıldığı için karışmaz). */
@@ -643,13 +655,14 @@ async function prepareLocal(){
  global.SyncEngine.register?.('resmiTatiller',global.COL?.resmiTatiller);
  await global.SyncEngine.localHydrate?.(['yemekMenuleri','resmiTatiller']);
  try{await global.DutyHolidayModeSource?.ensureSettingsLoaded?.()}catch(_){}
- await seedOfficialMonths();
+ let synced=false;
  if(global.navigator?.onLine&&typeof global.SyncEngine.sync==='function'){
-  try{await global.SyncEngine.sync(['yemekMenuleri'])}
+  try{await global.SyncEngine.sync(['yemekMenuleri']);synced=true}
   catch(e){console.warn('[FoodMenu] Uzak menü senkronizasyonu başarısız:',e?.message||e);global.SyncEngine.schedule?.(100)}
  }else{
   global.SyncEngine.schedule?.(100);
  }
+ await seedOfficialMonths(synced);
 }
 
 async function mount(root=document.getElementById('v2ModuleRoot')){
