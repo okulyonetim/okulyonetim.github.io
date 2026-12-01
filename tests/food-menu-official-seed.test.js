@@ -1,7 +1,7 @@
 /* Resmî ortak yemek listeleri (Ekim/Kasım/Aralık 2026): sunucu eşitlemesinden SONRA, yalnızca boş kalan aylara tohumlanır.
  * Yetkili kullanıcıda senkronizasyon kuyruğuna (DeviceData.set) yazılır; yetkisiz/çevrimdışıysa yerel taslak olur. */
 const assert=require('assert'),fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync('js/modules/food-menu.js','utf8');
+const src=fs.readFileSync('js/modules/food-menu.js','utf8'),dataSrc=fs.readFileSync('js/modules/food-official-menus.js','utf8');
 
 async function run({existing=[],remote=[],online=true,admin=true}={}){
  let cur=existing.slice();const calls=[];
@@ -20,6 +20,7 @@ async function run({existing=[],remote=[],online=true,admin=true}={}){
  };
  if(online)win.navigator={onLine:true};
  win.window=win;
+ vm.runInNewContext(dataSrc,win,{filename:'food-official-menus.js'});
  vm.runInNewContext(src,win,{filename:'food-menu.js'});
  await win.FoodMenuModule.prepareLocal();
  return {calls,rows:cur};
@@ -81,8 +82,32 @@ const sets=c=>c.calls.filter(x=>x.op==='set');
  const ver=(text,re)=>Number((text.match(re)||[])[1]||0);
  const index=fs.readFileSync('index.html','utf8'),beta=fs.readFileSync('beta.html','utf8'),sw=fs.readFileSync('service-worker.js','utf8'),loader=fs.readFileSync('js/app-loader.js','utf8');
  const re=/app-loader\.js\?v=(\d+)/;
- assert(ver(index,re)>=1120&&ver(beta,re)===ver(index,re)&&ver(sw,re)===ver(index,re),'app-loader.js sürümü index/beta/service-worker’da aynı ve yükseltilmiş olmalı (eski yükleyici önbellekten gelmesin).');
+ assert(ver(index,re)>=1121&&ver(beta,re)===ver(index,re)&&ver(sw,re)===ver(index,re),'app-loader.js sürümü index/beta/service-worker’da aynı ve yükseltilmiş olmalı (eski yükleyici önbellekten gelmesin).');
  const fm=/food-menu\.js\?v=(\d+)/;
- assert(ver(loader,fm)>=1051&&ver(sw,fm)===ver(loader,fm),'food-menu.js sürümü app-loader ve service-worker’da aynı olmalı.');
+ assert(ver(loader,fm)>=1052&&ver(sw,fm)===ver(loader,fm),'food-menu.js sürümü app-loader ve service-worker’da aynı olmalı.');
+ assert(!/OFFICIAL_FOOD_MENU/.test(src),'Resmî liste verisi food-menu.js içinde kopyalanmamalı; food-official-menus.js tek kaynak olmalı.');
+ assert(/define\('food',\[[^\]]*food-official-menus\.js[^\]]*food-menu\.js/.test(loader),'food modülü veri dosyasını food-menu.js’ten önce yüklemeli.');
+ assert(/define\('dashboard',\[[^\]]*food-official-menus\.js[^\]]*dashboard\.js/.test(loader),'Ana Sayfa veri dosyasını dashboard.js’ten önce yüklemeli.');
+ assert(sw.includes('./js/modules/food-official-menus.js?v='),'Veri dosyası service-worker önbellek listesinde olmalı.');
+ const dv=/dashboard\.js\?v=(\d+)/;
+ assert(ver(loader,dv)>=1116&&ver(sw,dv)===ver(loader,dv),'dashboard.js sürümü app-loader ve service-worker’da aynı ve yükseltilmiş olmalı.');
+
+ // 7) Ana Sayfa kartı: resmî liste yedeği (yemek sayfası açılmadan da dolu olmalı)
+ const dash=fs.readFileSync('js/modules/dashboard.js','utf8');
+ const grab=n=>{const i=dash.indexOf('function '+n+'(');assert(i>=0,n+' bulunamadı');let d=0,j=dash.indexOf('{',i);for(let k=j;k<dash.length;k++){if(dash[k]==='{')d++;else if(dash[k]==='}'&&--d===0)return dash.slice(i,k+1)}};
+ const board=(store)=>{
+  const w={};vm.runInNewContext(dataSrc,Object.assign(w,{window:w}));
+  const env={window:w,arr:t=>t==='yemekMenuleri'?store:[]};
+  return vm.runInNewContext(grab('foodMenuTodayItems')+grab('foodMenuTodayRow')+';({row:foodMenuTodayRow,items:foodMenuTodayItems})',env);
+ };
+ let h=board([]);
+ assert.deepStrictEqual(Array.from(h.items(h.row('2026-12-01'))),['Kuru Köfte','Makarna','Ayran','Ekmek(75 g)'],'Kayıt yokken Ana Sayfa 1 Aralık için resmî listeyi göstermeli.');
+ assert.strictEqual(h.items(h.row('2026-12-05')).length,0,'Hafta sonu günü resmî listede yok; kart boş kalmalı.');
+ assert.strictEqual(h.items(h.row('2027-01-04')).length,0,'Resmî listesi olmayan ayda kart boş kalmalı.');
+ h=board([{id:'2026-12',menu:{1:{items:['Kayıttaki Yemek']}}}]);
+ assert.deepStrictEqual(Array.from(h.items(h.row('2026-12-01'))),['Kayıttaki Yemek'],'Kayıt varsa kayıt geçerli olmalı.');
+ assert.strictEqual(h.items(h.row('2026-12-02')).length,0,'Kayıtlı ayda boş bırakılan güne resmî liste karıştırılmamalı.');
+ h=board([{id:'2026-12',menu:{}}]);
+ assert.strictEqual(h.items(h.row('2026-12-03'))[0],'Orman Kebabı','Boş kayıt (kalem yok) resmî listeyi engellememeli.');
  console.log('food-menu-official-seed.test.js OK');
 })().catch(e=>{console.error(e);process.exit(1)});

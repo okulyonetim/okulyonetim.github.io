@@ -126,8 +126,10 @@ function foodMenuTodayKey(){
 }
 function foodMenuTodayRow(key){
  const rows=arr('yemekMenuleri'),month=String(key).slice(0,7),day=String(Number(String(key).slice(8,10)));
- const record=rows.find(x=>String(x?.id||'')===month);
- return record?.menu?.[day]||record?.menu?.[Number(day)]||{};
+ const record=rows.find(x=>String(x?.id||'')===month),menu=record?.menu||{};
+ /* Ayın menüsü hiç girilmemişse resmî ortak liste gösterilir (yemek sayfası açılmadan ya da yetkisiz kullanıcıda da kart dolu olsun); kayıt varsa her zaman kayıt geçerlidir. */
+ if(!Object.values(menu).some(v=>foodMenuTodayItems(v).length)){const official=window.FoodOfficialMenus?.[month]?.[day];if(Array.isArray(official))return{items:[...official]}}
+ return menu[day]||menu[Number(day)]||{};
 }
 function foodMenuTodayItems(row){
  const items=Array.isArray(row?.items)?row.items.map(v=>String(v??'').trim()).filter(Boolean):[];

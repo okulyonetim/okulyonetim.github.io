@@ -45,7 +45,8 @@ assert(!/\.innerHTML\s*=/.test(patch.replace(/t\.innerHTML=String\(html==null\?'
   assert(!/\.innerHTML\s*=/.test(wx)&&wx.includes('DomPatch.apply(card,m.html)'),'Hava durumu kartı yerinde güncellenmeli');
   assert(dash.includes('data-patch-sig="${esc(signature)}"'),'Haber bandı aynı içerikte dokunulmadan kalmalı (animasyon sürekliliği)');
   assert(dash.includes("const q=sel=>[...(root.matches?.(sel)?[root]:[]),...root.querySelectorAll(sel)]"),'Dinleyiciler eklenen öğenin kendisine de bağlanabilmeli');
-  assert(/dashboard\.js\?v=1115/.test(loader)&&sw.includes('js/modules/dashboard.js?v=1115'),'Ana sayfa modül sürümü yükleyici ve Service Worker\'da aynı olmalı');
+  const dashVer=t=>Number((t.match(/dashboard\.js\?v=(\d+)/)||[])[1]||0);
+  assert(dashVer(loader)>=1115&&dashVer(loader)===dashVer(sw),'Ana sayfa modül sürümü yükleyici ve Service Worker\'da aynı olmalı');
 }
 
 /* İdareci Pano */
