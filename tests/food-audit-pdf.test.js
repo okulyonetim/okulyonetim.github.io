@@ -17,3 +17,9 @@ assert(src.includes('data-fa-missing')&&src.includes('ka-fm-warn'),'Eksik nöbet
 assert(require('./helpers/design-css.js')().includes('.ka-fm-warn{'),'Uyarı kutusunun merkezi stili olmalı.');
 assert(!/\.ka-fm-warn\{[^}]*color:#fff/.test(require('./helpers/design-css.js')()),'Sarı uyarı üzerinde beyaz yazı olmaz.');
 console.log('food-audit-warn: OK');
+/* PDF: görüntü kenara dayanmasın (üst/alt boşluk), SVG geçerli XHTML ve kirletmeyen data: adresiyle yüklensin, hata gerçek Error olsun. */
+assert(!/imagesToPdf\(files,\{margin:0/.test(engine),'PDF sayfalarında kenar boşluğu olmalı.');
+assert(engine.includes('new XMLSerializer()')&&!engine.includes('const bodyHtml=doc.body.innerHTML'),'Sayfa görüntüsü XMLSerializer ile geçerli XHTML olmalı.');
+assert(engine.includes("'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)"),'SVG data: adresiyle yüklenmeli (blob: Chrome tuvalini kirletir).');
+assert(!/img\.onerror=reject[;}]/.test(engine),'Görüntü hatası Event değil Error olmalı.');
+console.log('food-audit-pdf-render: OK');
