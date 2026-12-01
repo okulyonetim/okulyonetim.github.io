@@ -1,6 +1,6 @@
 const fs=require('fs');
 const assert=require('assert');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
 assert(!/\[data-(?:user-)?role\s*=\s*[\"'](?:admin|teacher)[\"']\][^{]*\{[^}]*?(?:color|background|border|box-shadow)\s*:/is.test(design),'Admin/teacher role selectors must not override theme colors in the central design system.');
 assert(!/(?:admin|teacher)[_-](?:theme|color|palette)|(?:theme|color|palette)[_-](?:admin|teacher)/i.test(design),'Admin/teacher-specific theme variables must not exist.');

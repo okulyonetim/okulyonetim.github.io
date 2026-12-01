@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const css=fs.readFileSync(path.join(root,'css/design-system.css'),'utf8');
+const css=require('./helpers/design-css.js')();
 const marker='/* ===== DASHBOARD SCHOOL SUMMARY READABILITY V3 ===== */';
 const block=css.slice(css.lastIndexOf(marker));
 test('school summary v3 raises general mobile readability',()=>{

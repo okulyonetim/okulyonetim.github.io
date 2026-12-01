@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const src=fs.readFileSync('js/modules/report-engine.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 new Function(src);
 for(const token of ["A4 landscape","A4 portrait","data-report-minus","data-report-plus","data-report-fit","data-report-100","Yazdır / PDF","PrintPlugin","assets/logo.png","ÇĞİÖŞÜçğıöşü","kenarBosluk","fontSize"]){
   assert(src.includes(token),`Rapor motoru sözleşmesi eksik: ${token}`);

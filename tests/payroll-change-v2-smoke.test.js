@@ -3,7 +3,7 @@ const assert=require('assert');
 const vm=require('vm');
 
 const src=fs.readFileSync('js/modules/payroll-change.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const personnelDocs=fs.readFileSync('js/modules/personnel-documents.js','utf8');
 const appLoader=fs.readFileSync('js/app-loader.js','utf8');
 const index=fs.readFileSync('index.html','utf8');

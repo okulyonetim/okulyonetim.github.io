@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const academic=fs.readFileSync('js/modules/academic.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const excel=fs.readFileSync('js/modules/classic-excel-parity.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 for(const token of ['ka-schedule-hero','data-schedule-add','data-schedule-import','data-schedule-report','data-schedule-sheet-report','firstEmptySchedulePeriod','printScheduleSingleClass','openScheduleReportHub','Tek Sınıf Programı','Tek Öğretmen Programı','Tüm Sınıflar Çarşaf','Tüm Öğretmenler Çarşaf','scheduleSheetClasses','scheduleSheetTeachers','scheduleLessonAbbr','scheduleTeacherInitials','ReportEngine.printReport','data-schedule-report-class-list','data-schedule-report-teacher-list','ka-schedule-modal-intro'])assert(academic.includes(token),`Ders Programı görünür/rapor paritesi eksik: ${token}`);

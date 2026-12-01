@@ -195,7 +195,7 @@ assert.strictEqual(P.pickTemplate(500),'otobus');
 /* 9) Bağlantı sözleşmesi: transport.js, yükleyici, service worker, CSS, derleme betiği */
 function runWiring(){
   const tr=fs.readFileSync('js/modules/transport.js','utf8'),loader=fs.readFileSync('js/app-loader.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
-  const css=fs.readFileSync('css/design-system-base.css','utf8'),entry=fs.readFileSync('css/design-system.css','utf8'),idx=fs.readFileSync('index.html','utf8'),bundles=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
+  const css=fs.readFileSync('css/design-system-base.css','utf8'),entry=require('./helpers/design-css.js')(),idx=fs.readFileSync('index.html','utf8'),bundles=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
   assert(/async function openGridEditor\(s\)/.test(tr)&&tr.includes("js/modules/bus-seating-grid.js?v=4"),'transport.js yeni editörü tembel yüklemeli');
   assert((tr.match(/function openBusEditor\([\s\S]*?function openLegacyBusEditor/)||[''])[0].includes('openGridEditor(s)'),'openBusEditor yeni editörü açmalı');
   assert(tr.includes('function openLegacyBusEditor(')&&tr.includes('openLegacyBusEditor(s.id)'),'yükleme hatasında eski editöre düşülmeli');

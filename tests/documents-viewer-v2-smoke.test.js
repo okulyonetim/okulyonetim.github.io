@@ -3,7 +3,7 @@ const assert=require('assert');
 
 const documents=fs.readFileSync('js/modules/documents.js','utf8');
 const viewer=fs.readFileSync('js/modules/document-viewer.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const loader=fs.readFileSync('js/app-loader.js','utf8');
 const live=fs.readFileSync('js/modules/school-live-status.js','utf8');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');

@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const rubric=fs.readFileSync('js/modules/rubric-settings.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(rubric);
 const start=rubric.indexOf('function guidancePageHead(){');

@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 
 const shell=fs.readFileSync('index.html','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const loader=fs.readFileSync('js/app-loader.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 const shellUi=fs.readFileSync('js/core/shell-ui.js','utf8');

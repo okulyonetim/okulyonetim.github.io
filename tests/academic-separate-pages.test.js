@@ -6,7 +6,7 @@ const core=fs.readFileSync('js/core/core.js','utf8');
 const classicParity=fs.readFileSync('js/modules/classic-parity.js','utf8');
 const build=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 
 assert(!academic.includes('data-academic-tab'),'Academic modülü iç sekme üretmemeli.');
 assert(academic.includes("function openPage(page,title='')"),'AcademicModule doğrudan sayfa açma API sözleşmesi sağlamalı.');

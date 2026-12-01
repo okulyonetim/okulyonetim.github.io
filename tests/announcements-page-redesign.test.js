@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const communication=fs.readFileSync('js/modules/communication.js','utf8');
 const documents=fs.readFileSync('js/modules/documents.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 new Function(communication);
 new Function(documents);
 const announcementBlock=communication.slice(communication.indexOf('function announcements(){'),communication.indexOf('\nfunction conversationTitle(k)',communication.indexOf('function announcements(){')));

@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const src=fs.readFileSync('js/modules/communication.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 new Function(src);
 for(const token of ['function openAnnouncementDetail(item)','function openAnnouncementImageViewer(item,startIndex=0)','data-announcement-open','data-announcement-image','data-announcement-detail','data-announcement-detail-image','data-announcement-lightbox','data-announcement-lightbox-prev','data-announcement-lightbox-next','data-announcement-lightbox-thumb','ArrowLeft','ArrowRight','Escape']) assert(src.includes(token),`Duyuru detay/galeri davranışı eksik: ${token}`);
 const block=src.slice(src.indexOf('function announcements(){'),src.indexOf('\nfunction conversationTitle(k)',src.indexOf('function announcements(){')));

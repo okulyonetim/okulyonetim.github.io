@@ -7,7 +7,7 @@ assert(!settings.includes('data-settings-tab'),'Settings iç sekme üretmemeli.'
 assert(settings.includes("let active='home'"),'Settings ana landing sayfasıyla açılmalı.');
 assert(settings.includes('function settingsHome()'),'Settings kartlı ana yönetim ekranı sağlamalı.');
 assert(settings.includes('function bindSettingsAccordion(out)')&&settings.includes('data-settings-accordion-toggle')&&settings.includes("label:'Hesap ve Güvenlik'")&&settings.includes("label:'Akademik Yapı'")&&settings.includes("label:'Sistem Yönetimi'"),'Settings ana ekranı tek canonical akordeon gruplarıyla çalışmalı.');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 assert(settings.includes("settingsAccordion=''"),'Settings ana ekranı kategori özetini kapalı ve düzenli başlamalı.');
 assert(settings.includes('data-settings-back')&&settings.includes('data-settings-title')&&settings.includes('function backSettings()')&&settings.includes("openPage('home','Ayarlar')")&&settings.includes('window.ShellUI?.back'),'Settings üst geri düğmesi alt sayfada landing sayfasına, landing sayfasında Shell geçmişine dönmeli.');
 assert(design.includes('.ka-settings-page')&&design.includes('.ka-settings-toolbar')&&design.includes('.ka-settings-toolbar__copy'),'Settings başlığı merkezi Design System içinde canonical toolbar stiline sahip olmalı.');

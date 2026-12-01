@@ -314,7 +314,7 @@ const NK='ka-nav-layout:u1:idareci';
 
 /* ── tam ekran pano duyuru görseli kart sınırları içinde kalmalı ── */
 {
-  const css=fs.readFileSync('css/design-system.css','utf8');
+  const css=require('./helpers/design-css.js')();
   for(const token of [
     '.ka-ip-tv .ka-ip-tv-body .ka-ip-announcement .kh-announcement-media{',
     '.ka-ip-tv .ka-ip-tv-body .ka-ip-announcement .kh-announcement-media__track{',

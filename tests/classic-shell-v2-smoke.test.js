@@ -6,7 +6,7 @@ const core=fs.readFileSync('js/core/core.js','utf8');
 const dashboard=fs.readFileSync('js/modules/dashboard.js','utf8');
 const communication=fs.readFileSync('js/modules/communication.js','utf8');
 const live=fs.readFileSync('js/modules/school-live-status.js','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 
 assert(shell.includes('js/core/shell-ui.js'),'Yeni shell UI çekirdekten yüklenmeli.');

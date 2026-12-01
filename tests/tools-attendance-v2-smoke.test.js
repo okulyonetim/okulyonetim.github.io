@@ -2,7 +2,7 @@ const fs=require('fs');
 const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
 const src=fs.readFileSync('js/modules/tools.js','utf8');
-const css=fs.readFileSync('css/design-system.css','utf8');
+const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(src);
 for(const hook of ['data-attendance-page','data-att-year','data-att-month','data-att-import','data-att-file','data-att-print','data-att-auto','data-att-create','data-att-cell','data-att-hours','data-att-note'])assert(src.includes(hook),`Devamsızlık çizelgesi davranışı eksik: ${hook}`);

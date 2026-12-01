@@ -6,7 +6,7 @@ const loader=fs.readFileSync('js/app-loader.js','utf8');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
 const firebase=fs.readFileSync('js/firebase-init.js','utf8');
 const rules=fs.readFileSync('firestore.rules','utf8');
-const design=fs.readFileSync('css/design-system.css','utf8');
+const design=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(page);new Function(dashboard);
 

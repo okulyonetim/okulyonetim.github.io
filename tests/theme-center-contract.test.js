@@ -4,7 +4,7 @@
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('css/design-system-base.css','utf8');
 const index=fs.readFileSync('index.html','utf8');
-const entry=fs.readFileSync('css/design-system.css','utf8');
+const entry=require('./helpers/design-css.js')();
 
 // yorumları aynı uzunlukta boşlukla maskele (konumlar korunur)
 const masked=css.replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
