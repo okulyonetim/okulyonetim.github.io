@@ -93,22 +93,43 @@ async function seedOfficialNovember2026(){
  if(saved)console.info('[FoodMenu] 2026 Kasım ortak yemek listesi cihaza aktarıldı.');
  return saved;
 }
+/* Aylık denetim ayarları aynı koleksiyonda 'denetim-YYYY-MM' kaydında tutulur (menü kayıtlarından ayrı; menü kaydı merge:false ile yazıldığı için karışmaz). */
+const FOOD_AUDIT_PREFIX='denetim-';
+const foodIsAuditId=id=>String(id||'').startsWith(FOOD_AUDIT_PREFIX);
+function foodAuditRows(){return(global.AppStore?.data?.(FOOD_DATA_TYPE)||[]).filter(r=>foodIsAuditId(r?.id))}
+function foodAuditCfg(key){
+ const r=foodAuditRows().find(x=>x.id===FOOD_AUDIT_PREFIX+key)||{};
+ return{
+  ozelTatiller:(Array.isArray(r.ozelTatiller)?r.ozelTatiller:[]).filter(t=>/^\d{4}-\d{2}-\d{2}$/.test(String(t?.tarih||''))),
+  sayiMod:['otomatik','bos','elle'].includes(r.sayiMod)?r.sayiMod:'otomatik',
+  sayi:Math.max(0,parseInt(r.sayi,10)||0),
+  nobet:r.nobet&&typeof r.nobet==='object'?r.nobet:{}
+ };
+}
+async function foodAuditSave(key,patch){
+ if(!global.DeviceData?.set||!global.COL?.yemekMenuleri)return false;
+ const cfg={...foodAuditCfg(key),...patch};
+ foodSelfSaving=true;
+ try{await global.DeviceData.set(FOOD_DATA_TYPE,global.COL.yemekMenuleri,FOOD_AUDIT_PREFIX+key,cfg,{merge:false});return true}
+ catch(e){console.warn('[FoodMenu] Denetim ayarı kaydedilemedi:',e?.message||e);return false}
+ finally{foodSelfSaving=false}
+}
 let foodMenuHydrated=false,foodSelfSaving=false,foodSaveSeq=0,foodMenuStoreRef=null;
 function foodMenuLoad(){
  const storeRows=global.AppStore?.data?.(FOOD_DATA_TYPE);
  if(storeRows!==foodMenuStoreRef){
   const rows=Array.isArray(storeRows)?storeRows:(global.DeviceData?.list?.(FOOD_DATA_TYPE)||[]),out={};
-  rows.forEach(r=>{if(r?.id)out[r.id]=r.menu||{}});
+  rows.forEach(r=>{if(r?.id&&!foodIsAuditId(r.id))out[r.id]=r.menu||{}});
   foodMenuCache=out;foodMenuStoreRef=storeRows;foodMenuHydrated=true;
  }
  if(!foodMenuHydrated){
   const rows=global.DeviceData?.list?.(FOOD_DATA_TYPE)||[],out={};
-  rows.forEach(r=>{if(r?.id)out[r.id]=r.menu||{}});
+  rows.forEach(r=>{if(r?.id&&!foodIsAuditId(r.id))out[r.id]=r.menu||{}});
   foodMenuCache=out;foodMenuStoreRef=global.AppStore?.data?.(FOOD_DATA_TYPE)||null;foodMenuHydrated=true;
  }
  return foodMenuCache;
 }
-function foodMenuPersistRows(x){return Object.entries(x||{}).map(([id,menu])=>({id,menu:menu||{}}))}
+function foodMenuPersistRows(x){return Object.entries(x||{}).map(([id,menu])=>({id,menu:menu||{}})).concat(foodAuditRows())}
 function foodMenuClean(key){
  const id=String(key||foodMenuCurrentMonth||'').trim(),menu=foodMenuLoad()[id]||{};
  return Object.fromEntries(Object.entries(menu).map(([day,v])=>[day,{...(v||{}),items:foodDayItems(v)}]));
@@ -324,7 +345,9 @@ const foodFullName=t=>t?`${t.ad||''} ${t.soyad||''}`.replace(/\s+/g,' ').trim():
 function foodServiceStudentCount(){const ids=new Set(arr('servisler').map(x=>String(x.id)));return arr('veliler').filter(v=>v?.servisId&&ids.has(String(v.servisId))).length}
 function foodGardenPlaceIds(){const ps=arr('nobetYerleri').filter(x=>foodNorm(x.ad).includes('bahce'));ps.sort((a,b)=>(foodNorm(a.ad)==='bahce'?0:1)-(foodNorm(b.ad)==='bahce'?0:1));return ps.map(x=>String(x.id))}
 function foodGardenDuty(iso,placeIds){const list=arr('nobetAtamalari');for(const id of placeIds){const a=list.find(x=>x.tarih===iso&&String(x.yerId)===id);if(!a)continue;const t=a.ogretmenId?arr('ogretmenler').find(o=>String(o.id)===String(a.ogretmenId)):null,name=foodFullName(t)||String(a.ogretmenAdSoyad||'').trim();if(name)return name}return''}
-function foodHoliday(iso){
+function foodHoliday(iso,cfg){
+ const own=(cfg?.ozelTatiller||[]).find(t=>t.tarih===iso);
+ if(own)return String(own.ad||'').trim()||'Yemek dağıtılmadı';
  let t=null;
  try{t=global.DutyHolidayModeSource?.holidayForDate?.(iso)||null}catch(_){}
  if(!t){const list=arr('resmiTatiller');t=global.NobetService?.tatilMi?.(list,iso)||list.find(x=>String(x?.tarih||'').slice(0,10)===iso)||null}
@@ -332,6 +355,8 @@ function foodHoliday(iso){
  const n=String(t.aciklama||t.ad||t.adi||'').trim();
  return!n||/^tatil modu$/i.test(n)?'Tatil':n;
 }
+function foodAuditCount(cfg,auto){return cfg.sayiMod==='bos'?0:cfg.sayiMod==='elle'?cfg.sayi:auto}
+function foodAuditDuty(iso,gardens,cfg){const o=cfg.nobet?.[iso];if(o!==undefined&&o!=='')return o==='__bos__'?'':String(o);return foodGardenDuty(iso,gardens)}
 function foodAuditDays(key){
  const y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1,last=new Date(y,m+1,0).getDate(),out=[];
  for(let d=1;d<=last;d++){const dt=new Date(y,m,d),dow=dt.getDay();if(dow===0||dow===6)continue;const mon=new Date(y,m,d-((dow+6)%7));out.push({iso:localIso(dt),dt,dow,week:localIso(mon)})}
@@ -378,7 +403,7 @@ function foodVertSvg(text){
  return'<svg class="fa-vt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet" font-family="Arial,Helvetica,sans-serif" font-weight="400" fill="#111" style="display:block;width:100%;height:'+H+'mm;overflow:visible">'+tx+'</svg>';
 }
 function foodAuditBody(key,only){
- const sc=foodSchool(),ins=foodInspectors(),count=foodServiceStudentCount(),gardens=foodGardenPlaceIds(),days=foodAuditDays(key),pages=foodAuditPages(days);
+ const cfg=foodAuditCfg(key),sc=foodSchool(),ins=foodInspectors(),count=foodAuditCount(cfg,foodServiceStudentCount()),gardens=foodGardenPlaceIds(),days=foodAuditDays(key),pages=foodAuditPages(days);
  const y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1,mon=trd(new Date(y,m,1),{month:'long'}).toLocaleUpperCase('tr-TR');
  const top=[sc.il&&sc.il.toLocaleUpperCase('tr-TR')+' İLİ',sc.ilce&&sc.ilce.toLocaleUpperCase('tr-TR')+' İLÇESİ',String(sc.okulAdi||'').toLocaleUpperCase('tr-TR')].filter(Boolean).join(' - ');
  const ths=FOOD_CHECKS.map(q=>'<th class="m">'+foodVertImage(FOOD_COL_LABEL(q))+'</th>').join('');
@@ -387,9 +412,9 @@ function foodAuditBody(key,only){
  const sig='<div class="fa-sig"><div><i></i><b>'+esc(yard)+'</b><span>Denetleyen<br>Müdür Yardımcısı</span></div><div><i></i><b>'+esc(mudur)+'</b><span>Denetleyen<br>Okul Müdürü</span></div></div>';
  const parts=pages.map(rows=>{
   const body=rows.map(d=>{
-   const hol=foodHoliday(d.iso),tar='<td class="tar">'+foodDateTr(d.dt)+' <span>'+FOOD_WD_SHORT[d.dow]+'</span></td>';
+   const hol=foodHoliday(d.iso,cfg),tar='<td class="tar">'+foodDateTr(d.dt)+' <span>'+FOOD_WD_SHORT[d.dow]+'</span></td>';
    if(hol)return'<tr class="fa-hol">'+tar+'<td class="hol" colspan="16">'+esc(hol.toLocaleUpperCase('tr-TR'))+'</td></tr>';
-   return'<tr>'+tar+'<td>'+(count?count:'')+'</td>'+'<td></td>'.repeat(FOOD_CHECKS.length)+'<td></td><td class="ad">'+esc(foodGardenDuty(d.iso,gardens))+'</td><td></td></tr>';
+   return'<tr>'+tar+'<td>'+(count?count:'')+'</td>'+'<td></td>'.repeat(FOOD_CHECKS.length)+'<td></td><td class="ad">'+esc(foodAuditDuty(d.iso,gardens,cfg))+'</td><td></td></tr>';
   }).join('');
   return'<section class="fa-page" style="--fa-row:'+rowH+'mm"><div class="fa-head"><div class="a">'+esc(top)+'</div><div class="b">ÜCRETSİZ ÖĞLE YEMEĞİ AYLIK DENETİM VE KONTROL FORMU</div><div class="c">(TAŞIMA MERKEZ OKUL/KURUM MÜDÜRLÜĞÜNCE KULLANILACAK)</div></div>'
    +'<div class="fa-info"><span><b>AY / YIL:</b> '+esc(mon)+' '+y+'</span><span>Evet: <b>✓</b> &nbsp; Hayır: <b>✗</b> &nbsp;(Hayır işaretlenen maddelerde Açıklama sütununa madde ve gerekçe yazılır.)</span></div>'
@@ -399,9 +424,29 @@ function foodAuditBody(key,only){
  const html=(Number.isInteger(only)?parts.slice(only,only+1):parts).join('');
  return'<div class="fa-sheet">'+FOOD_AUDIT_CSS+html+'</div>';
 }
+function auditSettingsView(key,cfg,days,auto,gardens){
+ const fmt=iso=>{const d=new Date(iso+'T00:00:00');return foodDateTr(d)+' '+FOOD_WD_SHORT[d.getDay()]};
+ const first=days[0]?.iso||key+'-01',last=foodAuditDays(key).length?days[days.length-1].iso:key+'-28';
+ const mine=cfg.ozelTatiller.filter(t=>t.tarih.slice(0,7)===key).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+ const hol='<div class="ka-card"><div class="ka-card__body ka-stack"><b>Yemeğe özel tatil</b><p class="ka-muted">Resmî tatil olmayan ama yemek dağıtılmayan günler (örn. servis aracı arızası). Formda tatil satırı olarak çıkar, öğrenci sayısı boş kalır.</p>'
+  +'<div class="ka-stack"><input class="ka-input" type="date" data-fa-hdate min="'+first.slice(0,8)+'01" max="'+key+'-31" aria-label="Tatil tarihi"><input class="ka-input" type="text" data-fa-hname maxlength="60" placeholder="Açıklama (örn. Yemek dağıtılmadı)" aria-label="Tatil açıklaması"><button class="ka-btn ka-btn--secondary" type="button" data-fa-hadd>+ Özel tatil ekle</button></div>'
+  +(mine.length?mine.map(t=>'<div class="ka-row ka-row--between"><span><b>'+esc(fmt(t.tarih))+'</b> · '+esc(t.ad||'Yemek dağıtılmadı')+'</span><button class="ka-btn ka-btn--ghost" type="button" data-fa-hdel="'+esc(t.tarih)+'" aria-label="Kaldır">✕</button></div>').join(''):'<p class="ka-muted">Bu ay için özel tatil eklenmedi.</p>')
+  +'</div></div>';
+ const mode=(v,l)=>'<label class="ka-row"><input type="radio" name="fa-sayimod" value="'+v+'" data-fa-sayimod'+(cfg.sayiMod===v?' checked':'')+'><span>'+l+'</span></label>';
+ const cnt='<div class="ka-card"><div class="ka-card__body ka-stack"><b>Öğrenci sayısı</b><p class="ka-muted">Rapor öncesi sayının forma nasıl yazılacağını seçin.</p>'
+  +mode('otomatik','Otomatik: servise yerleşen öğrenci sayısı ('+auto+')')+mode('bos','Boş bırak (elle yazılacak)')+mode('elle','Elle yaz: tüm günlere aynı sayı')
+  +'<input class="ka-input" type="number" inputmode="numeric" min="0" max="9999" data-fa-sayi value="'+(cfg.sayi||'')+'" placeholder="Öğrenci sayısı"'+(cfg.sayiMod==='elle'?'':' disabled')+' aria-label="Öğrenci sayısı"></div></div>';
+ const teachers=arr('ogretmenler').filter(x=>x?.id).map(foodFullName).filter(Boolean).sort((a,b)=>a.localeCompare(b,'tr'));
+ const work=days.filter(d=>!foodHoliday(d.iso,cfg));
+ const duty='<div class="ka-card"><div class="ka-card__body ka-stack"><details><summary><b>Nöbetçi öğretmen (yemek için farklı girilecekse)</b></summary><p class="ka-muted">Varsayılan, o günün bahçe nöbetçisidir. Yemek dağıtımında başka biri görevliyse günü seçip değiştirin.</p>'
+  +work.map(d=>{const o=cfg.nobet[d.iso]||'',names=o&&o!=='__bos__'&&!teachers.includes(o)?teachers.concat(o):teachers,a=foodGardenDuty(d.iso,gardens);
+   return'<div class="ka-row ka-row--between"><span>'+esc(fmt(d.iso))+'</span><select class="ka-select" data-fa-nobet="'+d.iso+'"><option value="">Otomatik'+(a?' ('+esc(a)+')':' (atama yok)')+'</option><option value="__bos__"'+(o==='__bos__'?' selected':'')+'>Boş bırak</option>'+names.map(n=>'<option value="'+esc(n)+'"'+(o===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'}).join('')
+  +'</details></div></div>';
+ return hol+cnt+duty;
+}
 function auditView(){
- const key=foodState.month,days=foodAuditDays(key),ins=foodInspectors(),sc=foodSchool(),count=foodServiceStudentCount(),gardens=foodGardenPlaceIds();
- const work=days.filter(d=>!foodHoliday(d.iso)),missing=gardens.length?work.filter(d=>!foodGardenDuty(d.iso,gardens)):work;
+ const key=foodState.month,cfg=foodAuditCfg(key),days=foodAuditDays(key),ins=foodInspectors(),sc=foodSchool(),auto=foodServiceStudentCount(),count=foodAuditCount(cfg,auto),gardens=foodGardenPlaceIds();
+ const work=days.filter(d=>!foodHoliday(d.iso,cfg)),missing=gardens.length?work.filter(d=>!foodAuditDuty(d.iso,gardens,cfg)):work.filter(d=>!foodAuditDuty(d.iso,gardens,cfg));
  const row=(k,v)=>'<div class="ka-row ka-row--between"><span class="ka-muted">'+k+'</span><b>'+(v?esc(v):'—')+'</b></div>';
  const bar='<div class="ka-card ka-fm-bar"><div class="ka-card__body ka-stack"><div class="ka-fm-stepper">'+stepBtn('data-fa-step','-1','Önceki ay','‹')
   +'<label class="ka-fm-month"><span class="ka-fm-month__name">'+esc(monthLabel(key))+'</span><select data-fa-month aria-label="Ay seç">'+foodMenuMonthOptions(key)+'</select></label>'+stepBtn('data-fa-step','1','Sonraki ay','›')+'</div>'
@@ -410,12 +455,12 @@ function auditView(){
  if(!gardens.length)warn='Nöbet yerleri arasında “Bahçe” bulunamadı; nöbetçi öğretmen sütunu boş çıkar.';
  else if(missing.length)warn=missing.length+' iş gününde bahçe nöbetçisi atanmamış; bu satırlarda nöbetçi öğretmen adı boş çıkar.';
  const missDates=gardens.length?missing.map(d=>foodDateTr(d.dt).slice(0,5)+' '+FOOD_WD_SHORT[d.dow]):[];
- if(!count)warn=(warn?warn+' ':'')+'Servise yerleştirilmiş öğrenci bulunamadı; öğrenci sayısı boş çıkar.';
+ if(cfg.sayiMod==='otomatik'&&!auto)warn=(warn?warn+' ':'')+'Servise yerleştirilmiş öğrenci bulunamadı; öğrenci sayısı boş çıkar.';
  return bar+'<div class="ka-card"><div class="ka-card__body ka-stack">'
   +row('Okul',sc.okulAdi)+row('Okul müdürü',foodInspectorName(ins.mudur))+row('Müdür yardımcısı',foodInspectorName(ins.yard))
-  +row('Yemek sunulan öğrenci (servise yerleşen)',count?String(count):'')+row('Ders günü (tatil hariç)',String(work.length))+(days.length>work.length?row('Tatil günü',String(days.length-work.length)):'')
+  +row(cfg.sayiMod==='elle'?'Yemek sunulan öğrenci (elle yazılan)':cfg.sayiMod==='bos'?'Yemek sunulan öğrenci (boş bırakılacak)':'Yemek sunulan öğrenci (servise yerleşen)',count?String(count):'')+row('Ders günü (tatil hariç)',String(work.length))+(days.length>work.length?row('Tatil günü',String(days.length-work.length)):'')
   +(warn?'<div class="ka-fm-warn" role="status"><b>⚠ Eksik bilgi</b><p>'+esc(warn)+'</p>'+(missDates.length?'<p class="ka-fm-warn__days" data-fa-missing>'+missDates.map(x=>'<span>'+esc(x)+'</span>').join('')+'</p><small>Nöbet çizelgesinden bu günlere bahçe nöbetçisi atayın; form otomatik güncellenir.</small>':'')+'</div>':'')
-  +'<p class="ka-muted">Tarihler, öğrenci sayısı, bahçe nöbetçisi ve imza adları otomatik gelir. Evet / Hayır ve Açıklama alanları ile nöbetçi öğretmen imzası çıktı üzerinde elle doldurulur.</p></div></div>';
+  +'<p class="ka-muted">Tarihler, öğrenci sayısı, bahçe nöbetçisi ve imza adları otomatik gelir (aşağıdan değiştirilebilir). Evet / Hayır ve Açıklama alanları ile nöbetçi öğretmen imzası çıktı üzerinde elle doldurulur.</p></div></div>'+auditSettingsView(key,cfg,days,auto,gardens);
 }
 
 const FOOD_AUDIT_TITLE='Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu';
@@ -542,6 +587,16 @@ function render(){
   out.querySelectorAll('[data-fa-step]').forEach(b=>b.addEventListener('click',()=>{foodState.month=foodMenuShiftMonth(foodState.month,Number(b.dataset.faStep));render()}));
   out.querySelector('[data-food-print]')?.addEventListener('click',()=>printMode('audit'));
   out.querySelector('[data-food-pdf]')?.addEventListener('click',e=>auditPdf(e.currentTarget));
+  const key=foodState.month,again=async patch=>{if(await foodAuditSave(key,patch))render();else toast('Kaydedilemedi.')};
+  out.querySelector('[data-fa-hadd]')?.addEventListener('click',()=>{
+   const d=out.querySelector('[data-fa-hdate]')?.value||'',ad=(out.querySelector('[data-fa-hname]')?.value||'').trim();
+   if(!d||d.slice(0,7)!==key){toast('Gösterilen aya ait bir tarih seçin.');return}
+   const cfg=foodAuditCfg(key);again({ozelTatiller:cfg.ozelTatiller.filter(t=>t.tarih!==d).concat({tarih:d,ad})});
+  });
+  out.querySelectorAll('[data-fa-hdel]').forEach(b=>b.addEventListener('click',()=>again({ozelTatiller:foodAuditCfg(key).ozelTatiller.filter(t=>t.tarih!==b.dataset.faHdel)})));
+  out.querySelectorAll('[data-fa-sayimod]').forEach(r=>r.addEventListener('change',()=>again({sayiMod:r.value})));
+  out.querySelector('[data-fa-sayi]')?.addEventListener('change',e=>again({sayi:Math.max(0,parseInt(e.target.value,10)||0)}));
+  out.querySelectorAll('[data-fa-nobet]').forEach(sel=>sel.addEventListener('change',()=>{const n={...foodAuditCfg(key).nobet};if(sel.value)n[sel.dataset.faNobet]=sel.value;else delete n[sel.dataset.faNobet];again({nobet:n})}));
  }
  global.PermissionService?.apply?.(document.getElementById('v2ModuleRoot')||document);
 }
