@@ -377,7 +377,7 @@ function foodVertSvg(text){
  const tx=lines.map((l,i)=>'<text transform="translate('+(x0+i*lh).toFixed(2)+','+(H-1)+') rotate(-90)" font-size="'+fs+'">'+esc(l)+'</text>').join('');
  return'<svg class="fa-vt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet" font-family="Arial,Helvetica,sans-serif" font-weight="400" fill="#111" style="display:block;width:100%;height:'+H+'mm;overflow:visible">'+tx+'</svg>';
 }
-function foodAuditBody(key){
+function foodAuditBody(key,only){
  const sc=foodSchool(),ins=foodInspectors(),count=foodServiceStudentCount(),gardens=foodGardenPlaceIds(),days=foodAuditDays(key),pages=foodAuditPages(days);
  const y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1,mon=trd(new Date(y,m,1),{month:'long'}).toLocaleUpperCase('tr-TR');
  const top=[sc.il&&sc.il.toLocaleUpperCase('tr-TR')+' İLİ',sc.ilce&&sc.ilce.toLocaleUpperCase('tr-TR')+' İLÇESİ',String(sc.okulAdi||'').toLocaleUpperCase('tr-TR')].filter(Boolean).join(' - ');
@@ -385,7 +385,7 @@ function foodAuditBody(key){
  const maxRows=Math.max(1,...pages.map(p=>p.length)),rowH=maxRows<=11?7.2:maxRows<=12?6.8:maxRows<=13?6.4:maxRows<=14?6:5.6;
  const yard=foodInspectorName(ins.yard),mudur=foodInspectorName(ins.mudur);
  const sig='<div class="fa-sig"><div><i></i><b>'+esc(yard)+'</b><span>Denetleyen<br>Müdür Yardımcısı</span></div><div><i></i><b>'+esc(mudur)+'</b><span>Denetleyen<br>Okul Müdürü</span></div></div>';
- const html=pages.map(rows=>{
+ const parts=pages.map(rows=>{
   const body=rows.map(d=>{
    const hol=foodHoliday(d.iso),tar='<td class="tar">'+foodDateTr(d.dt)+' <span>'+FOOD_WD_SHORT[d.dow]+'</span></td>';
    if(hol)return'<tr class="fa-hol">'+tar+'<td class="hol" colspan="16">'+esc(hol.toLocaleUpperCase('tr-TR'))+'</td></tr>';
@@ -395,7 +395,8 @@ function foodAuditBody(key){
    +'<div class="fa-info"><span><b>AY / YIL:</b> '+esc(mon)+' '+y+'</span><span>Evet: <b>✓</b> &nbsp; Hayır: <b>✗</b> &nbsp;(Hayır işaretlenen maddelerde Açıklama sütununa madde ve gerekçe yazılır.)</span></div>'
    +'<table class="fa-table"><colgroup><col style="width:23mm"><col style="width:14mm">'+'<col style="width:12.5mm">'.repeat(FOOD_CHECKS.length)+'<col><col style="width:36mm"><col style="width:22mm"></colgroup>'
    +'<thead><tr><th>TARİH</th><th>YEMEK SUNULAN ÖĞRENCİ SAYISI</th>'+ths+'<th>AÇIKLAMA</th><th>NÖBETÇİ ÖĞRETMEN</th><th>İMZA</th></tr></thead><tbody>'+body+'</tbody></table>'+sig+'</section>';
- }).join('');
+ });
+ const html=(Number.isInteger(only)?parts.slice(only,only+1):parts).join('');
  return'<div class="fa-sheet">'+FOOD_AUDIT_CSS+html+'</div>';
 }
 function auditView(){
@@ -404,7 +405,7 @@ function auditView(){
  const row=(k,v)=>'<div class="ka-row ka-row--between"><span class="ka-muted">'+k+'</span><b>'+(v?esc(v):'—')+'</b></div>';
  const bar='<div class="ka-card ka-fm-bar"><div class="ka-card__body ka-stack"><div class="ka-fm-stepper">'+stepBtn('data-fa-step','-1','Önceki ay','‹')
   +'<label class="ka-fm-month"><span class="ka-fm-month__name">'+esc(monthLabel(key))+'</span><select data-fa-month aria-label="Ay seç">'+foodMenuMonthOptions(key)+'</select></label>'+stepBtn('data-fa-step','1','Sonraki ay','›')+'</div>'
-  +'<div class="ka-fm-actions"><button class="ka-btn" type="button" data-food-print>🖨 A4 / PDF Yazdır</button></div></div></div>';
+  +'<div class="ka-fm-actions"><button class="ka-btn" type="button" data-food-print>🖨 A4 / PDF Yazdır</button><button class="ka-btn ka-btn--secondary" type="button" data-food-pdf>📄 PDF olarak paylaş</button></div></div></div>';
  let warn='';
  if(!gardens.length)warn='Nöbet yerleri arasında “Bahçe” bulunamadı; nöbetçi öğretmen sütunu boş çıkar.';
  else if(missing.length)warn=missing.length+' iş gününde bahçe nöbetçisi atanmamış; bu satırlarda nöbetçi öğretmen adı boş çıkar.';
@@ -416,6 +417,17 @@ function auditView(){
   +'<p class="ka-muted">Tarihler, öğrenci sayısı, bahçe nöbetçisi ve imza adları otomatik gelir. Evet / Hayır ve Açıklama alanları ile nöbetçi öğretmen imzası çıktı üzerinde elle doldurulur.</p></div></div>';
 }
 
+const FOOD_AUDIT_TITLE='Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu';
+const FOOD_AUDIT_OPTS={yon:'yatay',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:10,fontSize:8,compact:true,ozellestirilebilir:false};
+/* Önizleme açmadan: her form sayfası ayrı görüntülenir, tek PDF olarak paylaşılır/kaydedilir. */
+async function auditPdf(btn){
+ if(!global.ReportEngine?.reportToPdf){toast?.('PDF bileşeni yüklenemedi.');return}
+ const key=foodState.month||monthKeyOf(new Date()),n=foodAuditPages(foodAuditDays(key)).length,old=btn?.textContent;
+ if(btn){btn.disabled=true;btn.textContent='PDF hazırlanıyor…'}
+ try{await global.ReportEngine.reportToPdf(FOOD_AUDIT_TITLE,Array.from({length:n},(_,i)=>foodAuditBody(key,i)),FOOD_AUDIT_OPTS,{share:true,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key})}
+ catch(e){if(e?.name!=='AbortError')toast?.('PDF hazırlanamadı: '+(e?.message||e))}
+ finally{if(btn){btn.disabled=false;btn.textContent=old}}
+}
 async function printMode(mode){
  if(!global.ReportEngine?.printReport){toast?.('Yazdırma bileşeni yüklenemedi.');return}
  try{
@@ -430,7 +442,7 @@ async function printMode(mode){
    await global.ReportEngine.printReport('Günlük Yemek Menüsü',foodDayPrintBody(iso),{yon:'dikey',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:8,fontSize:8,compact:true,fileName:'Gunluk_Yemek_Menusu_'+iso});
   }else{
    const key=foodState.month||monthKeyOf(new Date());
-   await global.ReportEngine.printReport('Aylık Ücretsiz Öğle Yemeği Denetim ve Kontrol Formu',foodAuditBody(key),{yon:'yatay',logoGoster:false,baslikGoster:false,tarihGoster:false,kenarBosluk:10,fontSize:8,compact:true,ozellestirilebilir:false,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key});
+   await global.ReportEngine.printReport(FOOD_AUDIT_TITLE,foodAuditBody(key),{...FOOD_AUDIT_OPTS,fileName:'Aylik_Ogle_Yemegi_Denetim_Formu_'+key});
   }
  }catch(e){toast?.('A4 çıktı hazırlanamadı: '+(e?.message||e))}
 }
@@ -528,6 +540,7 @@ function render(){
   out.querySelector('[data-fa-month]')?.addEventListener('change',e=>{foodState.month=e.target.value;render()});
   out.querySelectorAll('[data-fa-step]').forEach(b=>b.addEventListener('click',()=>{foodState.month=foodMenuShiftMonth(foodState.month,Number(b.dataset.faStep));render()}));
   out.querySelector('[data-food-print]')?.addEventListener('click',()=>printMode('audit'));
+  out.querySelector('[data-food-pdf]')?.addEventListener('click',e=>auditPdf(e.currentTarget));
  }
  global.PermissionService?.apply?.(document.getElementById('v2ModuleRoot')||document);
 }
