@@ -30,7 +30,7 @@ define('people',['js/modules/people.js','js/modules/people-import.js','js/module
 define('academic',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/yillik-plan-word.js?v=3','js/modules/yillik-plan-excel.js?v=1','js/modules/yillik-plan-dialog.js?v=4','js/modules/yillik-plan-ui.js?v=2','js/modules/academic.js?v=901']);
 define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/management.js?v=901']);
 define('communication',['js/modules/communication.js?v=843','js/modules/assistant.js']);
-define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/transport.js?v=957']);
+define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/transport.js?v=958']);
 define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/food-menu.js?v=1049']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/reports.js?v=23']);

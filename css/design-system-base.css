@@ -2200,7 +2200,9 @@ body.ka-gradebook-open{overflow:hidden}
 .ka-transport-student-row>.ka-grow>.ka-row{min-width:0!important;gap:var(--ka-sp-6) var(--ka-sp-8)!important}
 .ka-transport-student-row>.ka-grow>.ka-row>strong{min-width:0;font-size:var(--ka-fs-14);line-height:var(--ka-lh-1-35)}
 .ka-transport-student-row .ka-muted,.ka-transport-student-row .ka-badge{white-space:nowrap!important}
-.ka-transport-student-row>[data-transport-remove-student]{min-width:68px!important;min-height:calc(36px + var(--ka-btn-grow))!important;padding:0 var(--ka-sp-11)!important;border:var(--ka-btn-border-w) solid color-mix(in srgb,var(--ka-danger) 35%,var(--ka-border))!important;border-radius:var(--ka-radius-pill)!important;background:color-mix(in srgb,var(--ka-danger) 8%,var(--ka-card-bg))!important;color:var(--ka-danger)!important;box-shadow:none!important;font-size:var(--ka-fs-12)!important;font-weight:var(--ka-fw-850)!important;white-space:nowrap!important}
+.ka-transport-student-actions>[data-transport-remove-student]{min-width:68px!important;min-height:calc(36px + var(--ka-btn-grow))!important;padding:0 var(--ka-sp-11)!important;border:var(--ka-btn-border-w) solid color-mix(in srgb,var(--ka-danger) 35%,var(--ka-border))!important;border-radius:var(--ka-radius-pill)!important;background:color-mix(in srgb,var(--ka-danger) 8%,var(--ka-card-bg))!important;color:var(--ka-danger)!important;box-shadow:none!important;font-size:var(--ka-fs-12)!important;font-weight:var(--ka-fw-850)!important;white-space:nowrap!important}
+.ka-transport-student-actions>[data-transport-move-student]{min-width:68px!important;min-height:calc(36px + var(--ka-btn-grow))!important;padding:0 var(--ka-sp-11)!important;border:var(--ka-btn-border-w) solid color-mix(in srgb,var(--ka-primary) 35%,var(--ka-border))!important;border-radius:var(--ka-radius-pill)!important;background:color-mix(in srgb,var(--ka-primary) 8%,var(--ka-card-bg))!important;color:var(--ka-primary)!important;box-shadow:none!important;font-size:var(--ka-fs-12)!important;font-weight:var(--ka-fw-850)!important;white-space:nowrap!important}
+.ka-transport-student-actions{display:flex;align-items:center;gap:var(--ka-sp-6)}
 @media(max-width:560px){
   .ka-transport-service-card>.ka-card__body{grid-template-columns:minmax(0,1fr) 100px!important;gap:var(--ka-sp-10)!important}
   .ka-transport-service-card__side{width:100px!important;min-width:100px!important}
@@ -2209,6 +2211,7 @@ body.ka-gradebook-open{overflow:hidden}
   .ka-transport-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .ka-transport-detail-actions>.ka-btn{width:100%!important;min-width:0!important;padding-inline:var(--ka-sp-8)!important}
   .ka-transport-student-row>.ka-grow>.ka-row>strong{flex:1 0 100%;font-size:var(--ka-fs-14)}
+  .ka-transport-student-actions{flex-direction:column;align-items:stretch}
 }
 @media(max-width:390px){
   .ka-transport-service-card>.ka-card__body{grid-template-columns:minmax(0,1fr) 92px!important}
@@ -2216,7 +2219,7 @@ body.ka-gradebook-open{overflow:hidden}
   .ka-transport-service-card__side .ka-btn[data-service-edit]{font-size:var(--ka-fs-12)!important;padding-inline:var(--ka-sp-7)!important}
   .ka-transport-detail__toolbar>.ka-btn,.ka-transport-detail-actions>.ka-btn{font-size:var(--ka-fs-12)!important}
   .ka-transport-student-row{gap:var(--ka-sp-7)!important;padding-inline:var(--ka-sp-2)!important}
-  .ka-transport-student-row>[data-transport-remove-student]{min-width:60px!important;padding-inline:var(--ka-sp-8)!important}
+  .ka-transport-student-actions>[data-transport-remove-student],.ka-transport-student-actions>[data-transport-move-student]{min-width:60px!important;padding-inline:var(--ka-sp-8)!important}
 }
 
 /* Taşıma — premium açık/koyu konsept v4 */
@@ -2274,7 +2277,7 @@ body.ka-gradebook-open{overflow:hidden}
   .ka-transport-service-hero{grid-template-columns:42px minmax(0,1fr)}.ka-transport-service-hero__icon{width:var(--ka-ic-42);height:var(--ka-ic-42)}.ka-transport-service-hero__count{grid-column:2;justify-self:start}
   .ka-transport-info-grid{grid-template-columns:1fr}.ka-transport-info-item:nth-child(odd){border-right:0}.ka-transport-info-item:nth-last-child(-n+2){border-bottom:var(--ka-card-border-w) solid var(--ka-border)}.ka-transport-info-item:last-child{border-bottom:0}
   .ka-transport-detail-actions>.ka-btn,.ka-transport-report-actions>.ka-btn{font-size:var(--ka-fs-10-5)!important}
-  .ka-transport-student-row{grid-template-columns:30px minmax(0,1fr) auto!important;gap:var(--ka-sp-6)!important;padding-inline:var(--ka-sp-7)!important}.ka-transport-student-avatar{width:var(--ka-ic-29);height:var(--ka-ic-29);font-size:var(--ka-fs-13)}.ka-transport-remove{min-width:52px!important;font-size:var(--ka-fs-9)!important;padding-inline:var(--ka-sp-6)!important}.ka-transport-remove span:first-child{display:none}
+  .ka-transport-student-row{grid-template-columns:30px minmax(0,1fr) auto!important;gap:var(--ka-sp-6)!important;padding-inline:var(--ka-sp-7)!important}.ka-transport-student-avatar{width:var(--ka-ic-29);height:var(--ka-ic-29);font-size:var(--ka-fs-13)}.ka-transport-remove{min-width:52px!important;font-size:var(--ka-fs-9)!important;padding-inline:var(--ka-sp-6)!important}.ka-transport-remove span:first-child,.ka-transport-move span:first-child{display:none}
 }
 
 /* Harita — premium rota çalışma alanı v1 */
