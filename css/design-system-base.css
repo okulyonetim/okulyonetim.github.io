@@ -14590,6 +14590,8 @@ html #v2ModuleRoot .ka-nav-page .ka-nav-chev{flex:none;display:grid;place-items:
 /* sık kullandıklarım */
 html #v2ModuleRoot .ka-nav-page .ka-nav-favs{display:flex;gap:var(--ka-sp-8);margin:0 calc(var(--ka-sp-4) * -1);padding:var(--ka-sp-2) var(--ka-sp-4) var(--ka-sp-4);overflow-x:auto;scrollbar-width:none}
 html #v2ModuleRoot .ka-nav-page .ka-nav-favs::-webkit-scrollbar{display:none}
+/* Menü sayfası · favoriler — geniş (masaüstü) ekranda çipler alt satıra sarılır; fareyle kaydırma gerekmez */
+@media(min-width:48em){html #v2ModuleRoot .ka-nav-page .ka-nav-favs{flex-wrap:wrap;overflow-x:visible}}
 html #v2ModuleRoot .ka-nav-page .ka-nav-fav{flex:none;display:inline-flex;align-items:center;gap:var(--ka-sp-8);min-height:calc(44px + var(--ka-btn-grow));padding:0 var(--ka-sp-14) 0 var(--ka-sp-6);border-radius:var(--ka-radius-pill);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-750);white-space:nowrap}
 
 /* araç grupları — öğretmen: iki sütun kart · idareci: büyük satır */
