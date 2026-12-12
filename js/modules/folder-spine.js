@@ -233,7 +233,7 @@ function pageHtml(){
   const sw=swatches();
   const dots=(attr,key,label)=>`<div class="ka-spine-sw">${sw.map(c=>`<button type="button" class="ka-spine-sw__dot" data-${attr}="${esc(c)}" style="--sw:${esc(c)}" aria-label="${esc(label)} ${esc(c)}"></button>`).join('')}<label class="ka-spine-sw__custom" title="Özel renk"><input type="color" data-k="${key}" aria-label="${esc(label)} (özel)"></label></div>`;
   return `<section class="ka-page ka-stack" data-folder-spine>
-<header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">🗂️</span><div><small>ARAÇLAR</small><h2>Klasör Sırtlığı Oluşturucu</h2><p>Ölçüyü seçin, bilgileri yazın; sırtlıklar A4’e kesim çizgisiyle dizilir ve yazdırılır.</p></div></header>
+<header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">🗂️</span><div><small>ARAÇLAR</small><h2>Klasör Sırtlığı</h2><p>Ölçüyü seçin, bilgileri yazın; sırtlıklar A4’e kesim çizgisiyle dizilir ve yazdırılır.</p></div></header>
 <div class="ka-spine-layout">
 <article class="ka-card ka-spine-viewbox"><div class="ka-card__body ka-stack">
 <div class="ka-spine-seg" role="group" aria-label="Önizleme"><button type="button" class="ka-tab" data-view="label" aria-pressed="true">Sırtlık</button><button type="button" class="ka-tab" data-view="sheet" aria-pressed="false">A4 dizilim</button></div>

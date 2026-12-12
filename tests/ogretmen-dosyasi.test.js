@@ -138,7 +138,7 @@ const bilinen=new Set([...Object.keys(v),...['AD','GIRIS','CIKIS','SURE'].flatMa
 
   /* ── kayıt noktaları ve kurallar ── */
   const nav=fs.readFileSync('js/core/app-nav.js','utf8'),shell=fs.readFileSync('js/core/shell-ui.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8'),ui=fs.readFileSync('js/modules/ogretmen-dosyasi.js','utf8'),css=fs.readFileSync('css/design-system-base.css','utf8');
-  assert(/\['evrak','Tutanak ve Evrak'[^\n]*\n\s*\['ogretmen-dosyasi','Öğretmen Dosyası'/.test(nav),'Öğretmen Dosyası, Tutanak ve Evrak menüsünün ilk sayfası olmalı.');
+  assert(/\['evrak','Toplantı ve Evrak'[^\n]*\n\s*\['ogretmen-dosyasi','Öğretmen Dosyası'/.test(nav),'Öğretmen Dosyası, Toplantı ve Evrak menüsünün ilk sayfası olmalı.');
   assert(!nav.includes("'management:ogretmen-dosyasi'")&&![...navWin.AppNav.TEACHER_HIDDEN].some(x=>x.startsWith('ogretmen-dosyasi')),'Sayfa öğretmen hesabına da açık olmalı.');
   assert(shell.includes("name==='ogretmen-dosyasi'")&&shell.includes('OgretmenDosyasi.open'),'Kabukta rota tanımlı olmalı.');
   ['evrak-katalog.js?v=9','ogretmen-dosyasi-core.js?v=5','ogretmen-dosyasi.js?v=7'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&(shell.includes(f)||fs.readFileSync('js/app-loader.js','utf8').includes(f)||ui.includes(f)),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));

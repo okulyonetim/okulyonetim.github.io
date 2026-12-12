@@ -148,18 +148,24 @@ const adminOrManager=()=>user().admin===true||global.PermissionService?.isManage
  *   okulun kendisi, kadro, kurul → Okul · hesap ve yardım → Ayarlar ve Yardım
  * Sayfa rengi menüsünün rengidir. */
 const KATALOG=[
- ['ogrenci','Öğrenciler','users','blue',[
+ ['ogrenci','Öğrenci ve Veli','users','blue',[
   ['classes','Sınıflar','school','Sınıflar ve sınıf öğretmenleri','people','classes'],
-  ['class-seats','Sınıf Oturma Planı','school','Sınıf oturma planını hazırla ve yazdır','transport','classSeats'],
   ['students','Öğrenciler','users','Öğrenci listesi ve bilgileri','people','students'],
   ['student-attendance','Öğrenci Yoklama','clip','Sınıf yoklamasını al ve kaydet','tools','student-attendance'],
-  ['student-list','Öğrenci Listesi Oluşturucu','doc','Sınıf ve öğrenci listesi hazırla','tools','student-list'],
+  ['student-list','Öğrenci Listesi','doc','Sınıf ve öğrenci listesi hazırla','tools','student-list'],
+  ['class-seats','Sınıf Oturma Planı','school','Sınıf oturma planını hazırla ve yazdır','transport','classSeats'],
   ['school-age-calculator','İlkokula Başlama Yaşı','calendar','Kayıt yaşı durumunu hesapla','documents','school-age-calculator'],
   ['parentmeeting','Veli Görüşme Formu','users','Veli görüşmesini kaydet ve yazdır','parentmeeting'],
-  ['form-rehberlik','Rehberlik Raporları','shield','Rehberlik çalışma raporları','tools','form-rehberlik'],
-  ['bep-hazirla','BEP Dosyası Hazırla','pen','Öğrenci BEP dosyası hazırla ve yazdır','bep-hazirla']
+  ['veli-toplantisi','Veli Toplantısı','users','Dilekçe, tutanak, imza sirküsü ve davet pusulası','veli-toplantisi'],
+  ['diploma-request','Diploma Kayıt Talep Dilekçesi','doc','Diploma kayıt talebi','management','diploma-request',{y:1}],
+  ['diploma-response','Diploma Okul Dilekçesi','school','Okuldan diploma cevabı','management','diploma-response',{y:1}]
  ]],
- ['sinav','Sınav ve Not','clip','violet',[
+ ['rehberlik','Rehberlik ve BEP','shield','rose',[
+  ['sinif-rehberlik','Sınıf Rehberlik','users','Yıllık plan, aylık ve yıl sonu raporları, risk haritası, kazanımlar','sinif-rehberlik'],
+  ['form-rehberlik','Rehberlik Raporları','shield','Rehberlik çalışma raporları','tools','form-rehberlik'],
+  ['bep-hazirla','BEP Dosyası','pen','Öğrenci BEP dosyası hazırla ve yazdır','bep-hazirla']
+ ]],
+ ['sinav','Sınav ve Değerlendirme','clip','violet',[
   ['written','Yazılı Sınavlar','edit','Yazılı sınav planı ve tutanağı','academic','written'],
   ['yazili-teslim','Yazılı Kâğıdı Teslim Tutanağı','doc','Yazılı sınav kâğıtlarını teslim tutanağı','yazili-teslim'],
   ['trial','Deneme Sınavları','clip','Deneme sınavı ve süre sayacı','academic','trial'],
@@ -168,44 +174,70 @@ const KATALOG=[
   ['homework','Ödev Takip Çizelgesi','check','Ödev teslim takibi','tools','homework'],
   ['rubric','Katılım Puanı Dağıtımı','ruler','Ders etkinliği katılım puanı','tools','rubric'],
   ['project','Proje Değerlendirme Ölçeği','ruler','Proje puanlama ölçeği','tools','project'],
-  ['tymm-olcek','TYMM İlkokul Ölçekleri','ruler','1–4. sınıf süreç değerlendirme gözlem formları','tymm-olcek']
+  ['tymm-olcek','TYMM İlkokul Ölçekleri','ruler','1–4. sınıf süreç değerlendirme gözlem formları','tymm-olcek'],
+  ['ortak-gorevler','Ortak Sınav Gözetmen Görevleri','check','Gözetmenin iş ve işlemleri, sınav kuralları','ortak-sinav','gorevler'],
+  ['ortak-tutanak','Ortak Sınav Evrakı Teslim Tutanağı','doc','Ortak sınav evrakı alma ve teslim tutanağı','ortak-sinav','tutanak']
  ]],
- ['ortaksinav','Ortak Sınavlar','clip','indigo',[
-  ['ortak-teblig','Görevlendirme Tebliği','pen','Ortak yazılı sınav gözetmen görevlendirme tebliği','ortak-sinav','teblig',{y:1}],
-  ['ortak-gorevler','Gözetmen Öğretmen Görevleri','check','Gözetmenin iş ve işlemleri, sınav kuralları','ortak-sinav','gorevler'],
-  ['ortak-tutanak','Sınav Evrakı Teslim Tutanağı','doc','Ortak sınav evrakı alma ve teslim tutanağı','ortak-sinav','tutanak']
- ]],
- ['plan','Planlar','calendar','green',[
+ ['program','Plan ve Program','calendar','green',[
   ['plans','Yıllık Plan','calendar','Yıllık planlar ve haftalık kazanımlar','academic','plans'],
   ['form-maarif','Maarif Model Raporları','award','Maarif Model aylık raporları','tools','form-maarif'],
   ['form-bep','Plan Teslim Takibi','doc','Öğretmenlerin yıllık plan ve BEP teslim takibi','tools','form-bep'],
-  ['monthflow','Aylık Yönetim Akışı','calendar','Ay ay yönetim iş akışı','monthflow','',{y:1}],
-  ['tasks','Periyodik İşler','clock','Her ay tekrarlayan işler ve görevler','management','tasks',{y:1}]
- ]],
- ['program','Program ve Takvim','clock','cyan',[
   ['schedule','Ders Programı','calendar','Okulun ders programı','academic','schedule'],
   ['duty','Nöbet Programı','shield','Nöbet çizelgesi','management','duty'],
   ['meeting-schedule','Toplantı Çizelgesi','users','Toplantı ve kurul çizelgesi','management','meeting-schedule'],
   ['calendar','Takvim','calendar','Takvim ve hatırlatıcılar','communication','calendar'],
   ['acad-calendar','Akademik Takvim','calendar','Eğitim öğretim yılı takvimi','academic','calendar'],
-  ['holiday','Tatil Modu','calendar','Planlı tatiller ve otomatik tarih aralıkları','settings','holiday',{y:1}],
   ['notes','Notlarım','note','Kişisel notlar','communication','notes']
  ]],
- ['evrak','Tutanak ve Evrak','pen','orange',[
+ ['evrak','Toplantı ve Evrak','pen','orange',[
   ['ogretmen-dosyasi','Öğretmen Dosyası','folder','Evrak listesi, hazır formlar ve teslim takibi','ogretmen-dosyasi'],
-  ['veli-toplantisi','Veli Toplantısı','users','Dilekçe, tutanak, imza sirküsü ve davet pusulası','veli-toplantisi'],
-  ['ders-kesim','Ders Kesim Raporu','doc','Dönem ve yıl sonu ders kesim durumu raporu','ders-kesim'],
-  ['sinif-rehberlik','Sınıf Rehberlik','users','Yıllık plan, aylık ve yıl sonu raporları, risk haritası, kazanımlar','sinif-rehberlik'],
-  ['tutanak','Tutanak Hazırla','pen','Toplantı ve olay tutanakları','tutanak'],
-  ['dilekce-olustur','Dilekçe Oluştur','doc','Hazır dilekçe örnekleri','dilekcehazirla'],
   ['form-sok','Şube Öğretmenler Kurulu','users','ŞÖK toplantı evrakı','tools','form-sok'],
   ['form-zumre','Zümre Toplantısı','book','Zümre toplantı tutanağı','tools','form-zumre'],
-  ['form-diger','Diğer Evraklar','folder','Diğer okul evrakları','tools','form-diger'],
-  ['evrak','Evrak Takibi','inbox','Gelen ve giden evrak','documents','evrak',{y:1}],
-  ['evrak-teslim','Evrak Teslim İmza Çizelgesi','check','Öğretmenden istenecek evraklar ve imza çizelgesi','management','evrak-teslim',{y:1}],
-  ['evrak-teblig-donem1','Dönem Sonu Evrak Teslimi Tebliği','doc','Dönem sonu evrak teslimi tebliği','management','evrak-teblig-donem1',{y:1}],
-  ['evrak-teblig-sonu','Sene Sonu Evrak Teslimi Tebliği','doc','Sene sonu evrak teslimi tebliği','management','evrak-teblig-sonu',{y:1}],
-  ['teblig','Tebliğ-Tebellüğ İmza Sirküsü','pen','Tebliğ ve tebellüğ imzaları','documents','teblig',{y:1}]
+  ['tutanak','Tutanak','pen','Toplantı ve olay tutanakları','tutanak'],
+  ['dilekce-olustur','Dilekçe','doc','Hazır dilekçe örnekleri','dilekcehazirla'],
+  ['ders-kesim','Ders Kesim Raporu','doc','Dönem ve yıl sonu ders kesim durumu raporu','ders-kesim'],
+  ['form-diger','Diğer Evraklar','folder','Diğer okul evrakları','tools','form-diger']
+ ]],
+ ['etkinlik','Etkinlik ve Projeler','star','amber',[
+  ['gezi','Gezi Planı','bus','Gezi planı ve izin belgeleri','gezi'],
+  ['form-kulup','Sosyal Kulüpler','star','Kulüp evrakları: tüzük, planlar, tutanak, üye listesi, raporlar','tools','form-kulup'],
+  ['form-belirli','Belirli Gün ve Haftalar','calendar','Belirli gün ve hafta etkinlikleri','tools','form-belirli'],
+  ['dilimiz','Dilimizin Zenginlikleri','book','Atasözü ve deyim çalışması','documents','dilimiz'],
+  ['oyun-nedir',"Maarif'in Kalbinde Oyun",'award','Oyun yaklaşımı, okulda uygulama ve güvenlik','maarif-oyun','nedir'],
+  ['oyun-aylik','Ayın Oyunları (20 Oyun)','calendar','Ayın geleneksel oyunları ve nasıl oynanır','maarif-oyun','oyunlar'],
+  ['oyun-ilkokul','Oyun İlkokul Yıllık Planı','doc','1–4. sınıf haftalık oyun planı (Word)','maarif-oyun','ilkokul'],
+  ['oyun-ortaokul','Oyun Ortaokul Yıllık Planı','doc','5–8. sınıf aylık tema ve oyun planı (Word)','maarif-oyun','ortaokul'],
+  ['kudus-benim','Kudüs Ben’im Projesi','moon','Ekip, yıllık plan, etkinlik havuzu, EK-1 · EK-2 formları (Word / PDF)','kudus-benim','nedir']
+ ]],
+ ['hizmet','Servis ve Yemek','bus','cyan',[
+  ['transport','Servisler','bus','Servisler ve güzergâhlar','transport','services',{y:1}],
+  ['bus-seats','Servis Oturma Planı','bus','Servis oturma planı','transport','busSeats'],
+  ['food','Yemek Menüsü','food','Günlük, haftalık, aylık menü','food','daily'],
+  ['food-audit','Aylık Yemek Denetim Formu','food','Aylık denetim çizelgesi','food','audit',{y:1}]
+ ]],
+ ['iletisim','İletişim','message','blue',[
+  ['messages','Mesajlaşma','message','Kişi ve grup mesajları','communication','messages'],
+  ['news','Haberler','mega','Okul haberleri','communication','news'],
+  ['announcements','Duyurular','mega','Duyurular ve okundu bilgisi','communication','announcements'],
+  ['polls','Anketler','chart','Anket ve oylamalar','communication','polls']
+ ]],
+ ['belge','Araçlar','grid','slate',[
+  ['documents','Dökümanlar','folder','Okul dökümanları','documents'],
+  ['pdf-images','Belge Tarayıcı (Resimden PDF)','doc','Kamerayla tara veya fotoğraftan PDF yap','documents','pdf-images'],
+  ['pdf-merge','PDF Birleştir','doc','PDF dosyalarını tek dosyada topla','documents','pdf-merge'],
+  ['checklists','Kontrol Listeleri','check','Kontrol listeleri ve tamamlama','tools','checklists'],
+  ['folder-spine','Klasör Sırtlığı','folder','Sırtlık tasarla, seri üret, yazdır','documents','folder-spine',{y:1,need:adminOrManager}]
+ ]],
+ ['okul','Okul','school','indigo',[
+  ['idareci-pano','Pano','chart','Okulun anlık durumu: nöbet, izin, sınıflar, takvim','idareci-pano','',{y:1}],
+  ['teachers','Öğretmenler','users','Öğretmen kadrosu','people','teachers'],
+  ['staff','Personeller','briefcase','Personel kadrosu','management','staff',{y:1}],
+  ['reports','Okul Raporları','chart','Okul raporları ve listeler','reports','home',{y:1}],
+  ['committees','Kurul ve Komisyonlar','shield','Kurul ve komisyon görevleri','committees','home',{y:1}],
+  ['monthflow','Aylık Yönetim Akışı','calendar','Ay ay yönetim iş akışı','monthflow','',{y:1}],
+  ['tasks','Periyodik İşler','clock','Her ay tekrarlayan işler ve görevler','management','tasks',{y:1}],
+  ['kat-plani','Kat Planı','map','Acil durum kaçış ve yangın tahliye planı','kat-plani','',{y:1,need:adminOrManager}],
+  ['map','Harita','map','Okul ve servis haritası','tools','map']
  ]],
  ['personel','Personel İşleri','briefcase','indigo',[
   ['staff-leaves','İzin İşlemleri','calendar','İzin kayıtları ve talepleri','management','staff-leaves',{y:1}],
@@ -214,54 +246,20 @@ const KATALOG=[
   ['attendance','Personel Devamsızlık Çizelgesi','calendar','Personel devamsızlık çizelgesi','tools','attendance',{y:1}],
   ['payroll','Maaş Değişikliği','wallet','Maaş değişikliği bildirimi','payroll','',{y:1}],
   ['ek-ders','Ek Ders İşlemleri','wallet','Ek ders ücret onay belgeleri, ek ders ve maaş Excel dosyaları','ek-ders','',{y:1}],
-  ['diploma-request','Diploma Kayıt Talep Dilekçesi','doc','Diploma kayıt talebi','management','diploma-request',{y:1}],
-  ['diploma-response','Diploma Okul Dilekçesi','school','Okuldan diploma cevabı','management','diploma-response',{y:1}],
-  ['teacher-list-builder','Öğretmen Liste Oluşturucu','doc','Öğretmen listesi hazırla','management','teacher-list-builder',{y:1}]
+  ['teacher-list-builder','Öğretmen Listesi','doc','Öğretmen listesi hazırla','management','teacher-list-builder',{y:1}]
  ]],
- ['etkinlik','Etkinlik ve Gezi','star','rose',[
-  ['gezi','Gezi Planı','bus','Gezi planı ve izin belgeleri','gezi'],
-  ['form-kulup','Sosyal Kulüpler','star','Kulüp evrakları: tüzük, planlar, tutanak, üye listesi, raporlar','tools','form-kulup'],
-  ['form-belirli','Belirli Gün ve Haftalar','calendar','Belirli gün ve hafta etkinlikleri','tools','form-belirli'],
-  ['dilimiz','Dilimizin Zenginlikleri','book','Atasözü ve deyim çalışması','documents','dilimiz']
- ]],
- ['projeler','Projeler','award','violet',[
-  ['oyun-nedir',"Maarif'in Kalbinde Oyun",'award','Oyun yaklaşımı, okulda uygulama ve güvenlik','maarif-oyun','nedir'],
-  ['oyun-aylik','Ayın Oyunları (20 Oyun)','calendar','Ayın geleneksel oyunları ve nasıl oynanır','maarif-oyun','oyunlar'],
-  ['oyun-ilkokul','Oyun İlkokul Yıllık Planı','doc','1–4. sınıf haftalık oyun planı (Word)','maarif-oyun','ilkokul'],
-  ['oyun-ortaokul','Oyun Ortaokul Yıllık Planı','doc','5–8. sınıf aylık tema ve oyun planı (Word)','maarif-oyun','ortaokul'],
-  ['kudus-benim','Kudüs Ben’im Projesi','moon','Ekip, yıllık plan, etkinlik havuzu, EK-1 · EK-2 formları (Word / PDF)','kudus-benim','nedir']
- ]],
- ['hizmet','Servis ve Yemek','bus','amber',[
-  ['transport','Servisler','bus','Servisler ve güzergâhlar','transport','services',{y:1}],
-  ['bus-seats','Servis Oturma Planı','bus','Servis oturma planı','transport','busSeats'],
-  ['food','Yemek Menüsü','food','Günlük, haftalık, aylık menü','food','daily'],
-  ['food-audit','Aylık Yemek Denetim Formu','food','Aylık denetim çizelgesi','food','audit',{y:1}]
- ]],
- ['iletisim','İletişim','message','cyan',[
-  ['messages','Mesajlaşma','message','Kişi ve grup mesajları','communication','messages'],
-  ['news','Haberler','mega','Okul haberleri','communication','news'],
-  ['announcements','Duyurular','mega','Duyurular ve okundu bilgisi','communication','announcements'],
-  ['polls','Anketler','chart','Anket ve oylamalar','communication','polls']
- ]],
- ['belge','Belgeler ve PDF','folder','amber',[
-  ['documents','Dökümanlar','folder','Okul dökümanları','documents'],
-  ['pdf-images','Belge Tarayıcı (Resimden PDF)','doc','Kamerayla tara veya fotoğraftan PDF yap','documents','pdf-images'],
-  ['pdf-merge','PDF Birleştir','doc','PDF dosyalarını tek dosyada topla','documents','pdf-merge'],
-  ['checklists','Kontrol Listeleri','check','Kontrol listeleri ve tamamlama','tools','checklists'],
-  ['folder-spine','Klasör Sırtlığı Oluşturucu','folder','Sırtlık tasarla, seri üret, yazdır','documents','folder-spine',{y:1,need:adminOrManager}]
- ]],
- ['okul','Okul','school','indigo',[
-  ['idareci-pano','Pano','chart','Okulun anlık durumu: nöbet, izin, sınıflar, takvim','idareci-pano','',{y:1}],
-  ['school-info','Okul bilgileri ve kurulum','school','Okul adı, kademeler, tatiller','settings','school',{y:1}],
-  ['reports','Okul Raporları','chart','Okul raporları ve listeler','reports','home',{y:1}],
-  ['committees','Kurul ve Komisyonlar','shield','Kurul ve komisyon görevleri','committees','home',{y:1}],
-  ['kat-plani','Kat Planı','map','Acil durum kaçış ve yangın tahliye planı','kat-plani','',{y:1,need:adminOrManager}],
-  ['teachers','Öğretmenler','users','Öğretmen kadrosu','people','teachers'],
-  ['staff','Personeller','briefcase','Personel kadrosu','management','staff',{y:1}],
-  ['map','Harita','map','Okul ve servis haritası','tools','map']
+ ['resmi','Resmî Yazı ve Tebliğ','inbox','orange',[
+  ['evrak','Evrak Takibi','inbox','Gelen ve giden evrak','documents','evrak',{y:1}],
+  ['evrak-teslim','Evrak Teslim İmza Çizelgesi','check','Öğretmenden istenecek evraklar ve imza çizelgesi','management','evrak-teslim',{y:1}],
+  ['evrak-teblig-donem1','Dönem Sonu Evrak Teslimi Tebliği','doc','Dönem sonu evrak teslimi tebliği','management','evrak-teblig-donem1',{y:1}],
+  ['evrak-teblig-sonu','Sene Sonu Evrak Teslimi Tebliği','doc','Sene sonu evrak teslimi tebliği','management','evrak-teblig-sonu',{y:1}],
+  ['teblig','Tebliğ-Tebellüğ İmza Sirküsü','pen','Tebliğ ve tebellüğ imzaları','documents','teblig',{y:1}],
+  ['ortak-teblig','Ortak Sınav Görevlendirme Tebliği','pen','Ortak yazılı sınav gözetmen görevlendirme tebliği','ortak-sinav','teblig',{y:1}]
  ]],
  ['ayar','Ayarlar ve Yardım','sliders','slate',[
   ['settings','Ayarlar','sliders','Okul, kullanıcılar, hesap','settings'],
+  ['school-info','Okul Bilgileri ve Kurulum','school','Okul adı, kademeler, tatiller','settings','school',{y:1}],
+  ['holiday','Tatil Modu','calendar','Planlı tatiller ve otomatik tarih aralıkları','settings','holiday',{y:1}],
   ['guide','Kullanım Kılavuzu','book','Adım adım kullanım','dashboard','guide'],
   ['about','Uygulama Hakkında','sparkle','Sürüm ve bilgiler','dashboard','about']
  ]]
@@ -285,12 +283,12 @@ for(const [mid,mad,micon,mtone,rows] of KATALOG){
 const MENU_ICONS=['grid','folder','doc','pen','users','school','calendar','clip','chart','shield','bus','food','star','award','book','inbox','wallet','briefcase','message','mega','clock','map','sliders'];
 const MENU_TONES=['blue','violet','green','orange','rose','cyan','amber','indigo','slate'];
 const BAR_SLOTS=5,MENU_MAX=24,MENU_ITEMS_MAX=60,MENU_NAME_MAX=32;
-const LAYOUT_SURUM=2;
+const LAYOUT_SURUM=3;  /* 3: menüler 13 kategoride yeniden düzenlendi (2026-12) */
 const BAR_FIXED=['home','program','tools','me'];                  /* yerleşik sayfalar; geri kalan yuvalar menü ya da tek sayfadır */
 /* Rolün menü sırası: her biri KATALOG'daki tüm menülerin bir sıralamasıdır; rolde sayfası olmayan menü gizlenir. */
 const MENU_SIRA={
-  ogretmen:['ogrenci','sinav','ortaksinav','plan','program','evrak','etkinlik','projeler','hizmet','iletisim','belge','okul','personel','ayar'],
-  idareci:['okul','evrak','personel','ogrenci','sinav','ortaksinav','plan','program','etkinlik','projeler','hizmet','iletisim','belge','ayar']
+  ogretmen:['ogrenci','rehberlik','sinav','program','evrak','etkinlik','hizmet','iletisim','belge','personel','okul','resmi','ayar'],
+  idareci:['okul','personel','resmi','ogrenci','rehberlik','sinav','program','evrak','etkinlik','hizmet','iletisim','belge','ayar']
 };
 const BAR_VARSAYILAN={ogretmen:['home','program','tools','menu:iletisim','me'],idareci:['home','menu:okul','tools','tool:idareci-pano','me']};
 const FAV_VARSAYILAN={ogretmen:['student-attendance','written','tutanak','plans'],idareci:[]};
@@ -313,9 +311,9 @@ const KEYWORDS={
   'plans':'yıllık plan ünite kazanım word','form-maarif':'maarif model rapor','form-bep':'bep plan takip teslim çizelge yıllık plan yıllık ve bep plan takibi','idareci-pano':'idareci pano dijital panosu müdür nöbet izin gelmeyen şu an sınıf tv ekran terfi','bep-hazirla':'bep hazırla bireyselleştirilmiş eğitim programı özel eğitim kaynaştırma rapor öğrenci','tymm-olcek':'tymm ölçek gözlem formu ilkokul süreç değerlendirme maarif model puan karne e-okul 1 2 3 4 sınıf',
   'ogretmen-dosyasi':'öğretmen dosyası kapak evrak form kontrol listesi teslim dosya hazırlık',
   'kudus-benim':'kudüs kudus benim ben’im projesi mescid-i aksa din öğretimi genel müdürlüğü proje ekibi yıllık plan etkinlik havuzu ek-1 ek-2 çalışma kâğıdı ilkokul ortaokul','oyun-nedir':'maarif kalbinde oyun nedir proje geleneksel çocuk oyunları','oyun-aylik':'ayın oyunları 20 oyun geleneksel çocuk oyunları nasıl oynanır tekerleme sayışmaca maarif kalbinde oyun','oyun-ilkokul':'maarif kalbinde oyun ilkokul yıllık çalışma planı word haftalık oyun','oyun-ortaokul':'maarif kalbinde oyun ortaokul yıllık tema ve oyun planı word',
-  'tutanak':'tutanak toplantı olay','dilekce-olustur':'dilekçe örnek','form-sok':'şök şube öğretmenler kurulu','form-zumre':'zümre toplantı','form-diger':'evrak form',
+  'tutanak':'tutanak hazırla toplantı olay','dilekce-olustur':'dilekçe oluştur hazır örnek','form-sok':'şök şube öğretmenler kurulu','form-zumre':'zümre toplantı','form-diger':'evrak form',
   'parentmeeting':'veli görüşme','veli-toplantisi':'veli toplantı tutanak imza sirküsü dilekçe davet pusulası','yazili-teslim':'yazılı kağıdı kâğıdı teslim tutanağı sınav top','ortak-teblig':'ortak sınav görevlendirme tebliği gözetmen öğretmen ülke geneli ortak yazılı','ortak-gorevler':'gözetmen öğretmen görevleri iş ve işlemler sınavda uyulması gereken kurallar ortak yazılı','ortak-tutanak':'ortak sınav evrakı teslim tutanağı soru kitapçığı gözetmen koordinatör','ders-kesim':'ders kesim raporu müfredat tamamlandı dönem sonu yıl sonu ders kesimi','sinif-rehberlik':'sınıf rehberlik yıllık plan aylık rapor dönem sonu yıl sonu kazanım risk haritası sınıf risk','form-rehberlik':'rehberlik çalışma','gezi':'gezi izin belge','form-kulup':'kulüp sosyal etkinlik','form-belirli':'belirli gün hafta anma','dilimiz':'atasözü deyim türkçe',
-  'documents':'döküman dosya arşiv','pdf-images':'resim pdf foto tara tarayıcı kamera scanner camscanner belge','pdf-merge':'pdf birleştir','checklists':'kontrol liste','school-age-calculator':'kayıt yaş ilkokul başlama','folder-spine':'klasör sırtlık dosya etiket','kat-plani':'kat planı kroki acil durum kaçış yangın tahliye planı söndürücü',
+  'documents':'döküman dosya arşiv','pdf-images':'resim pdf foto tara tarayıcı kamera scanner camscanner belge','pdf-merge':'pdf birleştir','checklists':'kontrol liste','school-age-calculator':'kayıt yaş ilkokul başlama','folder-spine':'klasör sırtlık sırtlığı oluşturucu dosya etiket','kat-plani':'kat planı kroki acil durum kaçış yangın tahliye planı söndürücü',
   'staff-leaves':'izin rapor mazeret','puantaj':'puantaj imza sirküsü çizelge','dilekce-izin':'izin dilekçe dilekçe ve izinler','payroll':'maaş ek ders bordro','ek-ders':'ek ders ücret onay yazısı onay çizelgesi excel xlsx ilkokul ortaokul maaş bordro yatay a4 pdf','diploma-request':'diploma kayıt talep','diploma-response':'diploma okul cevap',
   'teblig':'tebliğ tebellüğ tebliğ-tebellüğ imza','attendance':'devamsızlık personel çizelge','evrak':'evrak gelen giden takip','evrak-teslim':'evrak teslim imza öğretmenden istenecek teslim imza çizelgesi','evrak-teblig-donem1':'tebliğ yazı dönem sonu','evrak-teblig-sonu':'tebliğ yazı sene sonu',
   'tasks':'aylık iş işler görev periyodik','monthflow':'aylık yönetim akış iş takvim','reports':'rapor liste','food-audit':'yemek denetim','teacher-list-builder':'öğretmen liste oluşturucu',

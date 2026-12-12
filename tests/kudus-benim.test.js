@@ -296,9 +296,9 @@ function statikTesti(){
   /* menü ve rota */
   const {N}=loadNav();
   const t=N.catalog().find(x=>x.id==='kudus-benim');
-  assert(t&&t.kat==='projeler'&&t.route==='kudus-benim'&&t.page==='nedir'&&t.label==='Kudüs Ben’im Projesi','Projeler menüsünde Kudüs Ben’im Projesi.');
+  assert(t&&t.kat==='etkinlik'&&t.route==='kudus-benim'&&t.page==='nedir'&&t.label==='Kudüs Ben’im Projesi','Etkinlik ve Projeler menüsünde Kudüs Ben’im Projesi.');
   assert(!t.y,'Öğretmene de açık.');
-  ['ogretmen','idareci'].forEach(r=>assert(N.defaultLayout(r).menus.find(m=>m.id==='projeler').ids.includes('kudus-benim'),`${r}: varsayılan düzende var.`));
+  ['ogretmen','idareci'].forEach(r=>assert(N.defaultLayout(r).menus.find(m=>m.id==='etkinlik').ids.includes('kudus-benim'),`${r}: varsayılan düzende var.`));
   ['kudüs','kudus','mescid-i aksa','ek-1'].forEach(q=>assert(N.search(q).some(x=>x.id==='kudus-benim'),`Arama: ${q}`));
   assert(nav.includes("GLYPHS['kudus-benim']"),'Simge.');
   assert(/if\(name==='kudus-benim'\)\{[\s\S]*?KudusBenimModule\.open\(page\)/.test(shell),'Rota modülü sayfa anahtarıyla açar.');

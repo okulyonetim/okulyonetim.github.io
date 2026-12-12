@@ -15,7 +15,7 @@ const buyuk=v=>String(v??'').trim().toLocaleUpperCase('tr');
 /* ── sayfalar ── */
 const SAYFALAR={
  teblig:{ad:'Ortak Sınav Görevlendirme Tebliği'},
- gorevler:{ad:'Gözetmen Öğretmen Görevleri'},
+ gorevler:{ad:'Ortak Sınav Gözetmen Görevleri'},
  tutanak:{ad:'Ortak Sınav Evrakı Teslim Tutanağı'}
 };
 /* Türk alfabesindeki sıra: a b c ç d e f g ğ h ı i j k … (madde işareti). */

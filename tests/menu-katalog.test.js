@@ -53,11 +53,11 @@ eq([N.TAB_LABEL.home('ogretmen'),N.TAB_LABEL.home('idareci'),N.TAB_LABEL.tools('
 eq(N.hub().title,'Menü','Merkez sayfa başlığı Menü olmalı.');
 eq(N.search('şök').map(t=>t.id),['form-sok'],'Eski kısaltmayla arama yeni sayfayı bulmalı.');
 assert(N.search('tebliğ-tebellüğ').some(t=>t.id==='teblig'),'Tireli eski adla arama çalışmalı.');
-assert(N.search('yoklama')[0].where.includes('Öğrenciler'),'Arama sonucu sayfanın menüsünü göstermeli.');
+assert(N.search('yoklama')[0].where.includes('Öğrenci ve Veli'),'Arama sonucu sayfanın menüsünü göstermeli.');
 
 /* ── geri dönüş ve alt çubuk eşleşmesi ── */
 eq(N.parentOf('settings',''),'me','Ayarlar menüde olsa da geri dönüşü Ben olmalı.');
-eq(N.parentOf('academic','written'),'menu:sinav','Yazılı Sınavlar → Sınav ve Not menüsü.');
+eq(N.parentOf('academic','written'),'menu:sinav','Yazılı Sınavlar → Sınav ve Değerlendirme menüsü.');
 eq(N.tabOf('academic','written'),'tools','Alt çubukta sabit olmayan menünün sayfası Menü sekmesini aydınlatır.');
 {
   const {N:T}=loadNav({user:{uid:'t1'}});
@@ -125,13 +125,13 @@ const setOf=o=>JSON.parse(o);
   eq(where('grades'),[],'Kullanıcının çıkardığı sayfa geri gelmez (gorulen içinde).');
   assert(setOf(ls.get(K)).gorulen.includes('written'),'Eklenen sayfa görülen listesine yazılır.');
   const menusuz=M.inNoMenu('idareci').map(t=>t.id);
-  eq([...menusuz].sort(),['about','grades','guide','settings'],'Kullanıcının çıkardığı/sildirdiği sayfalar menüsüz olarak sayılır.');
+  eq([...menusuz].sort(),['about','grades','guide','holiday','school-info','settings'],'Kullanıcının çıkardığı/sildirdiği sayfalar menüsüz olarak sayılır.');
   eq(menusuz,[...M.inNoMenu('idareci')].sort((a,b)=>a.label.localeCompare(b.label,'tr')).map(t=>t.id),'Menüsüz sayfalar A\'dan Z\'ye sıralıdır.');
   /* "Hepsini uygun menüye ekle": kendi menüsü varsa orada; kendi menüsü yoksa menüsüz kalır */
   eq(M.placeOrphans('idareci'),1,'placeOrphans kendi menüsü olan sayfayı yerleştirir.');
   const P=M.layoutRaw('idareci');
   eq(P.menus.find(m=>m.id==='sinav').ids.includes('grades'),true);
-  eq(M.inNoMenu('idareci').map(t=>t.id).sort(),['about','guide','settings'],'Menüsü olmayanlar menüsüz kalır.');
+  eq(M.inNoMenu('idareci').map(t=>t.id).sort(),['about','guide','holiday','school-info','settings'],'Menüsü olmayanlar menüsüz kalır.');
   eq(M.placeOrphans('idareci'),0,'Eklenecek sayfa kalmadıysa 0.');
 }
 {

@@ -82,7 +82,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
     if(!nav().tool('folder-spine')||!nav().toolAllowed(nav().tool('folder-spine'))){global.toast?.('Klasör Sırtlığı yalnızca admin ve yönetici rolündekiler içindir.');return false}
     global.DocumentsModule?.unmount?.();
     if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=13');
-    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=7');
+    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=8');
     if(!global.FolderSpine?.open)throw new Error('folder-spine-load');
     return global.FolderSpine.open(root);
   });
@@ -277,8 +277,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
       if(!global.TutanakModule?.open)await global.AppLoader?.loadScript?.('js/modules/tutanak.js');
       if(!global.TutanakModule?.open)throw new Error('Tutanak modülü yüklenemedi.');
-      setBottomActive(bottom);setTitle('Tutanak Hazırla');
-      global.TutanakModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Tutanak Hazırla'});
+      setBottomActive(bottom);setTitle('Tutanak');
+      global.TutanakModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Tutanak'});
     }catch(e){
       console.error('[Shell/tutanak]',e);global.toast?.('Tutanak modülü açılamadı.');
       await routeModule('management',{bottom,remember});
@@ -290,8 +290,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
       if(!global.BepModule?.open)await global.AppLoader?.loadScript?.('js/modules/bep.js');
       if(!global.BepModule?.open)throw new Error('BEP modülü yüklenemedi.');
-      setBottomActive(bottom);setTitle('BEP Dosyası Hazırla');
-      global.BepModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'BEP Dosyası Hazırla'});
+      setBottomActive(bottom);setTitle('BEP Dosyası');
+      global.BepModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'BEP Dosyası'});
     }catch(e){
       console.error('[Shell/bep]',e);global.toast?.('BEP modülü açılamadı.');
       await routeModule('management',{bottom,remember});
@@ -369,7 +369,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=13');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
-      if(!global.OrtakSinavCore)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav-core.js?v=1');
+      if(!global.OrtakSinavCore)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav-core.js?v=2');
       if(!global.OrtakSinavModule?.open)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav.js?v=1');
       if(!global.OrtakSinavModule?.open)throw new Error('Ortak Sınavlar modülü yüklenemedi.');
       const ad=(global.OrtakSinavCore.SAYFALAR[page]||global.OrtakSinavCore.SAYFALAR.teblig).ad;
@@ -479,8 +479,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
       if(!global.DilekceModule?.open)await global.AppLoader?.loadScript?.('js/modules/dilekce.js');
       if(!global.DilekceModule?.open)throw new Error('Dilekçe modülü yüklenemedi.');
-      setBottomActive(bottom);setTitle('Dilekçe Oluştur');
-      global.DilekceModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Dilekçe Oluştur'});
+      setBottomActive(bottom);setTitle('Dilekçe');
+      global.DilekceModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Dilekçe'});
     }catch(e){
       console.error('[Shell/dilekce]',e);global.toast?.('Dilekçe modülü açılamadı.');
       await routeModule('management',{bottom,remember});

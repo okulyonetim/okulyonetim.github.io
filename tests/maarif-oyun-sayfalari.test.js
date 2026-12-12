@@ -1,4 +1,4 @@
-/* Projeler menüsü › Maarif'in Kalbinde Oyun: içerik (20 oyun), Word planlarıyla tutarlılık, menü / rota / önbellek kayıtları, mevcut düzenlere yeni menünün eklenmesi */
+/* Etkinlik ve Projeler menüsü › Maarif'in Kalbinde Oyun: içerik (20 oyun), Word planlarıyla tutarlılık, menü / rota / önbellek kayıtları, mevcut düzenlere yeni menünün eklenmesi */
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const JSZip=require('../assets/vendor/jszip.min.js');
 const {loadNav}=require('./helpers/app-nav');
@@ -56,15 +56,15 @@ const docxMetin=async yol=>{const z=await JSZip.loadAsync(fs.readFileSync(yol)),
 
 /* ── menü ve rota ── */
 const {N}=loadNav();
-const grup=N.menuTree().find(m=>m.id==='projeler');
-assert(grup&&grup.ad==='Projeler','"Projeler" menüsü olmalı.');
-const tools=N.catalog().filter(t=>t.kat==='projeler'&&t.route==='maarif-oyun');
-assert.deepStrictEqual(J(tools.map(t=>[t.id,t.route,t.page])),[['oyun-nedir','maarif-oyun','nedir'],['oyun-aylik','maarif-oyun','oyunlar'],['oyun-ilkokul','maarif-oyun','ilkokul'],['oyun-ortaokul','maarif-oyun','ortaokul']],'Projeler menüsünde dört Maarif Oyun sayfası.');
+const grup=N.menuTree().find(m=>m.id==='etkinlik');
+assert(grup&&grup.ad==='Etkinlik ve Projeler','"Etkinlik ve Projeler" menüsü olmalı.');
+assert(!N.menuTree().some(m=>m.id==='projeler'),'Ayrı "Projeler" menüsü kalmamalı.');
+const tools=N.catalog().filter(t=>t.kat==='etkinlik'&&t.route==='maarif-oyun');
+assert.deepStrictEqual(J(tools.map(t=>[t.id,t.route,t.page])),[['oyun-nedir','maarif-oyun','nedir'],['oyun-aylik','maarif-oyun','oyunlar'],['oyun-ilkokul','maarif-oyun','ilkokul'],['oyun-ortaokul','maarif-oyun','ortaokul']],'Etkinlik ve Projeler menüsünde dört Maarif Oyun sayfası.');
 assert(tools.every(t=>!t.y),'Sayfalar öğretmene de açık.');
 ['ogretmen','idareci'].forEach(r=>{
-  const m=N.defaultLayout(r).menus.find(x=>x.id==='projeler');
-  assert(m&&m.ids.length===5&&m.ids.slice(0,4).every(id=>id.startsWith('oyun-')),`${r}: varsayılan düzende Projeler menüsü (dört Maarif Oyun sayfası ve Kudüs Ben’im).`);
-  assert(N.menuOrder(r).indexOf('projeler')===N.menuOrder(r).indexOf('etkinlik')+1,`${r}: Projeler, Etkinlik ve Gezi'nin hemen ardından.`);
+  const m=N.defaultLayout(r).menus.find(x=>x.id==='etkinlik');
+  assert(m&&JSON.stringify(m.ids.slice(-5))===JSON.stringify(['oyun-nedir','oyun-aylik','oyun-ilkokul','oyun-ortaokul','kudus-benim']),`${r}: varsayılan düzende Etkinlik ve Projeler menüsünün sonunda dört Maarif Oyun sayfası ve Kudüs Ben’im.`);
 });
 Object.values(V.SAYFALAR).forEach((s,i)=>{const k=Object.keys(V.SAYFALAR)[i];assert(tools.some(t=>t.page===k),`${k}: katalogda sayfa var.`)});
 assert(['oyun-nedir','oyun-aylik','oyun-ilkokul','oyun-ortaokul'].every(id=>nav.includes(`GLYPHS['${id}']`)||nav.includes(`'${id}':'`)),'Simgeler ve arama sözcükleri.');
@@ -90,23 +90,23 @@ assert(!/\d(?:\.\d+)?px/.test(pxSiz)&&!/#[0-9a-fA-F]{3,8}\b/.test(mok),'Stiller 
 
 /* ── mevcut (özelleştirilmiş) düzenler: yeni menü eklenir; bilerek silinen menü geri gelmez ── */
 {
-  const K1='ka-nav-layout:u1:idareci',def=N.defaultLayout('idareci'),projeIds=['oyun-nedir','oyun-aylik','oyun-ilkokul','oyun-ortaokul','kudus-benim'];
+  const K1='ka-nav-layout:u1:idareci',def=N.defaultLayout('idareci'),projeIds=def.menus.find(m=>m.id==='etkinlik').ids;
   const eski=N.scopeIds('idareci').filter(id=>!projeIds.includes(id));
-  const menus=def.menus.filter(m=>m.id!=='projeler');
+  const menus=def.menus.filter(m=>m.id!=='etkinlik');
   const {N:M,ls}=loadNav({store:{[K1]:JSON.stringify({v:N.LAYOUT_SURUM,menus,bar:def.bar,gorulen:eski,t:1})}});
-  const L=M.layoutRaw('idareci'),p=L.menus.find(m=>m.id==='projeler');
-  assert(p&&p.ad==='Projeler'&&JSON.stringify(p.ids)===JSON.stringify(projeIds),'Projeler menüsü kullanıcının düzenine eklenir.');
+  const L=M.layoutRaw('idareci'),p=L.menus.find(m=>m.id==='etkinlik');
+  assert(p&&p.ad==='Etkinlik ve Projeler'&&JSON.stringify(p.ids)===JSON.stringify(projeIds),'Yeni menü kullanıcının düzenine eklenir.');
   assert(!L.menus.some(m=>m.id==='diger'),'"Diğer sayfalar"a düşmez.');
   assert(J(JSON.parse(ls.get(K1)).gorulen).includes('oyun-nedir'),'Görülen listesine yazılır.');
-  assert.strictEqual(M.layoutRaw('idareci').menus.filter(m=>m.id==='projeler').length,1,'Tekrar okununca çoğalmaz.');
+  assert.strictEqual(M.layoutRaw('idareci').menus.filter(m=>m.id==='etkinlik').length,1,'Tekrar okununca çoğalmaz.');
 }
 {
-  /* Projeler menüsünü bilerek silen kullanıcı (sayfaları görülmüş): menü geri gelmez, yeni sayfa klasörsüz kalır ve Menü ekranında A–Z listelenir */
+  /* Etkinlik ve Projeler menüsünü bilerek silen kullanıcı (sayfaları görülmüş): menü geri gelmez, yeni sayfa klasörsüz kalır ve Menü ekranında A–Z listelenir */
   const K1='ka-nav-layout:u1:idareci',def=N.defaultLayout('idareci');
-  const menus=def.menus.filter(m=>m.id!=='projeler'),bilinen=N.scopeIds('idareci').filter(id=>id!=='oyun-ortaokul');
+  const menus=def.menus.filter(m=>m.id!=='etkinlik'),bilinen=N.scopeIds('idareci').filter(id=>id!=='oyun-ortaokul');
   const {N:M}=loadNav({store:{[K1]:JSON.stringify({v:N.LAYOUT_SURUM,menus,bar:def.bar,gorulen:bilinen,t:1})}});
   const L=M.layoutRaw('idareci');
-  assert(!L.menus.some(m=>m.id==='projeler'),'Silinen menü geri gelmez.');
+  assert(!L.menus.some(m=>m.id==='etkinlik'),'Silinen menü geri gelmez.');
   assert(!L.menus.some(m=>m.id==='diger'),'Sanal "Diğer sayfalar" klasörü oluşmaz.');
   assert(!L.menus.some(m=>m.ids.includes('oyun-ortaokul')),'Yeni sayfa hiçbir klasöre zorla konmaz.');
   assert(M.inNoMenu('idareci').some(t=>t.id==='oyun-ortaokul'),'Yeni sayfa Menü ekranındaki menüsüz listede görünür.');

@@ -83,13 +83,13 @@ function okulDuzeni(N,{gorulenEksik=[],cikar=[]}={}){
   const yeni='ortak-gorevler';
   const eksik=okulDuzeni(N,{gorulenEksik:[yeni],cikar:[yeni]});
   const b=boot({menuVarsayilan:{[T]:eksik}}),M=b.N;
-  const ids=M.layoutRaw(T).menus.find(m=>m.id==='ortaksinav').ids;
+  const ids=M.layoutRaw(T).menus.find(m=>m.id==='sinav').ids;
   assert(ids.includes(yeni),'Okul varsayılanında olmayan yeni sayfa kendi menüsüne girer.');
   assert.strictEqual(b.ls.size,0,'Yerleştirme yalnız hesaplanır, cihaza yazılmaz.');
 
-  const menusuz=okulDuzeni(N,{gorulenEksik:['ortak-gorevler','ortak-tutanak'],cikar:['ortak-gorevler','ortak-tutanak']});
+  const menusuz=okulDuzeni(N,{gorulenEksik:['sinif-rehberlik','form-rehberlik','bep-hazirla'],cikar:['sinif-rehberlik','form-rehberlik','bep-hazirla']});
   const c=boot({menuVarsayilan:{[T]:menusuz}}).N.layoutRaw(T);
-  eq(c.menus.find(m=>m.id==='ortaksinav')?.ids,['ortak-gorevler','ortak-tutanak'],'Okulun hiç görmediği menü, sayfalarıyla birlikte eklenir.');
+  eq(c.menus.find(m=>m.id==='rehberlik')?.ids,['sinif-rehberlik','form-rehberlik','bep-hazirla'],'Okulun hiç görmediği menü, sayfalarıyla birlikte eklenir.');
 
   const bilerek=okulDuzeni(N,{cikar:['plans']});
   const d=boot({menuVarsayilan:{[T]:bilerek}}).N.layoutRaw(T);

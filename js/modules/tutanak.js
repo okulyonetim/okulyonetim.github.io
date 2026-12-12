@@ -93,7 +93,7 @@ function viewMetinler(){
 function viewRehber(){return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Tutanak nasıl tutulur?</strong><ol class="ttn-guide">${REHBER.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></article>`}
 function render(root=document.getElementById('v2ModuleRoot')){
  if(!root)return false;const s=ensure();
- root.innerHTML=`<section class="vgf-page ttn-page" data-ttn-page><header class="vgf-head"><div><h2>Tutanak Hazırla</h2>${s.id?'<span class="ka-badge">Kayıtlı tutanak düzenleniyor</span>':''}<p class="ka-muted">Olayı anlatın; tarih-saat ile başlayan tutanak metni ve imza bölümü otomatik oluşur. Yazdırıp ıslak imza ile onaylayın.</p></div></header>${tabsHtml()}${tab==='metinler'?viewMetinler():tab==='rehber'?viewRehber():viewHazirla(s)}</section>`;
+ root.innerHTML=`<section class="vgf-page ttn-page" data-ttn-page><header class="vgf-head"><div><h2>Tutanak</h2>${s.id?'<span class="ka-badge">Kayıtlı tutanak düzenleniyor</span>':''}<p class="ka-muted">Olayı anlatın; tarih-saat ile başlayan tutanak metni ve imza bölümü otomatik oluşur. Yazdırıp ıslak imza ile onaylayın.</p></div></header>${tabsHtml()}${tab==='metinler'?viewMetinler():tab==='rehber'?viewRehber():viewHazirla(s)}</section>`;
  bind(root);fit(root);if(!resizeBound){resizeBound=true;global.addEventListener('resize',()=>fit(document.querySelector('[data-ttn-page]')))}
  return true
 }

@@ -11,7 +11,7 @@ const YIL='2026-2027';
 const KAYNAK='Kaynak: MEB Temel Eğitim Genel Müdürlüğü, “Yüz Yüze 100 Çocuk Oyunu” (2023) · Türkiye Yüzyılı Maarif Modeli öğretim programları · MEB 2026-2027 çalışma takvimi';
 const AYLAR=['Eylül','Ekim','Kasım','Aralık','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran'];
 
-/* Sayfalar: Projeler menüsündeki satırlar bu anahtarlarla açılır (app-nav.js → 'maarif-oyun' rotası). */
+/* Sayfalar: Etkinlik ve Projeler menüsündeki satırlar bu anahtarlarla açılır (app-nav.js → 'maarif-oyun' rotası). */
 const SAYFALAR={
  nedir:{ad:"Maarif'in Kalbinde Oyun Nedir?",kisa:"Maarif'in Kalbinde Oyun"},
  oyunlar:{ad:'Ayın Oyunları (20 Oyun)',kisa:'Ayın Oyunları'},

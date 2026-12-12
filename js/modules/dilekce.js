@@ -141,7 +141,7 @@ function viewMetinler(){
 }
 function render(root=document.getElementById('v2ModuleRoot')){
  if(!root)return false;const s=ensure();
- root.innerHTML=`<section class="vgf-page ttn-page dlk-page" data-dlk-page><header class="vgf-head"><div><h2>Dilekçe Oluştur</h2>${s.id?'<span class="ka-badge">Kayıtlı dilekçe düzenleniyor</span>':''}<p class="ka-muted">Okul adı, adınız ve unvanınız hesabınızdan gelir. Metni yazın ya da <b>Hazır Metinler</b>’den seçin; önizleme anında güncellenir.</p></div></header>${tabsHtml()}${tab==='metinler'?viewMetinler():viewHazirla(s)}</section>`;
+ root.innerHTML=`<section class="vgf-page ttn-page dlk-page" data-dlk-page><header class="vgf-head"><div><h2>Dilekçe</h2>${s.id?'<span class="ka-badge">Kayıtlı dilekçe düzenleniyor</span>':''}<p class="ka-muted">Okul adı, adınız ve unvanınız hesabınızdan gelir. Metni yazın ya da <b>Hazır Metinler</b>’den seçin; önizleme anında güncellenir.</p></div></header>${tabsHtml()}${tab==='metinler'?viewMetinler():viewHazirla(s)}</section>`;
  bind(root);fit(root);if(!resizeBound){resizeBound=true;global.addEventListener('resize',()=>fit(document.querySelector('[data-dlk-page]')))}
  return true
 }

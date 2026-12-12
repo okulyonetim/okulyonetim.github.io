@@ -5,7 +5,7 @@
 (function(global){
 'use strict';
 const CORE='js/modules/teacher-list-core.js?v=1067';
-const STUDENT_PAGE='js/modules/student-list-page.js?v=1066';
+const STUDENT_PAGE='js/modules/student-list-page.js?v=1067';
 let corePromise=null,pagePromise=null;
 const GLOBAL='__GENEL__';
 function teacherId(){return global.AKTIF_KULLANICI?.bagliOgretmenId||global.AKTIF_KULLANICI?.ogretmenId||global.OgretmenListeService?.ogretmenId?.()||'';}
@@ -62,7 +62,7 @@ async function loadStudentPage(){
 }
 function claimStudentListSurface(){
   const root=document.getElementById('v2ModuleRoot');if(!root)return;
-  root.innerHTML='<section class="ka-page ka-stack" data-student-list-route-loading><div class="ka-card"><div class="ka-card__body"><strong>Öğrenci Listesi Oluşturucu açılıyor…</strong><div class="ka-muted">Yerel sınıf ve öğrenci verileri hazırlanıyor.</div></div></div></section>';
+  root.innerHTML='<section class="ka-page ka-stack" data-student-list-route-loading><div class="ka-card"><div class="ka-card__body"><strong>Öğrenci Listesi açılıyor…</strong><div class="ka-muted">Yerel sınıf ve öğrenci verileri hazırlanıyor.</div></div></div></section>';
 }
 global.TeacherListCoreLoader=loadCore;
 const listProxy={

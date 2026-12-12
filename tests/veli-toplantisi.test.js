@@ -218,7 +218,7 @@ assert.strictEqual(yon.VeliToplantisiModule.ctx().ogretmen,'','Yöneticinin adı
 const nav=fs.readFileSync('js/core/app-nav.js','utf8'),shell=fs.readFileSync('js/core/shell-ui.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8'),
   ui=fs.readFileSync('js/modules/veli-toplantisi.js','utf8'),css=fs.readFileSync('css/design-system-base.css','utf8'),kat=fs.readFileSync('js/modules/evrak-katalog.js','utf8');
 assert(/\['veli-toplantisi','Veli Toplantısı','users'[^\n]*'veli-toplantisi'\]/.test(nav),'Menüde Veli Toplantısı aracı olmalı.');
-{const evrak=nav.slice(nav.indexOf("['evrak','Tutanak ve Evrak'"),nav.indexOf("['personel','Personel İşleri'"));assert(evrak.includes("['veli-toplantisi'")&&!nav.slice(nav.indexOf("['ogrenci','Öğrenciler'"),nav.indexOf("['sinav','Sınav ve Not'")).includes("['veli-toplantisi'"),'Veli Toplantısı "Tutanak ve Evrak" menüsünde (Öğretmen Dosyası yanında), tek yerde durur.');}
+{const ogrenci=nav.slice(nav.indexOf("['ogrenci','Öğrenci ve Veli'"),nav.indexOf("['rehberlik','Rehberlik ve BEP'"));assert(ogrenci.includes("['veli-toplantisi'")&&nav.split("['veli-toplantisi',").length===2,'Veli Toplantısı "Öğrenci ve Veli" menüsünde (Veli Görüşme Formu yanında), tek yerde durur.');}
 assert(shell.includes("name==='veli-toplantisi'")&&shell.includes('VeliToplantisiModule.open'),'Kabukta rota tanımlı olmalı.');
 ['veli-toplantisi-veri.js?v=2','veli-toplantisi.js?v=6'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&shell.includes(f),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));
 ['veli-toplantisi-word.js?v=2','ogretmen-dosyasi-core.js?v=5'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&ui.includes(f),`${f} Word indirme için yüklenmeli ve önbelleğe alınmalı.`));

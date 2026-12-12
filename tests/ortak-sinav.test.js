@@ -114,13 +114,13 @@ assert.strictEqual(M.yazdir(),false);assert(uyari.includes('Rapor motoru'),'Rapo
 
 /* ── uygulama bağlantıları ── */
 const rows=[...nav.matchAll(/\['(ortak-[a-z]+)','([^']+)','[a-z]+','[^']*','ortak-sinav','([a-z]+)'(?:,\{y:1\})?\]/g)].map(x=>[x[1],x[2],x[3]]);
-assert.deepStrictEqual(J(rows),[['ortak-teblig','Görevlendirme Tebliği','teblig'],['ortak-gorevler','Gözetmen Öğretmen Görevleri','gorevler'],['ortak-tutanak','Sınav Evrakı Teslim Tutanağı','tutanak']],'Menüde üç ayrı sayfa satırı, her biri ortak-sinav rotasının bir sayfası.');
-assert(/\['ortaksinav','Ortak Sınavlar','clip','indigo',\[\s*\['ortak-teblig'/.test(nav),'"Ortak Sınavlar" menüsü katalogda.');
+assert.deepStrictEqual(J(rows),[['ortak-gorevler','Ortak Sınav Gözetmen Görevleri','gorevler'],['ortak-tutanak','Ortak Sınav Evrakı Teslim Tutanağı','tutanak'],['ortak-teblig','Ortak Sınav Görevlendirme Tebliği','teblig']],'Menüde üç ayrı sayfa satırı, her biri ortak-sinav rotasının bir sayfası.');
+{const blok=(a,b)=>nav.slice(nav.indexOf(a),nav.indexOf(b));const sinav=blok("['sinav','Sınav ve Değerlendirme'","['program','Plan ve Program'"),resmi=blok("['resmi','Resmî Yazı ve Tebliğ'","['ayar','Ayarlar ve Yardım'");assert(sinav.includes("['ortak-gorevler'")&&sinav.includes("['ortak-tutanak'")&&resmi.includes("['ortak-teblig'")&&!nav.includes("['ortaksinav',"),'Gözetmen görevleri ve tutanak Sınav ve Değerlendirme menüsünde; tebliğ Resmî Yazı ve Tebliğ menüsünde; ayrı Ortak Sınavlar menüsü yok.');}
 assert(/\['ortak-teblig'[^\n]*\{y:1\}\]/.test(nav)&&!/\['ortak-(gorevler|tutanak)'[^\n]*\{y:1\}/.test(nav),'Tebliğ yalnız İdareci arayüzünde varsayılan; gözetmen görevleri ve tutanak öğretmende de çıkar.');
-assert(/ogretmen:\['ogrenci','sinav','ortaksinav',/.test(nav)&&/idareci:\['okul','evrak','personel','ogrenci','sinav','ortaksinav',/.test(nav),'Menü her iki rolde de Sınav ve Not’un hemen ardından.');
+assert(!/ogretmen:\[[^\]]*'ortaksinav'/.test(nav)&&!/idareci:\[[^\]]*'ortaksinav'/.test(nav),'Menü sırasında ayrı Ortak Sınavlar menüsü kalmamalı.');
 ['ortak-teblig','ortak-gorevler','ortak-tutanak'].forEach(id=>assert(nav.includes(`'${id}':'`),`${id}: simge ve arama sözcüğü tanımlı.`));
-assert(/if\(name==='ortak-sinav'\)\{[\s\S]*?OrtakSinavModule\.open\(page\)/.test(shell)&&shell.includes('ortak-sinav-core.js?v=1')&&shell.includes('ortak-sinav.js?v=1')&&shell.includes('sinif-baglam.js?v=2'),'Rota betikleri yükleyip sayfa anahtarıyla açar.');
-assert(sw.includes('./js/modules/ortak-sinav-core.js?v=1')&&sw.includes('./js/modules/ortak-sinav.js?v=1'),'Önbelleğe alınmalı.');
+assert(/if\(name==='ortak-sinav'\)\{[\s\S]*?OrtakSinavModule\.open\(page\)/.test(shell)&&shell.includes('ortak-sinav-core.js?v=2')&&shell.includes('ortak-sinav.js?v=1')&&shell.includes('sinif-baglam.js?v=2'),'Rota betikleri yükleyip sayfa anahtarıyla açar.');
+assert(sw.includes('./js/modules/ortak-sinav-core.js?v=2')&&sw.includes('./js/modules/ortak-sinav.js?v=1'),'Önbelleğe alınmalı.');
 assert(!/ortakSinav|ortak-sinav/.test(loader),'Menü katalogdan kurulur; app-loader’da ayrı modül kaydı yok.');
 
 /* ── hijyen ve stil ── */

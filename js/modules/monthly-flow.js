@@ -17,7 +17,7 @@ const L={
  aylik:['Periyodik İşler','management','tasks'],kurul:['Kurul ve Komisyonlar','committees','home'],menu:['Aylık Menü','food','monthly'],yemekden:['Yemek Denetimi','food','audit'],
  tasima:['Servisler','transport','services'],oturma:['Servis Oturma Planı','transport','busSeats'],devamsizlik:['Personel Devamsızlık Çizelgesi','tools','attendance'],not:['Not Çizelgesi','tools','grades'],
  odev:['Ödev Takip Çizelgesi','tools','homework'],toplanti:['Toplantı Çizelgesi','management','meeting-schedule'],puantaj:['Puantaj & İmza Sirküsü','management','puantaj'],
- izin:['İzin İşlemleri','management','staff-leaves'],tutanak:['Tutanak Hazırla','tutanak',''],veligor:['Veli Görüşme Formu','parentmeeting',''],dilekce:['Dilekçe Oluştur','dilekcehazirla',''],
+ izin:['İzin İşlemleri','management','staff-leaves'],tutanak:['Tutanak','tutanak',''],veligor:['Veli Görüşme Formu','parentmeeting',''],dilekce:['Dilekçe Oluştur','dilekcehazirla',''],
  gezi:['Gezi Planı','gezi',''],yazili:['Yazılı Sınavlar','academic','written'],deneme:['Deneme Sınavları','academic','trial'],takvim:['Akademik Takvim','academic','calendar'],
  kontrol:['Kontrol Listeleri','tools','checklists'],rapor:['Okul Raporları','reports','home'],evrak:['Evrak Takibi','documents','evrak']
 };

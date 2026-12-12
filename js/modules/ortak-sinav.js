@@ -1,5 +1,5 @@
 /* Koruk Asistan — Ortak Sınavlar
- * Üç sayfa (her biri Sınav ve Not altındaki "Ortak Sınavlar" menüsünde ayrı satır): Görevlendirme Tebliği · Gözetmen Öğretmen Görevleri · Ortak Sınav Evrakı Teslim Tutanağı.
+ * Üç sayfa (menüde ayrı satırlar: görevler ve tutanak "Sınav ve Değerlendirme", tebliğ "Resmî Yazı ve Tebliğ" menüsünde): Görevlendirme Tebliği · Gözetmen Öğretmen Görevleri · Ortak Sınav Evrakı Teslim Tutanağı.
  * Öğretmen ve ders uygulama verisinden açılır listeyle seçilir (ogretmenler, dersListesi); okul, il ve sınıf adları okul kaydından gelir. Tüm alanlar ekranda düzenlenir.
  * Çıktı merkezi ReportEngine ile önizlenir / yazdırılır / PDF alınır (her sayfada 10 mm üst ve alt boşluk); kâğıt ve ekran stili css/design-system-base.css (.osn-*).
  * Mantık ve resmî metinler: ortak-sinav-core.js.

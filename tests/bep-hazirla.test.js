@@ -130,7 +130,7 @@ assert(/name==='bep-hazirla'/.test(shell)&&/js\/modules\/bep\.js/.test(shell),'K
 assert(!/BepModule/.test(shell.replace(/name==='bep-hazirla'[\s\S]*?return true;\s*}/,'')),'form-bep (plan teslim takibi) artık BEP modülüne yönlendirilmemeli.');
 const nav=fs.readFileSync('js/core/app-nav.js','utf8');
 { const cat=Object.fromEntries(require('./helpers/app-nav').loadNav().N.catalog().map(t=>[t.id,t]));
-  assert(cat['bep-hazirla']?.label==='BEP Dosyası Hazırla'&&cat['form-bep']?.label==='Plan Teslim Takibi','Menüde BEP dosyası ve plan teslim takibi ayrı sayfalar olmalı.'); }
+  assert(cat['bep-hazirla']?.label==='BEP Dosyası'&&cat['form-bep']?.label==='Plan Teslim Takibi','Menüde BEP dosyası ve plan teslim takibi ayrı sayfalar olmalı.'); }
 const sw=fs.readFileSync('service-worker.js','utf8');
 ['bep.js','bep-core.js','bep-print.js'].forEach(f=>assert(sw.includes('./js/modules/'+f),`${f} çevrimdışı önbellekte olmalı.`));
 
