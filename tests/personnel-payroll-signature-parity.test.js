@@ -45,7 +45,7 @@ console.log('Personel puantaj + imza sirküsü işlev/görünüm paritesi başar
 // Yazdırma öncesi belge düzenleme paneli (okul adı dahil tam özelleştirme)
 {
   const mgmt=require('fs').readFileSync(require('path').join(__dirname,'..','js','modules','management.js'),'utf8');
-  for(const needle of ['function ptEditPanel','data-pt-edit-panel','data-pt-edit-reset',"ptEText('okul'","ptEText('imzaBaslik'","ptEMulti('not'",'ptBlankRows()','Belgeyi Düzenle']){
+  for(const needle of ['function ptEditPanel','data-pt-edit-panel','data-pt-edit-reset',"ptEText('okul'","ptEText('imzaBaslik'","ptEMulti('not'",'ptBlankRows()','Belgeyi Düzenle','data-pt-edit-open']){
     if(!mgmt.includes(needle))throw new Error('Puantaj düzenleme sözleşmesi eksik: '+needle);
   }
   const css=require('fs').readFileSync(require('path').join(__dirname,'..','css','design-system-base.css'),'utf8');
