@@ -41,3 +41,13 @@ for(const selector of [
 
 assert(css.includes('[data-orientation="yatay"][data-zoom="100"] .ka-pt-preview-scene{width:1123px;height:794px}'),'Yatay A4 önizleme gerçek piksel sahnesiyle ölçeklenmeli.');
 console.log('Personel puantaj + imza sirküsü işlev/görünüm paritesi başarılı.');
+
+// Yazdırma öncesi belge düzenleme paneli (okul adı dahil tam özelleştirme)
+{
+  const mgmt=require('fs').readFileSync(require('path').join(__dirname,'..','js','modules','management.js'),'utf8');
+  for(const needle of ['function ptEditPanel','data-pt-edit-panel','data-pt-edit-reset',"ptEText('okul'","ptEText('imzaBaslik'","ptEMulti('not'",'ptBlankRows()','Belgeyi Düzenle']){
+    if(!mgmt.includes(needle))throw new Error('Puantaj düzenleme sözleşmesi eksik: '+needle);
+  }
+  const css=require('fs').readFileSync(require('path').join(__dirname,'..','css','design-system-base.css'),'utf8');
+  if(!css.includes('.ka-pt-edit'))throw new Error('Puantaj düzenleme paneli stili eksik');
+}
