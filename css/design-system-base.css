@@ -16190,3 +16190,6 @@ html[data-theme] #v2ModuleRoot .ka-guidance-action.is-permission-disabled *{
 .ka-pt-edit[open]>summary::after{transform:rotate(180deg)}
 .ka-pt-edit-body{display:grid;gap:var(--ka-sp-8);padding:0 var(--ka-sp-12) var(--ka-sp-12)}
 .ka-pt-edit-body textarea,.ka-pt-edit-body input{width:100%;color:var(--ka-text);background:var(--ka-card-bg)}
+
+/* Nöbet çizelgesi — koyu temada başlık hücreleri: koyu tonlu zemin + açık yazı (koyu metnin koyu zemine düşmesini kapatır; sarı dolguda beyaz yazı da oluşmaz) */
+html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-theme="dark"] .ka-duty-grid thead th:not(#_x):not(#_y){background-image:none!important;background-color:color-mix(in srgb,var(--ka-primary) 22%,var(--ka-sticky-bg))!important;color:var(--ka-text)!important}
