@@ -10,7 +10,7 @@ const JSZIP_YOLU='assets/vendor/jszip.min.js';
 const DOCX_TURU='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const buyuk=s=>String(s||'').toLocaleUpperCase('tr');
-const IZGARA_SOL=[596,596],TABLO_GENISLIGI=14205,ZUMRE_SATIR_SUTUN=2;
+const IZGARA_SOL=[596,596],TABLO_GENISLIGI=14205,ZUMRE_SUTUN=3,IMZA_BOY=20;
 
 /* Örnek şablondaki sütun düzeni: başlık metni, üst grup, ızgara genişlikleri, yazı boyutu (yarım punto) */
 const MEB={
@@ -152,7 +152,7 @@ function anaTablo(plan,basliklar,gunler){
 /* Zümre ve onay bölümü tek parça kalsın: her paragrafta keepNext (sığmazsa bölüm bir sonraki sayfaya geçer). */
 const TUT='<w:keepNext/>';
 const bos=(boy)=>`<w:p><w:pPr>${TUT}${boy?`<w:rPr><w:sz w:val="${boy}"/><w:szCs w:val="${boy}"/><w:lang w:val="tr-TR"/></w:rPr>`:''}</w:pPr></w:p>`;
-const kucukPar=(metin,jc='center')=>`<w:p><w:pPr>${TUT}<w:jc w:val="${jc}"/><w:rPr><w:sz w:val="13"/><w:szCs w:val="13"/><w:lang w:val="tr-TR"/></w:rPr></w:pPr>${metin?`<w:r><w:rPr><w:sz w:val="13"/><w:szCs w:val="13"/><w:lang w:val="tr-TR"/></w:rPr><w:t xml:space="preserve">${esc(metin)}</w:t></w:r>`:''}</w:p>`;
+const imzaPar=(metin,jc='center')=>`<w:p><w:pPr>${TUT}<w:jc w:val="${jc}"/><w:rPr>${FONT}<w:sz w:val="${IMZA_BOY}"/><w:szCs w:val="${IMZA_BOY}"/><w:lang w:val="tr-TR"/></w:rPr></w:pPr>${metin?`<w:r><w:rPr>${FONT}<w:sz w:val="${IMZA_BOY}"/><w:szCs w:val="${IMZA_BOY}"/><w:lang w:val="tr-TR"/></w:rPr><w:t xml:space="preserve">${esc(metin)}</w:t></w:r>`:''}</w:p>`;
 function baslikMetni(plan,bilgi){
  const yil=String(plan.egitimOgretimYili||'').replace(/\s*[-–]\s*/,'/'),okul=buyuk(String(bilgi.okul||'').trim())||NOKTA,sinif=Number(plan.seviye)>0?`${plan.seviye}. SINIF `:'';
  return`${yil?yil+' ':''}EĞİTİM-ÖĞRETİM YILI ${okul} ${sinif}${buyuk(plan.dersAdi)} DERSİ ÜNİTELENDİRİLMİŞ YILLIK PLANI`;
@@ -163,11 +163,21 @@ function adListesi(bilgi){
  [bilgi.ogretmen,...String(bilgi.zumre||'').split(/[\n,;]+/)].forEach(a=>{const ad=String(a||'').trim().replace(/\s+/g,' '),k=C.norm(ad);if(ad&&!gor.has(k)){gor.add(k);out.push(ad)}});
  return out;
 }
-function zumreTablosu(bilgi){
- const adlar=adListesi(bilgi),sutun=ZUMRE_SATIR_SUTUN,adet=Math.max(adlar.length,sutun),satirSayisi=Math.ceil(adet/sutun);
- const hucreXml=ad=>`<w:tc><w:tcPr><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr>${TUT}<w:jc w:val="center"/></w:pPr>${ad===null?'':`<w:r><w:rPr/><w:t xml:space="preserve">${esc(ad||NOKTA)}</w:t></w:r>`}</w:p></w:tc>`;
- const satirlar=Array.from({length:satirSayisi},(_,s)=>`<w:tr><w:trPr><w:trHeight w:val="${adlar.length?560:800}" w:hRule="atLeast"/></w:trPr>${Array.from({length:sutun},(_,c)=>{const j=s*sutun+c;return hucreXml(adlar.length?(j<adlar.length?adlar[j]:null):NOKTA)}).join('')}</w:tr>`);
- return`<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblW w:w="12000" w:type="dxa"/><w:tblLayout w:type="autofit"/><w:bidiVisual w:val="0"/><w:tblCellMar><w:top w:w="10" w:type="dxa"/><w:left w:w="10" w:type="dxa"/><w:right w:w="10" w:type="dxa"/><w:bottom w:w="10" w:type="dxa"/></w:tblCellMar><w:tblBorders><w:top w:val="single" w:sz="0" w:color="white"/><w:left w:val="single" w:sz="0" w:color="white"/><w:right w:val="single" w:sz="0" w:color="white"/><w:bottom w:val="single" w:sz="0" w:color="white"/><w:insideH w:val="single" w:sz="0" w:color="white"/><w:insideV w:val="single" w:sz="0" w:color="white"/></w:tblBorders></w:tblPr><w:tblGrid>${Array.from({length:sutun},()=>'<w:gridCol/>').join('')}</w:tblGrid>${satirlar.join('')}</w:tbl>`;
+/* İmza bölümü: zümre öğretmenleri sol altta (en çok 3 yan yana, fazlası alt satıra), müdür onayı sağ altta.
+ * Kenarlıksız tek tablo; müdür hücresi tüm satırlar boyunca birleşik. Hepsi aynı punto (IMZA_BOY); öğretmen adı müdür adıyla aynı satıra gelir (imza boşluğu 3 boş satır). */
+function imzaTablosu(bilgi){
+ const adlar=adListesi(bilgi),liste=adlar.length?adlar:[NOKTA,NOKTA],ilkSatir=Math.min(liste.length,ZUMRE_SUTUN),satirSayisi=Math.ceil(liste.length/ZUMRE_SUTUN);
+ const sag=Math.round(TABLO_GENISLIGI/3),solHucre=Math.floor((TABLO_GENISLIGI-sag)/ZUMRE_SUTUN),izgara=[...Array(ZUMRE_SUTUN).fill(solHucre),TABLO_GENISLIGI-solHucre*ZUMRE_SUTUN];
+ const tc=(ic,{span=1,vMerge='',vAlign='center',sagda=false}={})=>`<w:tc><w:tcPr><w:tcW w:w="${sagda?izgara[ZUMRE_SUTUN]:solHucre*span}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${vMerge?`<w:vMerge w:val="${vMerge}"/>`.replace(' w:val="continue"',''):''}<w:vAlign w:val="${vAlign}"/></w:tcPr>${ic||imzaPar('')}</w:tc>`;
+ const b=bilgi||{},mudur=[imzaPar('UYGUNDUR.'),imzaPar(tarihBicimi(b.tarih)||NOKTA),imzaPar(''),imzaPar(''),imzaPar(String(b.mudur||'').trim()||NOKTA),imzaPar('OKUL MÜDÜRÜ')].join('');
+ const tr=(hucreler,yuk)=>`<w:tr><w:trPr><w:cantSplit/>${yuk?`<w:trHeight w:val="${yuk}" w:hRule="atLeast"/>`:''}</w:trPr>${hucreler}</w:tr>`;
+ const satirlar=[tr(tc(imzaPar('Zümre Öğretmenleri'),{span:ilkSatir,vAlign:'top'})+(ilkSatir<ZUMRE_SUTUN?tc('',{span:ZUMRE_SUTUN-ilkSatir}):'')+tc(mudur,{vMerge:'restart',vAlign:'top',sagda:true}))];
+ for(let r=0;r<satirSayisi;r++){
+  const parca=liste.slice(r*ZUMRE_SUTUN,(r+1)*ZUMRE_SUTUN);
+  satirlar.push(tr(Array.from({length:ZUMRE_SUTUN},(_,c)=>tc(c<parca.length?imzaPar('')+imzaPar('')+imzaPar('')+imzaPar(parca[c]):'',{vAlign:'top'})).join('')+tc('',{vMerge:'continue',sagda:true})));
+ }
+ const kenar=['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="nil"/>`).join('');
+ return`<w:tbl><w:tblPr><w:tblW w:w="${TABLO_GENISLIGI}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblBorders>${kenar}</w:tblBorders><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>${izgara.map(g=>`<w:gridCol w:w="${g}"/>`).join('')}</w:tblGrid>${satirlar.join('')}</w:tbl>`;
 }
 function tarihBicimi(v){
  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||'').trim());
@@ -176,8 +186,7 @@ function tarihBicimi(v){
 /* Gövde: başlık + plan tablosu + zümre öğretmenleri + onay. `bilgi` boşsa yer tutucular noktalı kalır. */
 function govdeXml(plan,basliklar,bilgi={},gunler=[]){
  const b=bilgi||{};
- return[bos(),baslikParagrafi(baslikMetni(plan,b)),bos(),anaTablo(plan,basliklar,gunler),bos(),bos(),kucukPar('Zümre Öğretmenleri'),bos(13),zumreTablosu(b),bos(),bos(),
-  kucukPar('UYGUNDUR.'),kucukPar(tarihBicimi(b.tarih)||NOKTA),bos(13),bos(13),kucukPar(String(b.mudur||'').trim()||NOKTA),kucukPar('OKUL MÜDÜRÜ'),bos()].join('');
+ return[bos(),baslikParagrafi(baslikMetni(plan,b)),bos(),anaTablo(plan,basliklar,gunler),bos(),bos(),imzaTablosu(b),bos()].join('');
 }
 function belgeXml(sablonXml,plan,basliklar,bilgi,gunler){
  if(!String(sablonXml).includes('{{GOVDE}}'))throw new Error('Şablonda {{GOVDE}} işaretçisi yok.');

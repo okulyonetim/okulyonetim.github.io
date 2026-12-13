@@ -80,7 +80,7 @@ function okulDuzeni(N,{gorulenEksik=[],cikar=[]}={}){
 /* ── yeni sayfa okul varsayılanına yerleşir, yazılmaz; bilerek çıkarılan sayfa geri gelmez ── */
 {
   const {N}=loadNav();
-  const yeni='ortak-gorevler';
+  const yeni='tymm-olcek';
   const eksik=okulDuzeni(N,{gorulenEksik:[yeni],cikar:[yeni]});
   const b=boot({menuVarsayilan:{[T]:eksik}}),M=b.N;
   const ids=M.layoutRaw(T).menus.find(m=>m.id==='sinav').ids;

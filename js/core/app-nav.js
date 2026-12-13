@@ -125,7 +125,7 @@ const roleLabel=r=>r==='idareci'?'İdareci':'Öğretmen';
 
 /* ── sayfa kapıları ── */
 /* Öğretmen hesabına (PermissionService.isTeacherAccount) kapalı sayfalar; rol arayüzünden bağımsızdır. */
-const TEACHER_HIDDEN=new Set(['idareci-pano:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit']);
+const TEACHER_HIDDEN=new Set(['idareci-pano:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit','ortak-sinav:teblig','ortak-sinav:gorevler','ortak-sinav:tutanak']);
 const isTeacherUser=()=>global.PermissionService?.isTeacherAccount?.()===true;
 const pageAllowed=(name,page='')=>!isTeacherUser()||!TEACHER_HIDDEN.has(`${name}:${page||''}`);
 function moduleAllowed(name){
@@ -175,8 +175,8 @@ const KATALOG=[
   ['rubric','Katılım Puanı Dağıtımı','ruler','Ders etkinliği katılım puanı','tools','rubric'],
   ['project','Proje Değerlendirme Ölçeği','ruler','Proje puanlama ölçeği','tools','project'],
   ['tymm-olcek','TYMM İlkokul Ölçekleri','ruler','1–4. sınıf süreç değerlendirme gözlem formları','tymm-olcek'],
-  ['ortak-gorevler','Ortak Sınav Gözetmen Görevleri','check','Gözetmenin iş ve işlemleri, sınav kuralları','ortak-sinav','gorevler'],
-  ['ortak-tutanak','Ortak Sınav Evrakı Teslim Tutanağı','doc','Ortak sınav evrakı alma ve teslim tutanağı','ortak-sinav','tutanak']
+  ['ortak-gorevler','Ortak Sınav Gözetmen Görevleri','check','Gözetmenin iş ve işlemleri, sınav kuralları','ortak-sinav','gorevler',{y:1}],
+  ['ortak-tutanak','Ortak Sınav Evrakı Teslim Tutanağı','doc','Ortak sınav evrakı alma ve teslim tutanağı','ortak-sinav','tutanak',{y:1}]
  ]],
  ['program','Plan ve Program','calendar','green',[
   ['plans','Yıllık Plan','calendar','Yıllık planlar ve haftalık kazanımlar','academic','plans'],
