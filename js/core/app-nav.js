@@ -73,7 +73,7 @@ function icon(name,size=20,sw=2){
 const GLYPHS={
   'student-attendance':'☑️','classes':'🏫','students':'🎓','student-list':'📋','written':'☑️','trial':'🧪','results':'🏅','grades':'📊','homework':'✅','rubric':'📊','project':'📏',
   'plans':'📋','form-maarif':'🏅','form-bep':'📋','tutanak':'📝','dilekce-olustur':'📄','form-sok':'🛡️','form-zumre':'👥','form-diger':'📁','parentmeeting':'💬','veli-toplantisi':'👨‍👩‍👧','yazili-teslim':'📦','ortak-teblig':'📨','ortak-gorevler':'📋','ortak-tutanak':'📝','ders-kesim':'📝','sinif-rehberlik':'🧩','form-rehberlik':'🧭',
-  'gezi':'🚌','form-kulup':'♡','form-belirli':'📅','dilimiz':'🗣️','documents':'📁','pdf-images':'🖼️','pdf-merge':'📑','checklists':'📋','school-age-calculator':'🎯','folder-spine':'🗂️','kat-plani':'🏢',
+  'gezi':'🚌','form-kulup':'♡','form-belirli':'📅','dilimiz':'🗣️','search':'🔎','documents':'📁','pdf-images':'🖼️','pdf-merge':'📑','checklists':'📋','school-age-calculator':'🎯','folder-spine':'🗂️','kat-plani':'🏢',
   'staff-leaves':'📋','puantaj':'🕘','dilekce-izin':'📄','payroll':'💵','ek-ders':'🧾','diploma-request':'🎓','diploma-response':'🏫','teblig':'🔔','attendance':'📅','evrak':'📄','evrak-teslim':'✍️','evrak-teblig-donem1':'📨','evrak-teblig-sonu':'📬','tasks':'🕘','monthflow':'📆',
   'reports':'📊','food-audit':'📝','teacher-list-builder':'📋','school-info':'🏫','holiday':'☀️','acad-calendar':'📅','teachers':'👩‍🏫','staff':'🧑‍💼','schedule':'📅','duty':'🛡️','meeting-schedule':'📅',
   'committees':'🏛️','transport':'🚌','bus-seats':'💺','class-seats':'🪑','map':'🗺️','food':'🍽️','messages':'💬','news':'📰','announcements':'📣','polls':'📋','calendar':'📆','notes':'📒','settings':'⚙️','guide':'📖','about':'ℹ️'
@@ -222,6 +222,7 @@ const KATALOG=[
   ['polls','Anketler','chart','Anket ve oylamalar','communication','polls']
  ]],
  ['belge','Araçlar','grid','slate',[
+  ['search','Arama','search','Sayfa, öğretmen, öğrenci, servis ve notlarda ara','dashboard','search'],
   ['documents','Dökümanlar','folder','Okul dökümanları','documents'],
   ['pdf-images','Belge Tarayıcı (Resimden PDF)','doc','Kamerayla tara veya fotoğraftan PDF yap','documents','pdf-images'],
   ['pdf-merge','PDF Birleştir','doc','PDF dosyalarını tek dosyada topla','documents','pdf-merge'],
@@ -313,7 +314,7 @@ const KEYWORDS={
   'kudus-benim':'kudüs kudus benim ben’im projesi mescid-i aksa din öğretimi genel müdürlüğü proje ekibi yıllık plan etkinlik havuzu ek-1 ek-2 çalışma kâğıdı ilkokul ortaokul','oyun-nedir':'maarif kalbinde oyun nedir proje geleneksel çocuk oyunları','oyun-aylik':'ayın oyunları 20 oyun geleneksel çocuk oyunları nasıl oynanır tekerleme sayışmaca maarif kalbinde oyun','oyun-ilkokul':'maarif kalbinde oyun ilkokul yıllık çalışma planı word haftalık oyun','oyun-ortaokul':'maarif kalbinde oyun ortaokul yıllık tema ve oyun planı word',
   'tutanak':'tutanak hazırla toplantı olay','dilekce-olustur':'dilekçe oluştur hazır örnek','form-sok':'şök şube öğretmenler kurulu','form-zumre':'zümre toplantı','form-diger':'evrak form',
   'parentmeeting':'veli görüşme','veli-toplantisi':'veli toplantı tutanak imza sirküsü dilekçe davet pusulası','yazili-teslim':'yazılı kağıdı kâğıdı teslim tutanağı sınav top','ortak-teblig':'ortak sınav görevlendirme tebliği gözetmen öğretmen ülke geneli ortak yazılı','ortak-gorevler':'gözetmen öğretmen görevleri iş ve işlemler sınavda uyulması gereken kurallar ortak yazılı','ortak-tutanak':'ortak sınav evrakı teslim tutanağı soru kitapçığı gözetmen koordinatör','ders-kesim':'ders kesim raporu müfredat tamamlandı dönem sonu yıl sonu ders kesimi','sinif-rehberlik':'sınıf rehberlik yıllık plan aylık rapor dönem sonu yıl sonu kazanım risk haritası sınıf risk','form-rehberlik':'rehberlik çalışma','gezi':'gezi izin belge','form-kulup':'kulüp sosyal etkinlik','form-belirli':'belirli gün hafta anma','dilimiz':'atasözü deyim türkçe',
-  'documents':'döküman dosya arşiv','pdf-images':'resim pdf foto tara tarayıcı kamera scanner camscanner belge','pdf-merge':'pdf birleştir','checklists':'kontrol liste','school-age-calculator':'kayıt yaş ilkokul başlama','folder-spine':'klasör sırtlık sırtlığı oluşturucu dosya etiket','kat-plani':'kat planı kroki acil durum kaçış yangın tahliye planı söndürücü',
+  'documents':'döküman dosya arşiv','pdf-images':'resim pdf foto tara tarayıcı kamera scanner camscanner belge','pdf-merge':'pdf birleştir','checklists':'kontrol liste','search':'arama ara bul öğrenci öğretmen telefon kişi','school-age-calculator':'kayıt yaş ilkokul başlama','folder-spine':'klasör sırtlık sırtlığı oluşturucu dosya etiket','kat-plani':'kat planı kroki acil durum kaçış yangın tahliye planı söndürücü',
   'staff-leaves':'izin rapor mazeret','puantaj':'puantaj imza sirküsü çizelge','dilekce-izin':'izin dilekçe dilekçe ve izinler','payroll':'maaş ek ders bordro','ek-ders':'ek ders ücret onay yazısı onay çizelgesi excel xlsx ilkokul ortaokul maaş bordro yatay a4 pdf','diploma-request':'diploma kayıt talep','diploma-response':'diploma okul cevap',
   'teblig':'tebliğ tebellüğ tebliğ-tebellüğ imza','attendance':'devamsızlık personel çizelge','evrak':'evrak gelen giden takip','evrak-teslim':'evrak teslim imza öğretmenden istenecek teslim imza çizelgesi','evrak-teblig-donem1':'tebliğ yazı dönem sonu','evrak-teblig-sonu':'tebliğ yazı sene sonu',
   'tasks':'aylık iş işler görev periyodik','monthflow':'aylık yönetim akış iş takvim','reports':'rapor liste','food-audit':'yemek denetim','teacher-list-builder':'öğretmen liste oluşturucu',
@@ -563,7 +564,8 @@ function tabOf(route,page=''){
     if(m)return `menu:${m.id}`;
     if(ME_TOOLS.has(t.id)&&keys.includes('me'))return 'me';
   }
-  if((route==='settings'||route==='dashboard')&&keys.includes('me'))return 'me';
+  /* Ayarlar ve katalogda olmayan ana sayfa alt sayfaları Ben'e bağlıdır; Arama gibi katalog sayfaları Menü'ye. */
+  if((route==='settings'||route==='dashboard'&&!t)&&keys.includes('me'))return 'me';
   return keys.includes('tools')?'tools':'';
 }
 /* Bir sayfanın geri dönüş sayfası: alt menüde sabit olan menü; yoksa Ben sayfasındakiler (Ayarlar, Notlarım…) için Ben (alt menüdeyse), diğerleri için ilk içeren menü, o da yoksa Menü. */

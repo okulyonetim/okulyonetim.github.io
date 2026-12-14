@@ -179,14 +179,17 @@ function bind(side){
   });
   const input=$('[data-ka-web-search]');
   if(input){
-    const sync=()=>{
-      const q=input.value;
+    /* Arama sayfası rota ile açılır (eşzamansız): açılış bitince sayfa kutusu bulunur; açılırken yazılan harfler de aktarılır. */
+    let opening=null;
+    const openPage=()=>opening||(opening=Promise.resolve(ui()?.renderSearch?.()).finally(()=>{opening=null}));
+    const sync=async()=>{
       let page=$('[data-shell-search-input]');
-      if(!page){if(!q.trim())return;ui()?.renderSearch?.();page=$('[data-shell-search-input]');try{input.focus();input.setSelectionRange(q.length,q.length)}catch(_){}}
+      if(!page){if(!input.value.trim())return;await openPage();page=$('[data-shell-search-input]');try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}}
+      const q=input.value;
       if(page&&page.value!==q){page.value=q;page.dispatchEvent(new Event('input',{bubbles:true}))}
     };
     input.addEventListener('input',sync);
-    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('[data-shell-search-input]'))ui()?.renderSearch?.();sync()}else if(e.key==='Escape'){input.value='';input.blur()}});
+    input.addEventListener('keydown',async e=>{if(e.key==='Enter'){e.preventDefault();if(!$('[data-shell-search-input]'))await openPage();sync()}else if(e.key==='Escape'){input.value='';input.blur()}});
     input.addEventListener('focus',()=>{if(!$('[data-shell-search-input]')&&input.value.trim())sync()});
   }
   doc.addEventListener('keydown',e=>{
