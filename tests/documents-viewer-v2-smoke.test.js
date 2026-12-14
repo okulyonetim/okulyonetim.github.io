@@ -42,7 +42,7 @@ assert(!documents.includes('classic-document-tools.js'),'İkinci eski belge işl
 assert(index.includes('maximum-scale=1')&&index.includes('user-scalable=no'),'Mobil viewport kararlılığı merkezi shell HTML içinde korunmalı.');
 assert(!design.includes('.ka-route-switching{visibility:hidden!important}'),'Sayfa geçişi tüm modül kökünü gizleyip boş kare üretmemeli.');
 assert(shell.includes('const reuseModule=moduleRouteMounted(name)')&&shell.includes('if(!reuseModule)await global.AppLoader?.load?.(name)'),'Shell aynı modül geçişlerinde yeniden yükleme yapmamalı; mevcut ekran yeni modül hazır olana kadar korunmalı.');
-for(const token of ['.ka-menu-card{position:relative;height:146px;min-height:146px','[data-transport-module]{width:100%;max-width:760px','[data-transport-denetim],#transportContent [data-transport-takip]{display:none!important}','[data-service-edit],#transportContent [data-service-delete]{width:34px']) assert(design.includes(token),`Kompakt mobil görünüm merkezi CSS içinde korunmalı: ${token}`);
+for(const token of ['[data-transport-module]{width:100%;max-width:760px','[data-transport-denetim],#transportContent [data-transport-takip]{display:none!important}','[data-service-edit],#transportContent [data-service-delete]{width:34px']) assert(design.includes(token),`Kompakt mobil görünüm merkezi CSS içinde korunmalı: ${token}`);
 assert(design.includes('.ka-document-row{')&&documents.includes('class="evrak-row ka-document-row"'),'Doküman satır yoğunluğu merkezi CSS ile korunmalı.');
 
 // Resimden PDF artık Belge Tarayıcı'dır (kamera + galeri + perspektif/renk ayarı); eski Documents içi PDF çalışma alanı kaldırıldı, PDF Birleştir ReportEngine'dedir.

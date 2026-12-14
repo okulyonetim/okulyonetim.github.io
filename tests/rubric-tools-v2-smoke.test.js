@@ -10,7 +10,7 @@ const loader=fs.readFileSync('js/app-loader.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 assert(!index.includes('<script src="js/modules/rubric-tools.js" defer></script>'),'Rubric Tools V2 bridge ilk açılışta eager yüklenmemeli.');
 assert(sw.includes("'./js/modules/rubric-tools.js'"),'Rubric Tools V2 bridge offline Service Worker cache içinde bulunmalı.');
-assert(loader.includes("'js/modules/rubric-settings.js','js/modules/rubric-tools.js'"),'Rubric Tools V2 bridge Tools lazy bundle ile yüklenmeli.');
+assert(/'js\/modules\/rubric-settings\.js(\?v=\d+)?','js\/modules\/rubric-tools\.js'/.test(loader),'Rubric Tools V2 bridge Tools lazy bundle ile yüklenmeli.');
 for(const token of ["const ENGINE='js/modules/rubric-tools-engine.js'","key:'rubric'","api:'KriterDagitimAraci'","key:'project'","api:'ProjeDegerlendirmeAraci'","global.AppLoader.loadScript(ENGINE)","async function openPage(page)","TOOLS.find(x=>x.key===page)"]){
   assert(bridge.includes(token),`Rubric Tools V2 bridge sözleşmesi eksik: ${token}`);
 }
@@ -36,13 +36,14 @@ assert(!index.includes('js/kriter-dagitim.js')&&!index.includes('js/proje-degerl
 
 assert(shell.includes('const CUSTOM_PAGE_ROUTES=new Map()')&&shell.includes('function registerPageRoute(page,handler)'),'ShellUI özel sayfalar için merkezi page-route registry sağlamalı.');
 assert(shell.includes('const custom=page&&CUSTOM_PAGE_ROUTES.get(page)'),'routeModule özel sayfaları merkezi registry üzerinden çözmeli.');
-assert(shell.includes("name==='tools'&&['rubric','project'].includes(page)")&&shell.includes('RubricToolsModule?.openPage?.(page)'),'Rubric/Project menü hedefleri doğrudan public routing kullanmalı.');
+assert(shell.includes("name==='tools'&&(['rubric-distribution','project-evaluation','rubric','project'].includes(page))")&&shell.includes('RubricToolsModule?.openPage?.(rubricPage)'),'Rubric/Project menü hedefleri doğrudan public routing kullanmalı.');
 assert(!shell.includes('data-rubric-tool'),'Shell eski rubric tab selector kullanmamalı.');
-for(const page of ['OTHER_DOCUMENT_PAGE','DIPLOMA_REQUEST_PAGE','DIPLOMA_RESPONSE_PAGE','IMAGE','MERGE','PAGE']) assert(bridge.includes(`registerPageRoute?.(${page}`),`Özel sayfa ShellUI registry’ye kaydedilmeli: ${page}`);
+/* Resimden PDF ve PDF Birleştir artık Dokümanlar modülünün sayfalarıdır (documents:pdf-images / pdf-merge). */
+for(const page of ['OTHER_DOCUMENT_PAGE','DIPLOMA_REQUEST_PAGE','DIPLOMA_RESPONSE_PAGE','PAGE']) assert(bridge.includes(`registerPageRoute?.(${page}`),`Özel sayfa ShellUI registry’ye kaydedilmeli: ${page}`);
 assert(!bridge.includes("closest?.(`[data-ka-menu-page=\"${OTHER_DOCUMENT_PAGE}\"]`)")&&!bridge.includes("const b=e.target?.closest?.('[data-ka-menu-page]')"),'Özel menü sayfaları capture-phase click router kurmamalı.');
-assert(bridge.includes("async function openOtherDocuments(){return global.ShellUI?.routeModule?.('tools',{bottom:'menu',page:OTHER_DOCUMENT_PAGE,title:'Diğer Evraklar'});}"),'Diğer Evraklar public açılışı ShellUI routing üzerinden geçmeli.');
+assert(bridge.includes("async function openOtherDocuments(){return global.ShellUI?.routeModule?.('tools',{page:OTHER_DOCUMENT_PAGE,title:'Diğer Evraklar'});}"),'Diğer Evraklar public açılışı ShellUI routing üzerinden geçmeli.');
 assert(bridge.includes("async function openDiploma(kind)")&&bridge.includes("page:kind,title"),'Diploma public açılışı ShellUI routing üzerinden geçmeli.');
-assert(bridge.includes("async function open(){return global.ShellUI?.routeModule?.('people',{bottom:'menu',page:PAGE,title:'Öğrenci Devamsızlığı'});}"),'Öğrenci Devamsızlığı public açılışı ShellUI routing üzerinden geçmeli.');
+assert(bridge.includes("async function open(){return global.ShellUI?.routeModule?.('people',{page:PAGE,title:'Öğrenci Devamsızlığı'});}"),'Öğrenci Devamsızlığı public açılışı ShellUI routing üzerinden geçmeli.');
 
 // Custom page lifecycle: AppLoader.load() kendi module-ready olayını active flag set edilmeden önce yayınlar.
 // Bu nedenle daha sonra gelen her module-ready aktif özel sayfanın eski abonelik/state'ini güvenle kapatmalıdır.

@@ -74,7 +74,8 @@ for(const token of ['kaAcademicCalendarOverlay','AkademikTakvimService.gorselYuk
 assert(academic.includes("page==='calendar'"),'Akademik Takvim yalnız academic/calendar sayfasında otomatik açılmalı.');
 assert(academic.includes('calendarAdmin()'),'Takvim görseli değiştirme yönetici sınırında kalmalı.');
 for(const forbidden of ['db.collection','firebase.firestore','localStorage.setItem'])assert(!academic.includes(forbidden),`Academic UI doğrudan legacy veri erişimi yapmamalı: ${forbidden}`);
-assert(loader.includes("define('academic',[FIREBASE_STORAGE_SDK,'js/modules/report-engine.js','js/modules/academic.js?v=882'])"),'Academic loader yalnız Storage SDK + ReportEngine + canonical Academic yüklemeli.');
+const academicDef=(loader.match(/define\('academic',\[([^\]]*)\]/)||[])[1]||'';
+assert(academicDef.startsWith('FIREBASE_STORAGE_SDK')&&academicDef.includes('js/modules/report-engine.js')&&/js\/modules\/academic\.js\?v=\d+'$/.test(academicDef),'Academic loader Storage SDK + ReportEngine + yıllık plan modülleri ve en sonda canonical Academic yüklemeli.');
 assert(!loader.includes('academic-calendar-parity.js'),'Academic loader ayrı takvim parity dosyası yüklememeli.');
 assert(loader.includes("if(name==='academic'||name==='documents')window.firebaseStorageHazirla?.();"),'Academic ve Documents açıldığında Firebase Storage örneği merkezi loader tarafından hazırlanmalı.');
 assert(build.includes("'academic.js':['js/modules/academic.js']"),'Academic üretim bundle tek canonical kaynak kullanmalı.');
@@ -88,7 +89,7 @@ assert(academicUi&&!/\bglobal\./.test(academicUi),'Academic UI browser scope iç
 assert(academicUi.includes("globalThis.PermissionService?.can?.('academic.exams.edit','edit')"),'Sınav düzenleme yetkisi browser-safe globalThis üzerinden okunmalı.');
 assert(!academic.includes('stabilizeExamRecords('),'Sınav görünürlüğü runtime DOM/style yamasıyla zorlanmamalı.');
 assert(!css.includes('ACADEMIC EXAM MOBILE VISIBILITY — CANONICAL')&&!css.includes('.ka-written-card,.ka-trial-card{width:100%!important'),'Sınav görünürlüğü !important yamasıyla sahiplenilmemeli.');
-assert(css.includes('.ka-written-list{display:grid;gap:10px}')&&css.includes('.ka-trial-list{display:grid;gap:10px}')&&css.includes('.ka-written-page,.ka-trial-page{width:100%;min-width:0}'),'Yazılı/Deneme listeleri tek merkezi design-system CSS akışında görünür kalmalı.');
+assert(css.includes('.ka-written-list{display:grid;gap:var(--ka-sp-10)}')&&css.includes('.ka-trial-list{display:grid;gap:var(--ka-sp-10)}')&&css.includes('.ka-written-page,.ka-trial-page{width:100%;min-width:0}'),'Yazılı/Deneme listeleri tek merkezi design-system CSS akışında görünür kalmalı.');
 const productionShell=fs.readFileSync('index.html','utf8');
 assert(/css\/design-system\.css\?v=\d+/.test(productionShell)&&/js\/app-loader\.js\?v=\d+/.test(productionShell),'Academic scope düzeltmesi sürümlü CSS/AppLoader ile eski PWA cache tarafından maskelenmemeli.');
 console.log('Academic ayrı sayfa + deneme sayacı + sonuç filtreleme sözleşmesi başarılı.');

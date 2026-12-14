@@ -1,7 +1,7 @@
 const fs=require('fs');
 const assert=require('assert');
 const {cacheVersion,assetVersion}=require('./helpers/version-contract');
-const rubric=fs.readFileSync('js/modules/rubric-settings.js','utf8');
+const rubric=['js/modules/rubric-settings.js','js/modules/rubric-settings-core.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')/* Çizelgeler: rubric-settings.js (UI) + rubric-settings-core.js (çekirdek) */;
 const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
 new Function(rubric);

@@ -284,10 +284,10 @@ const metin=x=>x.replace(/<w:br\/>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<
   assert((kok.innerHTML.match(/data-rhb-risk="v2\|\d+"/g)||[]).length===36,'Açık kartta 36 risk kutusu.');
   assert(kok.innerHTML.includes('Aile yapısı')&&kok.innerHTML.includes('Eğitsel ve sosyal durum'),'Risk grupları başlıklıdır.');
   M.riskAcik='';M.riskGorunum='tablo';M.render();
-  assert((kok.innerHTML.match(/class="rhb-rt__bas"/g)||[]).length===36&&(kok.innerHTML.match(/data-rhb-risk=/g)||[]).length===72,'Tabloda 36 sütun × 2 öğrenci kutu.');
+  assert((kok.innerHTML.match(/<th scope="col" data-g=/g)||[]).length===36&&(kok.innerHTML.match(/data-rhb-risk=/g)||[]).length===72,'Tabloda 36 sütun × 2 öğrenci kutu.');
   assert(kok.innerHTML.indexOf('Ali Yılmaz')<kok.innerHTML.indexOf('Zeynep Aydın'),'Öğrenciler okul numarasına göre sıralı.');
-  assert(kok.innerHTML.includes('role="table"')&&kok.innerHTML.includes('grid-template-columns:260px 48px repeat(36,56px)'),'Risk tablosu sabit sütunlu CSS Grid yapısında oluşturulmalı.');
-  assert(kok.innerHTML.includes('table-layout:fixed;width:2324px')&&kok.innerHTML.includes('min-width:260px')&&kok.innerHTML.includes('min-width:56px'),'Risk tablosunda öğrenci adı ve risk kutuları sabit genişlikte ayrı sütunlarda kalmalı.');
+  assert(kok.innerHTML.includes('class="rhb-rt-table" role="table"')&&kok.innerHTML.includes('table-layout:fixed;width:max-content'),'Risk tablosu sabit sütunlu tablo yapısında oluşturulmalı.');
+  assert(kok.innerHTML.includes('rhb-rt__kaydir')&&kok.innerHTML.includes('min-width:260px')&&kok.innerHTML.includes('min-width:56px'),'Risk tablosunda öğrenci adı ve risk kutuları sabit genişlikte ayrı sütunlarda kalmalı.');
   dinleyiciler.change({target:{closest:q=>q==='[data-rhb-page]'?{}:null,dataset:{rhbRisk:'v2|0'},checked:true}});
   dinleyiciler.change({target:{closest:q=>q==='[data-rhb-page]'?{}:null,dataset:{rhbRisk:'v2|35'},checked:true}});
   assert.strictEqual(M.durum.k.v2.s,'1'+'0'.repeat(34)+'1','İşaret durumda tutulur.');
@@ -329,7 +329,7 @@ const metin=x=>x.replace(/<w:br\/>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<
   const nav=fs.readFileSync('js/core/app-nav.js','utf8'),shell=fs.readFileSync('js/core/shell-ui.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8'),
     kat=fs.readFileSync('js/modules/evrak-katalog.js','utf8'),css=fs.readFileSync('css/design-system-base.css','utf8');
   assert(/\['sinif-rehberlik','Sınıf Rehberlik'[^\n]*'sinif-rehberlik'\]/.test(nav),'Menüde Sınıf Rehberlik aracı olmalı.');
-  {const evrak=nav.slice(nav.indexOf("['evrak','Tutanak ve Evrak'"),nav.indexOf("['personel','Personel İşleri'"));assert(evrak.includes("['sinif-rehberlik'"),'Sınıf Rehberlik "Tutanak ve Evrak" grubunda olmalı.');}
+  {const reh=nav.slice(nav.indexOf("['rehberlik','Rehberlik ve BEP'"),nav.indexOf("['sinav',"));assert(reh.includes("['sinif-rehberlik'"),'Sınıf Rehberlik "Rehberlik ve BEP" menüsünde olmalı.');}
   assert(shell.includes("name==='sinif-rehberlik'")&&shell.includes('RehberlikModule.open'),'Kabukta rota tanımlı olmalı.');
   ['sinif-baglam.js?v=2','rehberlik-veri.js?v=2','rehberlik-core.js?v=3','rehberlik-belge.js?v=4','rehberlik.js?v=5','rehberlik-dosya.js?v=5'].forEach(f=>assert(sw.includes(`./js/modules/${f}`),`${f} önbelleğe alınmalı.`));
   ['sinif-baglam.js?v=2','rehberlik-veri.js?v=2','rehberlik-core.js?v=3','rehberlik-belge.js?v=4','rehberlik.js?v=5'].forEach(f=>assert(shell.includes(f),`${f} kabuktan yüklenmeli.`));

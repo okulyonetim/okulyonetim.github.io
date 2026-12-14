@@ -15,7 +15,7 @@ assert(src.includes('assets/logo.png')&&src.includes('ka-sr-head-spacer'),'Logo 
 
 assert(src.includes("'ÖĞRETMEN ÇARŞAF DERS PROGRAMI'"),'Öğretmen çarşaf başlığı istenen büyük harf biçiminde olmalı.');
 assert(src.includes("'SINIFLAR ÇARŞAF DERS PROGRAMI'"),'Sınıf çarşaf başlığı istenen büyük harf biçiminde olmalı.');
-assert(src.includes('displaySchool(meta)')&&src.includes("replace(/\\s*-\\s*/g,'-')"),'Okul adı büyük harf ve birleşik tire düzenine çevrilmeli.');
+assert(src.includes('function displaySchool(meta')&&src.includes("replace(/\\s*-\\s*/g,'-')"),'Okul adı büyük harf ve birleşik tire düzenine çevrilmeli.');
 assert(src.includes('text-align:center')&&src.includes('font-weight:800'),'Okul/yıl/rapor başlık bloğu ortalı ve kalın olmalı.');
 assert(src.includes("toLocaleUpperCase('tr-TR')"),'Başlıklar Türkçe büyük harfe güvenli çevrilmeli.');
 

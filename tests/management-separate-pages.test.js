@@ -14,7 +14,8 @@ for(const token of ['exceliUygula','otomatikDagitimUygula','defterDolduToggle','
 for(const token of ['data-duty-places','data-duty-excel','dutyPlacesModal','dutyExcelModal','readDutyExcel','dutyExcelMappingModal','xlsx.full.min.js']) assert(management.includes(token),`Nöbet Excel/yer yönetimi sözleşmesi eksik: ${token}`);
 assert(management.includes("PermissionService?.can?.('management.duty.edit','edit')"),'Nöbet servis yetkisi merkezi PermissionService kullanmalı.');
 assert(management.includes('AppLoader?.loadScript?.'),'Nöbet Excel kütüphanesi merkezi lazy loader ile yüklenmeli.');
-assert(shell.includes("name==='management'&&['staff','tasks','leaves','duty','puantaj','dilekce'].includes(page)"),'Shell Management sayfalarını doğrudan route etmelidir.');
+const mgmtPages=(shell.match(/name==='management'&&\[([^\]]*)\]\.includes\(page\)/)||[])[1]||'';
+assert(['staff','tasks','leaves','duty','puantaj','dilekce'].every(p=>mgmtPages.includes(`'${p}'`)),'Shell Management sayfalarını doğrudan route etmelidir.');
 assert(shell.includes('ManagementModule?.openPage?.(page,title)'),'Shell Management sayfasını tab click ile değil openPage API ile açmalıdır.');
 assert(!shell.includes('[data-management-tab='),'Shell Management tab selector kullanmamalı.');
 

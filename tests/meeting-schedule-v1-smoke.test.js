@@ -74,7 +74,7 @@ assert(design.includes('.ka-meeting-report__table th,.ka-meeting-report__table t
 const designBase=fs.readFileSync('css/design-system-base.css','utf8');
 assert(design.includes('.ka-meeting-session{display:grid;grid-template-columns:32px minmax(0,1fr)'),'Kaydedilen toplantı kartı merkezi design-system içinde kompakt oturum düzeni kullanmalı.');
 assert(designBase.includes('.ka-meeting-saved-head{display:grid;grid-template-columns:minmax(0,1fr) auto'),'Kaydedilen toplantı kart başlığı taban tasarım sisteminde grid olmalı (mobilde tek sütuna iner).');
-assert(!design.includes('.ka-meeting-saved-head{'),'design-system.css taban grid başlığını flex ile ezmemeli; mobilde yatay taşmaya yol açıyordu.');
+assert(!/\.ka-meeting-saved-head\{display:flex/.test(design)&&design.includes('.ka-meeting-saved-head{display:grid'),'design-system.css taban grid başlığını flex ile ezmemeli; mobilde yatay taşmaya yol açıyordu.');
 assert(sw.includes("'./js/modules/meeting-schedule.js'"),'Toplantı sayfası offline shell içinde olmalı.');
 assert(page.includes("root.onclick=handleClick")&&page.includes("root.onchange=handleChange")&&page.includes("root.oninput=handleInput"),'Toplantı formu yeniden çizimlere dayanıklı delegated event kullanmalı.');
 assert(page.includes("data-meeting-form-message")&&page.includes("formMessage=err;render()"),'Doğrulama hatası form içinde görünür olmalı.');

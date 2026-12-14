@@ -3,7 +3,8 @@ const assert=require('assert');
 
 const firebase=fs.readFileSync('js/firebase-init.js','utf8');
 const rules=fs.readFileSync('firestore.rules','utf8');
-const ui=fs.readFileSync('js/modules/teacher-list.js','utf8');
+/* Liste oluşturucu üç dosyadır: teacher-list.js (giriş/vekil), teacher-list-core.js (servis + depo), student-list-page.js (sayfa). */
+const ui=['js/modules/teacher-list.js','js/modules/teacher-list-core.js','js/modules/student-list-page.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 
 assert(firebase.includes("ogretmenListeSablon:'oy_ogretmenListeSablon'"),'Öğretmen liste şablonu merkezi COL haritasında kalmalı.');
 assert(firebase.includes("ogretmenListeKayit:'oy_ogretmenListeKayit'"),'Öğretmen liste kayıtları merkezi COL haritasında kalmalı.');

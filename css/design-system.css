@@ -1,6 +1,6 @@
 /* KORUK ASİSTAN — MERKEZİ DESIGN SYSTEM ENTRYPOINT */
 /* Mevcut merkezi tema aynen korunur; bu dosya yalnızca ortak giriş noktasıdır. */
-@import url("./design-system-base.css?v=1396");
+@import url("./design-system-base.css?v=1397");
 
 /* Ders Programı aksiyon butonları: açık ikon kutularında ikon görünürlüğü */
 [data-schedule-add],[data-schedule-import],[data-schedule-report],[data-schedule-sheet-report],[data-schedule-clear]{color:var(--ka-text)!important}
@@ -360,21 +360,21 @@ html[data-theme="dark"] .primary *{
 
 /* Harita arama alanı: ikon boşluğu ve öneri listesinin akışta açılması */
 .ka-map-search-wrap{position:relative;display:block;width:100%;min-width:0;isolation:isolate;margin-bottom:var(--ka-sp-10)}
-.ka-map-search-wrap #mapSearchInput{display:block;width:100%;min-width:0;box-sizing:border-box;padding:var(--ka-sp-12) var(--ka-sp-14) var(--ka-sp-12) 3.25rem!important;text-indent:0!important;line-height:1.4;position:relative;z-index:1}
-.ka-map-search-wrap .ka-map-field-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:1.5rem;height:1.5rem;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;line-height:1;font-size:1.35rem}
-.ka-map-search-wrap .ka-map-search-results{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;z-index:3!important;display:block;width:100%;max-height:min(38vh,18rem);overflow-y:auto;overscroll-behavior:contain;margin-top:var(--ka-sp-6);border:1px solid var(--ka-border);border-radius:var(--ka-card-radius-sm);background:var(--ka-surface-1);box-shadow:var(--ka-shadow-md);box-sizing:border-box}
+.ka-map-search-wrap #mapSearchInput{display:block;width:100%;min-width:0;box-sizing:border-box;padding:var(--ka-sp-12) var(--ka-sp-14) var(--ka-sp-12) var(--ka-sp-52)!important;text-indent:0!important;line-height:var(--ka-lh-1-4);position:relative;z-index:1}
+.ka-map-search-wrap .ka-map-field-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:1.5rem;height:1.5rem;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;line-height:1;font-size:var(--ka-fs-rem-1-35)}
+.ka-map-search-wrap .ka-map-search-results{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;z-index:3!important;display:block;width:100%;max-height:min(38vh,18rem);overflow-y:auto;overscroll-behavior:contain;margin-top:var(--ka-sp-6);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-card-radius-sm);background:var(--ka-surface-1);box-shadow:var(--ka-shadow-md);box-sizing:border-box}
 .ka-map-search-wrap .ka-map-search-results.ka-hidden{display:none!important}
 .ka-map-search-wrap .ka-map-search-results>*{position:relative;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .ka-map-service-wrap,.ka-map-controlbar,.ka-map-canvas-wrap{position:relative;z-index:1;min-width:0}
 .ka-map-workspace__body{min-width:0}
-@media(max-width:700px){.ka-map-search-wrap #mapSearchInput{padding-left:3.25rem!important;padding-right:1rem!important}.ka-map-search-wrap .ka-map-search-results{max-height:32vh}}
+@media(max-width:700px){.ka-map-search-wrap #mapSearchInput{padding-left:var(--ka-sp-52)!important;padding-right:var(--ka-sp-16)!important}.ka-map-search-wrap .ka-map-search-results{max-height:32vh}}
 /* Kurul ve Komisyonlar — detay başlığı ve mobil kart düzeni */
 .ka-committee-detail{width:100%;min-width:0;gap:var(--ka-sp-16)}
 .ka-committee-detail-head{display:flex;flex-direction:column;align-items:stretch;gap:var(--ka-sp-12);min-width:0;padding:var(--ka-sp-4) 0 var(--ka-sp-8)}
 .ka-committee-detail-title{display:flex;align-items:flex-start;gap:var(--ka-sp-12);min-width:0}
 .ka-committee-detail-title>[data-back]{flex:0 0 auto;margin-top:var(--ka-sp-4)}
 .ka-committee-title-copy{flex:1 1 auto;min-width:0}
-.ka-committee-title-copy h2{margin:var(--ka-sp-4) 0 var(--ka-sp-6);font-size:clamp(1.5rem,5vw,2.125rem);line-height:1.15;font-weight:800;overflow-wrap:break-word;word-break:normal}
+.ka-committee-title-copy h2{margin:var(--ka-sp-4) 0 var(--ka-sp-6);font-size:clamp(var(--ka-fs-rem-1-5),5vw,var(--ka-fs-rem-2-125));line-height:var(--ka-lh-1-15);font-weight:var(--ka-fw-800);overflow-wrap:break-word;word-break:normal}
 .ka-committee-title-copy p{margin:0}
 .ka-committee-detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ka-sp-8);padding-left:calc(var(--ka-ic-40) + var(--ka-sp-12))}
 .ka-committee-detail-actions .ka-btn{min-height:var(--ka-sp-44)}
@@ -390,7 +390,7 @@ html[data-theme="dark"] .primary *{
 @media(max-width:700px){
  .ka-committee-detail{gap:var(--ka-sp-12)}
  .ka-committee-detail-head{gap:var(--ka-sp-10)}
- .ka-committee-title-copy h2{font-size:1.75rem;line-height:1.15}
+ .ka-committee-title-copy h2{font-size:var(--ka-fs-rem-1-75);line-height:var(--ka-lh-1-15)}
  .ka-committee-detail-actions{padding-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-8)}
  .ka-committee-detail-actions .ka-btn{width:100%;justify-content:center;padding-inline:var(--ka-sp-10)}
  .ka-committee-detail-actions [data-del]{justify-self:start}

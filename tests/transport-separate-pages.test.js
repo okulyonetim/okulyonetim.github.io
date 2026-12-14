@@ -5,8 +5,10 @@ const transport=fs.readFileSync('js/modules/transport.js','utf8');
 const loader=fs.readFileSync('js/app-loader.js','utf8');
 const build=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
-for(const [label,page] of [['Taşıma İşlemleri','services'],['Servis Oturma','busSeats']]){
-  assert(shell.includes(`['${label}'`)&&shell.includes(`'transport','${page}'`),`${label} ayrı Transport sayfasına yönlenmeli.`);
+/* Menü kataloğu AppNav'dadır: Servisler ve Servis Oturma Planı ayrı Transport sayfalarıdır. */
+const navSrc=fs.readFileSync('js/core/app-nav.js','utf8');
+for(const [label,page] of [['Servisler','services'],['Servis Oturma Planı','busSeats']]){
+  assert(new RegExp(`\\['[a-z-]+','${label}','[a-z]+','[^']*','transport','${page}'`).test(navSrc),`${label} ayrı Transport sayfasına yönlenmeli.`);
 }
 assert(shell.includes("name==='transport'&&['services','busSeats','classSeats'].includes(page)"),'ShellUI Transport alt sayfalarını doğrudan çözmeli.');
 assert(transport.includes('function openPage(page,title=')&&transport.includes('window.TransportModule={mount,unmount,render,prepareLocal,openBusEditor,openClassSeating,openPage,back}'),'TransportModule public openPage / seating / back API sunmalı.');
@@ -42,7 +44,7 @@ assert(transport.includes("t.id!==a.mudurId"),'Nöbetçi öğretmen seçimi okul
 assert(transport.includes('if(target%2)target++'),'30 kişiyi aşan öğrenci listesi iki sütun için çift sayıya tamamlanmalı.');
 assert(transport.includes("printableSelect.replaceWith(value)"),'Denetim çıktısında seçilen nöbetçi öğretmen yazdırma HTML’ine düz metin olarak aktarılmalı.');
 for(const forbidden of ['db.collection','firebase.firestore','localStorage.setItem','localStorage.removeItem'])assert(!transport.includes(forbidden),`Transport canonical modülü doğrudan yasaklı kalıcı katmana yazmamalı: ${forbidden}`);
-assert(loader.includes("define('transport',['js/modules/report-engine.js','js/modules/transport.js?v=947'])"),'Transport yalnız canonical UI + ortak ReportEngine ile lazy yüklenmeli.');
-assert(build.includes("'transport.js':['js/modules/report-engine.js','js/modules/transport.js']"),'Üretim Transport bundle tek canonical UI kaynağını içermeli.');
+assert(/define\('transport',\['js\/core\/report-customizer\.js\?v=\d+','js\/modules\/report-engine\.js\?v=\d+','js\/modules\/transport\.js\?v=\d+'\]\)/.test(loader),'Transport yalnız canonical UI + ortak ReportEngine ile lazy yüklenmeli.');
+assert(build.includes("'transport.js':['js/modules/report-engine.js','js/modules/transport.js','js/modules/bus-seating-grid.js']"),'Üretim Transport bundle tek canonical UI kaynağını içermeli.');
 assert(transport.includes("if(document.querySelector('[data-class-seating-overlay]')){window.SinifOturma?.kapat?.();return true}"),'Kaydedilmemiş sınıf oturma planında geri kapatma iptal edilse bile alttaki sayfa kapanmamalı.');
 console.log('Transport ayrı-sayfa + klasik servis detay/öğrenci yönetimi + resmî rapor parite sözleşmesi başarılı.');

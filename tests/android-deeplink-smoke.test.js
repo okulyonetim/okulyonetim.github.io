@@ -12,6 +12,6 @@ assert(main.includes('JSONObject.quote(page)'), 'Widget hedefi JavaScript içine
 assert(main.includes('JSONObject.quote(kategori)'), 'Bildirim kategorisi JavaScript içine güvenli biçimde aktarılmalı.');
 assert(!main.includes('), 300'), 'Widget deep-link sabit 300 ms gecikmeye dönmemeli.');
 assert(!main.includes('), 800'), 'Bildirim deep-link sabit 800 ms gecikmeye dönmemeli.');
-assert(main.includes('appHazir = false;\n            webView.reload();'), 'Pull-to-refresh yeni sayfayı hazır kabul etmemeli.');
+assert(/appHazir\s*=\s*false;\s*webView\.reload\(\);/.test(main), 'Pull-to-refresh yeni sayfayı hazır kabul etmemeli.');
 
 console.log('Android deep-link smoke testleri başarılı.');

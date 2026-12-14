@@ -281,7 +281,7 @@ const sw=fs.readFileSync('service-worker.js','utf8');
 for(const f of ['terfi-core','idareci-pano-core','idareci-pano'])assert(sw.includes(`'./js/modules/${f}.js'`),f+' çevrimdışı önbellekte olmalı.');
 const ipSrc=fs.readFileSync('js/modules/idareci-pano.js','utf8');
 assert(/\{id:'dilimiz',ad:'Dilimizin Zenginlikleri'/.test(ipSrc)&&/dilimiz:dilimizHtml/.test(ipSrc),'Panoda Dilimizin Zenginlikleri kartı olmalı.');
-assert(/\['ogretmenler','dilimiz','rehber'\]/.test(ipSrc),'Dilimizin Zenginlikleri tam ekran sunumda yer almalı.');
+assert(/\['ogretmenler','dilimiz'[,\]]/.test(ipSrc),'Dilimizin Zenginlikleri tam ekran sunumda yer almalı.');
 assert(/loadScript\?\.\('js\/modules\/dilimiz\.js'\)/.test(ipSrc),'Eylem planı verisi dilimiz.js’den yüklenmeli (yeni veri kaynağı açılmaz).');
 assert(/route\('documents','dilimiz'/.test(ipSrc),'Karttan eylem planı sayfasına gidilebilmeli.');
 const css=fs.readFileSync('css/design-system-base.css','utf8');
@@ -323,7 +323,7 @@ const NK='ka-nav-layout:u1:idareci';
     'object-fit:contain'
   ]) assert(css.includes(token),'Tam ekran pano duyuru görseli kart sınırlarında kalmalı: '+token);
   const html=fs.readFileSync('index.html','utf8');
-  assert(html.includes('css/design-system.css?v=1211'),'Duyuru görseli düzeltmesi için tasarım sistemi önbelleği yenilenmeli.');
+  assert(Number((html.match(/css\/design-system\.css\?v=(\d+)/)||[])[1])>=1211,'Duyuru görseli düzeltmesi için tasarım sistemi önbelleği yenilenmeli.');
 }
 
 console.log('İdareci Pano çekirdek testi geçti.');

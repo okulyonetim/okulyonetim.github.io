@@ -1,6 +1,6 @@
 const fs=require('fs');
 const assert=require('assert');
-const rubric=fs.readFileSync('js/modules/rubric-settings.js','utf8');
+const rubric=['js/modules/rubric-settings.js','js/modules/rubric-settings-core.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')/* Çizelgeler: rubric-settings.js (UI) + rubric-settings-core.js (çekirdek) */;
 assert(rubric.includes("const TEACHER_GROUPED_TYPES=new Set(['zumre','sok','bepPlani','rehberlik'])"),'Zümre, ŞÖK, BEP ve Rehberlik öğretmen bazlı görünür gruplamayı paylaşmalı.');
 assert(rubric.includes('function teacherGroupedList(type,rows)')&&rubric.includes("'__yok__'"),'Dönem çizelgeleri canonical öğretmen gruplama rendererı kullanmalı ve atanmamış kayıtları korumalı.');
 assert(rubric.includes("'Öğretmen Atanmamış'"),'Atanmamış kayıtlar görünür bir öğretmen grubunda kalmalı.');

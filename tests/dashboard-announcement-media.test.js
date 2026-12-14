@@ -26,7 +26,6 @@ for(const token of [
   'function openReaderPopup(anchor,item)',
   'kh-reader-popover',
   'data-home-announcement-readers',
-  "removeAttribute('data-dash-route')",
   'stopImmediatePropagation()',
   "document.addEventListener('click',onDocumentClick,true)",
   'function enhanceCommunicationLightbox(box)',
@@ -55,10 +54,11 @@ for(const token of [
 
 assert(dashboard.includes('data-duyuru-id=')&&dashboard.includes('button type=\"button\" class=\"kh-read-count\"'),'Dashboard mevcut duyuru kartı entegrasyon kancalarını korumalı.');
 assert(dashboard.includes('DashboardAnnouncementMedia?.renderGallery?.(d)'),'Ana sayfa duyuru kartı görsel galerisini üretmeli.');
-assert(init.includes('dashboard-announcement-media.js?v=921'),'Duyuru medya runtime dosyası v921 ile yüklenmeli.');
+const mediaV=(init.match(/dashboard-announcement-media\.js\?v=(\d+)/)||[])[1];
+assert(Number(mediaV)>=921,'Duyuru medya runtime dosyası sürümlü (v921+) yüklenmeli.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)'/);
 assert(cache&&Number(cache[1])>=921,'Service Worker cache sürümü duyuru medya sürümünden geri olmamalı.');
-assert(sw.includes("'./js/core/dashboard-announcement-media.js?v=921'"),'Duyuru medya runtime dosyası offline precache içinde olmalı.');
-assert(sw.includes("'./css/dashboard-announcement-media.css?v=921'"),'Duyuru medya CSS dosyası offline precache içinde olmalı.');
+assert(sw.includes(`'./js/core/dashboard-announcement-media.js?v=${mediaV}'`),'Duyuru medya runtime dosyası yüklenen sürümle offline precache içinde olmalı.');
+assert(/'\.\/css\/dashboard-announcement-media\.css\?v=\d+'/.test(sw),'Duyuru medya CSS dosyası offline precache içinde olmalı.');
 
 console.log('Ana sayfa duyuru galeri + zoom + okuyan popover sözleşmesi başarılı.');

@@ -12,9 +12,10 @@ assert(!/define\('communication',\[FIREBASE_STORAGE_SDK/.test(loader),'Communica
 assert(loader.includes("if(name==='academic'||name==='documents')window.firebaseStorageHazirla?.();"),'Storage başlangıç hazırlığı yalnız gerçekten eager Storage kullanan modüllerde kalmalı.');
 assert(communication.includes("const COMMUNICATION_STORAGE_SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js'")&&communication.includes('async function communicationStorageHazirla()'),'Communication kendi dosya işlemlerinde Storage capabilitysini lazy hazırlamalı.');
 assert(communication.includes('await window.AppLoader.loadScript(COMMUNICATION_STORAGE_SDK)'),'Storage SDK yalnız dosya/resim işlemi gerektiğinde yüklenmeli.');
-assert(/define\('dashboard',\['js\/modules\/school-live-status\.js','js\/modules\/dashboard\.js(?:\?v=\d+)?'\]\)/.test(loader)&&!loader.match(/define\('dashboard',\[[^\]]*communication\.js/),'Dashboard başlangıcı Communication/Storage zincirini eager yüklememeli.');
+const dashDef=(loader.match(/define\('dashboard',\[([^\]]*)\]/)||[])[1]||'';
+assert(dashDef.includes('js/modules/dashboard.js')&&!/communication\.js|FIREBASE_STORAGE_SDK/.test(dashDef),'Dashboard başlangıcı Communication/Storage zincirini eager yüklememeli.');
 assert(communication.includes('global.DuyurularService=')&&!fs.readFileSync('js/modules/dashboard.js','utf8').includes('global.DuyurularService='),'DuyurularService tek sahibi Communication modülü olarak kalmalı.');
-assert(loader.includes("define('documents',[FIREBASE_STORAGE_SDK,'js/modules/report-engine.js','js/modules/documents.js'])"),'Dokümanlar Storage SDK yüklenmeden açılmamalı.');
+assert(/define\('documents',\[FIREBASE_STORAGE_SDK,[^\]]*'js\/modules\/documents\.js'\]/.test(loader),'Dokümanlar Storage SDK yüklenmeden açılmamalı.');
 assert(loader.includes("window.firebaseStorageHazirla?.()"),'Lazy Storage SDK yüklendikten sonra mevcut Firebase app storage örneği hazırlanmalı.');
 const startup=firebase.slice(firebase.indexOf('function firebaseyiBaslat(){'));
 assert(!startup.includes('storage = firebase.storage();'),'Firebase başlangıç yolu Storage SDK istememeli.');

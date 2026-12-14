@@ -20,7 +20,8 @@ for(const token of [
 assert(fix.includes('data-ka-report-soft-fill'),'Ortak raporlar için hafif dolgu katmanı eksik.');
 assert(fix.includes('background:var(--ka-report-soft-header-bg)!important'),'Ortak rapor başlık dolgusu merkezi token kullanmalı.');
 assert(fix.includes('function classTeacherName(')&&fix.includes('Sınıf Öğretmeni:'),'Sınıf ders programına sınıf öğretmeni ekleme desteği eksik.');
-assert(fix.includes('function installMenuPullRefresh(')&&fix.includes(".ka-menu-layer:not([hidden])"),'Menü açıkken pull-to-refresh desteği eksik.');
+/* Menü artık ayrı katman değil, sayfadır (nav-pages.js): ayrı menü çekerek yenileme köprüsü gerekmez. */
+assert(!fix.includes('ka-menu-layer'),'Eski menü katmanı için yenileme köprüsü kalmamalı.');
 
 const window={};
 new Function('window',fix)(window);
@@ -39,7 +40,8 @@ window.ReportEngine.printReport('duz','',{});
 assert(!String(otherOpts.extraHead||'').trim(),'Özel CSS vermeyen rapora extraHead eklenmemeli (akış kipi açık kalmalı).');
 
 assert(init.includes('schedule-report-column-zebra.js?v=940'),'Sütun zebra runtime uygulama başlangıcında yüklenmeli.');
-assert(sw.includes("'./js/core/schedule-report-column-zebra.js?v=939'"),'Sütun zebra runtime offline precache içinde olmalı.');
+const zebraV=(init.match(/schedule-report-column-zebra\.js\?v=(\d+)/)||[])[1];
+assert(Number(zebraV)>=939&&sw.includes(`'./js/core/schedule-report-column-zebra.js?v=${zebraV}'`),'Sütun zebra runtime offline precache içinde olmalı.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)'/);
 assert(cache&&Number(cache[1])>=938,'Service Worker cache sürümü sütun zebra düzeltmesi için yeterli olmalı.');
 

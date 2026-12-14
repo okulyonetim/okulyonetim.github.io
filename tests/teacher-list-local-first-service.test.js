@@ -1,13 +1,14 @@
 const fs=require('fs');
 const assert=require('assert');
-const service=fs.readFileSync('js/modules/teacher-list.js','utf8');
+/* Liste oluşturucu üç dosyadır: teacher-list.js (giriş/vekil), teacher-list-core.js (servis + depo), student-list-page.js (sayfa). */
+const service=['js/modules/teacher-list.js','js/modules/teacher-list-core.js','js/modules/student-list-page.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 const firebase=fs.readFileSync('js/firebase-init.js','utf8');
 const loader=fs.readFileSync('js/app-loader.js','utf8');
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
 const build=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
 new Function(service);
 for(const api of ['OgretmenListeRepository','OgretmenListeService','DeviceData','ogretmenListeSablon','ogretmenListeKayit','OgretmenListeUI']) assert(service.includes(api),`Öğretmen liste servisi ${api} sözleşmesini korumalı.`);
-for(const forbidden of ['db.collection','onSnapshot','localStorage','<style']) assert(!service.includes(forbidden),`Öğretmen liste modülü doğrudan ${forbidden} kullanmamalı.`);
+for(const forbidden of ['db.collection','onSnapshot','localStorage',/<style[\s>]/]) assert(typeof forbidden==='string'?!service.includes(forbidden):!forbidden.test(service),`Öğretmen liste modülü doğrudan ${forbidden} kullanmamalı.`);
 assert(service.includes("SyncEngine.register('ogretmenListeSablon'"),'Şablon koleksiyonu SyncEngine ile kaydedilmeli.');
 assert(service.includes("SyncEngine.register('ogretmenListeKayit'"),'Çizelge koleksiyonu SyncEngine ile kaydedilmeli.');
 assert(service.includes("q.where('ogretmenId','==',tid)"),'Firestore arka plan senkronu öğretmen sahiplik filtresi kullanmalı.');

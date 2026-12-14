@@ -12,7 +12,7 @@ assert(!classic.includes("search.oninput=()=>{query=search.value;render()}"),'Cl
 assert(people.includes('function refreshSearchResults()'),'Canonical People partial search renderer missing.');
 assert(people.includes("if(s)s.oninput=()=>{query=s.value;refreshSearchResults()}"),'Canonical search still does a full render per keystroke.');
 assert(!people.includes("if(s)s.oninput=()=>{query=s.value;render()}"),'Canonical search still destroys the input DOM.');
-assert(css.includes('[data-people-classic] .ogm-search input')&&css.includes('padding:0 14px 0 50px'),'Teacher search left padding is not protected from the global input rule.');
+assert(css.includes('[data-people-classic] .ogm-search input')&&css.includes('[data-people-classic] .ogm-search input{')&&/\[data-people-classic\] \.ogm-search input\{[^}]*padding:0 var\(--ka-sp-14\) 0 var\(--ka-sp-50\)/.test(css),'Teacher search left padding is not protected from the global input rule.');
 assert(css.includes('left:16px;top:50%;transform:translateY(-50%)')&&css.includes('pointer-events:none'),'Search icon positioning contract missing.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)'/);assert(cache&&Number(cache[1])>=908,'PWA cache version must remain at least v908.');
 console.log('People search IME stability + search padding contract successful.');

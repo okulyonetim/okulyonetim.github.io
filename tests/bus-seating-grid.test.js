@@ -153,7 +153,9 @@ assert.strictEqual(P.pickTemplate(500),'otobus');
   const o=P.printModel(m,{school:'Koruk İlk-Ortaokulu',name:'Servis 1',plate:'34 ABC 123',driver:'Hasan Çakır'});
   assert(o.body.includes('Ömer Faruk')&&o.body.includes('Çınar')&&o.body.includes('6-A'),'yazdırmada ad, soyad ve sınıf tam yer almalı');
   assert(o.body.includes('Hasan Çakır')&&o.body.includes('Servis 1')&&o.body.includes('34 ABC 123'));
-  assert(!/#[0-9a-fA-F]{3,8}\b/.test(o.extra),'yazdırma stilinde sabit renk olmamalı');
+  /* Sabit renk yalnız :root içindeki rapor token tanımlarında durur; kurallar tokenları kullanır. */
+  assert(/:root\{--ka-report-transport-/.test(o.extra),'yazdırma rapor tokenlarını :root içinde tanımlamalı');
+  assert(!/#[0-9a-fA-F]{3,8}\b/.test(o.extra.replace(/:root\{[^}]*\}/g,'')),'yazdırma stilinde (token tanımları dışında) sabit renk olmamalı');
   assert(o.extra.includes('--ka-report-transport-'),'yazdırma renkleri rapor tokenlarından gelmeli');
   // A4 çıktı iki sayfa: 1. sayfa plan, 2. sayfa liste (zorunlu sayfa sonu); liste plandan sonra gelir
   assert((o.body.match(/class="bsgp-page/g)||[]).length===2&&o.body.includes('bsgp-p2 sayfa-sonu'),'çıktı iki ayrı sayfa olmalı (liste yeni sayfada)');
@@ -196,7 +198,7 @@ assert.strictEqual(P.pickTemplate(500),'otobus');
 function runWiring(){
   const tr=fs.readFileSync('js/modules/transport.js','utf8'),loader=fs.readFileSync('js/app-loader.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
   const css=fs.readFileSync('css/design-system-base.css','utf8'),entry=require('./helpers/design-css.js')(),idx=fs.readFileSync('index.html','utf8'),bundles=fs.readFileSync('scripts/build-client-bundles.mjs','utf8');
-  assert(/async function openGridEditor\(s\)/.test(tr)&&tr.includes("js/modules/bus-seating-grid.js?v=4"),'transport.js yeni editörü tembel yüklemeli');
+  assert(/async function openGridEditor\(s\)/.test(tr)&&/js\/modules\/bus-seating-grid\.js\?v=\d+/.test(tr)&&sw.includes(`./js/modules/bus-seating-grid.js?v=${(tr.match(/bus-seating-grid\.js\?v=(\d+)/)||[])[1]}`),'transport.js yeni editörü sürümlü ve önbellekle aynı sürümde tembel yüklemeli');
   assert((tr.match(/function openBusEditor\([\s\S]*?function openLegacyBusEditor/)||[''])[0].includes('openGridEditor(s)'),'openBusEditor yeni editörü açmalı');
   assert(tr.includes('function openLegacyBusEditor(')&&tr.includes('openLegacyBusEditor(s.id)'),'yükleme hatasında eski editöre düşülmeli');
   assert(tr.includes('planTableKaydet(servisId,payload.sablon,payload.elements,payload.layout,payload.planAdi)'),'kayıt ServisOturmaService.planTableKaydet ile yapılmalı');
@@ -206,14 +208,15 @@ function runWiring(){
   assert(tr.includes('SABLON_AD[p?.sablon]'),'servis oturma listesi şablon adlarını okunur göstermeli');
   const tv=loader.match(/js\/modules\/transport\.js\?v=(\d+)/)[1],stv=sw.match(/js\/modules\/transport\.js\?v=(\d+)/)[1];
   assert.strictEqual(tv,stv,'transport.js sürümü yükleyici ve service worker’da aynı olmalı');
-  assert(sw.includes("./js/modules/bus-seating-grid.js?v=4"),'service worker yeni modülü önbelleğe almalı');
+  assert(/\.\/js\/modules\/bus-seating-grid\.js\?v=\d+/.test(sw),'service worker yeni modülü önbelleğe almalı');
   const dsv=idx.match(/css\/design-system\.css\?v=(\d+)/)[1];assert(sw.includes(`./css/design-system.css?v=${dsv}`),'service worker CSS sürümü index.html ile aynı olmalı');
   assert(/design-system-base\.css\?v=\d+/.test(entry));
   assert(bundles.includes("'js/modules/bus-seating-grid.js'"),'derleme betiği yeni modülü transport paketine eklemeli');
   // CSS: ayrı bölüm, yalnız .bsg-root altında, sabit renk yok
   const i=css.indexOf('SERVİS OTURMA IZGARASI');assert(i>0,'CSS bölümü eksik');
   const wEnd0=css.indexOf('WEB ARAYÜZÜ (≥1100px)',i);assert(wEnd0>i,'ızgara CSS’i WEB ARAYÜZÜ bölümünden önce olmalı (web-shell-desktop sözleşmesi)');
-  const kEnd=css.indexOf('SINIFLAR — liste ve detay (kcl-*)',i),wEnd=kEnd>i&&kEnd<wEnd0?kEnd:wEnd0;
+  /* Bölüm, ardından gelen ilk bölümde biter (Kat Planı, Sınıflar ya da Web arayüzü). */
+  const wEnd=Math.min(...[css.indexOf('KAT PLANI / TAHLİYE PLANI',i),css.indexOf('SINIFLAR — liste ve detay (kcl-*)',i),wEnd0].filter(x=>x>i));
   const sec=css.slice(css.lastIndexOf('/*',i),css.lastIndexOf('/*',wEnd)).replace(/\/\*[\s\S]*?\*\//g,'');
   assert(!/#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d/.test(sec),'ızgara CSS’inde sabit renk olmamalı (yalnız var(--ka-*) / var(--t-*))');
   const sels=[...sec.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map(m=>m[2].trim()).filter(s=>s&&!/^\d+%|^(from|to)$|^\d/.test(s));

@@ -19,7 +19,7 @@ test('notes page removes generic communication heading and upgrades search',()=>
 test('notes hero and summary use central theme tokens',()=>{
   assert.match(block,/\.ka-notes-hero\{[\s\S]*?background:var\(--ka-hero-bg\)/);
   assert.match(block,/\.ka-notes-summary article\{[\s\S]*?background:var\(--ka-card-bg\);color:var\(--ka-text\)/);
-  assert.match(block,/\.ka-notes-summary small\{font-size:11px/);
+  assert.match(block,/\.ka-notes-summary small\{font-size:var\(--ka-fs-11\);[^}]*color:var\(--ka-text-muted\)/);
 });
 
 test('note cards no longer wash dark theme with fixed pastel surfaces',()=>{

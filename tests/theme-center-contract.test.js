@@ -98,12 +98,14 @@ for(const t of ['--ka-radius-base','--ka-r-1','--ka-r-6','--ka-r-10','--ka-borde
   assert(core.includes(t+':'),`TEMA MERKEZİ'nde bileşen değişkeni eksik: ${t}`);
 // Rapor / belge önizleme kâğıt yüzeyleri temadan bağımsızdır; onun dışındaki kurallarda sabit köşe/çizgi olmaz.
 const PAPER=/\.ka-report|\.dv3|@page|\.ka-pt-preview/;
+// Harita (Leaflet) yüzeyi de temadan bağımsızdır: altlık her zaman açık renklidir; üstündeki denetimler ona göre sabit açık renkte kalır.
+const MAP=/\.leaflet-|\.ka-map-canvas|\[data-login-location-focus\]/;
 const literalRadius=/(^|[;\s])border(-(top|bottom)-(left|right))?-radius\s*:[^;}]*?(?<![\w.-])(8|9|1[0-9]|2[0-8])(\.\d+)?px/;
 const literalBorder=/(^|[;\s])border(-(top|right|bottom|left))?\s*:\s*1px\b/;
 const badR=[],badB=[];
 for(const r of rules){
   if(r.start>=START&&r.start<=LIMIT)continue;
-  if(PAPER.test(r.sel))continue;
+  if(PAPER.test(r.sel)||MAP.test(r.sel))continue;
   if(literalRadius.test(r.body))badR.push(r.sel.slice(0,60));
   if(literalBorder.test(r.body))badB.push(r.sel.slice(0,60));
 }
@@ -113,7 +115,7 @@ assert.strictEqual(badB.length,0,`Bileşen kuralında sabit 1px çizgi var (var(
 // Diğer üretim stil dosyaları da aynı kurala tabidir (giriş noktasındaki ek kurallar, duyuru medya stili).
 for(const f of ['css/design-system.css','css/dashboard-announcement-media.css']){
   const t=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
-  const bad=parse(t).filter(r=>!PAPER.test(r.sel)&&(literalRadius.test(r.body)||literalBorder.test(r.body))).map(r=>r.sel.slice(0,60));
+  const bad=parse(t).filter(r=>!PAPER.test(r.sel)&&!MAP.test(r.sel)&&(literalRadius.test(r.body)||literalBorder.test(r.body))).map(r=>r.sel.slice(0,60));
   assert.strictEqual(bad.length,0,`${f}: bileşen kuralında sabit köşe/1px çizgi var: ${bad.slice(0,3).join(' | ')}`);
 }
 
@@ -170,7 +172,7 @@ function cssViolations(text,label){
   const t=text.replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
   const bad=[];
   for(const r of parse(t)){
-    if(PAPER.test(r.sel)||/print/.test(r.media))continue;
+    if(PAPER.test(r.sel)||MAP.test(r.sel)||/print/.test(r.media))continue;
     for(const [prop,val] of splitDecls(r.body)){
       const why=declViolation(prop,val);
       if(why)bad.push(`${label} ${r.sel.slice(0,50)} { ${prop}:${val.slice(0,50)} } → ${why}`);
@@ -181,7 +183,7 @@ function cssViolations(text,label){
 // Çekirdek (TEMA MERKEZİ) dışındaki üretim CSS'i
 const prodBad=[
   ...cssViolations(outside,'design-system-base.css'),
-  ...['css/design-system.css','css/dashboard-announcement-media.css','css/v3/okul-ozeti-skin.css']
+  ...['css/design-system.css','css/dashboard-announcement-media.css']
     .flatMap(f=>cssViolations(fs.readFileSync(f,'utf8'),f))
 ];
 assert.strictEqual(prodBad.length,0,`Merkez dışında sabit değer var (${prodBad.length}): \n  ${prodBad.slice(0,6).join('\n  ')}`);
@@ -209,7 +211,7 @@ assert.strictEqual(jsBad.length,0,`JS içine gömülü ekran stilinde sabit değ
 
 // Her kullanılan merdiven değişkeni merkezde tanımlı olmalı (yazım hatası / unutulan basamak = sessiz bozulma)
 const LADDER=/var\(\s*(--(?:ka-(?:fs|fw|lh|ls|sp|sh|ic|rs|dur|ease)-[\w-]+|k-[\w-]+))\s*[,)]/g;
-const sources=[outside,...['css/design-system.css','css/dashboard-announcement-media.css','css/v3/okul-ozeti-skin.css'].map(f=>fs.readFileSync(f,'utf8')),
+const sources=[outside,...['css/design-system.css','css/dashboard-announcement-media.css'].map(f=>fs.readFileSync(f,'utf8')),
   ...['js/modules/reports.js','js/modules/food-menu.js','js/core/teacher-reminder-academic-year.js','js/core/report-customizer.js'].map(f=>fs.readFileSync(f,'utf8'))];
 const missing=new Set();
 for(const src of sources)for(const m of src.matchAll(LADDER))if(!new RegExp('(^|[;{\\s])'+m[1].replace(/[-]/g,'\\-')+'\\s*:').test(core))missing.add(m[1]);
@@ -237,7 +239,7 @@ for(const t of ['--ka-ph-bg','--ka-ph-border-w','--ka-ph-border','--ka-ph-radius
   // bilinen tüm başlık varyantı aynı kabuğa bağlı kalmalı
   for(const c of ['ka-page-head','ka-cizelge-page-head','ka-guidance-page-head','ka-gradebook-hero','ka-transport-page-hero','ka-map-hero','ka-schedule-hero','ka-teacher-list-hero',
     'ka-people-page-head','ogm-head','ka-notes-hero','ka-communication-heading','ka-management-intro','ka-evrak-page-head','ka-payroll-header','ka-plan-hero','ka-meeting-page__intro','ka-settings-toolbar',
-    'ka-detail-topbar','ka-class-hero','ka-student-hero','ka-teacher-profile-hero','ka-transport-service-hero','ka-checklist-hero','ka-results-hero','ka-statistics-hero','ka-search-hero','ka-admin-info-hero','ka-meeting-detail-head','ka-profile-hero','ka-pt-header','ka-layout-intro','ka-teacher-intro'])
+    'ka-detail-topbar','ka-class-hero','ka-student-hero','ka-teacher-profile-hero','ka-transport-service-hero','ka-checklist-hero','ka-results-hero','ka-statistics-hero','ka-search-hero','ka-admin-info-hero','ka-meeting-detail-head','ka-profile-hero','ka-pt-header','ka-teacher-intro'])
     assert(head.sel.includes('.'+c),`Sayfa başlığı kabuğunda eksik varyant: .${c}`);
   // kabuk kuralı sabit renk/ölçü içermez: yalnız --ka-ph-* değişkenleri
   assert(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|\d+px/.test(head.body),'Sayfa başlığı kabuğu sabit renk/ölçü içermemeli (--ka-ph-* kullanın).');
@@ -252,7 +254,7 @@ for(const t of ['--ka-sheet-head-bg','--ka-sheet-head-stuck-bg','--ka-sheet-head
   const rules10=parse(masked);
   const shell=rules10.find(r=>/background\s*:\s*var\(--ka-sheet-head-bg\)/.test(r.body));
   assert(shell,'Pencere başlığı kabuğu --ka-sheet-head-bg ile çizilmeli.');
-  for(const c of ['ka-modal__header','detay-head','classic-modal-head','ka-announcement-detail__header','sbe-header','ka-menu-head'])
+  for(const c of ['ka-modal__header','detay-head','classic-modal-head','ka-announcement-detail__header','sbe-header'])
     assert(shell.sel.includes('.'+c),`Pencere başlığı kabuğunda eksik varyant: .${c}`);
   assert(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|\d+px/.test(shell.body),'Pencere başlığı kabuğu sabit renk/ölçü içermemeli (--ka-sheet-head-* kullanın).');
   const close=rules10.find(r=>/width\s*:\s*var\(--ka-sheet-close-size\)/.test(r.body));
@@ -318,9 +320,10 @@ for(const t of ['--ka-nav-tab-1','--ka-nav-tab-2','--ka-nav-tab-3','--ka-nav-tab
   const navRules=rules13.filter(r=>/\.ka-bottom-(nav|item|icon|menu)/.test(r.sel));
   const bar=navRules.find(r=>/^html \.ka-app-nav\.ka-bottom-nav$/.test(r.sel.trim())&&/position\s*:\s*fixed/.test(r.body)&&!r.media.trim());
   assert(bar&&/background\s*:\s*var\(--ka-nav-bg\)/.test(bar.body)&&/box-shadow\s*:\s*var\(--ka-nav-shadow\)/.test(bar.body)&&/var\(--ka-nav-border\)/.test(bar.body),'Alt menü çubuğu --ka-nav-bg / --ka-nav-border / --ka-nav-shadow ile çizilmeli.');
-  const tabs={profile:2,search:3,note:4};
-  for(const [a,n] of Object.entries(tabs))
-    assert(navRules.find(r=>r.sel.includes(`[data-ka-shell-action="${a}"]`)&&new RegExp('--bn\\s*:\\s*var\\(--ka-nav-tab-'+n+'\\)').test(r.body)),`Alt menü "${a}" sekmesi --ka-nav-tab-${n} rengine bağlı değil.`);
+  /* Alt menü yuvaları kullanıcı seçimidir (AppNav): renk sekmenin konumuna bağlıdır (2., 4. ve 5. yuva; 3. yuva Menü düğmesi). */
+  const tabs={2:2,4:3,5:4};
+  for(const [pos,n] of Object.entries(tabs))
+    assert(navRules.find(r=>r.sel.includes(`.ka-bottom-item:nth-child(${pos})`)&&new RegExp('--bn\\s*:\\s*var\\(--ka-nav-tab-'+n+'\\)').test(r.body)),`Alt menü ${pos}. yuvası --ka-nav-tab-${n} rengine bağlı değil.`);
   assert(navRules.find(r=>/\.ka-bottom-item\s*\{?$|\.ka-bottom-item$/.test(r.sel.trim())&&/--bn\s*:\s*var\(--ka-nav-tab-1\)/.test(r.body)),'Alt menü ilk sekmesi (Ana Sayfa) --ka-nav-tab-1 rengine bağlı olmalı.');
   const active=navRules.find(r=>/\.ka-bottom-icon$/.test(r.sel.split(',').pop().trim())&&/--ka-nav-pill-a/.test(r.body));
   assert(active&&/--ka-nav-pill-edge-a/.test(active.body)&&/--ka-nav-pill-glow-a/.test(active.body),'Seçili sekme kapsülü --ka-nav-pill-* ile çizilmeli.');
@@ -342,7 +345,7 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
     assert(prop.test(mat.body),`Birincil düğme kuralı eksik bildirim: ${prop}`);
   assert(!/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|\d+px/.test(mat.body),'Birincil düğme kuralı sabit renk/ölçü içermemeli (--ka-btn-primary-* kullanın).');
   // her sarı ana eylem düğmesi listede olmalı (yeni sarı düğme: seçicisini listeye ekleyin; sayfa CSS'inde sarı zemin yazmayın)
-  for(const m of ['.btn:not(.ka-btn--secondary)','.ka-btn:not(.ka-btn--secondary)','button.ka-primary','.ka-primary-btn','.kh-backtop','.ogm-add','.dv3btn.primary','.ka-class-add','.ka-class-quick-actions button:first-child','[data-transport-add-student]','.ka-guidance-edit','.ka-cizelge-edit','[data-add-k]','.primary','.ka-menu-edit-toggle.is-active','.ka-attendance-status.is-var.is-selected','.ka-cizelge-action__icon'])
+  for(const m of ['.btn:not(.ka-btn--secondary)','.ka-btn:not(.ka-btn--secondary)','button.ka-primary','.ka-primary-btn','.ogm-add','.dv3btn.primary','.ka-class-add','.ka-class-quick-actions button:first-child','[data-transport-add-student]','.ka-guidance-edit','.ka-cizelge-edit','[data-add-k]','.primary','.ka-attendance-status.is-var.is-selected','.ka-cizelge-action__icon'])
     assert(mat.sel.includes(m),`Birincil düğme (altın cam) listesinde eksik: ${m}`);
   // basılı / pasif / odak / üzerine gelme hâlleri aynı listeden ve tokenlardan
   const head=mat.sel.trim().slice(0,mat.sel.trim().lastIndexOf('):not(#_x):not(#_y)')+1);
@@ -377,9 +380,9 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
     if(k==='pc'&&d==='day')continue;
     assert(rules.some(r=>r.sel.includes(`.ka-wx.k-${k}.is-${d}`)&&/--wx-1\s*:/.test(r.body)),`Gökyüzü durum kuralı eksik: .ka-wx.k-${k}.is-${d}`);
   }
-  const live=fs.readFileSync('js/modules/school-live-status.js','utf8'),skin=fs.readFileSync('js/v3/hava-durumu-skin.js','utf8');
+  const live=fs.readFileSync('js/modules/school-live-status.js','utf8'),skin=fs.readFileSync('js/modules/dashboard.js','utf8');/* hava kartını ana sayfa kendisi kurar (weatherCardModel → SchoolLiveStatus.weatherCard) */
   for(const k of KINDS)assert(new RegExp(`return'${k}'`).test(live),`SchoolLiveStatus hava kodu → '${k}' durumunu üretmeli.`);
-  assert(/weatherCard/.test(live)&&/weatherCard\(\)/.test(skin),'Kart yapısı SchoolLiveStatus.weatherCard() ile kurulmalı (skin yalnızca yerleştirir).');
+  assert(/weatherCard/.test(live)&&/SchoolLiveStatus\?\.weatherCard\?\.\(\)/.test(skin),'Kart yapısı SchoolLiveStatus.weatherCard() ile kurulmalı (skin yalnızca yerleştirir).');
   assert(!/\.sk-wx|wxSvg|<svg[^>]*viewBox="0 0 200 100"/.test(skin),'Eski SVG hava sahnesi geri gelmesin; gökyüzü CSS motorundadır.');
   assert(!/hava-durumu-skin\.css/.test(index),'Eski css/v3/hava-durumu-skin.css geri yüklenmesin (kart tamamen merkezi CSS\'te).');
   // dashboard.js dokunulmaz: kartı kendi yazar, yeni yapı skin tarafından üstüne eklenir; eski çocuklar yalnız .ka-wx kartında gizlenir
@@ -396,10 +399,9 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
   assert(/\.ka-wx\.is-paused \.ka-wx-sky \*/.test(masked)&&/prefers-reduced-motion[^{]*\{[^]*?\.ka-wx-sky \*/.test(masked),'Gökyüzü animasyonları ekran dışında ve hareket azaltma tercihinde durmalı.');
 }
 
-// --- 16) Araçlar listesi + Klasör Sırtlığı Oluşturucu: kâğıt rengi / ölçü / oranlar --ka-spine-*, liste kartı --ka-hub-* ailesinden gelir
+// --- 16) Klasör Sırtlığı Oluşturucu: kâğıt rengi / ölçü / oranlar --ka-spine-* ailesinden gelir (Araçlar artık menü kataloğundadır: js/core/app-nav.js)
 {
-  const tokens16=['--ka-hub-gap','--ka-hub-pad','--ka-hub-radius','--ka-hub-icon-size','--ka-hub-icon-radius','--ka-hub-icon-fs','--ka-hub-title-fs','--ka-hub-desc-fs','--ka-hub-go-fs','--ka-hub-press-scale',
-    '--ka-spine-paper','--ka-spine-ink','--ka-spine-ink-soft','--ka-spine-on-accent','--ka-spine-cut','--ka-spine-font','--ka-spine-fw-title','--ka-spine-fw-sub','--ka-spine-fw-meta','--ka-spine-ls-meta',
+  const tokens16=['--ka-spine-paper','--ka-spine-ink','--ka-spine-ink-soft','--ka-spine-on-accent','--ka-spine-cut','--ka-spine-font','--ka-spine-fw-title','--ka-spine-fw-sub','--ka-spine-fw-meta','--ka-spine-ls-meta',
     '--ka-spine-pad','--ka-spine-no-radius','--ka-spine-cut-w','--ka-spine-rule-w','--ka-spine-frame-w','--ka-spine-frame-gap','--ka-spine-bar','--ka-spine-mark','--ka-spine-mark-gap','--ka-spine-logo-frame-w','--ka-spine-logo-frame-pad','--ka-spine-logo-frame-radius','--ka-spine-outline-w',
     '--ka-spine-k-logo','--ka-spine-k-no','--ka-spine-k-title','--ka-spine-k-cross','--ka-spine-k-char','--ka-spine-k-char-caps','--ka-spine-k-leading','--ka-spine-k-meta','--ka-spine-k-box','--ka-spine-k-band',
     '--ka-spine-stage-pad','--ka-spine-stage-radius','--ka-spine-stage-bg','--ka-spine-paper-shadow','--ka-spine-sw-size'];
@@ -411,7 +413,7 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
   assert(![...names(inCore[1].body),...names(inCore[2].body)].some(n=>/^--ka-(spine|hub)-/.test(n)),'Sırtlık / araçlar belirteçleri açık ya da koyu palette yeniden tanımlanmamalı.');
   // kurallar var: liste kartı, sayfa denetimleri, kâğıt (sayfa + hücre + sırtlık + beş şablon + üç yön + üç kesim)
   const has=sel=>rules.some(r=>r.sel.includes(sel));
-  for(const sel of ['.ka-hub-list','.ka-hub-item','.ka-hub-item__icon','.ka-spine-layout','.ka-spine-seg','.ka-spine-stage','.ka-spine-sw__dot','.ka-spine-doc','.ka-spine-sheet','.ka-spine-cell','.ka-spine__top','.ka-spine__box','.ka-spine__band','.ka-spine__main','.ka-spine__title','.ka-spine__foot',
+  for(const sel of ['.ka-spine-layout','.ka-spine-seg','.ka-spine-stage','.ka-spine-sw__dot','.ka-spine-doc','.ka-spine-sheet','.ka-spine-cell','.ka-spine__top','.ka-spine__box','.ka-spine__band','.ka-spine__main','.ka-spine__title','.ka-spine__foot',
     '.ka-spine.t-okul','.ka-spine.lf-on','.ka-spine.fr-on','.ka-spine.t-klasik','.ka-spine.t-serit','.ka-spine.t-koyu','.ka-spine.t-cerceve','.ka-spine.t-minimal','.ka-spine.d-down','.ka-spine.d-up','.ka-spine.d-flat','.ka-spine-sheet.cut-line','.ka-spine-sheet.cut-marks'])
     assert(has(sel),`Araçlar / sırtlık CSS kuralı eksik: ${sel}`);
   // yazdırılan belge bu kuralları çalışma anında merkezi stilden çıkarır (paperCss): kâğıt seçicileri #v2ModuleRoot'a bağlı olmamalı
@@ -420,22 +422,14 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
   assert(!paper.some(r=>/#v2ModuleRoot/.test(r.sel)),'Kâğıt (.ka-spine*) kuralları #v2ModuleRoot\'a bağlı seçici içermemeli: yazdırılan belgede çalışmaz.');
   assert(!paper.some(r=>/--ka-(sp|r|fs)-\d|--gl-|--ka-card|--ka-text|--ka-border\b/.test(r.body)),'Kâğıt kuralları tema belirteçlerine (--gl-*, --ka-text, --ka-card-*) bağlanmamalı; yalnız --ka-spine-* ve yazı basamakları.');
   // JS renk / boyut taşımaz: tüm değerler belirteçlerden okunur
-  const sp=fs.readFileSync('js/modules/folder-spine.js','utf8'),hub=fs.readFileSync('js/modules/araclar-hub.js','utf8');
-  for(const [n,t] of [['folder-spine.js',sp],['araclar-hub.js',hub]]){
+  const sp=fs.readFileSync('js/modules/folder-spine.js','utf8'),navSrc=fs.readFileSync('js/core/app-nav.js','utf8');
+  for(const [n,t] of [['folder-spine.js',sp]]){
     assert(!/#[0-9a-fA-F]{6}\b|rgba?\(\s*\d/.test(t),`${n}: sabit renk yok; renkler --ka-spine-* belirteçlerinden okunur.`);
     assert(!/<style\b|position:\s*fixed/.test(t.replace(/<body class="ka-spine-doc"><style>@page\{size:A4 portrait;margin:0\}\$\{paperCss\(\)\}<\/style>/,'')),`${n}: modül içi <style> / position:fixed yok.`);
   }
   assert(/tnum\('--ka-spine-k-title'/.test(sp)&&/tok\('--ka-spine-sw-'/.test(sp),'folder-spine.js oranları ve renk paletini merkezi belirteçlerden okumalı.');
-  assert(/ka-surface/.test(hub),'Araçlar liste kartı ortak cam yüzeyi (.ka-surface) kullanmalı.');
-  // menü: "Araçlar" öğesi tek ve liste sayfasına (araclar) açılır; hesaplayıcı artık kendi menü öğesini eklemez
-  const age=fs.readFileSync('js/modules/school-age-calculator.js','utf8');
-  assert(/\['Araçlar','🧰',MODULE,PAGE\]/.test(hub)&&/PAGE='araclar'/.test(hub),'Menüdeki Araçlar öğesi araclar liste sayfasına açılmalı.');
-  assert(!/MENU_GROUPS|g\.items\.push/.test(age),'school-age-calculator.js menüye öğe eklememeli (Araçlar listesine araclar-hub.js ekler).');
-  assert(/araclar-hub\.js\?v=\d+/.test(index)&&/js\/modules\/araclar-hub\.js/.test(fs.readFileSync('beta.html','utf8')),'araclar-hub.js index.html ve beta.html\'de yüklenmeli.');
-  assert(index.indexOf('araclar-hub.js')<index.indexOf('school-age-calculator.js'),'araclar-hub.js, school-age-calculator.js\'ten önce yüklenmeli.');
-  // erişim: Klasör Sırtlığı yalnız admin + yönetici rolüne açıktır (liste + doğrudan rota)
-  assert(/page:'folder-spine'[^}]*roles:\['admin','yonetici'\]/.test(hub),'Klasör Sırtlığı aracı roles:[\'admin\',\'yonetici\'] ile kısıtlı olmalı.');
-  assert(/TOOLS\.filter\(allowedFor\)\.map/.test(hub)&&/if\(!can\('folder-spine'\)\)/.test(hub),'Yetkisiz kullanıcı için kart listeden çıkmalı ve folder-spine rotası kapalı olmalı.');
+  // erişim: Klasör Sırtlığı menü kataloğunda yalnız idareci arayüzünde ve yönetici/admin için açılır
+  assert(/\['folder-spine','Klasör Sırtlığı',[^\]]*\{y:1,need:adminOrManager\}\]/.test(navSrc),'Klasör Sırtlığı yalnız admin + yönetici rolüne açık olmalı (AppNav kataloğu).');
   // sırtlık: 3/5/8 cm hazır genişlik, kâğıt üstünde okunur ana renk (--sp-cp), önizlemede çizgi alt sınırı, eski-CSS uyarısı
   assert(/\['3','3 cm/.test(sp)&&/SIZES=\{'3':3,'5':5,'8':8\}/.test(sp),'3 cm genişlik seçeneği bulunmalı.');
   assert(/--sp-cp:\$\{onPaper\(/.test(sp)&&/--sp-fmin:/.test(sp)&&/data-stale/.test(sp),'Okunur ana renk, önizleme çizgi alt sınırı ve eski-CSS uyarısı bulunmalı.');

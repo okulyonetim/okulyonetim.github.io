@@ -24,7 +24,7 @@ test('APK and browser pull refresh use native platform gesture handlers',()=>{
 test('browser scroll chaining is left available for Chrome/Safari native pull refresh',()=>{
   assert.ok(css.includes('html,body,.ka-app-shell{overscroll-behavior-y:auto;touch-action:auto}'));
   assert.ok(css.includes('.ka-app-content{overscroll-behavior-y:auto;touch-action:auto}'));
-  assert.ok(css.includes('.ka-app-nav.ka-bottom-nav{overscroll-behavior-y:auto;touch-action:auto}'));
+  assert.ok(/\.ka-app-nav\.ka-bottom-nav\{[^}]*overscroll-behavior-y:auto;touch-action:auto/.test(css),'Alt menü native çekerek yenilemeyi engellememeli.');
   assert.ok(css.includes('#kaPullRefreshIndicator{')&&css.includes('@keyframes kaPullRefreshSpin'));
   const cssRef=index.match(/css\/design-system\.css\?v=(\d+)/);
   const coreRef=index.match(/js\/core\/core\.js\?v=(\d+)/);

@@ -25,7 +25,7 @@ assert(/global\.OkulBilgileriService=\{_duzenleyebilir\(\)\{if\(global\.AKTIF_KU
 assert(settings.includes("schoolVisible=()=>admin()||window.IdariBilgilerService?._yetkili?.()===true"),'Yönetici okul bilgileri sayfasını görmeli.');
 assert(settings.includes("function uzaktanTazele(types,ms=5000)")&&settings.includes("global.SyncEngine.pull(types,{force:true})"),'Ortak okul/idari bilgi çekimi zorla (TTL beklemeden) yapılmalı.');
 assert(settings.includes("async kaydet(veri){if(!this._duzenleyebilir())throw new Error('yetkisiz');await uzaktanTazele(['okulBilgileri']);"),'Okul bilgisi kaydı öncesinde güncel belge çekilmeli.');
-assert(settings.includes("return this.kaydet({sosyalLinkler:normalizeSchoolSocialLinks(sosyalLinkler)})"),'Sosyal bağlantı kaydı eski kopyayla diğer alanları ezmemeli.');
+assert(settings.includes("await this.kaydet({sosyalLinkler:normalizeSchoolSocialLinks(sosyalLinkler)})"),'Sosyal bağlantı kaydı eski kopyayla diğer alanları ezmemeli.');
 assert(settings.includes("await window.KorukUzaktanTazele?.(['idariBilgiler']);adminInfoData=normalizeAdminInfo"),'İdari bilgiler açılışta zorla tazelenmeli.');
 assert(!settings.includes("await window.SyncEngine.pull(['idariBilgiler']);adminInfoData"),'İdari bilgiler 24 saatlik TTL ile çekilmemeli.');
 assert(settings.includes("if(page==='school'||page==='social')void window.KorukUzaktanTazele?.(['okulBilgileri']);if(page==='school'&&adminInfoAllowed()&&!adminInfoLoading){adminInfoDraft=null;void loadAdminInfo()}"),'Okul sayfası her açılışta güncel veriyi çekmeli.');

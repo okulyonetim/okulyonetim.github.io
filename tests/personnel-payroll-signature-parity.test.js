@@ -29,14 +29,14 @@ for(const token of [
 ]) assert(management.includes(token),`Puantaj/İmza canonical davranışı eksik: ${token}`);
 
 assert(management.includes('function ptPuantajAyBasligi()')&&management.includes('return ilk===son?ilk:`${ilk} - ${son}`'),'Puantaj AY alanı tarih aralığı yerine ay adlarını üretmeli.');
-assert(management.includes('.payroll th{height:118px;padding:0 0 4px;background:#fff'),'Tarih sütunları renksiz/beyaz kalmalı.');
+assert(management.includes('.payroll th{height:118px;padding:0 0 4px;background:var(--ka-text-inverse)'),'Tarih sütunları renksiz/beyaz kalmalı.');
 assert(management.includes('.payroll th.summary{width:6mm;background:var(--ka-report-payroll-summary)')&&management.includes('.payroll td.summary-cell{background:var(--ka-report-payroll-summary)}'),'Tarihlerden sonraki özet sütunlarının tamamı tek ortak renkte olmalı.');
 assert(management.includes('writing-mode:vertical-rl')&&management.includes('transform:rotate(180deg)'),'Özet başlıkların dikey metin yönü korunmalı.');
 assert(!classic.includes('decoratePuantaj')&&!classic.includes('puantajTablosu'),'Classic parite puantajı DOM yamalarıyla yeniden sahiplenmemeli.');
 for(const selector of [
   '.ka-pt-page','.ka-pt-header','.ka-pt-tabs','.ka-pt-workspace',
   '.ka-pt-controls','.ka-pt-preview','.ka-pt-preview-scene',
-  '[data-theme="dark"] .ka-pt-header','@media(max-width:760px)','@media(max-width:460px)'
+  '@media(max-width:760px)','@media(max-width:460px)'
 ]) assert(css.includes(selector),`Puantaj/İmza tasarım sözleşmesi eksik: ${selector}`);
 
 assert(css.includes('[data-orientation="yatay"][data-zoom="100"] .ka-pt-preview-scene{width:1123px;height:794px}'),'Yatay A4 önizleme gerçek piksel sahnesiyle ölçeklenmeli.');

@@ -19,16 +19,18 @@ assert(shell.includes("KorukLocalFirst.meta(uid,'theme',next)"),'Kullanıcı tem
 assert(settings.includes("['appearance','Görünüm','Açık ve koyu tema']"),'Ayarlar ekranında merkezi Görünüm sayfası bulunmalı.');
 assert(settings.includes("ShellUI?.applyTheme?.(b.dataset.themeChoice)"),'Ayarlar ikinci tema motoru açmadan ShellUI merkezi tema API sini kullanmalı.');
 assert(css.includes('[data-theme="dark"]'),'Tek Design System koyu tema tokenlarını içermeli.');
-assert(css.includes('--ka-primary:#ffc400'),'Koyu tema merkezi tasarım sistemindeki sarı ana vurguyu kullanmalı.');
+assert(css.includes('--ka-primary:var(--t-accent)'),'Ana vurgu merkezi tema vurgusundan (koyu temada sarı) gelmeli.');
 assert(css.includes('.ka-theme-picker'),'Tema seçici ayrı CSS dosyası değil merkezi Design System içinde olmalı.');
 assert(css.includes('.ka-home .kh-social'),'Güncel dashboard sosyal bağlantıları merkezi Design System tarafından stillenmeli.');
 
-assert(dashboard.includes("function announcementSection(){if(!cardVisible('announcements'))return''")&&dashboard.includes("if(!d)return'';"),'Duyuru yoksa dashboard boş duyuru kartı üretmemeli.');
+assert(dashboard.includes('function announcementSection(){')&&dashboard.includes("[0];if(!d)return'';"),'Duyuru yoksa dashboard boş duyuru kartı üretmemeli.');
 assert(dashboard.includes("function trialLiveRows(){return arr('denemeSinavlari').map(exam=>({exam,state:trialTimerState(exam)})).filter(x=>x.state.run&&x.state.remaining>0)"),'Deneme kartı yalnız tarih/saat hesabına göre gerçekten çalışan sayaçlar için görünmeli.');
-assert(dashboard.includes("function trialCounterSection(){const list=trialLiveRows().slice(0,1);if(!list.length)return'';"),'Dashboard deneme kartı canonical canlı sayaç listesini kullanmalı.');
-assert(dashboard.includes("function teacherShell(){return`${cardVisible('welcome')?hero():''}${foodMenuSection()}${statsSection()}${announcementSection()}${pollSection()}${trialCounterSection()}${newsSection()}${teacherFocusSection()}${lessonsSection()}${dutySection()}${examsSection()}${upcomingSection()}${quickSection()}${calendarSection()}${notesSection()}${allTodayDutySection()}${weekDutySection()}${socialSection()}`}"),'Öğretmen ana sayfası güncel rol sırasını kullanmalı.');
-assert(dashboard.includes("function socialSection(){const school=arr('okulBilgileri')")&&dashboard.includes('sosyalLinkler'),'Sosyal medya kartları gerçek okulBilgileri.sosyalLinkler modelinden gelmeli.');
-assert(dashboard.includes("function allTodayDutySection(){if(isAdmin())return''"),'Öğretmen ana sayfası okulun bugünkü nöbetçilerini ayrıca gösterebilmeli.');
+assert(dashboard.includes("function trialCounterSection(){const list=trialLiveRows();")&&dashboard.includes("if(!list.length)return'';"),'Dashboard deneme kartı canonical canlı sayaç listesini kullanmalı.');
+/* Kart sırası rol başına kullanıcı ayarıdır (AppConfig.dashboardCards); öğretmen kartlarının hepsi kayıtlı renderera bağlı olmalı. */
+for(const k of ['welcome','food','stats','announcements','polls','trial','news','teacherFocus','todayLessons','duty','exams','upcoming','quick','calendar','notes','todayDuty','weekDuty','social'])assert(new RegExp(`[{,]${k}:`).test(dashboard.slice(dashboard.indexOf('const CARD_RENDERERS='))),`Ana sayfa kartı renderer kaydında olmalı: ${k}`);
+assert(dashboard.includes("window.AppConfig?.dashboardCards?.(roleKey())"),'Kart sırası rol başına AppConfig.dashboardCards üzerinden gelmeli.');
+assert(dashboard.includes('function socialSection(){')&&dashboard.includes('Array.isArray(school.sosyalLinkler)'),'Sosyal medya kartları gerçek okulBilgileri.sosyalLinkler modelinden gelmeli.');
+assert(dashboard.includes("function allTodayDutySection(){if(isManagerView())return''"),'Öğretmen ana sayfası okulun bugünkü nöbetçilerini ayrıca gösterebilmeli.');
 assert(dashboard.includes('function weekDutySection(){')&&dashboard.includes('const dates=weekDatesLegacy()'),'Haftalık nöbet programı güncel hafta hesaplamasıyla kullanılabilir olmalı.');
 console.log('Merkezi açık/koyu tema ve öğretmen dashboard sözleşmesi başarılı.');
 
@@ -38,7 +40,7 @@ assert(dashboard.includes("page:btn.dataset.dashPage||''"),'Dashboard route bind
 assert(dashboard.includes('data-dash-quick-note'),'Hızlı Not mevcut merkezi quick-note akışını korumalı.');
 assert(dashboard.includes('data-dash-lesson-plan'),'Öğretmenin bugünkü ders kartı yıllık plan hedefi taşımalı.');
 assert(dashboard.includes('data-dash-lesson-plan data-lesson="${esc(lessonLabel(x))}" data-class="${esc(classLabel(x))}"'),'Yıllık plan hedefi gerçek ders ve sınıf bağlamını taşımalı.');
-assert(dashboard.includes("routeModule?.('academic',{bottom:'menu',title:'Yıllık Plan'})"),'Ders kartı Academic modülünü güvenli lifecycle ile yüklemeli.');
+assert(dashboard.includes("routeModule?.('academic',{title:'Yıllık Plan'});if(ok===false)return;"),'Ders kartı Academic modülünü güvenli lifecycle ile yüklemeli.');
 assert(dashboard.includes('AcademicModule?.openPlanForLesson?.'),'Dashboard ders kartı Academic yıllık plan API sine bağlanmalı.');
 assert(dashboard.includes("if(opened===false)window.toast?.('Bu ders ve sınıf için eşleşen yıllık plan bulunamadı.')"),'Eşleşme yoksa tahmini plan açılmamalı; kullanıcı bilgilendirilmeli.');
 console.log('Dashboard ders kartı yıllık plan doğrudan rota sözleşmesi başarılı.');

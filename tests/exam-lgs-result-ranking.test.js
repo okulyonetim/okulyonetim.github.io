@@ -31,9 +31,10 @@ assert(!details.includes("th.textContent='LGS Puanı';head.appendChild(th)"),'Ya
 assert(!details.includes('document.createElement(\'style\')')&&!details.includes('function installStyles()'),'Öğrenci sonuç yardımcı JS runtime style üretmemeli.');
 assert(design.includes('STUDENT EXAM RESULT DETAILS — CANONICAL')&&design.includes('.ka-student-result-ranks'),'Öğrenci sonuç stilleri merkezi design-system içinde yaşamalı.');
 assert(firebaseInit.includes('student-exam-result-details.js?v=925'),'Detay runtime cache-bust edilmeli.');
-assert(loader.includes('js/modules/academic.js?v=882'),'Academic runtime cache-bust edilmeli.');
+const academicV=Number((loader.match(/js\/modules\/academic\.js\?v=(\d+)/)||[])[1]);
+assert(academicV>=882,'Academic runtime cache-bust edilmeli.');
 const loaderRef=index.match(/js\/app-loader\.js\?v=(\d+)/);
 assert(loaderRef&&Number(loaderRef[1])>=900,'App loader cache-bust edilmeli.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)'/);
-assert(cache&&Number(cache[1])>=929&&sw.includes('student-exam-result-details.js?v=925')&&sw.includes('academic.js?v=882'),'PWA cache yeni LGS sonuç runtimeını taşımalı.');
+assert(cache&&Number(cache[1])>=929&&sw.includes('student-exam-result-details.js?v=925')&&sw.includes(`academic.js?v=${academicV}`),'PWA cache yeni LGS sonuç runtimeını taşımalı.');
 console.log('Deneme LGS görünümü, sıralama ve rapor sözleşmesi başarılı.');

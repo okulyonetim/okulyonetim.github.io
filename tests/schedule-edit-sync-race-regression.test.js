@@ -14,7 +14,7 @@ assert(core.includes('if(!snapshotIds.has(op.qid)){next.push(op);continue}'),'Fl
 assert(core.includes('dataType:type'),'Yerel yazma işlemleri veri tipiyle işaretlenmiyor.');
 assert(core.includes('const dataRevisions=new Map(),activeDeviceWrites=new Map()'),'Yerel değişiklik revizyon koruması eksik.');
 assert(core.includes('dataRevision(name)!==started[name]||deviceWriteActive(name)'),'Uzak veri, aktif veya bekleyen yerel değişikliğin üstüne yazılabiliyor.');
-assert(core.includes('const names=syncNames(types),baseline=revisionSnapshot(names);await flushWrites();return pull(names,baseline)'),'Senkron başlangıç revizyonu flush öncesinden korunmuyor.');
+assert(core.includes('const names=syncNames(types,options);')&&core.includes('const baseline=revisionSnapshot(names);await flushWrites();return pull(names,{...options,baseline})'),'Senkron başlangıç revizyonu flush öncesinden korunmuyor.');
 
 assert(academic.includes("ders:ov.querySelector('[data-lesson]').value"),'Ders düzenleme formu seçilen yeni dersi payload’a almıyor.');
 assert(academic.includes("ogretmenId:ov.querySelector('[data-teacher]').value"),'Ders düzenleme formu seçilen yeni öğretmeni payload’a almıyor.');

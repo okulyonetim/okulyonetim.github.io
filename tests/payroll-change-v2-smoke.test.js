@@ -56,7 +56,9 @@ assert(sw.includes("'./js/modules/personnel-documents.js'"),'Diploma belge adapt
 assert(appLoader.includes("window.ShellUI.registerPageRoute('diploma-request'"),'Diploma kayıt talep sayfası mevcut ShellUI route registry üzerinden açılmalı.');
 assert(appLoader.includes("window.ShellUI.registerPageRoute('diploma-response'"),'Diploma okul cevabı sayfası mevcut ShellUI route registry üzerinden açılmalı.');
 assert(appLoader.includes("loadScript('js/modules/personnel-documents.js')"),'Diploma belge adaptörü ihtiyaç anında lazy yüklenmeli.');
-assert(appLoader.includes('Diploma Kayıt Talep Dilekçesi')&&appLoader.includes('Diploma Okul Dilekçesi'),'Eski Personel İşleri > Diploma İşlemleri menü hedefleri görünür olmalı.');
+/* Menü kataloğu AppNav'dadır: iki diploma sayfası katalogda ayrı menü öğesidir. */
+const navSrc=fs.readFileSync('js/core/app-nav.js','utf8');
+assert(navSrc.includes("['diploma-request','Diploma Kayıt Talep Dilekçesi'")&&navSrc.includes("['diploma-response','Diploma Okul Dilekçesi'"),'Diploma sayfaları menü kataloğunda görünür olmalı.');
 assert(personnelDocs.includes('SyncEngine.register(type,col)')&&personnelDocs.includes('SyncEngine.localHydrate(types)'),'Diploma belgesi okul/öğretmen verisini önce IndexedDB/AppStore üzerinden hydrate etmeli.');
 assert(personnelDocs.includes('okul.mudurId?teacherName(okul.mudurId)'),'Okul müdürü mevcut mudurId alanından gerçek öğretmen kimliğiyle çözülmeli.');
 for(const field of ['adSoyad','tc','babaAdi','anneAdi','dogumYeri','dogumTarihi','mezuniyetTarihi','mezunSinif','adres']) assert(personnelDocs.includes(`name="${field}"`),`Diploma talep alanı eksik: ${field}`);

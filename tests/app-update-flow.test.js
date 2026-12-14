@@ -34,7 +34,7 @@ assert(plugin.includes('@CapacitorPlugin(name = "UpdatePlugin")')&&plugin.includ
 
 assert(buildWorkflow.includes('"kod": ${{ github.run_number }}')||buildWorkflow.includes('\\"kod\\": ${{ github.run_number }}'),'APK version.json build numarasıyla üretilmiyor.');
 assert(buildWorkflow.includes('Android versionCode / versionName güncelle'),'Android versionCode her APK buildinde güncellenmiyor.');
-assert(buildWorkflow.includes('versionCode {build}')&&buildWorkflow.includes('versionName "1.2.{build}"'),'Gradle sürüm enjeksiyonu eksik.');
+assert(buildWorkflow.includes('versionCode {build}')&&/versionName "1\.\d+\.\{build\}"/.test(buildWorkflow),'Gradle sürüm enjeksiyonu eksik.');
 assert(buildWorkflow.includes('contents: write'),'APK build workflowu GitHub Release yayınlama yetkisine sahip olmalı.');
 assert(buildWorkflow.includes('softprops/action-gh-release@v2'),'Başarılı main APK buildi otomatik GitHub Release olarak yayınlanmalı.');
 assert(buildWorkflow.includes('tag_name: v${{ github.run_number }}'),'Release etiketi APK build numarasıyla eşleşmeli.');

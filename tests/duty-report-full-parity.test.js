@@ -28,5 +28,5 @@ assert(src.includes('mudurAdSoyad')&&src.includes("role.includes('müdür')&&!ro
 assert(src.includes('function dutyReportAssistants()')&&src.includes('dutyReportAssistants().forEach(x=>'),'Nöbet çizelgesi TELEFONLAR bölümünde müdür yardımcıları da (ad soyad + telefon) yer almalı.');
 assert(src.includes('mudur\\s*(bas)?(yard|yrd)'),'Müdür yardımcısı unvandan (Müdür Yardımcısı / Md. Yrd.) tanınmalı.');
 assert(src.indexOf('phones.push(mudur)')<src.indexOf('dutyReportAssistants().forEach')&&src.indexOf('dutyReportAssistants().forEach')<src.indexOf('chiefPhones.forEach(x=>{if(!phones'),'Telefon sırası: müdür, müdür yardımcıları, nöbetçi amirler.');
-assert(report.includes("page=o.yon==='yatay'?'A4 landscape':'A4 portrait'")&&report.includes('@page{size:${page};margin:0}'));
+assert(report.includes("page=o.yon==='yatay'?'A4 landscape':'A4 portrait'")&&report.includes("@page{size:${page};margin:${o.akis?o.kenarBosluk+'mm':'0'}}"),'A4 sayfa boyutu; akışlı çıktıda her sayfanın kenar boşluğu @page ile verilir.');
 console.log('Tablo öncelikli tam A4 nöbet raporu sözleşmesi başarılı.');

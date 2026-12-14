@@ -1,6 +1,6 @@
 const fs=require('fs');
 const assert=require('assert');
-const rubric=fs.readFileSync('js/modules/rubric-settings.js','utf8');
+const rubric=['js/modules/rubric-settings.js','js/modules/rubric-settings-core.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')/* Çizelgeler: rubric-settings.js (UI) + rubric-settings-core.js (çekirdek) */;
 const css=require('./helpers/design-css.js')();
 assert(rubric.includes('function maarifMatrix(rows)'),'Maarif görünümü öğretmen bazlı canonical matris renderer kullanmalı.');
 assert(rubric.includes('aria-label="DERS / SINIF aylık rapor matrisi"')&&rubric.includes('CONTROLS.maarifRapor||[]'),'Maarif matrisi ders/sınıf ve 10 aylık kontrol yapısını korumalı.');

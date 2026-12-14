@@ -13,11 +13,12 @@ assert(shell.includes("page==='homework'||page==='grades'"),'Ödev/Not route sö
 assert(shell.includes('OdevNotUI?.open?.(studentPages[page])'),'Ödev/Not sayfaları zengin OdevNotUI motoruna yönlenmeli.');
 assert(!shell.includes('StudentPages?.open?.(studentPages[page],title)'),'Dört öğrenci aracını basit StudentPages motoruna zorlayan eski routing geri dönmemeli.');
 
-assert(teacherList.includes('function closeUI()'),'Liste Oluşturucu dinleyici lifecycle kapatma işlevi bulunmalı.');
-assert(teacherList.includes('close:closeUI'),'OgretmenListeUI close API sunmalı.');
-assert(teacherList.includes('get page(){return page}'),'Ödev/Not motoru aktif sayfasını lifecycle sahibine bildirmeli.');
-assert(shell.includes('global.OdevNotUI?.page'),'Shell kaydedilmemiş Ödev/Not taslağını sayfa değişiminden önce kontrol etmeli.');
-assert(shell.includes("global.OdevNotUI.close?.()===false"),'Kullanıcı sayfadan çıkmayı iptal ederse routing durmalı.');
+const gradebooks=fs.readFileSync('js/modules/gradebooks.js','utf8');
+assert(teacherList.includes('close(){return global.StudentListPage?.close?.()!==false;}'),'Liste Oluşturucu dinleyici lifecycle kapatma işlevi bulunmalı.');
+assert(teacherList.includes('global.OgretmenListeUI=listProxy'),'OgretmenListeUI close API sunmalı.');
+assert(gradebooks.includes('global.GradebookPage={open,close,render,get page(){return page}}'),'Ödev/Not sayfası aktif sayfasını lifecycle sahibine bildirmeli.');
+assert(shell.includes('if(global.GradebookPage?.page&&global.GradebookPage.page!==keep.gradebook'),'Shell kaydedilmemiş Ödev/Not taslağını sayfa değişiminden önce kontrol etmeli.');
+assert(shell.includes('global.GradebookPage.close?.()===false)return false'),'Kullanıcı sayfadan çıkmayı iptal ederse routing durmalı.');
 assert(shell.includes("global.OgretmenListeUI?.close?.()"),'Liste Oluşturucu sayfadan ayrılırken dinleyicisini kapatmalı.');
 
 // StudentPages artık yalnız Yoklama motorudur. Liste ve çizelge UI kopyaları geri dönmemeli.

@@ -6,7 +6,7 @@ new Function(entry);
 new Function(page);
 
 assert(entry.includes('claimStudentListSurface()'),'Öğrenci listesi async yükleme başlamadan kendi yüzeyini sahiplenmeli.');
-assert(entry.includes("STUDENT_PAGE='js/modules/student-list-page.js'"),'Öğrenci listesi ayrı canonical sayfa modülünden yüklenmeli.');
+assert(/STUDENT_PAGE='js\/modules\/student-list-page\.js(\?v=\d+)?'/.test(entry),'Öğrenci listesi ayrı canonical sayfa modülünden yüklenmeli.');
 const runtime=entry.replace(/\/\*[\s\S]*?\*\//g,'');
 assert(!runtime.includes('MutationObserver'),'Eski DOM yaması/MutationObserver runtime mimarisi geri dönmemeli.');
 assert(!runtime.includes('data-teacher-list-runtime-added'),'Çalışma zamanında sınıf kartı yamalama geri dönmemeli.');

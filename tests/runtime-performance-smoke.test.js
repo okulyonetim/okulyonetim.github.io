@@ -25,8 +25,8 @@ assert(core.includes('accepted.forEach(markDataRevision)'),'Remote uygulama revi
 assert(core.includes("const SIGNAL_COL='oy_senkron',SIGNAL_ID='degisim'")&&core.includes('startSignal:signalStart'),'Cihazlar arası anlık eşitleme tek küçük değişim belgesine bağlı olmalı.');
 assert(!core.includes('CORE_REALTIME_TYPES')&&!core.includes('startRealtime'),'Koleksiyon bazlı ölü gerçek zamanlı dinleyici kodu kalmamalı.');
 assert(core.includes('if(snap.metadata?.fromCache||snap.metadata?.hasPendingWrites'),'Firestore kendi eski cache snapshotı local-first veriyi ezmemeli.');
-assert(core.includes('const localPromise=localHydrate(CORE_TYPES),remotePromise=navigator.onLine?Promise.resolve().then(()=>pull(CORE_TYPES))'),'İlk local hydrate ve uzak senkron birbirini bloklamadan paralel başlamalı.');
-assert(core.includes('await localPromise;AppStore.set(\'session.ready\',true)'),'İlk kullanılabilir ekran yalnız local hydrateı beklemeli.');
+assert(/AppStore\.set\('session\.ready',true\);[^]*?scheduleSync\(250,\{bootstrap:true\}\)/.test(core)&&!/await (pull|sync)\(ALL_SYNC_TYPES/.test(core),'Uzak senkron açılışı bloklamamalı: ekran hazır olduktan sonra zamanlanır, beklenmez.');
+assert(core.includes("await localHydrate(ALL_SYNC_TYPES);AppStore.set('session.ready',true)"),'İlk kullanılabilir ekran yalnız local hydrateı beklemeli.');
 assert(cacheVersion(sw)>=872,'Runtime cache v869 olmalı.');
 assert(sw.includes('async function kodCacheFirst(event)')&&!sw.includes('kodNetworkFirst(event)'),'JS/CSS ağ beklemeden cache-first açılmalı.');
 assert(sw.includes('async function navigasyonCacheFirst(event)')&&!sw.includes('navigasyonNetworkFirst(event)'),'Uygulama kabuğu yavaş ağda cache-first açılmalı.');
@@ -37,9 +37,9 @@ assert(viewport.includes('contain:layout paint')&&viewport.includes('translateZ(
 assert(css.includes('will-change:transform')&&css.includes('@keyframes khTicker'),'Ticker GPU transform animasyonunu korumalı.');
 assert(!dashboard.includes('freshNews.replaceWith(oldNews)')&&dashboard.includes('--kh-ticker-delay:${tickerDelay.toFixed(2)}s'),'Haber DOMu sökülüp tekrar takılmamalı; yeniden render saat fazlı animasyonla kesintisiz devam etmeli.');
 assert(dashboard.includes('renderFrame=requestAnimationFrame'),'Dashboard veri güncellemelerini frame bazında birleştirmeli.');
-assert(loader.includes("define('dashboard',['js/modules/school-live-status.js','js/modules/dashboard.js?v=1031'])"),'Dashboard başlangıcı ağır communication modülünü eager yüklememeli.');
+assert(/define\('dashboard',\[[^\]]*'js\/modules\/dashboard\.js\?v=\d+'\]/.test(loader)&&!/define\('dashboard',\[[^\]]*communication\.js/.test(loader),'Dashboard başlangıcı ağır communication modülünü eager yüklememeli.');
 assert(dashboard.includes("AppLoader?.load?.('communication')"),'Duyuru yazma servisi yalnız etkileşim anında lazy yüklenmeli.');
 assert(dashboard.includes("d?.okuyanlar?.[user().uid||'']"),'Duyuru okundu görünümü local-first kayıttan hesaplanmalı.');
-assert(loader.includes("define('tools',['js/modules/tools.js','js/modules/rubric-settings.js','js/modules/rubric-tools.js'])"),'Tools başlangıcı rota-özel teacher-list/map companionlarını eager yüklememeli.');
+assert(/define\('tools',\[[^\]]*'js\/modules\/tools\.js\?v=\d+'[^\]]*\]/.test(loader)&&!/define\('tools',\[[^\]]*(teacher-list|map-ui)\.js/.test(loader),'Tools başlangıcı rota-özel teacher-list/map companionlarını eager yüklememeli.');
 assert(shellUi.includes('async function ensureToolsPageDependencies(page)'),'Tools rota companionları ShellUI tarafından ihtiyaç anında hazırlanmalı.');
 console.log('Runtime performans sözleşmesi başarılı.');

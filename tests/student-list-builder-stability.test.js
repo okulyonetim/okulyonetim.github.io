@@ -8,7 +8,7 @@ new Function(entry);
 new Function(core);
 new Function(page);
 
-assert(entry.includes("const STUDENT_PAGE='js/modules/student-list-page.js'"),'Liste oluşturucu bağımsız canonical sayfayı yüklemeli.');
+assert(/const STUDENT_PAGE='js\/modules\/student-list-page\.js(\?v=\d+)?'/.test(entry),'Liste oluşturucu bağımsız canonical sayfayı yüklemeli.');
 assert(entry.includes('claimStudentListSurface()'),'İlk açılışta öğrenci listesi kendi yüzeyini hemen sahiplenmeli.');
 assert(page.includes("arr('siniflar').forEach"),'Sınıf seçimi yalnız öğretmenin ders programıyla sınırlanmamalı; okulun tüm sınıfları canonical sayfadan gelmeli.');
 assert(page.includes("global.AppLoader?.loadScript?.('js/modules/report-engine.js')"),'A4 önizleme rapor motorunu gerektiğinde yüklemeli.');

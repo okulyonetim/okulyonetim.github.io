@@ -13,7 +13,7 @@ for(const type of ['devamsizlikCizelgesi','ogretmenler','dersProgrami','resmiTat
 const ui=src.split('/* ========================= TOOLS UI ========================= */')[1]?.split('/* ========================= STUDENT PAGES')[0]||'';
 assert(!ui.includes('DevamsizlikCizelgesiRepository'),'Attendance UI Repository katmanına doğrudan inmemeli.');
 assert(!ui.includes('Kod girin (D, İ, Y, R, T, + veya saat)'),'Eski prompt tabanlı gün düzenleme kaldırılmalı.');
-assert(src.includes("AppLoader?.loadScript?.('js/modules/report-engine.js')"),'Yazdırma merkezi ReportEngine üzerinden lazy yüklenmeli.');
+assert(/AppLoader\?\.loadScript\?\.\('js\/modules\/report-engine\.js(\?v=\d+)?'\)/.test(src),'Yazdırma merkezi ReportEngine üzerinden lazy yüklenmeli.');
 assert(css.includes('DEVAMSIZLIK ÇİZELGESİ V2')&&css.includes('.ka-attendance-personnel-table')&&css.includes('.ka-attendance-legend'),'Devamsızlık tasarımı merkezi design-system.css içinde olmalı.');
 assert(!src.includes("createElement('style')"),'Tools çalışma anında CSS üretmemeli.');
 assert(css.includes('@media(max-width:720px){.ka-attendance-personnel-table .ka-att-name,.ka-attendance-personnel-table .ka-att-role'),'Mobilde Adı Soyadı ve Görevi sütunları tabloyla birlikte kaymalı.');

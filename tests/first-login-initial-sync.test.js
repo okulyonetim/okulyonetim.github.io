@@ -7,9 +7,9 @@ const firebaseInit=fs.readFileSync('js/firebase-init.js','utf8');
 
 assert(core.includes("options?.force||options?.manual||options?.bootstrap"),
   'Bootstrap/force seçenekleri ALL_SYNC_TYPES yolunu açmalı.');
-assert(/async function sync\(types,options=\{\}\).*?const names=syncNames\(types,options\).*?return pull\(names,\{\.\.\.options,baseline\}\)/s.test(core),
+assert(/function sync\(types,options=\{\}\)\{.*?const names=syncNames\(types,options\).*?const baseline=revisionSnapshot\(names\);await flushWrites\(\);return pull\(names,\{\.\.\.options,baseline\}\)/s.test(core),
   'sync() options değerlerini pull() katmanına iletmeli.');
-assert(core.includes('delete x.force;delete x.full;delete x.manual;delete x.baseline;'),
+assert(core.includes('function revisionSnapshot(types){return Object.fromEntries((types||[]).map(type=>[type,dataRevision(type)]))}'),
   'sync kontrol seçenekleri revision snapshot içine sızmamalı.');
 assert(core.includes("scheduleSync(250,{bootstrap:true})"),
   'İlk başarılı bootstrap çekirdek senkronizasyonunu başlatmalı.');
