@@ -63,16 +63,10 @@ function teachers(){
   return[...pool.filter(t=>!gone.has(t.id)),...state.eklenen.map(t=>({id:String(t.id),ad:upper(t.ad),brans:String(t.brans||'').trim(),pool:false,yonetici:false}))];
 }
 const removedPool=()=>arr('ogretmenler').filter(t=>t?.id&&t.aktif!==false&&state.cikarilan.includes(String(t.id)));
-function academicKurullar(){
-  const list=arr('kurulKomisyonlar').filter(k=>{const n=norm(k.ad);return n.includes('zümre başkanları')&&!n.includes('bölge')}),y=egitimYili(),cur=list.filter(k=>String(k.egitimOgretimYili||'')===y);
-  return cur.length?cur:list;
-}
+/* Kimden kümeleri okulun güncel verisinden, Kontrol Listeleri ile aynı kaynaktan (okul-gorevleri.js) okunur. */
 function groupSets(){
-  const rehber=new Set(arr('siniflar').map(s=>s?.sinifOgretmeniId).filter(Boolean).map(String));
-  const zumre=new Set();academicKurullar().forEach(k=>{if(k.baskanId)zumre.add(String(k.baskanId));(k.asilUyeler||[]).forEach(m=>{if(m&&m.tur!=='ogrenci'&&m.id)zumre.add(String(m.id))})});
-  const kulup=new Set();arr('sosyalKulupler').forEach(k=>{(Array.isArray(k.ogretmenIdler)?k.ogretmenIdler:[k.ogretmenId,k.danismanOgretmenId]).filter(Boolean).forEach(id=>kulup.add(String(id)))});
-  const belirli=new Set();arr('belirliGunler').forEach(k=>{(Array.isArray(k.ogretmenIdler)?k.ogretmenIdler:[k.ogretmenId]).filter(Boolean).forEach(id=>belirli.add(String(id)))});
-  return{rehber,zumre,kulup,belirli};
+  const s=global.OkulGorevleri?.setler?.();
+  return s||{rehber:new Set(),zumre:new Set(),kulup:new Set(),belirli:new Set()};
 }
 /* Liste boşsa kısıtlama uygulanmaz: imza yeri herkese açılır. */
 function signs(e,t,sets){const k=kimdenOf(e);if(k==='herkes')return true;const s=sets[k];return!s||!s.size||s.has(t.id)}

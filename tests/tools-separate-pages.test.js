@@ -10,7 +10,7 @@ assert(!tools.includes('function renderForms(')&&!tools.includes('const FORM_COL
 assert(tools.includes("active==='forms')global.ClassicCizelgelerParity?.render?.(true)"),'Tools forms görünümünü canonical Çizelgeler rendererına devretmeli.');
 assert(tools.includes("global.ClassicCizelgelerParity?.open?.(title)"),'Tools forms route canonical Çizelgeler open lifecycle kullanmalı.');
 
-for(const token of ['function renderChecklists()','geciken','yaklasan','data-kl-item-new','data-kl-summary','data-kl-print','baglıEvrak','hedefOgretmenIdler','gorevYeriKademeleri','ReportEngine.printReport'])assert(tools.includes(token),`Kontrol Listeleri görünür paritesi eksik: ${token}`);
+for(const token of ['function renderChecklists()','geciken','yaklasan','data-kl-item-new','data-kl-summary','data-kl-print','baglıEvrak','hedefOgretmenIdler','OkulGorevleri','data-kl-assign','ReportEngine.printReport'])assert(tools.includes(token),`Kontrol Listeleri görünür paritesi eksik: ${token}`);
 assert(tools.includes("for(const tip of FORM_TYPES)"),'Kontrol Listeleri bağlı evrak verilerini local-first hydrate etmeli.');
 assert(!tools.includes('MutationObserver'),'Tools canonical ekranı MutationObserver parity katmanı kullanmamalı.');
 assert(shell.includes("name==='tools'&&['checklists','map','attendance'].includes(page)"),'Shell Tools ana sayfalarını doğrudan route etmeli.');

@@ -12496,6 +12496,8 @@ html .ka-photo-crop .ka-modal__footer{flex:0 0 auto}
 .ka-report .kkr-box.is-on{border-color:var(--ka-report-people-accent);background:var(--ka-report-people-accent);color:var(--ka-report-bg)}
 .ka-report .kkr-flag{margin-left:1mm;color:var(--ka-report-people-under);font-size:6.5pt;font-weight:800}
 .ka-report .kkr-empty{padding:3mm;text-align:center!important;color:var(--ka-report-people-muted)}
+.ka-report .kkr-table th.kkr-n,.ka-report .kkr-table td.kkr-n{width:13%;text-align:center!important;white-space:nowrap}
+.ka-report .kkr-h{margin:4mm 0 1.5mm;color:var(--ka-report-people-ink);font-size:10pt;font-weight:800;break-after:avoid}
 
 /* ===== A4 FORM — Veli Görüşme Formu (.vgf-*) =====
    js/modules/parent-meeting.js çıktısının kağıt stili; renk --ka-report-text / --ka-report-bg / --ka-report-border belirteçlerinden gelir. */
@@ -14128,6 +14130,50 @@ html[data-theme] .kcz-form .kcl-empty b{display:block;color:var(--ka-text)}
   html[data-theme] .kcz-form .kcl-kpis>div:nth-child(3){padding-left:0;border-left:0}
 }
 @media(prefers-reduced-motion:reduce){html[data-theme] #v2ModuleRoot .kkl-check__mark{transition:none}}
+
+/* Görevliler: yönetici madde satırında işaret kutusu yerine "tamamlayan / görevli" sayısı; kimler yapacak seçicisi; görev dağılımı */
+html[data-theme] #v2ModuleRoot .kkl-count{display:flex;align-items:baseline;justify-content:center;flex:none;min-width:calc(var(--ka-ic-44) + var(--ka-btn-grow));padding:var(--ka-sp-6) var(--ka-sp-4);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-10);background:var(--ka-muted-bg);color:var(--ka-text);font-variant-numeric:tabular-nums}
+html[data-theme] #v2ModuleRoot .kkl-count b{font-size:var(--ka-fs-15);font-weight:var(--ka-fw-850)}
+html[data-theme] #v2ModuleRoot .kkl-count small{color:var(--ka-text-muted);font-size:var(--ka-fs-11);font-weight:var(--ka-fw-700)}
+html[data-theme] #v2ModuleRoot .kkl-count.is-done{border-color:color-mix(in srgb,var(--ka-success) 55%,transparent);background:color-mix(in srgb,var(--ka-success) 14%,var(--ka-card-bg))}
+html[data-theme] #v2ModuleRoot .kkl-chip-meta.is-warn{color:var(--ka-warning)}
+html[data-theme] #v2ModuleRoot .kkl-chip-meta .kcl-i{width:1.1em;height:1.1em}
+html[data-theme] .kcz-form .kkl-target{gap:var(--ka-sp-8)}
+html[data-theme] .kcz-form .kkl-groups{max-height:none;overflow:visible}
+html[data-theme] .kcz-form .kkl-assign.is-empty{border-color:color-mix(in srgb,var(--ka-warning) 55%,var(--ka-border))}
+html[data-theme] .kcz-form .kkl-assign.is-empty [data-kl-assign-count]{color:var(--ka-warning)}
+html[data-theme] .kcz-form .kcz-pick__item small{color:var(--ka-text-muted);font-size:var(--ka-fs-11);font-weight:var(--ka-fw-650)}
+html[data-theme] .kcz-form .kcz-pick__item .kkl-n{font-variant-numeric:tabular-nums}
+html[data-theme] .kcz-form .kkl-more{border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-5);background:var(--ka-card-bg)}
+html[data-theme] .kcz-form .kkl-more>summary{display:flex;align-items:center;gap:var(--ka-sp-8);min-height:calc(42px + var(--ka-btn-grow));padding:0 var(--ka-sp-12);color:var(--ka-text);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-750);cursor:pointer;list-style:none}
+html[data-theme] .kcz-form .kkl-more>summary::-webkit-details-marker{display:none}
+html[data-theme] .kcz-form .kkl-more>summary::after{content:"▾";margin-left:auto;color:var(--ka-text-muted)}
+html[data-theme] .kcz-form .kkl-more[open]>summary::after{content:"▴"}
+html[data-theme] .kcz-form .kkl-more>summary b:empty{display:none}
+html[data-theme] .kcz-form .kkl-more>summary b{display:inline-grid;place-items:center;min-width:var(--ka-ic-20);height:var(--ka-ic-20);padding:0 var(--ka-sp-5);border-radius:var(--ka-radius-pill);background:rgba(var(--t-accent-rgb),var(--ka-nav-pill-a));color:var(--ka-text);font-size:var(--ka-fs-11);font-weight:var(--ka-fw-850)}
+html[data-theme] .kcz-form .kkl-more>:not(summary){margin:0 var(--ka-sp-10) var(--ka-sp-10)}
+html[data-theme] .kcz-form .kkl-preview{display:flex;flex-direction:column;gap:var(--ka-sp-8);padding:var(--ka-sp-10) var(--ka-sp-12);border:var(--ka-border-w) dashed var(--ka-border-strong);border-radius:var(--ka-r-5);background:var(--ka-muted-bg)}
+html[data-theme] .kcz-form .kkl-preview>strong{color:var(--ka-text);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-800)}
+html[data-theme] .kcz-form .kkl-people{display:flex;flex-wrap:wrap;gap:var(--ka-sp-6)}
+html[data-theme] .kcz-form .kkl-people>span{display:inline-flex;align-items:baseline;gap:var(--ka-sp-4);padding:var(--ka-sp-3) var(--ka-sp-8);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-radius-pill);background:var(--ka-card-bg);color:var(--ka-text);font-size:var(--ka-fs-12);font-weight:var(--ka-fw-650)}
+html[data-theme] .kcz-form .kkl-people small{color:var(--ka-text-muted);font-size:var(--ka-fs-11)}
+html[data-theme] .kcz-form .kkl-warn{margin:0;padding:var(--ka-sp-8) var(--ka-sp-10);border:var(--ka-border-w) solid color-mix(in srgb,var(--ka-warning) 55%,var(--ka-border));border-left:var(--ka-sp-4) solid var(--ka-warning);border-radius:var(--ka-r-5);background:color-mix(in srgb,var(--ka-warning) 10%,var(--ka-card-bg));color:var(--ka-text);font-size:var(--ka-fs-12)}
+html[data-theme] .kcz-form .kkl-suggest{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ka-sp-8);padding:var(--ka-sp-8) var(--ka-sp-10);border:var(--ka-border-w) solid rgba(var(--t-accent-rgb),var(--ka-nav-pill-edge-a));border-radius:var(--ka-r-5);background:rgba(var(--t-accent-rgb),var(--ka-nav-pill-a));color:var(--ka-text);font-size:var(--ka-fs-13)}
+html[data-theme] .kcz-form .kkl-suggest[hidden]{display:none}
+html[data-theme] .kcz-form .kkl-assign-note{margin:0;font-size:var(--ka-fs-13)}
+html[data-theme] .kcz-form .kkl-assign-list{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
+html[data-theme] .kcz-form .kkl-assign{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,15rem);align-items:center;gap:var(--ka-sp-10);padding:var(--ka-sp-8) var(--ka-sp-10);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-5);background:var(--ka-card-bg)}
+html[data-theme] .kcz-form .kkl-assign.is-linked{grid-template-columns:auto minmax(0,1fr);background:var(--ka-muted-bg)}
+html[data-theme] .kcz-form .kkl-assign.is-suggested{border-color:rgba(var(--t-accent-rgb),var(--ka-nav-pill-edge-a));box-shadow:inset var(--ka-sp-4) 0 0 rgb(var(--t-accent-rgb))}
+html[data-theme] .kcz-form .kkl-assign__text{display:flex;flex-direction:column;gap:var(--ka-sp-3);min-width:0}
+html[data-theme] .kcz-form .kkl-assign__text strong{color:var(--ka-text);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-750);overflow-wrap:anywhere}
+html[data-theme] .kcz-form .kkl-assign__text small{display:inline-flex;align-items:center;gap:var(--ka-sp-4);color:var(--ka-text-muted);font-size:var(--ka-fs-11);font-weight:var(--ka-fw-650)}
+html[data-theme] .kcz-form .kkl-assign__text .kcl-i{width:1.1em;height:1.1em}
+html[data-theme] .kcz-form .kkl-assign>select{width:100%;min-width:0}
+@media(max-width:560px){
+  html[data-theme] .kcz-form .kkl-assign{grid-template-columns:auto minmax(0,1fr)}
+  html[data-theme] .kcz-form .kkl-assign>select{grid-column:1/-1}
+}
 
 /* ===== AYLIK İŞLER (kpj-*) — ay gezgini, özet, kural editörü ===== */
 html[data-theme] #v2ModuleRoot .kpj-month{display:flex;align-items:center;justify-content:center;gap:var(--ka-sp-10);padding:var(--ka-sp-8) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-card-radius);background:var(--ka-card-bg)}

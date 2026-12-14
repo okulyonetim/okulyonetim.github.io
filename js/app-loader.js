@@ -25,7 +25,7 @@ const isLoaded=name=>(registry.get(name)||[]).every(x=>loaded.has(normalize(x))|
 const list=()=>[...registry.entries()].map(([name,files])=>({name,files:[...files],loaded:isLoaded(name)}));
 function moduleMounted(name){const root=document.getElementById('v2ModuleRoot'),selector=MODULE_ROOT_SELECTORS[name];return !!(root&&selector&&root.querySelector(selector))}
 function clearModuleRoot(){const root=document.getElementById('v2ModuleRoot');if(root)root.replaceChildren()}
-define('dashboard',['js/modules/school-live-status.js?v=1074','js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/food-official-menus.js?v=1','js/modules/dashboard.js?v=1117']);
+define('dashboard',['js/modules/school-live-status.js?v=1074','js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/food-official-menus.js?v=1','js/modules/okul-gorevleri.js?v=1','js/modules/dashboard.js?v=1118']);
 define('people',['js/modules/people.js','js/modules/people-import.js','js/modules/people-classic-ui.js','js/modules/classes-mobile-parity.js','js/modules/people-reports.js','js/modules/student-intake.js','js/modules/terfi-core.js','js/modules/people-directory.js']);
 define('academic',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/yillik-plan-word.js?v=4','js/modules/yillik-plan-excel.js?v=1','js/modules/yillik-plan-dialog.js?v=4','js/modules/yillik-plan-ui.js?v=2','js/modules/academic.js?v=901']);
 define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/management.js?v=903']);
@@ -34,7 +34,7 @@ define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-eng
 define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/food-official-menus.js?v=1','js/modules/food-menu.js?v=1052']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/reports.js?v=23']);
-define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/tools.js?v=11','js/modules/rubric-settings.js?v=1069','js/modules/rubric-tools.js']);
+define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=12','js/modules/rubric-settings.js?v=1069','js/modules/rubric-tools.js']);
 define('settings',['js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/settings.js?v=902']);
 define('committees',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=13','js/modules/committees.js?v=7']);
 define('guide',['js/modules/guide-data.js?v=5','js/modules/guide.js?v=2']);
@@ -199,7 +199,7 @@ function registerClassicPageRoutes(){
   if(typeof window.ShellUI?.registerPageRoute!=='function')return false;
   const diplomaRoute=type=>async({root})=>{window.ManagementModule?.unmount?.();if(!window.ReportEngine?.printReport)await loadScript('js/modules/report-engine.js?v=13');if(!window.PersonnelDocuments?.open)await loadScript('js/modules/personnel-documents.js');if(!window.PersonnelDocuments?.open)throw new Error('personnel-documents-load');return window.PersonnelDocuments.open(type,root)};
   const meetingRoute=async({root})=>{window.ManagementModule?.unmount?.();if(!window.ReportEngine?.printReport)await loadScript('js/modules/report-engine.js?v=13');if(!window.MeetingSchedulePage?.open)await loadScript('js/modules/meeting-schedule.js');if(!window.MeetingSchedulePage?.open)throw new Error('meeting-schedule-load');return window.MeetingSchedulePage.open(root)};
-  const evrakTeslimRoute=sayfa=>async({root})=>{window.ManagementModule?.unmount?.();if(!window.EvrakKatalog)await loadScript('js/modules/evrak-katalog.js?v=9');if(!window.EvrakTeslimPage?.open)await loadScript('js/modules/evrak-teslim.js?v=5');if(!window.EvrakTeslimPage?.open)throw new Error('evrak-teslim.js yüklenemedi.');return window.EvrakTeslimPage.open(root,sayfa)};
+  const evrakTeslimRoute=sayfa=>async({root})=>{window.ManagementModule?.unmount?.();if(!window.EvrakKatalog)await loadScript('js/modules/evrak-katalog.js?v=9');if(!window.OkulGorevleri)await loadScript('js/modules/okul-gorevleri.js?v=1');if(!window.EvrakTeslimPage?.open)await loadScript('js/modules/evrak-teslim.js?v=6');if(!window.EvrakTeslimPage?.open)throw new Error('evrak-teslim.js yüklenemedi.');return window.EvrakTeslimPage.open(root,sayfa)};
   const teacherListRoute=async({root})=>{window.ManagementModule?.unmount?.();if(!window.ReportEngine?.printReport)await loadScript('js/modules/report-engine.js?v=13');return TeacherListBuilder.open(root)};
   window.ShellUI.registerPageRoute('diploma-request',diplomaRoute('request'));
   window.ShellUI.registerPageRoute('diploma-response',diplomaRoute('response'));
