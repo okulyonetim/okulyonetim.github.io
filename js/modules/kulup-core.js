@@ -3,6 +3,7 @@
  * · Evrak alanları: okul/danışman/müdür/yıl uygulamadan, üyeler öğrenci kaydındaki kulupId'den; öğretmenin elle yazdıkları durumda.
  * · Durum (cihazlar arası birleşir; her alan kendi zaman damgasıyla): k = { anahtar: { v: değer, t: ms } }, kulüp ve eğitim yılı başına.
  * Word çıktısı: kulup-dosya.js · Ekran: kulup.js · Katalog: scripts/kulup-katalog.mjs → data/kulup/{id}.json + assets/kulup/{id}/*.docx
+ * Kulübün hangi kendi evrakları olduğu paketin "evraklar" listesindedir (tuzuk, plan, toplum, aylik, veli, toplanti); listede olmayan kulübe özel evrak o kulüpte gösterilmez.
  */
 (function(global){
 'use strict';
@@ -18,13 +19,15 @@ const baslikHarfi=s=>String(s||'').toLocaleLowerCase('tr').replace(/(^|-)(\p{L})
 const egitimYili=(d=new Date())=>{const y=d.getFullYear();return d.getMonth()+1>=9?`${y}-${y+1}`:`${y-1}-${y}`};
 const donemOf=(d=new Date())=>{const a=d.getMonth()+1;return a>=9||a===1?1:2};
 
-/* ── evrak listesi (evrakburada sırası) ── katalog: true → kulübün hazır evrak paketi (data/kulup/{id}.json, assets/kulup/{id}/) gerekir; diğerleri her kulüp için hazırlanır. */
+/* ── evrak listesi (evrakburada sırası) ── katalog: true → kulübün hazır evrak paketi (data/kulup/{id}.json, assets/kulup/{id}/) gerekir; diğerleri her kulüp için hazırlanır.
+ * kulube: true → kulübün kendi Word dosyası; yalnız paketin evraklar listesinde varsa verilir. secimli: true → paketi olmayan kulüpte kart hiç gösterilmez. */
 const BELGELER=Object.freeze([
- {k:'tuzuk',ad:'İç Tüzük',katalog:true,aciklama:'Kulübün iç tüzüğü: dayanak, amaç, organlar, görev ve sorumluluklar.'},
- {k:'plan',ad:'Yıllık Çalışma Planı',katalog:true,aciklama:'Tema ve hedefler, etkinlikler, belirli gün ve haftalar.'},
- {k:'toplum',ad:'Toplum Hizmeti Çalışma Planı',katalog:true,aciklama:'Toplum hizmeti konuları, etkinlikleri ve katılanlar.'},
+ {k:'tuzuk',ad:'İç Tüzük',katalog:true,kulube:true,aciklama:'Kulübün iç tüzüğü: dayanak, amaç, organlar, görev ve sorumluluklar.'},
+ {k:'plan',ad:'Yıllık Çalışma Planı',katalog:true,kulube:true,aciklama:'Tema ve hedefler, etkinlikler, belirli gün ve haftalar.'},
+ {k:'toplum',ad:'Toplum Hizmeti Çalışma Planı',katalog:true,kulube:true,aciklama:'Toplum hizmeti konuları, etkinlikleri ve katılanlar.'},
  {k:'tutanak',ad:'Toplantı Tutanağı',katalog:false,aciklama:'Toplantı daveti, gündem, tutanak ve karar tutanağı (3 sayfa).'},
  {k:'uyeler',ad:'Üye Öğrenci Listesi',katalog:false,aciklama:'Kulübe kayıtlı öğrenciler sınıfa göre sıralı; görevleri yazılır.'},
+ {k:'veli',ad:'Veli İzin Belgesi',katalog:true,kulube:true,secimli:true,aciklama:'Kulüp çalışmalarına katılım için veli izni; üyeler için her öğrenciye bir sayfa.'},
  {k:'aylik',ad:'Aylık Faaliyet Raporları',katalog:true,aciklama:'Her ay için hazır faaliyet raporu. Bütün aylar tek dosyada ya da ay ay.'},
  {k:'donem',ad:'Dönem Sonu Faaliyet Raporu',katalog:true,aciklama:'Dönemin ay ay çalışmaları; katılım, sonuç, kazanımlar ve öneriler.'},
  {k:'yil',ad:'Yıl Sonu Faaliyet Raporu',katalog:true,aciklama:'Eylül–Haziran çalışmaları; katılım, sonuç, genel değerlendirme ve öneriler.'},
@@ -59,6 +62,33 @@ function kulupKademesi(duzeyler){const d=(duzeyler||[]).map(Number).filter(n=>n>
 function planSecimi(paket,kademe){const dosya=kademe&&paket?.planlar?.[kademe];return dosya?{dosya,kademe}:{dosya:PLAN_GENEL,kademe:''}}
 
 /* ── danışman / yetki ── */
+/* ── kulübün evrakları ──
+ * Kulübe özel evrak (kulube) paketin evraklar listesinde varsa verilir; dönem / yıl sonu raporu her pakette (ay özetlerinden), ortak evraklar her kulüpte. */
+const paketEvraklari=paket=>Array.isArray(paket?.evraklar)?paket.evraklar:[];
+function evrakVar(paket,kod){
+ const b=BELGELER.find(x=>x.k===kod);if(!b)return false;
+ if(!b.katalog)return true;if(!paket)return false;
+ return b.kulube?paketEvraklari(paket).includes(kod):true;
+}
+/* Kulübün kendi toplantı evrakları (paket.evraklar 'toplanti'): sene başı, ikinci dönem başı, sene sonu — dilekçe, tutanak ve katılımcı imza çizelgesi.
+ * yil: toplantının yapıldığı takvim yılı (eğitim yılının 0: ilk, 1: ikinci yılı). Yoksa ortak toplantı tutanağı (assets/kulup/sablon/tutanak.docx) verilir. */
+const TOPLANTILAR=Object.freeze([
+ {k:'basi',ad:'Sene başı toplantısı',belge:'Sene Başı Toplantısı Tutanağı',dosya:'toplanti-sene-basi.docx',no:1,yil:0},
+ {k:'ikinci',ad:'İkinci dönem başı toplantısı',belge:'İkinci Dönem Başı Toplantısı Tutanağı',dosya:'toplanti-ikinci-donem.docx',no:2,yil:1},
+ {k:'sonu',ad:'Sene sonu toplantısı',belge:'Sene Sonu Toplantısı Tutanağı',dosya:'toplanti-sene-sonu.docx',no:3,yil:1}
+].map(Object.freeze));
+const kulubunToplantilari=paket=>paketEvraklari(paket).includes('toplanti');
+/* "2026-2027", 1 → "2027" */
+const yilParcasi=(yil,i)=>String(yil||'').split('-')[i]||'20…';
+/* Saatin Türkçe bulunma eki (okunuşa göre): "14:00" → "’te" (on dörtte), "10:30" → "’da" (on otuzda), "09:45" → "’te" (dokuz kırk beşte). */
+const EK={0:'da',1:'de',2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'},ONLAR={1:'da',2:'de',3:'da',4:'ta',5:'de'};
+function saatEki(hhmm){
+ const m=/^(\d{1,2})[:.](\d{2})$/.exec(String(hhmm||'').trim());if(!m)return'';
+ const s=Number(m[1]),d=Number(m[2]),n=d||s;
+ return'’'+(n===0?'da':n%10?EK[n%10]:ONLAR[Math.floor(n/10)%10]||'da');
+}
+const saatMetni=hhmm=>{const m=/^(\d{1,2})[:.](\d{2})$/.exec(String(hhmm||'').trim());return m?`${m[1].padStart(2,'0')}.${m[2]}`:''};
+
 const kulupOgretmenIdleri=k=>Array.isArray(k?.ogretmenIdler)?k.ogretmenIdler.filter(Boolean).map(String):[k?.ogretmenId,k?.danismanOgretmenId].filter(Boolean).map(String);
 const kulupBenim=(k,ogretmenId)=>!!ogretmenId&&kulupOgretmenIdleri(k).includes(String(ogretmenId));
 
@@ -89,10 +119,11 @@ function uyeler(kulupId,veliler,siniflar,durum){
   return{id,ad,sinif:sinif.get(String(v.sinifId))||'',no:String(v.ogrenciNo||v.no||'').trim(),gorev:deger(durum,`gorev:${id}`)};
  }).sort((a,b)=>{const x=sinifSirasi(a.sinif),y=sinifSirasi(b.sinif);return x[0]-y[0]||x[1].localeCompare(y[1],'tr')||a.ad.localeCompare(b.ad,'tr')});
 }
-/* Başkan ve sekreter: üyeler arasında görevi "Başkan" / "Sekreter" içerenin adı (alan elle yazıldıysa o). */
-function gorevAdi(liste,aranan,durum,anahtar){
+/* Başkan, başkan yardımcısı ve sekreter: üyeler arasında görevi "Başkan" / "Başkan Yardımcısı" / "Sekreter" olanın adı (alan elle yazıldıysa o).
+ * yardimci: true → görevinde "yardımcı" geçen (başkan yardımcısı); false → geçmeyen. */
+function gorevAdi(liste,aranan,durum,anahtar,yardimci=false){
  const elle=deger(durum,anahtar);if(elle)return elle;
- const u=liste.find(x=>norm(x.gorev).split(' ').some(w=>w.startsWith(aranan))&&!/yardimci/.test(norm(x.gorev)));
+ const u=liste.find(x=>norm(x.gorev).split(' ').some(w=>w.startsWith(aranan))&&/yardimci/.test(norm(x.gorev))===yardimci);
  return u?u.ad:'';
 }
 
@@ -128,7 +159,7 @@ function ortakDegerler(b,O){
   KULUP_AD:ad||'……… Kulübü',KULUP_BUYUK:buyuk(ad)||'……………… KULÜBÜ',KULUP_YONELME:kulupYonelme(ad),
   OKUL_ADI:String(b.okul||'').trim()||NOKTA,OKUL_MUDURLUGU_YONELME:okulYonelme(d.OKUL_MUDURLUGU),
   DANISMAN:danisman||NOKTA,
-  BASKAN:gorevAdi(liste,'baskan',durum,'baskan')||NOKTA,SEKRETER:gorevAdi(liste,'sekreter',durum,'sekreter')||NOKTA,
+  BASKAN:gorevAdi(liste,'baskan',durum,'baskan')||NOKTA,BASKAN_YRD:gorevAdi(liste,'baskan',durum,'baskanYrd',true)||NOKTA,SEKRETER:gorevAdi(liste,'sekreter',durum,'sekreter')||NOKTA,
   UYE_SAYISI:liste.length?String(liste.length):NOKTA
  };
 }
@@ -139,6 +170,21 @@ function uyeSatirlari(liste,enAz=25){
  for(let i=0;i<n;i++){const u=liste[i];s.push({tur:'UYE',SIRA:String(i+1),SINIF:u?.sinif||'',AD:u?.ad||'',GOREV:u?.gorev||''})}
  return s;
 }
+/* ── toplantı katılımcı imza çizelgesi: üyeler (adı, görevi), en az 24 satır ── */
+function imzaSatirlari(liste,enAz=24){
+ const n=Math.max(enAz,liste.length),s=[];
+ for(let i=0;i<n;i++){const u=liste[i];s.push({tur:'IMZ',SIRA:String(i+1),AD:u?.ad||'',GOREV:u?(u.gorev||'Üye'):''})}
+ return s;
+}
+/* ── kulübün toplantısı (sene başı / ikinci dönem / sene sonu): tarih, saat, yer ── */
+function toplantiDegerleri(t,yil,durum){
+ const al=a=>deger(durum,`toplanti:${t.k}:${a}`),saat=saatMetni(al('saat'));
+ return{TOPLANTI_TARIHI:gunAy(al('tarih'))||`…/…/${yilParcasi(yil,t.yil)}`,TOPLANTI_SAATI:saat||'……:……',TOPLANTI_SAATI_EKLI:saat?`${saat}${saatEki(saat)}`:'……:……’te',TOPLANTI_YERI:al('yer')||'……………………'};
+}
+/* ── veli izin belgesi: öğrenci başına bir sayfa ── */
+const VELI_BOS=Object.freeze({OGR_SINIF:'………',OGR_NO:'………',OGR_AD:'…………………………………………'});
+const veliOgrencisi=u=>({OGR_SINIF:u?.sinif||VELI_BOS.OGR_SINIF,OGR_NO:u?.no||VELI_BOS.OGR_NO,OGR_AD:u?.ad||VELI_BOS.OGR_AD});
+
 /* ── dönem / yıl sonu: ay özetleri + öğretmenin yazdığı katılım ve sonuç ── */
 function islerSatirlari(aylar,durum,onEk){
  return(aylar||[]).map(a=>({tur:'ISL',AY:a.ay,CALISMA:a.calisma,KATILIM:deger(durum,`${onEk}katilim:${a.ay}`),SONUC:deger(durum,`${onEk}sonuc:${a.ay}`)}));
@@ -189,6 +235,7 @@ function degerlendirme(paket,onEk,durum){
  return{GENEL:al('genel',k?.b),GUCLUK:al('gucluk',k?.c),ONERI:al('oneri',k?.d)};
 }
 
-global.KulupCore={NOKTA,AYLAR,BELGELER,DONEM_AYLARI,norm,buyuk,baslikHarfi,egitimYili,donemOf,kulupAdi,kulupYonelme,okulYonelme,katalogBul,kulupKademesi,planSecimi,kulupOgretmenIdleri,kulupBenim,
- uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,islerSatirlari,bolumle,bolumSec,degerlendirme};
+global.KulupCore={NOKTA,AYLAR,BELGELER,DONEM_AYLARI,TOPLANTILAR,VELI_BOS,norm,buyuk,baslikHarfi,egitimYili,donemOf,kulupAdi,kulupYonelme,okulYonelme,katalogBul,kulupKademesi,planSecimi,
+ paketEvraklari,evrakVar,kulubunToplantilari,yilParcasi,saatEki,saatMetni,kulupOgretmenIdleri,kulupBenim,
+ uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,imzaSatirlari,toplantiDegerleri,veliOgrencisi,islerSatirlari,bolumle,bolumSec,degerlendirme};
 })(window);

@@ -81,7 +81,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
     const root=ctx?.root||$('#v2ModuleRoot');
     if(!nav().tool('folder-spine')||!nav().toolAllowed(nav().tool('folder-spine'))){global.toast?.('Klasör Sırtlığı yalnızca admin ve yönetici rolündekiler içindir.');return false}
     global.DocumentsModule?.unmount?.();
-    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
     if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=8');
     if(!global.FolderSpine?.open)throw new Error('folder-spine-load');
     return global.FolderSpine.open(root);
@@ -338,7 +338,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       const tool=nav().tool('kat-plani');
       if(!tool||!nav().toolAllowed(tool)){global.toast?.('Kat Planı yalnızca admin ve yönetici rolündekiler içindir.');return false}
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.KatPlani?.open)await global.AppLoader?.loadScript?.('js/modules/kat-plani.js?v=5');
       if(!global.KatPlani?.open)throw new Error('Kat Planı modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Kat Planı');
@@ -353,7 +353,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='yazili-teslim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.YaziliTeslimCore)await global.AppLoader?.loadScript?.('js/modules/yazili-teslim-core.js?v=2');
       if(!global.YaziliTeslimModule?.open)await global.AppLoader?.loadScript?.('js/modules/yazili-teslim.js?v=2');
@@ -369,7 +369,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='ortak-sinav'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.OrtakSinavCore)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav-core.js?v=2');
       if(!global.OrtakSinavModule?.open)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav.js?v=1');
@@ -386,7 +386,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='ders-kesim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.DersKesimCore)await global.AppLoader?.loadScript?.('js/modules/ders-kesim-core.js?v=1');
       if(!global.DersKesimModule?.open)await global.AppLoader?.loadScript?.('js/modules/ders-kesim.js?v=1');
@@ -402,7 +402,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='maarif-oyun'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.MaarifOyunVeri)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-veri.js?v=1');
       if(!global.MaarifOyunPlan)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-plan.js?v=1');
@@ -420,7 +420,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='kudus-benim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.WordBelge)await global.AppLoader?.loadScript?.('js/modules/word-belge.js?v=1');
       if(!global.KudusBenimVeri)await global.AppLoader?.loadScript?.('js/modules/kudus-benim-veri.js?v=1');
@@ -573,8 +573,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       global.ToolsModule?.unmount?.();
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
-      if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=5');
-      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=7');
+      if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=6');
+      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=8');
       if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;
       if(!global.KulupModule?.open)throw new Error('Sosyal Kulüpler modülü yüklenemedi.');
       if(!global.KulupModule.open({kulupId}))throw new Error('Sosyal Kulüpler açılamadı.');
@@ -719,7 +719,7 @@ function renderProfile({remember=true}={}){
   root.innerHTML=`<section class="ka-profile-page"><article class="ka-profile-hero"><div class="ka-profile-photo"><div class="ka-profile-avatar-wrap"><div class="ka-profile-avatar">${photo?`<img src="${esc(photo)}" alt="${esc(name)}">`:esc(initials||'K')}</div>${profileChip()}<button type="button" class="ka-profile-photo-edit" data-profile-photo-pick aria-label="Profil fotoğrafını ${photo?'değiştir':'ekle'}"><span aria-hidden="true">📷</span></button></div><button type="button" class="ka-profile-photo-label" data-profile-photo-pick>${photo?'Fotoğrafı Değiştir':'Fotoğraf Ekle'}</button><input type="file" accept="image/jpeg,image/png,image/webp" data-profile-photo-input hidden></div><div class="ka-profile-copy"><span class="ka-profile-eyebrow">${esc(nav().roleLabel(nav().role()).toLocaleUpperCase('tr'))} PROFİLİ</span><h2>${esc(name)}</h2><p class="ka-profile-role">${esc(role)}</p>${contact?`<div class="ka-profile-contact">${contact}</div>`:''}</div></article><div class="ka-profile-stats" aria-label="Kişisel kayıt özeti">${stat('📅',schedule.length,'Ders')}${stat('🛡️',duties.length,'Nöbet')}${stat('📝',exams.length,'Sınav')}${stat('🗂️',tasks.length,'Görev')}</div><section class="ka-profile-section"><div class="ka-profile-section__head"><span>ÇALIŞMA ALANI</span><h3>Kişisel işlemlerim</h3><p>Yalnız öğretmen kaydınıza bağlı içeriklere hızlıca ulaşın.</p></div><div class="ka-profile-actions">${action('schedule','📅','Ders Programım','Haftalık ders programınız',schedule.length)}${action('duty','🛡️','Nöbetlerim','Size atanmış nöbetler',duties.length)}${action('exams','📝','Sınavlarım','Size atanmış yazılı sınavlar',exams.length)}${action('tasks','🗂️','Diğer Görevlerim','ŞÖK, zümre ve diğer görevler',tasks.length)}${action('committees','🏛️','Kurul ve Komisyonlar','Görev aldığınız kurul ve komisyonlar',committees.length)}</div></section>${profileClubHtml(clubs)}</section>`;
   $$('[data-profile-view]',root).forEach(b=>b.addEventListener('click',()=>{const kind=b.dataset.profileView;if(kind==='schedule'||kind==='duty')openPage('program');else renderProfileDetail(kind)}));
   $$('[data-profile-kulup]',root).forEach(b=>b.addEventListener('click',()=>routeModule('tools',{page:'form-kulup',title:'Sosyal Kulüpler',kulupId:b.dataset.profileKulup})));
-  if(clubs.length&&!global.KulupCore?.takipDurumu)global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=5').then(()=>{if(global.KulupCore?.takipDurumu&&root.isConnected&&root.querySelector('[data-profile-kulup-section]'))renderProfile({remember:false})}).catch(()=>{});
+  if(clubs.length&&!global.KulupCore?.takipDurumu)global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=6').then(()=>{if(global.KulupCore?.takipDurumu&&root.isConnected&&root.querySelector('[data-profile-kulup-section]'))renderProfile({remember:false})}).catch(()=>{});
   const photoInput=root.querySelector('[data-profile-photo-input]');$$('[data-profile-photo-pick]',root).forEach(b=>b.addEventListener('click',()=>photoInput?.click()));if(photoInput)photoInput.addEventListener('change',()=>{const file=photoInput.files?.[0];photoInput.value='';if(file)profilePhotoCrop(file)});
 }
 function profileCommitteeBody(rows){return rows.length?rows.map(x=>'<article class="ka-card"><div class="ka-card__body ka-row"><span class="ka-avatar">🏛️</span><div class="ka-grow"><strong>'+esc(x.ad)+'</strong><div class="ka-muted">'+esc(x.yil||'')+'</div></div><span class="ka-badge">'+esc(x.rol)+'</span></div></article>').join(''):'<div class="ka-empty">Görev aldığınız kurul veya komisyon bulunmuyor.</div>'}
@@ -822,7 +822,7 @@ function mountSearch(root){
     if(!rows.length){global.toast?.('Yazdırılacak arama sonucu bulunamadı.');return}
     button.disabled=true;
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=14');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
       if(!global.ReportEngine?.printReport)throw new Error('Rapor motoru hazır değil.');
       const escPrint=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const filterParts=[];

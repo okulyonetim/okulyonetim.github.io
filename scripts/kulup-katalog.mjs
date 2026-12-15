@@ -12,7 +12,10 @@
  *   · "… MÜDÜRLÜĞÜ", yıl satırının altındaki noktalı okul satırı, "Okul Müdürü" üstündeki noktalı satır, "Danışman Öğretmen: ….", "Üye Sayısı: ….", "Kulüp Başkanı: ….", "Sekreter: …." alanları
  *   · tarih ve diğer noktalı yerler elle yazılmak üzere olduğu gibi kalır.
  * Dönem / yıl sonu raporlarının ay özetleri ve hazır değerlendirme metinleri JSON'a alınır (ortak şablon bunlarla doldurulur); ay özeti dosyada boşsa aylık raporun ilk üç maddesinden yazılır.
- * Çıktı: data/kulup/{id}.json + data/kulup/katalog.json (aynı id yeniden çalıştırılırsa yerini alır, diğer kulüplere dokunulmaz) + assets/kulup/{id}/*.docx. */
+ * Çıktı: data/kulup/{id}.json (evraklar: kulübün kendi evrakları — tuzuk, plan, toplum, aylik) + data/kulup/katalog.json (aynı id yeniden çalıştırılırsa yerini alır,
+ * diğer kulüplere dokunulmaz) + assets/kulup/{id}/*.docx.
+ * TYMM biçimli kulüp paketleri (Matematik, Çocuk Oyunları: aylık raporlar, tüzük, yıllık plan; veli izin belgesi ve sene başı / ikinci dönem / sene sonu toplantıları)
+ * PDF olarak geldiğinden Word şablonları ayrıca hazırlanmıştır; paket biçimi aynıdır (evraklar listesinde veli, toplanti olabilir; kademe: ilkokul | ortaokul). */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -252,7 +255,7 @@ const maddeler=aylikMaddeleri(ogeAylik,aylar);
 for(const e of aylar)if(maddeler[e])for(const ay of etiketAyi(e))maddeler[ay]=maddeler[ay]||maddeler[e];   // birleşik rapor her iki ayın özeti olur
 for(const r of [yilSonu,donem].filter(Boolean))for(const a of r.aylar){if(!a.calisma)a.calisma=maddeler[a.ay]||a.birlesik||'';delete a.birlesik}
 
-const paket={id,ad,yil:yilBul,tema,...(Object.keys(planlar).length?{planlar}:{}),aylar,donemSonu:donem,yilSonu};
+const paket={id,ad,yil:yilBul,tema,evraklar:['tuzuk','plan','toplum','aylik'],...(Object.keys(planlar).length?{planlar}:{}),aylar,donemSonu:donem,yilSonu};
 fs.mkdirSync(cikti,{recursive:true});
 fs.writeFileSync(path.join(cikti,`${id}.json`),JSON.stringify(paket)+'\n');
 

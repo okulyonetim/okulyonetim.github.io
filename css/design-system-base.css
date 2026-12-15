@@ -3523,7 +3523,10 @@ button:not(:disabled){transition:transform var(--ka-dur-100) ease,filter var(--k
 .ka-report-preview__sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ka-report-preview__sheethead b{display:block;font-size:16px;line-height:1.25}.ka-report-preview__sheethead small{display:block;margin-top:2px;color:var(--ka-text-muted);font-size:12px}
 .ka-report-preview__sheethead .dv3btn{width:44px;height:44px;min-height:44px;padding:0;flex:0 0 auto}
-@media(max-width:767px){.ka-report-preview__zoom--sablon{grid-template-columns:44px 64px 44px auto auto}.ka-report-preview__image,.ka-report-preview__share{width:44px;min-width:44px;padding:0}.ka-report-preview__image span,.ka-report-preview__share span{display:none}}
+/* Word düğmesi (ReportEngine previewHtml word): Word'e yazılabilen belgelerde (Sosyal Kulüpler) Yazdır / Görsel / Paylaş yanında */
+.ka-report-preview__main--word{grid-template-columns:44px minmax(0,1fr) auto auto auto auto}.ka-report-preview__word{font-weight:800}
+@media(max-width:767px){.ka-report-preview__zoom--sablon{grid-template-columns:44px 64px 44px auto auto}.ka-report-preview__image,.ka-report-preview__share,.ka-report-preview__word{width:44px;min-width:44px;padding:0}.ka-report-preview__image span,.ka-report-preview__share span,.ka-report-preview__word span{display:none}}
+@media(min-width:768px){.ka-report-preview__main--word{grid-template-columns:44px minmax(180px,1fr) auto auto auto auto}}
 @media(max-width:400px){.ka-report-preview__zoom--sablon{grid-template-columns:40px 52px 40px auto auto;gap:6px}.ka-report-preview__zoom--sablon [data-report-minus],.ka-report-preview__zoom--sablon [data-report-plus]{width:40px}.ka-report-preview__format select.dv3btn{max-width:128px}}
 @media(min-width:768px){.ka-report-preview__sheet{align-items:center}.ka-report-preview__sheetcard{border-radius:18px}}
 /* Belge şablonu biçimi (js/core/belge-sablon.js bicimUygula): kâğıdın kökündeki data-ka-yazi / data-ka-satir; seçili metne verilen yazı tipi ve satır aralığı (satır içi stil) korunur. .ka-report altında olduğu için yazdırılan belgeye taşınır. */
@@ -15725,6 +15728,10 @@ html[data-theme] #v2ModuleRoot .klp-ayrozetler{display:grid;grid-template-column
 html[data-theme] #v2ModuleRoot .klp-ayrozet{display:flex;align-items:center;justify-content:center;gap:var(--ka-sp-4);min-height:calc(var(--ka-sp-32) + var(--ka-sp-4));padding:0 var(--ka-sp-6);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-radius-pill);font-size:var(--ka-fs-12);font-weight:var(--ka-fw-700);color:var(--ka-text)}
 html[data-theme] #v2ModuleRoot .klp-ayrozet--simdi{border-color:var(--ka-primary);border-width:calc(var(--ka-border-w) * 2)}
 html[data-theme] #v2ModuleRoot .klp-ayrozet__isaret{font-weight:var(--ka-fw-800)}
+html[data-theme] #v2ModuleRoot .klp-ipucu{margin:0;font-size:var(--ka-fs-12);line-height:var(--ka-lh-1-35)}
+html[data-theme] #v2ModuleRoot .klp-toplanti{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .klp-toplanti+.klp-toplanti{padding-top:var(--ka-sp-12);border-top:var(--ka-border-w) solid var(--ka-border)}
+html[data-theme] #v2ModuleRoot .klp-toplanti strong{font-size:var(--ka-fs-13);font-weight:var(--ka-fw-800)}
 html[data-theme] #v2ModuleRoot .klp-bos{display:flex;flex-direction:column;align-items:center;gap:var(--ka-sp-6);padding:var(--ka-sp-24) var(--ka-sp-16);border:var(--ka-border-w) dashed var(--ka-border);border-radius:var(--ka-card-radius);text-align:center}
 html[data-theme] #v2ModuleRoot .klp-bos strong{font-size:var(--ka-fs-15);font-weight:var(--ka-fw-800)}
 html[data-theme] #v2ModuleRoot .klp-bos p{margin:0;font-size:var(--ka-fs-12);color:var(--ka-text-muted)}
@@ -15736,6 +15743,16 @@ html[data-theme] #v2ModuleRoot .klp-bos p{margin:0;font-size:var(--ka-fs-12);col
   html[data-theme] #v2ModuleRoot .klp-ay strong{grid-column:1/-1}
 }
 
+/* ===== WORD ÖNİZLEME (.wb-*) — js/modules/word-onizleme.js =====
+   Word belgesinden çevrilen A4 kâğıt (Sosyal Kulüpler evrakları). Biçim (yazı, girinti, kenarlık, hücre boşluğu) öğelerin kendi stilindedir;
+   burada yalnız rapor kâğıdının genel tablo/paragraf kuralları sıfırlanır. .ka-report altında olduğu için yazdırılan belgeye taşınır. */
+.ka-report .wb-kagit{white-space:pre-wrap;overflow-wrap:break-word;text-align:left}
+.ka-report .wb-kagit p{margin:0;orphans:2;widows:2}
+/* ReportEngine kâğıdın genel tablo kurallarını !important verir (yeşil başlık, kenarlık, zebra satır); Word tablosunda sıfırlanır, hücrenin kendi biçimi satır içi stildedir */
+.ka-report .wb-kagit table{width:auto!important;border-collapse:collapse!important;border-spacing:0!important}
+.ka-report .wb-kagit table tbody tr td{padding:0!important;border:0 none!important;background:transparent!important;color:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;vertical-align:top!important}
+.ka-report .wb-sayfa-sonu{height:0;break-after:page;page-break-after:always}
+@media screen{.ka-report .wb-sayfa-sonu{margin:6mm 0;border-top:.26mm dashed var(--ka-report-border)}}
 /* ===== A4 — Yazılı Kâğıdı Teslim Tutanağı (.ytt-*) =====
    js/modules/yazili-teslim-core.js çıktısının kâğıt stili: başlık ortada, başvuru imzası sağda, teslim eden solda / teslim alan sağda (yazılar blok içinde ortalı).
    Yalnız rapor belirteçleri ve mm. */

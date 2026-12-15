@@ -33,35 +33,19 @@
    }
   },
   {
-   "id": "cocuk-haklari",
-   "ad": "Çocuk Hakları Kulübü",
+   "id": "cocuk-oyunlari",
+   "ad": "Çocuk Oyunları Kulübü",
    "anahtar": [
-    "cocuk haklari",
-    "demokrasi ve insan haklari"
+    "cocuk oyunlari",
+    "geleneksel cocuk oyunlari"
    ],
    "yil": "2026-2027",
    "tema": {
-    "kod": "DÇT",
-    "ad": "Doğa-Çevre-Toplum"
+    "kod": "SP",
+    "ad": "Spor"
    },
    "sayilar": {
-    "aylik": 5
-   }
-  },
-  {
-   "id": "enerji-verimliligi",
-   "ad": "Enerji Verimliliği Kulübü",
-   "anahtar": [
-    "enerji verimliligi",
-    "enerji verimlilik"
-   ],
-   "yil": "2026-2027",
-   "tema": {
-    "kod": "DÇT",
-    "ad": "Doğa-Çevre-Toplum"
-   },
-   "sayilar": {
-    "aylik": 9
+    "aylik": 4
    }
   },
   {
@@ -78,6 +62,21 @@
    },
    "sayilar": {
     "aylik": 10
+   }
+  },
+  {
+   "id": "matematik",
+   "ad": "Matematik Kulübü",
+   "anahtar": [
+    "matematik"
+   ],
+   "yil": "2026-2027",
+   "tema": {
+    "kod": "B",
+    "ad": "Bilim"
+   },
+   "sayilar": {
+    "aylik": 3
    }
   },
   {
