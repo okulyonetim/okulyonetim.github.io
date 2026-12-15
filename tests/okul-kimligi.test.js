@@ -85,9 +85,9 @@ function motor(kimlikOrtami){
 test('ReportEngine başlığı sınıfa göre logo ve okul adı üretir',()=>{
   const o=ortam({kullanici:{bagliOgretmenId:'t1'},ogretmenler:[OGR('t1',true,false)]}),e=motor(o);
   const ilk=e.documentHtml('Rapor','<p>x</p>',{akis:true,logoGoster:true}),orta=e.documentHtml('Rapor','<p>x</p>',{akis:true,logoGoster:true,sinif:'5/A'});
-  assert.match(ilk,/src="http:\/\/x\/assets\/logo\.png"/);assert.match(ilk,/<span>Koruk İlkokulu<\/span>/);
-  assert.match(orta,/src="http:\/\/x\/assets\/logo-ortaokul\.png"/);assert.match(orta,/<span>Şehit Remzi Yemez Ortaokulu<\/span>/);
-  assert.match(e.documentHtml('R','<p>x</p>',{akis:true,okulAdi:'Elle Yazılan Okul'}),/<span>Elle Yazılan Okul<\/span>/,'elle yazılan ad kimliği ezer');
+  assert.match(ilk,/src="http:\/\/x\/assets\/logo\.png"/);assert.match(ilk,/<span[^>]*>Koruk İlkokulu<\/span>/);
+  assert.match(orta,/src="http:\/\/x\/assets\/logo-ortaokul\.png"/);assert.match(orta,/<span[^>]*>Şehit Remzi Yemez Ortaokulu<\/span>/);
+  assert.match(e.documentHtml('R','<p>x</p>',{akis:true,okulAdi:'Elle Yazılan Okul'}),/<span[^>]*>Elle Yazılan Okul<\/span>/,'elle yazılan ad kimliği ezer');
   assert.equal(e.schoolInfo('7/C').okulAdi,'Şehit Remzi Yemez Ortaokulu');
   assert.equal(e.logoUrl('7/C'),'http://x/assets/logo-ortaokul.png');
 });
@@ -149,7 +149,7 @@ test('sınıf oturma planı çıktısı sınıfın kademesine göre okul adı ve
     assert.equal(yakalanan.sinif,ad,'sınıf bağlamı ReportEngine\'e geçmeli');
     /* Rapor özelleştirme penceresi başlığı ve logoyu açtığında (ekran görüntüsündeki durum) sınıf bağlamı korunur */
     const html=e.documentHtml('Oturma','<p>x</p>',{...yakalanan,akis:true,logoGoster:true,baslikGoster:true});
-    assert.match(html,new RegExp('<span>'+okul+'</span>'),ad+' → '+okul);
+    assert.match(html,new RegExp('<span[^>]*>'+okul+'</span>'),ad+' → '+okul);
     assert.ok(html.includes('assets/'+logo),ad+' → '+logo);
   }
 });

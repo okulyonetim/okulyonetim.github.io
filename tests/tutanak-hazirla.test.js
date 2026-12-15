@@ -3,7 +3,7 @@ const src=fs.readFileSync('js/modules/tutanak.js','utf8'),css=fs.readFileSync('c
 const shell=fs.readFileSync('js/core/shell-ui.js','utf8'),loader=fs.readFileSync('js/app-loader.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
 function yukle(data={},user={uid:'u1'}){const win={AppStore:{data:t=>data[t]||[],get:k=>k==='session.user'?user:{}},toast(){}};win.window=win;vm.runInContext(src,vm.createContext({window:win,document:{getElementById:()=>null},navigator:{onLine:false},console}));return win.TutanakModule}
 test('çıktı başlığı, giriş ve kapanış cümlesi tarih-saat ile oluşur',()=>{
-  const m=yukle();m.reset();const h=m.paper({olayTarih:'2026-10-20',olaySaat:'16:20',yer:'7/A sınıfı',ders:'Türkçe',anlatim:'Olay metni',duzTarih:'2026-10-20',duzSaat:'16:30',imzalar:[{ad:'A',unvan:'Öğretmen'},{ad:'B',unvan:'Müdür Yardımcısı'}]});
+  const m=yukle();m.reset();const h=m.paper({olayTarih:'2026-10-20',olaySaat:'16:20',yer:'7/A sınıfı',ders:'Türkçe',anlatim:'Olay metni',duzTarih:'2026-10-20',duzSaat:'16:30',imzalar:[{ad:'A',unvan:'Öğretmen'},{ad:'B',unvan:'Müdür Yardımcısı'}]}).replace(/<span data-sablon-veri="[a-z]+">([^<]*)<\/span>/g,'$1');/* tarih, saat, yer, ad şablona girmeyen canlı bilgi olarak işaretlidir */
   for(const t of['TUTANAKTIR','20/10/2026 tarihinde saat 16:20 sıralarında','7/A sınıfı yerinde','(Türkçe)','Olay metni','İş bu tutanak 20/10/2026 tarihinde, saat 16:30 sıralarında tarafımızca düzenlenerek kayıt altına alınmıştır.','İmza','Müdür Yardımcısı'])assert.ok(h.includes(t),t);
 });
 test('anlatım boşsa noktalı satır, metin kaçışlanır',()=>{const m=yukle();assert.ok(m.paper({imzalar:[]}).includes('ttn-dots'));assert.ok(!m.paper({anlatim:'<script>x</script>',imzalar:[]}).includes('<script'))});

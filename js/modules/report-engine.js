@@ -30,7 +30,7 @@ function reportInlineCss(){try{const sade=(rules)=>{let s='';for(const r of rule
 function inlineReportCss(html){const css=reportInlineCss();if(!css)return html;return String(html).replace(/<link rel="stylesheet" href="[^"]*design-system\.css[^"]*">/,()=>`<style>${css}</style>`);}
 function schoolInfo(ctx){const rows=global.AppStore?.data?.('okulBilgileri'),list=Array.isArray(rows)?rows:[],x=list.find(r=>r.id==='ayarlar')||list[0]||global.okulBilgileriAyari||{};let kimlik='';try{kimlik=global.SchoolIdentity?.okulAdi?.(ctx)||''}catch(_){}return{okulAdi:kimlik||x.okulAdi||x.ad||'Koruk İlkokulu - Ortaokulu',mudurluk:x.mudurluk||x.ilce||''};}
 function normalizeOptions(opts={}){return{yon:opts.yon==='yatay'?'yatay':'dikey',logoGoster:opts.logoGoster!==false,tarihGoster:opts.tarihGoster!==false,baslikGoster:opts.baslikGoster!==false,ustBaslik:opts.ustBaslik||'',baslikHiza:opts.baslikHiza==='orta'?'orta':'sol',okulAdi:opts.okulAdi||schoolInfo(opts).okulAdi,kademe:opts.kademe,duzey:opts.duzey,sinif:opts.sinif,siniflar:opts.siniflar,kenarBosluk:Number.isFinite(Number(opts.kenarBosluk))?Math.max(3,Math.min(20,Number(opts.kenarBosluk))):8,fontSize:Number.isFinite(Number(opts.fontSize))?Math.max(7,Math.min(14,Number(opts.fontSize))):9.5,compact:opts.compact===true,native:opts.native===true,extraHead:opts.extraHead||'',ekStil:opts.ekStil||'',akis:opts.akis===true||(opts.akis!==false&&!String(opts.extraHead||'').trim())};}
-function headerHtml(title,o){if(!o.baslikGoster&&!o.logoGoster&&!o.ustBaslik)return'';const tarih=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'});return `<header class="ka-report-head${o.baslikHiza==='orta'?' ka-report-head--orta':''}">${o.logoGoster?`<img class="ka-report-logo" src="${esc(logoUrl(o))}" alt="">`:''}<div class="ka-report-headcopy">${o.ustBaslik?`<small>${esc(o.ustBaslik)}</small>`:''}<strong>${esc(title||'Rapor')}</strong><span>${esc(o.okulAdi)}</span>${o.tarihGoster?`<time>${esc(tarih)}</time>`:''}</div></header>`;}
+function headerHtml(title,o){if(!o.baslikGoster&&!o.logoGoster&&!o.ustBaslik)return'';const tarih=new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'});return `<header class="ka-report-head${o.baslikHiza==='orta'?' ka-report-head--orta':''}">${o.logoGoster?`<img class="ka-report-logo" src="${esc(logoUrl(o))}" alt="">`:''}<div class="ka-report-headcopy">${o.ustBaslik?`<small>${esc(o.ustBaslik)}</small>`:''}<strong data-sablon-veri="baslik">${esc(title||'Rapor')}</strong><span data-sablon-veri="okul">${esc(o.okulAdi)}</span>${o.tarihGoster?`<time data-sablon-veri="tarih">${esc(tarih)}</time>`:''}</div></header>`;}
 function documentHtml(title,body,opts={}){const o=normalizeOptions(opts),page=o.yon==='yatay'?'A4 landscape':'A4 portrait',w=o.yon==='yatay'?'297mm':'210mm',h=o.yon==='yatay'?'210mm':'297mm',printCss=o.akis?`@media print{html,body{width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}html body .ka-report{width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;transform:none!important;zoom:1!important}.ka-report-content{width:100%!important}.ka-report .bolum-baslik{break-after:avoid;page-break-after:avoid}tr{break-inside:avoid;page-break-inside:avoid}}`:`@media print{html,body{width:${w}!important;min-width:${w}!important;max-width:${w}!important;height:${h}!important;min-height:${h}!important;margin:0!important;padding:0!important}.ka-report{width:${w}!important;min-width:${w}!important;max-width:${w}!important;min-height:${h}!important;margin:0!important;padding:${o.kenarBosluk}mm!important;box-shadow:none!important;transform:none!important;zoom:1!important}.ka-report-content{width:100%!important}tr{break-inside:avoid;page-break-inside:avoid}}`;const nativeOn=o.native||!o.akis,sp=`<div class="ka-pagepad-sp" style="height:${o.kenarBosluk}mm"></div>`,content=`${headerHtml(title,o)}<section class="ka-report-content">${body}</section>`,
  /* Üst/alt boşluk HER sayfada olmalı. Android WebView @page kenar boşluğunu yok sayar (PrintAttributes NO_MARGINS); sabit kâğıt (akis kapalı: extraHead'li raporlar) ise @page boşluğunu 0 tutup yalnız ilk/son sayfaya padding verirdi, 2. ve sonraki sayfalarda boşluk kalmıyordu. İkisinde de üst/alt boşluğu her sayfada yinelenen thead/tfoot ile, yan boşluğu padding ile veriyoruz. */
  nativeBody=nativeOn?`<table class="ka-pagepad"><thead><tr><td>${sp}</td></tr></thead><tbody><tr><td>${content}</td></tr></tbody><tfoot><tr><td>${sp}</td></tr></tfoot></table>`:content,
@@ -49,11 +49,11 @@ function reportImagePageSize(yon){return yon==='yatay'?{width:3508,height:2480}:
 async function renderReportPagePng(html,yon='dikey'){const size=reportImagePageSize(yon),page=pagePx(yon);const frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText=`position:fixed;left:-100000px;top:0;width:${page.w}px;height:${page.h}px;border:0;visibility:hidden;pointer-events:none`;document.body.appendChild(frame);try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Görsel oluşturma zaman aşımına uğradı.')),20000);frame.onload=()=>{clearTimeout(timer);resolve();};frame.srcdoc=html;});const doc=frame.contentDocument;if(!doc?.body)throw new Error('Rapor içeriği bulunamadı.');for(const img of [...doc.images]){if(!img.complete)await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Rapor görseli yüklenemedi.'));});}/* SVG foreignObject XML ister: <br>, <col> gibi kapanmamış HTML etiketleri görüntüyü yüklenemez yapar; XMLSerializer geçerli XHTML üretir. */const ser=new XMLSerializer(),bodyHtml=[...doc.body.childNodes].map(n=>ser.serializeToString(n)).join('');const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${page.w} ${page.h}"><foreignObject x="0" y="0" width="${page.w}" height="${page.h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${page.w}px;min-height:${page.h}px;background:#fff;overflow:visible">${bodyHtml}</div></foreignObject></svg>`;/* blob: adresi Chrome'da tuvali kirletir (toBlob SecurityError); data: adresi kirletmez. */const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),img=new Image();try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Sayfa görüntüsü oluşturulamadı.'));img.src=url;});const canvas=document.createElement('canvas');canvas.width=size.width;canvas.height=size.height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Yüksek kalite görsel motoru başlatılamadı.');ctx.fillStyle='#fff';ctx.fillRect(0,0,size.width,size.height);ctx.drawImage(img,0,0,size.width,size.height);return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG oluşturulamadı.')),'image/png'));}finally{URL.revokeObjectURL(url);}}finally{frame.remove();}}
 function downloadImageBlob(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=fileName(name)+'.png';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 async function saveOrShareReportImage(html,name,yon,share=false){const blob=await renderReportPagePng(html,yon),safe=fileName(name)+'.png',file=new File([blob],safe,{type:'image/png'});if(share&&typeof global.uygulamaDosyaKaydet==='function'){const r=new FileReader();const b64=await new Promise((resolve,reject)=>{r.onload=()=>resolve(String(r.result||'').split(',')[1]||'');r.onerror=reject;r.readAsDataURL(blob);});return global.uygulamaDosyaKaydet(b64,safe,'image/png',true);}if(share&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))return navigator.share({title:name,files:[file]});downloadImageBlob(blob,name);return{downloaded:true};}
-function previewHtml(html,{title='Rapor Önizleme',fileName:name=title,yon='dikey',duzenle=false}={}){
+function previewHtml(html,{title='Rapor Önizleme',fileName:name=title,yon='dikey',duzenle=false,sablon=null}={}){
   closePreview();installReportBackGuard();global.KorukPlatformAdapter?.setPullToRefreshEnabled?.(false).catch?.(()=>{});
   const safeYon=yon==='yatay'?'yatay':'dikey',page=pagePx(safeYon),ov=document.createElement('div');
   ov.id='kaReportPreview';ov.className='dv3 ka-report-preview';
-  ov.innerHTML=`<header class="ka-report-preview__toolbar"><div class="ka-report-preview__main"><button class="dv3btn ka-report-preview__close" data-report-close type="button" aria-label="Kapat" title="Kapat">✕</button><div class="ka-report-preview__title"><b>${esc(title)}</b><small>${safeYon==='yatay'?'Yatay':'Dikey'} A4 önizleme</small></div><button class="dv3btn primary ka-report-preview__print" data-report-print type="button" aria-label="Yazdır / PDF">🖨 Yazdır</button><button class="dv3btn ka-report-preview__image" data-report-image type="button" aria-label="Yüksek kaliteli görsel">🖼 Görsel</button><button class="dv3btn ka-report-preview__share" data-report-share type="button" aria-label="Raporu paylaş">↗ Paylaş</button></div><div class="ka-report-preview__zoom"><button class="dv3btn" data-report-minus type="button" aria-label="Uzaklaştır">−</button><span class="dv3pdfpageinfo" data-report-zoom>100%</span><button class="dv3btn" data-report-plus type="button" aria-label="Yakınlaştır">+</button><button class="dv3btn ka-report-preview__fit" data-report-fit type="button">Sığdır</button><button class="dv3btn ka-report-preview__actual" data-report-100 type="button">%100</button><button class="dv3btn ka-report-preview__edit" data-report-edit type="button" aria-pressed="false">✏️ Düzenle</button></div></header><div class="ka-report-preview__body"><div class="ka-report-preview__viewport" data-report-viewport><div class="ka-report-preview__scene" data-report-scene><iframe id="kaReportFrame" class="dv3frame ka-report-preview__frame" title="${esc(title)}"></iframe></div></div></div>`;
+  ov.innerHTML=`<header class="ka-report-preview__toolbar"><div class="ka-report-preview__main"><button class="dv3btn ka-report-preview__close" data-report-close type="button" aria-label="Kapat" title="Kapat">✕</button><div class="ka-report-preview__title"><b>${esc(title)}</b><small data-report-durum>${safeYon==='yatay'?'Yatay':'Dikey'} A4 önizleme</small></div><button class="dv3btn primary ka-report-preview__print" data-report-print type="button" aria-label="Yazdır / PDF">🖨 Yazdır</button><button class="dv3btn ka-report-preview__image" data-report-image type="button" aria-label="Yüksek kaliteli görsel" title="Görsel">🖼<span> Görsel</span></button><button class="dv3btn ka-report-preview__share" data-report-share type="button" aria-label="Raporu paylaş" title="Paylaş">↗<span> Paylaş</span></button></div><div class="ka-report-preview__zoom${sablon?' ka-report-preview__zoom--sablon':''}"><button class="dv3btn" data-report-minus type="button" aria-label="Uzaklaştır">−</button><span class="dv3pdfpageinfo" data-report-zoom>100%</span><button class="dv3btn" data-report-plus type="button" aria-label="Yakınlaştır">+</button><button class="dv3btn ka-report-preview__fit" data-report-fit type="button">Sığdır</button><button class="dv3btn ka-report-preview__actual" data-report-100 type="button">%100</button><button class="dv3btn ka-report-preview__edit" data-report-edit type="button" aria-pressed="false">✏️ Düzenle</button>${sablon?'<button class="dv3btn ka-report-preview__sablon" data-report-sablon type="button" aria-haspopup="dialog">📄 Şablon</button>':''}</div>${previewFormatBar()}</header><div class="ka-report-preview__body"><div class="ka-report-preview__viewport" data-report-viewport><div class="ka-report-preview__scene" data-report-scene><iframe id="kaReportFrame" class="dv3frame ka-report-preview__frame" title="${esc(title)}"></iframe></div></div></div><div class="ka-report-preview__sheet" data-report-sheet hidden></div>`;
   document.body.appendChild(ov);
   const frame=ov.querySelector('#kaReportFrame'),viewport=ov.querySelector('[data-report-viewport]'),scene=ov.querySelector('[data-report-scene]'),label=ov.querySelector('[data-report-zoom]');
   let scale=1,contentH=page.h,autoFit=true,fitTimer=0;
@@ -63,10 +63,13 @@ function previewHtml(html,{title='Rapor Önizleme',fileName:name=title,yon='dike
   function scheduleFit(){requestAnimationFrame(()=>requestAnimationFrame(fit));clearTimeout(fitTimer);fitTimer=setTimeout(fit,120);}
   function zoom(delta){autoFit=false;scale+=delta;apply();}
   function actual(){autoFit=false;scale=1;apply();viewport.scrollTo({left:0,top:0,behavior:'auto'});}
-  const busy=(btn,text)=>{btn.disabled=true;const old=btn.textContent;btn.textContent=text;return()=>{btn.disabled=false;btn.textContent=old;};};
-  /* Önizleme düzenlenebilir: her metin alanı değiştirilebilir; Yazdır / Görsel / Paylaş düzenlenmiş belgeyi kullanır. */
-  let edited=false,editing=false;const editBtn=ov.querySelector('[data-report-edit]');
+  const busy=(btn,text)=>{btn.disabled=true;const old=btn.innerHTML;btn.textContent=btn.offsetWidth&&btn.offsetWidth<60?'⏳':text;return()=>{btn.disabled=false;btn.innerHTML=old;};};
+  /* Önizleme düzenlenebilir: her metin alanı değiştirilebilir; Yazdır / Görsel / Paylaş düzenlenmiş belgeyi kullanır.
+   * Düzenle açıkken biçim çubuğu (yazı tipi, boyut, kalın, italik, altı çizili, satır aralığı, hizalama, liste) görünür. */
+  let edited=false,editing=false,savedRange=null;const editBtn=ov.querySelector('[data-report-edit]'),formatBar=ov.querySelector('[data-report-format]');
   const frameDoc=()=>{try{return frame.contentDocument||null}catch(_){return null}};
+  function measure(){const d=frameDoc();if(!d?.documentElement)return;contentH=Math.max(page.h,d.documentElement.scrollHeight||0,d.body?.scrollHeight||0);apply();}
+  function changed(){edited=true;measure();}
   function currentHtml(){
     if(!edited)return html;
     const d=frameDoc();if(!d?.documentElement)return html;
@@ -75,6 +78,7 @@ function previewHtml(html,{title='Rapor Önizleme',fileName:name=title,yon='dike
       d.querySelectorAll('textarea').forEach(x=>{x.textContent=x.value});
       const live=[...d.querySelectorAll('select')],root=d.documentElement.cloneNode(true);
       root.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
+      root.querySelectorAll('[data-ka-b],[data-ka-u]').forEach(x=>{x.removeAttribute('data-ka-b');x.removeAttribute('data-ka-u')});
       root.querySelectorAll('select').forEach((sel,i)=>{const t=d.createElement('span');t.textContent=String(live[i]?.selectedOptions?.[0]?.textContent||'').trim();sel.replaceWith(t)});
       return '<!doctype html>'+root.outerHTML;
     }catch(_){return html}
@@ -83,21 +87,116 @@ function previewHtml(html,{title='Rapor Önizleme',fileName:name=title,yon='dike
     const d=frameDoc();if(!d)return;
     editing=!!on;d.designMode=editing?'on':'off';
     editBtn.setAttribute('aria-pressed',editing?'true':'false');editBtn.classList.toggle('primary',editing);editBtn.textContent=editing?'✓ Düzenleniyor':'✏️ Düzenle';
-    if(editing){try{d.body?.focus()}catch(_){}}
+    if(formatBar)formatBar.hidden=!editing;
+    if(editing){try{d.execCommand('styleWithCSS',false,false)}catch(_){}try{d.body?.focus()}catch(_){}}
+    measureSoon();
   }
+  function measureSoon(){requestAnimationFrame(()=>{if(autoFit)scheduleFit();else alignScene();});}
+  /* Biçim komutları çerçevedeki son seçime uygulanır (araç çubuğuna dokunmak seçimi bozmasın diye seçim saklanır). */
+  function restoreSel(){const d=frameDoc();if(!d)return null;try{frame.contentWindow.focus()}catch(_){}const s=d.getSelection?.();if(s&&savedRange&&d.body?.contains(savedRange.startContainer)){s.removeAllRanges();s.addRange(savedRange)}return s}
+  function selBlocks(d,s){
+    if(!s?.rangeCount)return[];const r=s.getRangeAt(0),blok='p,li,h1,h2,h3,h4,h5,h6,blockquote,dd,dt,div,td,th';
+    const leaf=el=>!el.querySelector('p,li,h1,h2,h3,h4,h5,h6,blockquote,div,table,ul,ol');
+    let l=r.collapsed?[]:[...d.body.querySelectorAll(blok)].filter(el=>leaf(el)&&r.intersectsNode(el));
+    if(!l.length){const n=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement,b=n?.closest?.(blok);if(b&&d.body.contains(b)&&b!==d.body)l=[b];}
+    return l;
+  }
+  function format(cmd,val){
+    const d=frameDoc();if(!d||!editing)return;const s=restoreSel();
+    try{
+      if(cmd==='fontSize'){
+        if(!s||s.isCollapsed){global.toast?.('Önce boyutunu değiştireceğiniz metni seçin.');return;}
+        d.execCommand('styleWithCSS',false,false);d.execCommand('fontSize',false,'7');
+        d.querySelectorAll('font[size="7"]').forEach(f=>{const sp=d.createElement('span');sp.style.fontSize=val+'pt';sp.append(...f.childNodes);f.replaceWith(sp);});
+        d.querySelectorAll('span[style*="xxx-large"]').forEach(x=>{x.style.fontSize=val+'pt';});
+      }else if(cmd==='lineHeight'){selBlocks(d,s).forEach(el=>{el.style.lineHeight=val||'';});}
+      else d.execCommand(cmd,false,val??null);
+    }catch(e){console.warn('[ReportEngine/biçim]',e);}
+    changed();
+  }
+  if(formatBar){
+    formatBar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+    formatBar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+    formatBar.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b)format(b.dataset.rc);});
+    formatBar.addEventListener('change',e=>{
+      const el=e.target.closest('[data-rf]');if(!el)return;const v=el.value,k=el.dataset.rf;
+      if(k==='docFont'||k==='docLine'){bicim[k==='docFont'?'yaziTipi':'satir']=v;global.BelgeSablon?.bicimUygula?.(frameDoc(),bicim);changed();return;}
+      if(!v)return;
+      if(k==='font')format('fontName',v);else if(k==='size')format('fontSize',v);else if(k==='line')format('lineHeight',v);else if(k==='align')format(v);
+      el.value='';
+    });
+  }
+  /* Belge şablonları (js/core/belge-sablon.js): varsayılan şablon açılışta uygulanır; düzeltmeler ve biçim şablon olarak kaydedilir. */
+  let iz=null,aktif=null,ilkAcilis=true,bekleyen,bicim={},panelOff=null;
+  const BS=()=>global.BelgeSablon||null,sheet=ov.querySelector('[data-report-sheet]'),durum=ov.querySelector('[data-report-durum]');
+  const durumYaz=()=>{if(durum)durum.textContent=`${safeYon==='yatay'?'Yatay':'Dikey'} A4 önizleme${aktif?` · Şablon: ${aktif.ad}`:''}`;};
+  function bicimSecimleri(){if(!formatBar)return;const f=formatBar.querySelector('[data-rf="docFont"]'),l=formatBar.querySelector('[data-rf="docLine"]');if(f)f.value=bicim.yaziTipi||'';if(l)l.value=bicim.satir||'';}
+  function sablonHazirla(doc){
+    if(!sablon||!BS()||!doc?.body)return;
+    try{
+      iz=BS().isaretle(doc);
+      const t=bekleyen!==undefined?bekleyen:(ilkAcilis?BS().varsayilan(sablon.belge,r=>r.yamalar.length>0||!!r.bicim):null);
+      bekleyen=undefined;ilkAcilis=false;aktif=t||null;bicim={...(t?.bicim||{})};
+      if(t){BS().uygula(doc,t);edited=true;}
+    }catch(e){console.warn('[ReportEngine/şablon]',e);}
+    bicimSecimleri();durumYaz();
+  }
+  function sablonUygula(r){bekleyen=r||null;edited=false;frame.srcdoc=html;}
+  function sablonKapat(){panelOff?.();panelOff=null;if(sheet){sheet.hidden=true;sheet.innerHTML='';}}
+  async function sablonAc(){
+    if(!sablon||!sheet)return;
+    if(!BS()){try{await global.AppLoader?.loadScript?.(BELGE_SABLON_SRC);}catch(_){}}
+    if(!BS()){global.toast?.('Şablonlar yüklenemedi; uygulamayı yenileyip tekrar deneyin.');return;}
+    if(!iz){ilkAcilis=false;sablonHazirla(frameDoc());}
+    BS().hazirla();
+    sheet.hidden=false;
+    sheet.innerHTML=`<section class="ka-report-preview__sheetcard" role="dialog" aria-modal="true" aria-label="Belge şablonları"><header class="ka-report-preview__sheethead"><div><b>Belge şablonları</b><small>${esc(sablon.ad)}</small></div><button class="dv3btn" data-report-sheet-close type="button" aria-label="Kapat">✕</button></header><div data-report-sheet-body></div></section>`;
+    panelOff=BS().panelBagla(sheet.querySelector('[data-report-sheet-body]'),{
+      belge:sablon.belge,secili:aktif?.id||'',hazirEtiket:'Şablonsuz (uygulamanın metni)',
+      aciklama:'Düzenle ile yaptığınız metin ve biçim değişiklikleri şablona kaydedilir. Öğrenci, sınıf, tarih ve ad gibi bilgiler şablona girmez; her belgede kayıtlardan gelir.',
+      ozet:r=>[r.yamalar.length?`${r.yamalar.length} düzeltme`:'',r.bicim?'belge biçimi':''].filter(Boolean).join(', '),
+      yakala:()=>({yamalar:BS().yakala(frameDoc(),iz),bicim:BS().bicimTemiz(bicim)}),
+      uygula:async r=>{sablonKapat();sablonUygula(r);},
+      kaydedildi:r=>{aktif=r;durumYaz();}
+    });
+  }
+  ov.querySelector('[data-report-sablon]')?.addEventListener('click',sablonAc);
+  sheet?.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-report-sheet-close]'))sablonKapat();});
   editBtn.onclick=()=>setEdit(!editing);
   ov.querySelector('[data-report-close]').onclick=()=>closePreview();ov.querySelector('[data-report-minus]').onclick=()=>zoom(-.1);ov.querySelector('[data-report-plus]').onclick=()=>zoom(.1);ov.querySelector('[data-report-fit]').onclick=fit;ov.querySelector('[data-report-100]').onclick=actual;
   ov.querySelector('[data-report-print]').onclick=async()=>{const b=ov.querySelector('[data-report-print]'),restore=busy(b,'Hazırlanıyor…');try{await printHtml(currentHtml(),name,safeYon);}catch(e){global.toast?.('Yazdırma açılamadı: '+(e?.message||e));}finally{restore();}};
   ov.querySelector('[data-report-image]').onclick=async()=>{const b=ov.querySelector('[data-report-image]'),restore=busy(b,'Oluşturuluyor…');try{await saveOrShareReportImage(currentHtml(),name,safeYon,false);global.toast?.('Yüksek kaliteli PNG hazırlandı.');}catch(e){console.error('[ReportImage]',e);global.toast?.('Görsel oluşturulamadı: '+(e?.message||e));}finally{restore();}};
   ov.querySelector('[data-report-share]').onclick=async()=>{const b=ov.querySelector('[data-report-share]'),restore=busy(b,'Hazırlanıyor…');try{await saveOrShareReportImage(currentHtml(),name,safeYon,true);}catch(e){if(e?.name!=='AbortError')global.toast?.('Paylaşım başarısız: '+(e?.message||e));}finally{restore();}};
   if(global.ResizeObserver){const ro=new ResizeObserver(()=>{if(autoFit)scheduleFit();else alignScene();});ro.observe(viewport);ov._reportResizeObserver=ro;}
-  frame.onload=()=>{try{const doc=frame.contentDocument;contentH=Math.max(page.h,doc?.documentElement?.scrollHeight||0,doc?.body?.scrollHeight||0);doc.addEventListener('input',()=>{edited=true;contentH=Math.max(page.h,doc.documentElement.scrollHeight||0,doc.body?.scrollHeight||0);apply();});if(duzenle)setEdit(true);}catch(_){}scheduleFit();};
+  frame.onload=()=>{try{const doc=frame.contentDocument;sablonHazirla(doc);contentH=Math.max(page.h,doc?.documentElement?.scrollHeight||0,doc?.body?.scrollHeight||0);doc.addEventListener('input',changed);doc.addEventListener('selectionchange',()=>{const s=doc.getSelection?.();if(s?.rangeCount&&doc.body?.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange();});if(duzenle||editing)setEdit(true);}catch(_){}scheduleFit();};
+  if(sablon&&!BS())global.AppLoader?.loadScript?.(BELGE_SABLON_SRC)?.catch?.(()=>{});
+  BS()?.hazirla?.();
   scheduleFit();frame.srcdoc=html;
   return ov;
 }
+/* Önizleme biçim çubuğu (Düzenle açıkken görünür). Seçili metne: yazı tipi, boyut, K/T/A, satır aralığı, hizalama, liste; tüm belgeye: yazı tipi ve satır aralığı (şablona kaydedilir). */
+const BELGE_SABLON_SRC='js/core/belge-sablon.js?v=1';
+function previewFormatBar(){
+  const fonts=global.BelgeSablon?.YAZI_TIPLERI||[['','Belgenin kendi yazı tipi',''],['times','Times New Roman','"Times New Roman",Times,"Liberation Serif",serif'],['arial','Arial','Arial,Helvetica,"Liberation Sans",sans-serif']];
+  const lines=global.BelgeSablon?.SATIRLAR||[['','Belgenin kendi aralığı'],['1','Tek (1,0)'],['1.15','1,15'],['1.5','1,5'],['2','Çift (2,0)']];
+  const opt=(l,ilk)=>`<option value="">${esc(ilk)}</option>`+l.filter(x=>x[0]).map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  const btn=(c,t,a)=>`<button class="dv3btn" type="button" data-rc="${c}" aria-label="${esc(a)}" title="${esc(a)}">${t}</button>`;
+  return`<div class="ka-report-preview__format" data-report-format role="toolbar" aria-label="Metin biçimi" hidden>
+<select class="dv3btn" data-rf="font" aria-label="Seçili metnin yazı tipi">${opt(fonts.map(([,t,y])=>[y,t]),'Yazı tipi')}</select>
+<select class="dv3btn" data-rf="size" aria-label="Seçili metnin boyutu">${opt([8,9,10,10.5,11,12,13,14,16,18,20,24].map(n=>[String(n),String(n).replace('.',',')+' pt']),'Boyut')}</select>
+${btn('bold','<b>K</b>','Kalın')}${btn('italic','<i>T</i>','İtalik')}${btn('underline','<u>A</u>','Altı çizili')}
+<select class="dv3btn" data-rf="line" aria-label="Paragrafın satır aralığı">${opt(lines.concat([['2.5','2,5']]),'Satır aralığı')}</select>
+<select class="dv3btn" data-rf="align" aria-label="Hizalama">${opt([['justifyLeft','Sola'],['justifyCenter','Ortala'],['justifyRight','Sağa'],['justifyFull','İki yana']],'Hizala')}</select>
+${btn('insertUnorderedList','• Liste','Madde işaretli liste')}${btn('insertOrderedList','1. Liste','Numaralı liste')}${btn('removeFormat','Biçimi sil','Seçili metnin biçimini temizle')}${btn('undo','↶','Geri al')}${btn('redo','↷','Yinele')}
+<span class="ka-report-preview__formatsep">Tüm belge:</span>
+<select class="dv3btn" data-rf="docFont" aria-label="Tüm belgenin yazı tipi">${opt(fonts,'Yazı tipi')}</select>
+<select class="dv3btn" data-rf="docLine" aria-label="Tüm belgenin satır aralığı">${opt(lines,'Satır aralığı')}</select></div>`;
+}
 /* Sayfa gövdelerinden (her biri bir A4 sayfa) tek PDF üretir; önizleme/yazdırma yolundan bağımsız, doğrudan paylaşım/kayıt içindir. */
 async function reportToPdf(title,bodies,opts={},{share=true,fileName:name}={}){const list=(Array.isArray(bodies)?bodies:[bodies]).filter(Boolean);if(!list.length)throw new Error('PDF için sayfa bulunamadı.');const o=normalizeOptions({...opts,native:false}),files=[];for(let i=0;i<list.length;i++){let html=documentHtml(title,list[i],o);html=inlineReportCss(await inlineReportAssets(html));const blob=await renderReportPagePng(html,o.yon);files.push(new File([blob],'sayfa-'+(i+1)+'.png',{type:'image/png'}))}const pdf=await imagesToPdf(files,{margin:Number.isFinite(Number(opts.kenarBosluk))?Number(opts.kenarBosluk):10,orientation:o.yon==='yatay'?'landscape':'portrait'});return savePdfBlob(pdf,name||opts.fileName||title,share)}
-async function printReport(title,body,opts={}){const o=normalizeOptions({...opts,native:androidYazdirma()});let html=documentHtml(title,body,o);html=inlineReportCss(await inlineReportAssets(html));return previewHtml(html,{title,fileName:opts.fileName||title,yon:o.yon,duzenle:opts.duzenle===true});}
+async function printReport(title,body,opts={}){const o=normalizeOptions({...opts,native:androidYazdirma()});let html=documentHtml(title,body,o);html=inlineReportCss(await inlineReportAssets(html));return previewHtml(html,{title,fileName:opts.fileName||title,yon:o.yon,duzenle:opts.duzenle===true,sablon:sablonBilgisi(title,opts)});}
+/* Belge şablonu anahtarı (js/core/belge-sablon.js): modül opts.sablon={belge, ad} verir; vermezse başlıktan türetilir (sınıf adları ve sayılar atılır: "5/A" ile "6/B" aynı şablonu kullanır). opts.sablon===false şablonu kapatır. */
+function sablonBilgisi(title,opts={}){if(opts.sablon===false)return null;const s=opts.sablon&&typeof opts.sablon==='object'?opts.sablon:{},anahtar=v=>String(v||'').replace(/ı/g,'i').replace(/İ/g,'I').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70);const belge=s.belge?anahtar(s.belge):'rapor-'+(anahtar(String(title||'').replace(/\d+\s*[\/.-]\s*\p{Lu}(?!\p{L})/gu,' ').replace(/\d+/g,' '))||'belge');return{belge,ad:String(s.ad||title||'Belge').slice(0,80)};}
 
 /* ========================= PDF ARAÇLARI ========================= */
 async function ensureExternal(src,test){if(test())return true;if(!global.AppLoader?.loadScript)throw new Error('Kütüphane yükleyicisi hazır değil.');await global.AppLoader.loadScript(src);if(!test())throw new Error('PDF kütüphanesi yüklenemedi.');return true;}

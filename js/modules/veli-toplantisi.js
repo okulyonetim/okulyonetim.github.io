@@ -1,7 +1,10 @@
 /* Koruk Asistan — Veli Toplantısı
  * Sınıfı seçin; veli toplantısı dilekçesi, tutanağı, imza sirküsü ve davet pusulası A4 olarak hazır gelir; tutanak Word (.docx) olarak da indirilir.
  * Gündem maddeleri, görüşme metinleri ve alınan kararlar ekranda düzenlenebilir (ekle / sil / sırala / metni değiştir); değişiklikler sınıf başına
- * hesabın tercih belgesine (KaPrefs) kaydedilir, dilekçe ve tutanak bunları kullanır. Düzenlenmeyen yerde veli-toplantisi-veri.js'teki hazır metin geçerlidir.
+ * hesabın tercih belgesine (KaPrefs) kaydedilir, dilekçe ve tutanak bunları kullanır. Düzenlenmeyen yerde varsayılan gündem şablonu (kişisel, yoksa okul geneli;
+ * js/core/belge-sablon.js "veli-toplantisi-icerik"), o da yoksa veli-toplantisi-veri.js'teki hazır metin geçerlidir.
+ * Yazdırma önizlemesindeki metin/biçim düzeltmeleri belge başına şablon olarak saklanır ("veli-toplantisi-dilekce" …); sınıf, tarih, ad gibi yerler
+ * [data-sablon-veri] ile işaretlidir, şablona girmez.
  * Öğrenci ve veli adları uygulamadaki öğrenci listesinden (veliler), okul / öğretmen / müdür adı okul ve kadro kayıtlarından alınır.
  * Çıktı merkezi ReportEngine ile yazdırılır / PDF alınır; kâğıt stili css/design-system-base.css (.vtp-*). Word: veli-toplantisi-word.js.
  * Telefon numarası imza sirküsüne yazılmaz (kâğıt tüm velilerin önünden geçer).
@@ -37,25 +40,35 @@ function ozelTemizle(x){
  const t=Number(x.t);
  return{g,k,t:Number.isFinite(t)?t:0};
 }
-/* Bir düzeyin etkin içeriği (kopya): özelleştirilmişse onu, değilse hazır metni verir. */
+/* Varsayılan gündem şablonu: şablon sınıf düzeyi başına metin tutar ({duzeyler:{5:{g,k}}}); bu düzeyin metni olan ilk varsayılan (kişisel > okul) kullanılır. */
+const ICERIK_BELGE='veli-toplantisi-icerik';
+const sablonDuzey=(r,duzey)=>{const x=r?.alanlar?.duzeyler?.[duzey];return x&&(Array.isArray(x.g)||Array.isArray(x.k))?x:null};
+function sablonIcerik(duzey){
+ const BS=global.BelgeSablon;if(!BS||!duzey)return null;
+ const r=BS.varsayilan(ICERIK_BELGE,x=>!!sablonDuzey(x,duzey)),x=sablonDuzey(r,duzey);
+ return x?{id:r.id,ad:r.ad,g:Array.isArray(x.g)?x.g:null,k:Array.isArray(x.k)?x.k:null}:null;
+}
+/* Bir düzeyin etkin içeriği (kopya): bu sınıf için düzenlendiyse o, değilse varsayılan şablon, o da yoksa hazır metin. */
 function icerik(duzey){
- const d=veri().duzeyler[duzey]||{},o=S?.ozel;
- return{maddeler:(o?.g||d.gorusme||[]).map(maddeKopya),kararlar:[...(o?.k||d.kararlar||[])].map(String),ozel:!!(o?.g||o?.k)};
+ const d=veri().duzeyler[duzey]||{},o=S?.ozel,st=o?.g&&o?.k?null:sablonIcerik(duzey);
+ return{maddeler:(o?.g||st?.g||d.gorusme||[]).map(maddeKopya),kararlar:[...(o?.k||st?.k||d.kararlar||[])].map(String),ozel:!!(o?.g||o?.k),sablon:st?.ad||'',sablonId:st?.id||''};
 }
 const doluMaddeler=l=>l.filter(m=>m.b.trim());
 const doluKararlar=l=>l.filter(x=>x.trim());
 
 /* ── belge içerikleri: c = bağlam (ctx) ── */
 const imzaAdi=c=>adBicimi(c.ogretmen)||NOKTA;
+/* Şablona girmeyen canlı bilgi (sınıf, tarih, ad…): önizlemede düzeltilen paragraf başka sınıfta da tanınsın diye işaretlenir. */
+const V=(k,v)=>`<span data-sablon-veri="${k}">${esc(v)}</span>`;
 const ogretmenUnvani=c=>veri().duzeyler[c.duzey]?.unvan||'Sınıf Öğretmeni';
 const gundemListe=c=>`<ol class="vtp-liste">${doluMaddeler(icerik(c.duzey).maddeler).map(m=>`<li>${esc(m.b.trim())}</li>`).join('')}</ol>`;
-const baslikKutusu=(c,baslik)=>`<header class="vtp-kutu"><span class="vtp-kutu__yil">${esc(c.yil)} EĞİTİM-ÖĞRETİM YILI</span><strong class="vtp-kutu__okul">${esc((c.okul||NOKTA).toLocaleUpperCase('tr'))}</strong><strong class="vtp-kutu__sinif">${esc(sinifBuyuk(c.sinif))}</strong><strong class="vtp-kutu__baslik">${esc(baslik)}</strong></header>`;
-const imzaBlok=(ad,unvan)=>`<div class="vtp-imza"><span>${esc(ad)}</span><b>${esc(unvan)}</b></div>`;
-const mudurBlok=(c,ust)=>`<div class="vtp-imza vtp-imza--mudur">${ust?`<b>${esc(ust)}</b>`:''}<span>${TARIH_BOS}</span><span>${esc(adBicimi(c.mudur)||NOKTA)}</span><b>Okul Müdürü</b></div>`;
+const baslikKutusu=(c,baslik)=>`<header class="vtp-kutu"><span class="vtp-kutu__yil">${V('yil',c.yil)} EĞİTİM-ÖĞRETİM YILI</span><strong class="vtp-kutu__okul">${V('okul',(c.okul||NOKTA).toLocaleUpperCase('tr'))}</strong><strong class="vtp-kutu__sinif">${V('sinif',sinifBuyuk(c.sinif))}</strong><strong class="vtp-kutu__baslik">${esc(baslik)}</strong></header>`;
+const imzaBlok=(ad,unvan)=>`<div class="vtp-imza"><span>${V('ad',ad)}</span><b>${esc(unvan)}</b></div>`;
+const mudurBlok=(c,ust)=>`<div class="vtp-imza vtp-imza--mudur">${ust?`<b>${esc(ust)}</b>`:''}<span>${TARIH_BOS}</span><span>${V('mudur',adBicimi(c.mudur)||NOKTA)}</span><b>Okul Müdürü</b></div>`;
 
 function dilekce(c){
- return`<article class="vtp-paper vtp-dilekce"><h1 class="vtp-ust">${esc((c.okul||NOKTA).toLocaleUpperCase('tr'))} MÜDÜRLÜĞÜNE</h1>
-<p class="vtp-govde">${esc(c.yil)} Eğitim Öğretim Yılı ${esc(veri().donem)} veli toplantısını, aşağıdaki gündem maddelerini görüşmek üzere ${esc(tarihMetni(c.tarih))} tarihinde saat ${esc(saatMetni(c.saat))} itibarıyla ${esc(sinifMetni(c.sinif))} velileriyle yapmak istiyorum.</p>
+ return`<article class="vtp-paper vtp-dilekce"><h1 class="vtp-ust">${V('okul',(c.okul||NOKTA).toLocaleUpperCase('tr'))} MÜDÜRLÜĞÜNE</h1>
+<p class="vtp-govde">${V('yil',c.yil)} Eğitim Öğretim Yılı ${V('donem',veri().donem)} veli toplantısını, aşağıdaki gündem maddelerini görüşmek üzere ${V('tarih',tarihMetni(c.tarih))} tarihinde saat ${V('saat',saatMetni(c.saat))} itibarıyla ${V('sinif',sinifMetni(c.sinif))} velileriyle yapmak istiyorum.</p>
 <p class="vtp-govde">Gereğini bilgilerinize arz ederim.</p>
 <h2 class="vtp-baslik">GÜNDEM MADDELERİ</h2>${gundemListe(c)}
 <div class="vtp-imzalar vtp-imzalar--alt">${imzaBlok(imzaAdi(c),ogretmenUnvani(c))}${mudurBlok(c,'OLUR')}</div></article>`;
@@ -73,7 +86,8 @@ function tutanakModeli(c){
 }
 function tutanak(c){
  const m=tutanakModeli(c);
- const gorusme=m.maddeler.map((g,i)=>`<section class="vtp-madde"><h3 class="vtp-alt">${i+1}. ${esc(g.b)}</h3>${g.p.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('');
+ const adi=ogretmenMetni(c),adVeri=p=>esc(p).split(esc(adi)).join(V('ogretmen',adi));
+ const gorusme=m.maddeler.map((g,i)=>`<section class="vtp-madde"><h3 class="vtp-alt">${V('no',i+1)}. ${esc(g.b)}</h3>${g.p.map(p=>`<p>${adVeri(p)}</p>`).join('')}</section>`).join('');
  return`<article class="vtp-paper vtp-tutanak">${baslikKutusu(c,m.baslik)}
 <table class="vtp-bilgi"><tbody><tr><th>SINIF / ŞUBE</th><th>TARİH</th><th>SAAT</th><th>${esc(m.unvan.toLocaleUpperCase('tr'))}</th></tr><tr><td>${esc(c.sinif)}</td><td>${esc(m.tarih)}</td><td>${esc(m.saat)}</td><td>${esc(m.ogretmen)}</td></tr></tbody></table>
 <h2 class="vtp-baslik">GÜNDEM MADDELERİ</h2>${gundemListe(c)}
@@ -93,10 +107,10 @@ function imzaSirkusu(c){
 /* Davet pusulası: her öğrenci için bir kart — okul logosu, okul / yıl başlığı, sınıf-tarih-saat şeridi, davet metni; öğretmen adı sağda alt alta ortalı. */
 function pusula(c){
  const logo=global.ReportEngine?.logoUrl?.(c)||'assets/logo.png';
- const metin=`${c.yil} Eğitim Öğretim Yılı ${veri().donem} ${sinifMetni(c.sinif)} veli toplantımız ${tarihMetni(c.tarih)} tarihinde saat ${saatMetni(c.saat)} itibarıyla yapılacaktır. Çocuğumuzun eğitimi için önemli olan bu toplantıya katılımınızı önemle rica ederiz.`;
+ const metin=`${V('yil',c.yil)} Eğitim Öğretim Yılı ${V('donem',veri().donem)} ${V('sinif',sinifMetni(c.sinif))} veli toplantımız ${V('tarih',tarihMetni(c.tarih))} tarihinde saat ${V('saat',saatMetni(c.saat))} itibarıyla yapılacaktır. Çocuğumuzun eğitimi için önemli olan bu toplantıya katılımınızı önemle rica ederiz.`;
  const adlar=c.ogrenciler.length?c.ogrenciler.map(o=>o.ad):Array.from({length:6},()=>'');
  const serit=`<div class="vtp-pbilgi"><span><small>SINIF / ŞUBE</small><b>${esc(c.sinif||NOKTA)}</b></span><span><small>TARİH</small><b>${esc(tarihMetni(c.tarih))}</b></span><span><small>SAAT</small><b>${esc(saatMetni(c.saat))}</b></span></div>`;
- const dilim=a=>`<div class="vtp-pusula"><header class="vtp-pusula__ust"><img class="vtp-logo" src="${esc(logo)}" alt=""><div class="vtp-pusula__baslik"><small>${esc(c.yil)} EĞİTİM-ÖĞRETİM YILI</small><strong>${esc((c.okul||NOKTA).toLocaleUpperCase('tr'))}</strong><b>VELİ TOPLANTISI DAVETİ</b></div></header>${serit}<b class="vtp-pusula__selam">Sayın Velimiz,</b>${a?`<small class="vtp-pusula__ogr">Öğrenci: <b>${esc(a)}</b></small>`:''}<p>${esc(metin)}</p><div class="vtp-imza vtp-imza--sag"><span>${esc(imzaAdi(c))}</span><b>${esc(ogretmenUnvani(c))}</b></div></div>`;
+ const dilim=a=>`<div class="vtp-pusula"><header class="vtp-pusula__ust"><img class="vtp-logo" src="${esc(logo)}" alt=""><div class="vtp-pusula__baslik"><small>${esc(c.yil)} EĞİTİM-ÖĞRETİM YILI</small><strong>${esc((c.okul||NOKTA).toLocaleUpperCase('tr'))}</strong><b>VELİ TOPLANTISI DAVETİ</b></div></header>${serit}<b class="vtp-pusula__selam">Sayın Velimiz,</b>${a?`<small class="vtp-pusula__ogr">Öğrenci: <b>${esc(a)}</b></small>`:''}<p>${metin}</p><div class="vtp-imza vtp-imza--sag"><span>${V('ad',imzaAdi(c))}</span><b>${esc(ogretmenUnvani(c))}</b></div></div>`;
  return`<article class="vtp-paper vtp-pusulalar">${adlar.map(dilim).join('')}</article>`;
 }
 
@@ -122,7 +136,8 @@ function ctx(){
 /* Hazır tutanak metni yalnız yazıldığı eğitim yılında kullanılır (2026/70 sayılı Genelge göndermeleri yıla özgüdür); öğretmen kendi metnini yazdıysa sınırlama yoktur. */
 function tutanakDurumu(duzey){
  if(!duzey)return'Önce sınıfı seçin.';
- if(veri().yil!==egitimYili()&&!icerik(duzey).ozel)return`Tutanak metinleri ${veri().yil} eğitim-öğretim yılı içindir.`;
+ const ic=icerik(duzey);
+ if(veri().yil!==egitimYili()&&!ic.ozel&&!ic.sablon)return`Tutanak metinleri ${veri().yil} eğitim-öğretim yılı içindir.`;
  return'';
 }
 const belgeDurumu=(k,duzey)=>!duzey?'Önce sınıfı seçin.':k==='tutanak'?tutanakDurumu(duzey):'';
@@ -206,7 +221,7 @@ function belgeSatiri(b,duzey){
  return`<li class="vtp-belge" data-vtp-belge="${b.k}"><div class="vtp-belge__ad"><strong>${esc(b.ad)}</strong><small class="ka-muted">${esc(neden||b.acik)}</small></div><div class="vtp-belge__dugmeler">${dugmeler}</div>${secenek}</li>`;
 }
 
-const ozetMetni=duzey=>{const ic=icerik(duzey);return`${doluMaddeler(ic.maddeler).length} gündem maddesi · ${doluKararlar(ic.kararlar).length} karar${ic.ozel?' · düzenlendi':''}`};
+const ozetMetni=duzey=>{const ic=icerik(duzey);return`${doluMaddeler(ic.maddeler).length} gündem maddesi · ${doluKararlar(ic.kararlar).length} karar${ic.ozel?' · düzenlendi':ic.sablon?` · şablon: ${ic.sablon}`:''}`};
 /* Gündem ve tutanak metni düzenleyici (açılır kart): gündem maddeleri + görüşme metinleri, alınan kararlar. */
 function duzenleyici(duzey){
  if(!duzey)return'';
@@ -218,10 +233,11 @@ function duzenleyici(duzey){
  }).join('');
  const kararlar=ic.kararlar.map((k,i)=>`<li class="vtp-ed__madde"><div class="vtp-ed__satir"><span class="vtp-ed__no">${i+1}</span><textarea class="ka-input vtp-ed__karar" rows="2" maxlength="600" data-vtp-ed="karar" data-i="${i}" aria-label="${i+1}. karar" placeholder="Alınan karar">${esc(k)}</textarea><span class="vtp-ed__dugmeler">${dugme('karar-sil',i,'Kararı sil','×')}</span></div></li>`).join('');
  return`<article class="ka-card"><details class="vtp-ed" data-vtp-ed-ac ${s.edAcik?'open':''}><summary><strong>Gündem ve tutanak metni</strong><small class="ka-muted" data-vtp-ozet>${esc(ozetMetni(duzey))}</small></summary>
-<div class="ka-card__body ka-stack"><small class="ka-muted">Gündem maddeleri dilekçeye ve tutanağa, görüşme metinleri ve kararlar tutanağa yazılır. Değişiklikleriniz bu sınıf için hesabınıza kaydedilir; “Hazır metne dön” ile ilk hâline dönebilirsiniz.</small>
+<div class="ka-card__body ka-stack"><small class="ka-muted">Gündem maddeleri dilekçeye ve tutanağa, görüşme metinleri ve kararlar tutanağa yazılır. Değişiklikleriniz bu sınıf için hesabınıza kaydedilir. Şablonlar ile bu metni adıyla saklayıp başka sınıflarda kullanabilir, varsayılan yapabilirsiniz.</small>
+<div class="vtp-ed__sablon"><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-vtp-eylem="sablonlar" aria-haspopup="dialog">📄 Şablonlar</button><small class="ka-muted">${esc(ic.ozel?'Bu sınıf için düzenlenmiş metin':ic.sablon?`Varsayılan şablon: ${ic.sablon}`:'Uygulamanın hazır metni')}</small></div>
 <div class="vtp-ed__bolum"><strong>Gündem maddeleri ve görüşme metinleri</strong><ol class="vtp-ed__liste">${maddeler}</ol><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-vtp-eylem="ekle">＋ Gündem maddesi ekle</button></div>
 <div class="vtp-ed__bolum"><strong>Alınan kararlar</strong><ol class="vtp-ed__liste">${kararlar}</ol><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-vtp-eylem="karar-ekle">＋ Karar ekle</button></div>
-${ic.ozel?'<div><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-vtp-eylem="sifirla">↺ Hazır metne dön</button></div>':''}</div></details></article>`;
+${ic.ozel?`<div><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-vtp-eylem="sifirla">${sablonIcerik(duzey)?'↺ Varsayılan şablona dön':'↺ Hazır metne dön'}</button></div>`:''}</div></details></article>`;
 }
 function render(kok=document.getElementById('v2ModuleRoot')){
  if(!kok)return false;
@@ -246,9 +262,30 @@ function degistir(k,v){
  if(k==='sinifId'||k==='duzey'){s.acikMadde=new Set();ozelYukle()}
  return k==='sinifId'||k==='duzey';
 }
+/* Gündem ve karar şablonları (js/core/belge-sablon.js): bu sınıf düzeyinin metni adıyla saklanır; aynı adla başka düzeyden kaydetmek o düzeyi ekler. */
+function sablonlar(kok){
+ const BS=global.BelgeSablon,duzey=duzeyi();
+ if(!BS){global.toast?.('Şablonlar yüklenemedi; uygulamayı yenileyip tekrar deneyin.');return}
+ if(!duzey){global.toast?.('Önce sınıfı seçin.');return}
+ const ic=icerik(duzey),d=veri().duzeyler[duzey]||{};
+ BS.pencere({belge:ICERIK_BELGE,baslik:'Gündem ve karar şablonları',secili:ic.ozel?'__ozel':ic.sablonId,hazirEtiket:'Uygulamanın hazır metni',
+  aciklama:`${duzey}. sınıfların gündem maddeleri, görüşme metinleri ve kararları şablon olarak saklanır. Varsayılan şablon, bu sınıf için ayrıca düzenlenmemiş metnin yerine geçer. Okul geneli şablonu tüm öğretmenlerde görünür.`,
+  uygun:r=>sablonDuzey(r,duzey)?true:`${duzey}. sınıf metni yok`,
+  ozet:r=>{const l=Object.keys(r.alanlar?.duzeyler||{}).map(Number).filter(Boolean).sort((a,b)=>a-b);return l.length?`${l.join('., ')}. sınıflar`:''},
+  yakala:()=>{const x=icerik(duzey);return{alanlar:{duzeyler:{[duzey]:{g:x.maddeler,k:x.kararlar}}}}},
+  birlestir:(eski,yeni)=>({duzeyler:{...(eski?.duzeyler||{}),...(yeni?.duzeyler||{})}}),
+  uygula:r=>{
+   const s=ensure(),x=r?sablonDuzey(r,duzey):{g:d.gorusme||[],k:d.kararlar||[]};if(!x)return;
+   s.ozel={g:(x.g||d.gorusme||[]).map(maddeKopya),k:[...(x.k||d.kararlar||[])].map(String),t:0};s.acikMadde=new Set();ozelKaydet();s_edAc();render(kok);
+   global.toast?.(r?`“${r.ad}” bu sınıfa uygulandı.`:'Hazır metin bu sınıfa uygulandı.');
+  },
+  kaydedildi:()=>{s_edAc();render(kok)}
+ });
+}
 /* Düzenleyici eylemleri; yapıyı değiştirenler sayfayı yeniden çizer. */
 function eylem(ad,i,kok){
  const n=Number(i);
+ if(ad==='sablonlar')return sablonlar(kok);
  if(ad==='ekle'){const yeni=D.ekle();s_edAc();render(kok);kok?.querySelector?.(`[data-vtp-ed="baslik"][data-i="${yeni}"]`)?.focus?.();return}
  if(ad==='karar-ekle'){const yeni=D.kararEkle();s_edAc();render(kok);kok?.querySelector?.(`[data-vtp-ed="karar"][data-i="${yeni}"]`)?.focus?.();return}
  if(ad==='yukari'){if(!D.tasi(n,-1))return}
@@ -256,7 +293,7 @@ function eylem(ad,i,kok){
  else if(ad==='ac')D.ac(n);
  else if(ad==='sil'){if(global.confirm&&!global.confirm('Bu gündem maddesi ve görüşme metni silinsin mi?'))return;D.sil(n)}
  else if(ad==='karar-sil'){D.kararSil(n)}
- else if(ad==='sifirla'){if(global.confirm&&!global.confirm('Gündem, görüşme metinleri ve kararlar hazır metne dönsün mü? Yaptığınız değişiklikler silinir.'))return;D.sifirla()}
+ else if(ad==='sifirla'){if(global.confirm&&!global.confirm(`Gündem, görüşme metinleri ve kararlar ${sablonIcerik(duzeyi())?'varsayılan şablona':'hazır metne'} dönsün mü? Bu sınıfta yaptığınız değişiklikler silinir.`))return;D.sifirla()}
  else return;
  s_edAc();render(kok);
 }
@@ -285,7 +322,7 @@ function yazdir(k){
  const b=BELGELER.find(x=>x.k===k),c=ctx();
  if(!b||belgeDurumu(k,c.duzey))return false;
  if(!global.ReportEngine?.printReport){global.toast?.('Rapor motoru hazır değil.');return false}
- global.ReportEngine.printReport(`Veli Toplantısı ${b.ad}`,b.yap(c),{fileName:`Veli Toplantısı ${b.ad} ${c.sinif}`.replace(/…/g,''),yon:k==='imza'&&ensure().yon==='yatay'?'yatay':'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',akis:true,kenarBosluk:10});
+ global.ReportEngine.printReport(`Veli Toplantısı ${b.ad}`,b.yap(c),{fileName:`Veli Toplantısı ${b.ad} ${c.sinif}`.replace(/…/g,''),yon:k==='imza'&&ensure().yon==='yatay'?'yatay':'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',akis:true,kenarBosluk:10,sablon:{belge:`veli-toplantisi-${k}`,ad:`Veli toplantısı ${b.ad.toLocaleLowerCase('tr')}`}});
  return true;
 }
 async function betik(src,hazir){
@@ -308,6 +345,12 @@ async function indirWord(k='tutanak'){
 }
 
 function temizle(){offPrefs?.();offPrefs=null;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
+/* Şablon servisi rapor motoruyla gelir; yoksa yüklenir. Şablonlar değişince (başka cihaz, yönetici) ekran yenilenir. */
+function sablonDinle(){
+ const bagla=()=>{const off=global.BelgeSablon?.dinle?.(()=>{if(!document.querySelector('[data-vtp-page]'))return temizle();render()});if(off)unsubs.push(off);global.BelgeSablon?.hazirla?.().then(()=>{if(document.querySelector('[data-vtp-page]'))render()}).catch(()=>{})};
+ if(global.BelgeSablon)return bagla();
+ global.AppLoader?.loadScript?.('js/core/belge-sablon.js?v=1').then(()=>{if(document.querySelector('[data-vtp-page]')){bagla();render()}}).catch(()=>{});
+}
 function open(){
  S=blank();S.mudur=okulMuduru();temizle();
  const{own}=siniflar();
@@ -316,6 +359,7 @@ function open(){
  ozelYukle();
  const ok=render();
  offPrefs=global.KaPrefs?.remoteListen?.(uzakGeldi)||null;
+ sablonDinle();
  global.SinifBaglam.ABONELIK.forEach(p=>{
   const u=global.AppStore?.subscribe?.(p,()=>{const kok=document.querySelector('[data-vtp-page]');if(!kok)return temizle();
    const s=ensure();if(!s.mudur)s.mudur=okulMuduru();if(!s.ogretmen)s.ogretmen=sinifOgretmeni(sinifBul(s.sinifId));render()});

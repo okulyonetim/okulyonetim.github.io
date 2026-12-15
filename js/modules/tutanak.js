@@ -2,6 +2,8 @@
  * Olay bilgisini yazın, hazır metinden başlayın, imzalayanları sıralayın; A4 tutanak olarak yazdırın / PDF alın.
  * Kayıtlar oy_tutanaklar koleksiyonunda DeviceData/SyncEngine ile tutulur; öğretmen yalnız kendi kayıtlarını, yönetici hepsini listede görür.
  * Çıktı merkezi ReportEngine ile alınır (okul adı/logo orada gelir).
+ * Şablonlar (js/core/belge-sablon.js "tutanak-metin"): anlatım kalıbı, yer, başlık, boşluklar ve imza unvanları kişisel ya da okul geneli saklanır;
+ * varsayılan şablon her yeni tutanakta gelir. Olay tarihi/saati ve imzalayan adları şablona girmez. Önizleme düzeltmeleri "tutanak" belgesinin şablonudur.
  */
 (function(global){
 'use strict';
@@ -39,7 +41,44 @@ function teacher(){const id=user().bagliOgretmenId||user().ogretmenId||'';return
 function teacherName(t){return t?(`${t.ad||''} ${t.soyad||''}`.trim()||t.adSoyad||''):''}
 function unvanOf(t){const b=String(t?.brans||'').trim();return b?(/öğretmen/i.test(b)?b:`${b} Öğretmeni`):''}
 function blank(){const t=teacher();return{id:'',baslik:'',olayTarih:today(),olaySaat:nowTime(),yer:'',ders:'',anlatim:'',duzTarih:today(),duzSaat:nowTime(),baslikOzel:'',girisOzel:'',kapanisOzel:'',bosluk:'6',imzaBosluk:'20',imzalar:[{ad:teacherName(t),unvan:unvanOf(t)},{ad:'',unvan:''},{ad:'',unvan:''}]}}
-function ensure(){if(!state)state=blank();return state}
+function ensure(){if(!state)state=yeniTutanak();return state}
+/* ── şablonlar ── */
+const SABLON_BELGE='tutanak-metin';
+const kisalt=(v,n)=>{const t=String(v||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).trimEnd()+'…':t};
+const V=(k,v)=>`<span data-sablon-veri="${k}">${esc(v)}</span>`;
+function sablonAlanlari(s){return{anlatim:String(s.anlatim||''),yer:String(s.yer||''),baslikOzel:String(s.baslikOzel||''),bosluk:String(s.bosluk||''),imzaBosluk:String(s.imzaBosluk||''),unvanlar:(s.imzalar||[]).map(x=>String(x.unvan||'').trim())}}
+function sablonaGore(s,a){
+ if(!a||typeof a!=='object')return s;
+ ['anlatim','yer','baslikOzel'].forEach(k=>{if(typeof a[k]==='string')s[k]=a[k]});
+ ['bosluk','imzaBosluk'].forEach(k=>{if(a[k]!=null&&String(a[k]).trim())s[k]=String(a[k])});
+ if(Array.isArray(a.unvanlar)&&a.unvanlar.some(x=>String(x||'').trim())){
+  const n=Math.min(MAX_IMZA,Math.max(a.unvanlar.length,2));
+  s.imzalar=Array.from({length:n},(_,i)=>({ad:s.imzalar?.[i]?.ad||'',unvan:String(a.unvanlar[i]||'').trim()||s.imzalar?.[i]?.unvan||''}));
+ }
+ return s;
+}
+/* Yeni tutanak: boş form + varsayılan şablon (kişisel, yoksa okul geneli). */
+function yeniTutanak(){const s=blank(),d=global.BelgeSablon?.varsayilan?.(SABLON_BELGE);return d?sablonaGore(s,d.alanlar):s}
+function sablonUygula(root,r){
+ if(!r)return false;const s=ensure();
+ if(String(s.anlatim||'').trim()&&String(r.alanlar?.anlatim||'').trim()&&String(s.anlatim).trim()!==String(r.alanlar.anlatim).trim()&&!confirm('Anlatım alanındaki metin bu şablonla değiştirilsin mi?'))return false;
+ sablonaGore(s,r.alanlar);if(!String(s.baslik||'').trim())s.baslik=r.ad;
+ tab='hazirla';render(root);global.toast?.(`“${r.ad}” şablonu forma eklendi.`);return true;
+}
+function sablonlar(root){
+ const BS=global.BelgeSablon;if(!BS){global.toast?.('Şablonlar yüklenemedi; uygulamayı yenileyip tekrar deneyin.');return}
+ BS.pencere({belge:SABLON_BELGE,baslik:'Tutanak şablonları',secili:'__form',hazirEtiket:false,kaydetEtiket:'Formdakini şablon olarak kaydet',
+  aciklama:'Formdaki anlatım metni, yer, başlık, boşluklar ve imza unvanları şablon olarak saklanır; olay tarihi, saati ve imzalayan adları şablona girmez. Varsayılan şablon her yeni tutanakta gelir.',
+  ozet:r=>{const a=r.alanlar||{},u=(a.unvanlar||[]).filter(Boolean).length;return[kisalt(a.anlatim,60),u?`${u} imza unvanı`:''].filter(Boolean).join(' · ')},
+  yakala:()=>({alanlar:sablonAlanlari(ensure())}),
+  uygula:r=>{sablonUygula(root,r)},
+  kaydedildi:()=>{if(tab==='metinler')render(root)}
+ });
+}
+function sablonKartlari(){
+ const l=global.BelgeSablon?.liste?.(SABLON_BELGE)||[];
+ return`<article class="ka-card"><div class="ka-card__body ka-stack"><div class="ttn-prevhead"><strong>📄 Şablonlar</strong><button class="ka-btn ka-btn--secondary" type="button" data-ttn-sablonlar aria-haspopup="dialog">Şablonları yönet</button></div><p class="ka-muted">Kendi kaydettiğiniz ve okulun paylaştığı tutanak kalıpları.${l.length?'':' Formu doldurup “Şablonları yönet” ile kaydedebilirsiniz.'}</p>${l.length?`<div class="ttn-list">${l.map(r=>`<div class="ttn-tpl"><div><strong>${esc(r.ad)}</strong><small>${esc([r.kapsam==='okul'?'Okul geneli':'Kişisel',r.varsayilan?'Varsayılan':'',kisalt(r.alanlar?.anlatim,90)].filter(Boolean).join(' · '))}</small></div><button class="ka-btn" type="button" data-ttn-sablon="${esc(r.id)}" data-k="${r.kapsam}">Kullan</button></div>`).join('')}</div>`:''}</div></article>`;
+}
 function trDate(v){if(!v)return'';const d=new Date(v+'T00:00:00');return Number.isNaN(d.getTime())?v:`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`}
 function imzaSayisi(s){return(s.imzalar||[]).filter(x=>String(x.ad||'').trim()).length}
 function records(){const uid=user().uid,all=rows(T),mine=isManager()?all:all.filter(x=>x.olusturanUid===uid);return mine.slice().sort((a,b)=>String(b.olayTarih||'').localeCompare(String(a.olayTarih||''))||String(b.eklenmeTarihi||'').localeCompare(String(a.eklenmeTarihi||'')))}
@@ -83,12 +122,12 @@ function viewHazirla(s){
  <article class="ka-card"><div class="ka-card__body ka-stack"><strong>✒️ İmzalayanlar</strong><p class="ka-muted">En az 2, tercihen 3 kişi olmalı. Sıra soldan sağa yazılır: en yetkili kişi 1. sırada. Yerini ▲▼ düğmeleriyle değiştirebilirsiniz.</p>${imzaHtml(s)}</div></article>
  <article class="ka-card"><div class="ka-card__body ka-stack"><strong>📅 Düzenleme zamanı</strong><div class="ka-grid">${field('Düzenleme tarihi',input('duzTarih','date'))}${field('Düzenleme saati',input('duzSaat','time'))}</div><p class="ka-muted">Kapanış cümlesinde geçer: “İş bu tutanak … tarihinde, saat … sıralarında tarafımızca düzenlenerek kayıt altına alınmıştır.”</p></div></article>
  <article class="ka-card"><div class="ka-card__body ka-stack"><strong>💾 Kayıt adı</strong><div class="ttn-save">${input('baslik','text','Örn: 7/B kavga – 12 Eylül')}<button class="ka-btn" type="button" data-ttn-save>${s.id?'Değişiklikleri kaydet':'Kaydet'}</button></div></div></article>
- <footer class="vgf-actions"><button class="ka-btn ka-btn--secondary" type="button" data-ttn-reset>${s.id?'Yeni tutanak':'Temizle'}</button><button class="ka-btn" type="button" data-ttn-print>🖨 Yazdır / PDF</button></footer>
+ <footer class="vgf-actions"><button class="ka-btn ka-btn--secondary" type="button" data-ttn-reset>${s.id?'Yeni tutanak':'Temizle'}</button><button class="ka-btn ka-btn--secondary" type="button" data-ttn-sablonlar aria-haspopup="dialog">📄 Şablonlar</button><button class="ka-btn" type="button" data-ttn-print>🖨 Yazdır / PDF</button></footer>
  <article class="ka-card"><div class="ka-card__body ka-stack"><div class="ttn-prevhead"><strong>Önizleme</strong><button class="ka-btn ka-btn--secondary" type="button" data-ttn-zoom>${zoomFull?'Sayfaya sığdır':'Yakınlaştır'}</button></div><p class="ka-muted">Yazdırma önizlemesi gibi tam sayfa görünür. Metne dokunup doğrudan değiştirebilirsiniz.</p><div class="ttn-gaps">${gapCtl('bosluk','Anlatım ile son paragraf arası',s)}${gapCtl('imzaBosluk','Son paragraf ile imza arası',s)}</div><div class="ttn-preview"><div class="ttn-sheetwrap"><div class="ttn-sheet ka-report"><div class="ttn-print">${paper(s,true)}</div></div></div></div></div></article>
  ${historyHtml()}`
 }
 function viewMetinler(){
- return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Hazır metinler</strong><p class="ka-muted">Bir kalıp seçtiğinizde metin forma gelir. <b>…………</b> işaretli yerleri olaya göre doldurun, olmayan cümleleri silin.</p><div class="ttn-list">${HAZIR.map((h,i)=>`<div class="ttn-tpl"><div><strong>${esc(h.ad)}</strong><small>${esc(h.metin.replace(/\s+/g,' ').slice(0,110))}…</small></div><button class="ka-btn" type="button" data-ttn-tpl="${i}">Kullan</button></div>`).join('')}</div></div></article>`
+ return`${sablonKartlari()}<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Hazır metinler</strong><p class="ka-muted">Bir kalıp seçtiğinizde metin forma gelir. <b>…………</b> işaretli yerleri olaya göre doldurun, olmayan cümleleri silin.</p><div class="ttn-list">${HAZIR.map((h,i)=>`<div class="ttn-tpl"><div><strong>${esc(h.ad)}</strong><small>${esc(h.metin.replace(/\s+/g,' ').slice(0,110))}…</small></div><button class="ka-btn" type="button" data-ttn-tpl="${i}">Kullan</button></div>`).join('')}</div></div></article>`
 }
 function viewRehber(){return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Tutanak nasıl tutulur?</strong><ol class="ttn-guide">${REHBER.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></article>`}
 function render(root=document.getElementById('v2ModuleRoot')){
@@ -113,11 +152,13 @@ function bind(root){
  root.querySelectorAll('[data-ttn-down]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.ttnDown),1)));
  root.querySelector('[data-ttn-save]')?.addEventListener('click',()=>save(root));
  root.querySelector('[data-ttn-print]')?.addEventListener('click',()=>print());
- root.querySelector('[data-ttn-reset]')?.addEventListener('click',()=>{state=blank();render(root)});
+ root.querySelector('[data-ttn-reset]')?.addEventListener('click',()=>{state=yeniTutanak();render(root)});
+ root.querySelectorAll('[data-ttn-sablonlar]').forEach(b=>b.addEventListener('click',()=>sablonlar(root)));
+ root.querySelectorAll('[data-ttn-sablon]').forEach(b=>b.addEventListener('click',()=>sablonUygula(root,global.BelgeSablon?.bul?.(b.dataset.ttnSablon,b.dataset.k))));
  root.querySelector('[data-ttn-search]')?.addEventListener('input',e=>{histQuery=e.target.value;const pos=e.target.selectionStart;render(root);const n=root.querySelector('[data-ttn-search]');n?.focus();n?.setSelectionRange?.(pos,pos)});
  root.querySelectorAll('[data-ttn-open]').forEach(b=>b.addEventListener('click',()=>{const r=rows(T).find(x=>x.id===b.dataset.ttnOpen);if(r)loadRecord(r,root)}));
  root.querySelectorAll('[data-ttn-rprint]').forEach(b=>b.addEventListener('click',()=>{const r=rows(T).find(x=>x.id===b.dataset.ttnRprint);if(r)print(fromRecord(r))}));
- root.querySelectorAll('[data-ttn-del]').forEach(b=>b.addEventListener('click',async()=>{const r=rows(T).find(x=>x.id===b.dataset.ttnDel);if(!r||!confirm(`“${r.baslik||'Tutanak'}” silinsin mi?`))return;try{await device().remove(T,global.COL.tutanaklar,r.id);if(state?.id===r.id)state=blank();global.toast?.('Tutanak silindi.');render(root)}catch(e){global.toast?.('Silinemedi: '+(e?.message||e))}}))
+ root.querySelectorAll('[data-ttn-del]').forEach(b=>b.addEventListener('click',async()=>{const r=rows(T).find(x=>x.id===b.dataset.ttnDel);if(!r||!confirm(`“${r.baslik||'Tutanak'}” silinsin mi?`))return;try{await device().remove(T,global.COL.tutanaklar,r.id);if(state?.id===r.id)state=yeniTutanak();global.toast?.('Tutanak silindi.');render(root)}catch(e){global.toast?.('Silinemedi: '+(e?.message||e))}}))
 }
 function fromRecord(r){const base=blank();return{...base,...Object.fromEntries(FORM_KEYS.map(k=>[k,r[k]||base[k]||''])),imzalar:(r.imzalayanlar||[]).map(x=>({ad:x.ad||'',unvan:x.unvan||''})),id:r.id}}
 const GAP_DEF={bosluk:6,imzaBosluk:20};
@@ -146,21 +187,34 @@ function giris(s){
  return`${t} tarihinde saat ${sa} sıralarında${yer?`, ${yer} yerinde`:''}${ders?` (${ders})`:''} aşağıda açıklanan olay meydana gelmiştir.`
 }
 function kapanis(s){return`İş bu tutanak ${trDate(s.duzTarih)||'…/…/……'} tarihinde, saat ${s.duzSaat||'…:…'} sıralarında tarafımızca düzenlenerek kayıt altına alınmıştır.`}
+/* Yazdırılan kâğıtta aynı cümleler; tarih, saat, yer, ders şablona girmeyen canlı bilgi olarak işaretlenir. */
+function girisHtml(s){
+ const yer=String(s.yer||'').trim(),ders=String(s.ders||'').trim();
+ return`${V('tarih',trDate(s.olayTarih)||'…/…/……')} tarihinde saat ${V('saat',s.olaySaat||'…:…')} sıralarında${yer?`, ${V('yer',yer)} yerinde`:''}${ders?` (${V('ders',ders)})`:''} aşağıda açıklanan olay meydana gelmiştir.`;
+}
+function kapanisHtml(s){return`İş bu tutanak ${V('tarih',trDate(s.duzTarih)||'…/…/……')} tarihinde, saat ${V('saat',s.duzSaat||'…:…')} sıralarında tarafımızca düzenlenerek kayıt altına alınmıştır.`}
 function paper(s,edit){
  const list=[];(s.imzalar||[]).forEach((x,i)=>{if(String(x.ad||'').trim()||String(x.unvan||'').trim())list.push({...x,i})});
  if(!list.length)[0,1].forEach(i=>list.push({ad:'',unvan:'',i:(s.imzalar||[])[i]?i:-1}));
  const anlatim=String(s.anlatim||'').trim(),ed=(k)=>edit?` contenteditable="true" spellcheck="false" data-ttn-ed="${k}"`:'';
  const dots=`${NOKTA}${NOKTA}`;
  const body=anlatim?esc(anlatim):(edit?dots:`<span class="ttn-dots">${dots}</span>`);
- return`<article class="ttn-paper"><h1 class="ttn-title"${ed('baslik')}>${esc(s.baslikOzel||BASLIK)}</h1><p class="ttn-intro"${ed('intro')}>${esc(s.girisOzel||giris(s))}</p><div class="ttn-body${!anlatim&&edit?' ttn-dots':''}" style="margin-bottom:${gapOf(s,'bosluk')}mm"${ed('body')}>${body}</div><p class="ttn-close"${ed('close')}>${esc(s.kapanisOzel||kapanis(s))}</p><div class="ttn-sign" style="--ttn-n:${list.length};margin-top:${gapOf(s,'imzaBosluk')}mm">${list.map(x=>{const e=edit&&x.i>=0;return`<div><b class="ttn-imza-l">İmza</b><span${e?ed('ad:'+x.i):''}>${esc(x.ad)||'…………………………'}</span><b${e?ed('unvan:'+x.i):''}>${esc(x.unvan)}</b></div>`}).join('')}</div></article>`
+ return`<article class="ttn-paper"><h1 class="ttn-title"${ed('baslik')}>${esc(s.baslikOzel||BASLIK)}</h1><p class="ttn-intro"${ed('intro')}>${s.girisOzel?esc(s.girisOzel):edit?esc(giris(s)):girisHtml(s)}</p><div class="ttn-body${!anlatim&&edit?' ttn-dots':''}" style="margin-bottom:${gapOf(s,'bosluk')}mm"${ed('body')}>${body}</div><p class="ttn-close"${ed('close')}>${s.kapanisOzel?esc(s.kapanisOzel):edit?esc(kapanis(s)):kapanisHtml(s)}</p><div class="ttn-sign" style="--ttn-n:${list.length};margin-top:${gapOf(s,'imzaBosluk')}mm">${list.map(x=>{const e=edit&&x.i>=0;return`<div><b class="ttn-imza-l">İmza</b><span${e?ed('ad:'+x.i):''}>${edit?esc(x.ad)||'…………………………':V('ad',x.ad||'…………………………')}</span><b${e?ed('unvan:'+x.i):''}>${esc(x.unvan)}</b></div>`}).join('')}</div></article>`
 }
 function reportBody(data){return`<div class="ttn-print">${paper(data||ensure())}</div>`}
 function print(data){
  if(!global.ReportEngine?.printReport){global.toast?.('Rapor motoru hazır değil.');return false}
  const s=data||ensure();
  if(imzaSayisi(s)<2&&!confirm('Tutanakta 2’den az imza var. Yine de yazdırılsın mı?'))return false;
- global.ReportEngine.printReport('Tutanak',reportBody(s),{fileName:'Tutanak',yon:'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' '});return true
+ global.ReportEngine.printReport('Tutanak',reportBody(s),{fileName:'Tutanak',yon:'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',sablon:{belge:'tutanak',ad:'Tutanak'}});return true
 }
-function open(){state=blank();tab='hazirla';histQuery='';const ok=render();prepare().then(()=>{if(document.querySelector('[data-ttn-page]')&&tab==='hazirla'){const a=document.activeElement;if(!a||!a.closest?.('[data-ttn-page]')||a===document.body)render()}});return ok}
-global.TutanakModule={open,render,print,reportBody,records,paper,giris,kapanis,HAZIR,reset:()=>{state=blank();tab='hazirla';histQuery='';return state}};
+let sablonOff=null;
+function sablonDinle(){
+ const bagla=()=>{sablonOff?.();sablonOff=global.BelgeSablon?.dinle?.(()=>{const r=document.querySelector('[data-ttn-page]');if(!r){sablonOff?.();sablonOff=null;return}if(tab==='metinler')render()})||null;
+  global.BelgeSablon?.hazirla?.().then(()=>{const r=document.querySelector('[data-ttn-page]');if(!r)return;if(!state?.id&&!String(state?.anlatim||'').trim()&&!String(state?.baslik||'').trim()&&global.BelgeSablon?.varsayilan?.(SABLON_BELGE)){state=yeniTutanak();render()}else if(tab==='metinler')render()}).catch(()=>{})};
+ if(global.BelgeSablon)return bagla();
+ global.AppLoader?.loadScript?.('js/core/belge-sablon.js?v=1').then(bagla).catch(()=>{});
+}
+function open(){state=yeniTutanak();sablonDinle();tab='hazirla';histQuery='';const ok=render();prepare().then(()=>{if(document.querySelector('[data-ttn-page]')&&tab==='hazirla'){const a=document.activeElement;if(!a||!a.closest?.('[data-ttn-page]')||a===document.body)render()}});return ok}
+global.TutanakModule={open,render,print,reportBody,records,paper,giris,kapanis,HAZIR,reset:()=>{state=yeniTutanak();tab='hazirla';histQuery='';return state}};
 })(window);

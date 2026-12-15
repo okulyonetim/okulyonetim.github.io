@@ -52,8 +52,12 @@ const win=load(['js/modules/sinif-baglam.js','js/modules/veli-toplantisi-veri.js
   ReportEngine:{printReport:(...a)=>printed.push(a),schoolInfo:()=>({okulAdi:'Yedek Okul'})}
 });
 const M=win.VeliToplantisiModule;
+/* Belgelerde canlı bilgi (sınıf, tarih, ad, sıra no) şablona girmesin diye <span data-sablon-veri> ile işaretlidir; yapı denetimleri işaretsiz hâle bakar. */
+const isaretsiz=h=>String(h).replace(/<span data-sablon-veri="[a-z]+">([^<]*)<\/span>/g,'$1');
+const belgeHam=M.belge;M.belge=(...a)=>isaretsiz(belgeHam(...a));
 assert(M&&win.VeliToplantisiVeri,'Modül ve veri yüklenmeli.');
-const duz=h=>h.replace(/\u00a0/g,' ').replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
+/* Şablona girmeyen canlı bilgi (sınıf, tarih, ad) <span data-sablon-veri> ile işaretlidir; metin karşılaştırmasında açılır. */
+const duz=h=>h.replace(/<span data-sablon-veri="[a-z]+">([^<]*)<\/span>/g,'$1').replace(/\u00a0/g,' ').replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
 
 /* öğretmenin tek sınıfı kendiliğinden seçilir; yalnız kendi sınıfları listelenir */
 assert.strictEqual(M.open(),true);
@@ -68,6 +72,7 @@ assert(/data-vtp-yazdir="tutanak"(?![^>]*disabled)/.test(kok.innerHTML),'5. sın
 let h=M.belge('dilekce',c),t=duz(h);
 ['KORUK ORTAOKULU MÜDÜRLÜĞÜNE','2026-2027 Eğitim Öğretim Yılı I. Dönem veli toplantısını','…… / …… / 20…… tarihinde saat ……… itibarıyla 5/A sınıfı velileriyle yapmak istiyorum.','GÜNDEM MADDELERİ','Ayşe KAYA','Şube Rehber Öğretmeni','OLUR','Mehmet DEMİR','Okul Müdürü'].forEach(s=>assert(t.includes(s),`Dilekçede "${s}" yok.`));
 assert.strictEqual((h.match(/<li>/g)||[]).length,15);
+assert(belgeHam('dilekce',c).includes('<span data-sablon-veri="tarih">')&&belgeHam('tutanak',c).includes('<span data-sablon-veri="ogretmen">'),'Tarih ve öğretmen adı önizleme şablonuna girmeyen canlı bilgi olarak işaretli.');
 M.degistir('tarih','2026-11-05');M.degistir('saat','14:30');
 t=duz(M.belge('dilekce',M.ctx()));
 assert(t.includes('05 / 11 / 2026 tarihinde saat 14:30 itibarıyla'),'Seçilen tarih ve saat yazılır.');
@@ -220,7 +225,7 @@ const nav=fs.readFileSync('js/core/app-nav.js','utf8'),shell=fs.readFileSync('js
 assert(/\['veli-toplantisi','Veli Toplantısı','users'[^\n]*'veli-toplantisi'\]/.test(nav),'Menüde Veli Toplantısı aracı olmalı.');
 {const ogrenci=nav.slice(nav.indexOf("['ogrenci','Öğrenci ve Veli'"),nav.indexOf("['rehberlik','Rehberlik ve BEP'"));assert(ogrenci.includes("['veli-toplantisi'")&&nav.split("['veli-toplantisi',").length===2,'Veli Toplantısı "Öğrenci ve Veli" menüsünde (Veli Görüşme Formu yanında), tek yerde durur.');}
 assert(shell.includes("name==='veli-toplantisi'")&&shell.includes('VeliToplantisiModule.open'),'Kabukta rota tanımlı olmalı.');
-['veli-toplantisi-veri.js?v=2','veli-toplantisi.js?v=6'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&shell.includes(f),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));
+['veli-toplantisi-veri.js?v=2','veli-toplantisi.js?v=7'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&shell.includes(f),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));
 ['veli-toplantisi-word.js?v=2','ogretmen-dosyasi-core.js?v=5'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&ui.includes(f),`${f} Word indirme için yüklenmeli ve önbelleğe alınmalı.`));
 assert(/\["idari","Veli Toplantısı Evrakları",null,null,\{a:"veli-toplantisi"\}\]/.test(kat)&&/\["rehberlik","Veli Toplantı Tutanakları",null,null,\{a:"veli-toplantisi"\}\]/.test(kat),'Öğretmen Dosyası maddeleri modüle bağlı olmalı.');
 assert(!/localStorage\s*\.\s*setItem/.test(ui)&&!/<style|createElement\('style'\)/.test(ui),'Modül depolamaya yazmaz, stil gömmez.');

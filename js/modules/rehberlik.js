@@ -70,7 +70,7 @@ function yazdir(tur){
  if(!S.duzey)return toast('Önce sınıfı seçin.');
  if(!global.ReportEngine?.printReport)return toast('Rapor motoru hazır değil.');
  const c=ctx(),ek=tur==='aylik'?` ${C.ayAdi(S.ay)}`:'';
- global.ReportEngine.printReport(`${BELGE_ADI[tur]}${ek}`,belgeHtml(tur),{fileName:`${BELGE_ADI[tur]}${ek} ${c.sinif}`.trim(),yon:tur==='plan'||tur==='kazanim'||tur==='risk'?'yatay':'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',akis:true,kenarBosluk:10});
+ global.ReportEngine.printReport(`${BELGE_ADI[tur]}${ek}`,belgeHtml(tur),{fileName:`${BELGE_ADI[tur]}${ek} ${c.sinif}`.trim(),yon:tur==='plan'||tur==='kazanim'||tur==='risk'?'yatay':'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',akis:true,kenarBosluk:10,sablon:{belge:`rehberlik-${tur}`,ad:BELGE_ADI[tur]}});
 }
 async function indir(tur){
  if(!S.duzey)return toast('Önce sınıfı seçin.');
