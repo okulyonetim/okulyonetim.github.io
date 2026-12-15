@@ -10,7 +10,7 @@ const dosyaAl=async u=>{const p=String(u).replace(/^\.\//,'');if(!fs.existsSync(
 const win={console,JSZip,Blob,URL,setTimeout,clearTimeout,fetch:dosyaAl};win.window=win;win.globalThis=win;vm.createContext(win);
 ['ogretmen-dosyasi-core','kulup-core','kulup-dosya','word-onizleme'].forEach(f=>vm.runInContext(fs.readFileSync(`js/modules/${f}.js`,'utf8'),win,{filename:f}));
 const K=win.KulupCore,D=win.KulupDosya,O=win.OgretmenDosyasiCore,W=win.WordOnizleme;
-/* TYMM biçimli paketler (PDF'ten hazırlanan Word şablonları): aylık raporlar gelen aylar kadar, toplum hizmeti planı yok */
+/* TYMM biçimli paketler (PDF'ten hazırlanan Word şablonları; gönderilmeyen ayların raporları yıllık plandan): toplum hizmeti planı yok */
 const TYMM=['matematik','cocuk-oyunlari'];
 
 (async()=>{
@@ -23,7 +23,7 @@ for(const k of katalog.kulupler){
  const p=paketler[k.id];
  assert.strictEqual(p.id,k.id);assert.deepStrictEqual(J(k.sayilar),{aylik:p.aylar.length},`${k.id}: katalog sayıları`);assert(p.tema.ad&&p.yil===k.yil&&k.anahtar.length,`${k.id}: tema, yıl, eşleşme anahtarı`);
  {const duz=p.aylar.flatMap(a=>a.split('-'));assert.deepStrictEqual(J(duz),J(TYMM.includes(k.id)?K.AYLAR.slice(0,duz.length):K.AYLAR),`${k.id}: aylık raporlar Eylül'den başlayıp ay sırasıyla (birleşik rapor etiketi 'EYLÜL-EKİM' iki ayı kapsar; TYMM paketinde gelen aylar kadar).`)}
- assert.strictEqual(p.aylar.length,{'afet-hazirlik':9,matematik:3,'cocuk-oyunlari':4}[k.id]||10,`${k.id}: rapor sayısı (Afet'te Eylül–Ekim birleşik dokuz rapor; Matematik Eylül–Kasım, Çocuk Oyunları Eylül–Aralık)`);
+ assert.strictEqual(p.aylar.length,{'afet-hazirlik':9}[k.id]||10,`${k.id}: rapor sayısı (Afet'te Eylül–Ekim birleşik dokuz rapor; diğerleri Eylül–Haziran on rapor)`);
  if(k.id==='afet-hazirlik')assert.strictEqual(p.aylar[0],'EYLÜL-EKİM');
  assert.strictEqual(p.yilSonu.aylar.length,10);assert(p.yilSonu.aylar.every(a=>a.ay&&a.calisma),`${k.id}: yıl sonunda her ayın özeti dolu.`);
  if(['kizilay','afet-hazirlik',...TYMM].includes(k.id))assert(!p.yilSonu.b&&!p.yilSonu.c&&!p.yilSonu.d,`${k.id}: dosyada değerlendirme yazısı yok (Word’de noktalı satır kalır).`);
@@ -184,9 +184,12 @@ const sg=await kulupSinamasi('saglikli-yasam','Sağlıklı Yaşam ve Fiziksel Ak
  assert(/\(\s*EYLÜL-EKİM\s*\)/.test(r.metin)&&!/KASIM/.test(r.metin)&&r.ad.endsWith('_EYLUL_EKIM.docx'),`Birleşik rapor tek dosya olarak iner (${r.ad}).`);
  const y=paketler['afet-hazirlik'].yilSonu.aylar;assert(y.length===10&&y.every(a=>a.calisma&&!/\n/.test(a.calisma)),'Afet: iki aylık satırlar ay ay açılır, her ayın tek satırlık özeti vardır.');
  assert.strictEqual(y.find(a=>a.ay==='EYLÜL').calisma,y.find(a=>a.ay==='EKİM').calisma,'Birleşik raporun özeti iki ayda da yer alır.');}
-/* Matematik (ortaokul, Bilim): üç aylık rapor (Eylül–Kasım), tüzük, yıllık plan; toplum hizmeti planı ve veli izin belgesi yok */
+/* Matematik (ortaokul, Bilim): on aylık rapor (Eylül–Kasım gönderilen raporlar, Aralık–Haziran yıllık plandan), tüzük, yıllık plan; toplum hizmeti planı ve veli izin belgesi yok */
 {const pm=paketler.matematik;assert.deepStrictEqual(J(pm.tema),{kod:'B',ad:'Bilim'});
- assert.strictEqual((ma.aylik.metin.match(/Faaliyet ayı:/g)||[]).length,3,'Matematik: üç aylık rapor.');
+ assert.strictEqual((ma.aylik.metin.match(/Faaliyet ayı:/g)||[]).length,10,'Matematik: on aylık rapor.');
+ {const ar=await uretK({...okul,durum,paket:pm,kulup:{id:'k1',ad:'Matematik Kulübü'}},'aylik',{aylar:['ARALIK']}),hz=await uretK({...okul,durum,paket:pm,kulup:{id:'k1',ad:'Matematik Kulübü'}},'aylik',{aylar:['HAZİRAN']});
+  assert(ar.metin.includes('Faaliyet ayı: Aralık 2026')&&ar.metin.includes('Rapor no: 4')&&ar.metin.includes('Okul Bütçesi Problemi')&&ar.metin.includes('B / B.3')&&ar.metin.includes('Tutum, Yatırım ve Türk Malları Haftası (12-18 Aralık)')&&ar.metin.includes('ARALIK AYI ÖZETİ'),'Aralık raporu yıllık plandan: etkinlik, alt hedef, belirli gün.');
+  assert(hz.metin.includes('Faaliyet ayı: Haziran 2027')&&hz.metin.includes('Rapor no: 10')&&hz.metin.includes('Yıl Sonu Problem Seçkisi')&&hz.metin.includes('HAZİRAN AYI ÖZETİ')&&hz.metin.includes('Rapor tarihi: …/…/2027')&&hz.metin.includes('Sene sonu kulüp toplantısı yapılmış'),'Haziran raporu: sene sonu toplantısı, 2027 tarihi.');}
  const r=await uretK({...okul,durum,paket:pm,kulup:{id:'k1',ad:'Matematik Kulübü'}},'aylik',{aylar:['KASIM']});
  assert(r.metin.includes('Faaliyet ayı: Kasım 2026')&&r.metin.includes('Rapor no: 3')&&r.metin.includes('Harezmi ve Cebirin Doğuşu')&&!r.metin.includes('Eylül 2026')&&r.ad.endsWith('_KASIM.docx'),`Kasım raporu (${r.ad})`);
  assert(r.metin.includes('ATATÜRK ORTAOKULU MÜDÜRLÜĞÜNE')&&r.metin.includes('Ayşe ÖĞRETMEN')&&r.metin.includes('Ali VELİ'),'Okul, danışman ve müdür uygulamadan.');
@@ -196,9 +199,12 @@ const sg=await kulupSinamasi('saglikli-yasam','Sağlıklı Yaşam ve Fiziksel Ak
  assert(/Elle Yazılan[\s\S]*Ali Yılmaz[\s\S]*Mehmet Kaya/.test(ma.tuzuk.metin),'Tüzük imzaları: başkan, başkan yardımcısı, sekreter.');
  assert(ma.tutanak.metin.includes('Toplantı Tutanağı')||/TOPLANTI/.test(ma.tutanak.metin),'Kendi toplantısı olmayan kulüp ortak tutanağı alır.');assert(!K.kulubunToplantilari(pm));
  const y=pm.yilSonu.aylar;assert(y.find(a=>a.ay==='EKİM').calisma.startsWith('Haftanın Problemi Panosu')&&y.every(a=>!/\n/.test(a.calisma)),'Ay özetleri aylık rapor ve plandan.');}
-/* Çocuk Oyunları (ilkokul, Spor): dört aylık rapor, veli izin belgesi (öğrenci başına sayfa), üç toplantı tutanağı */
+/* Çocuk Oyunları (ilkokul, Spor): on aylık rapor (Eylül–Aralık gönderilen, Ocak–Haziran yıllık plandan), veli izin belgesi (öğrenci başına sayfa), üç toplantı tutanağı */
 {const pc=paketler['cocuk-oyunlari'];assert.deepStrictEqual(J(pc.tema),{kod:'SP',ad:'Spor'});
- assert.strictEqual((co.aylik.metin.match(/Faaliyet ayı:/g)||[]).length,4,'Çocuk Oyunları: dört aylık rapor.');
+ assert.strictEqual((co.aylik.metin.match(/Faaliyet ayı:/g)||[]).length,10,'Çocuk Oyunları: on aylık rapor.');
+ {const ns=await uretK({...okul,durum,paket:pc,kulup:{id:'k1',ad:'Çocuk Oyunları Kulübü'}},'aylik',{aylar:['NİSAN']});
+  assert(ns.metin.includes('23 Nisan Oyun Şenliği')&&ns.metin.includes('SP / SP.2')&&/Velilere açık etkinlik:\s*1/.test(ns.metin)&&ns.metin.includes('Rapor no: 8'),'Nisan raporu: velilere açık şenlik.');}
+ assert(pc.yilSonu.aylar.find(a=>a.ay==='OCAK').calisma.includes('Sınıf İçi Hareket Oyunları:'),'Yıl sonu ay özeti plandan hazırlanan raporla aynı.');
  const b={...okul,durum,paket:pc,kulup:{id:'k1',ad:'Çocuk Oyunları Kulübü'}};
  const bos=await uretK(b,'veli',{ogrenciler:'bos'});assert(bos.metin.includes('Velisi bulunduğum ……… sınıfı ……… numaralı')&&bos.metin.includes('Çocuk Oyunları Kulübü çalışmalarına')&&!/w:pageBreakBefore/.test(bos.xml),'Boş veli izin belgesi tek sayfa, noktalı.');
  const hep=await uretK(b,'veli',{ogrenciler:'uyeler'});

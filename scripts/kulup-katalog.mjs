@@ -14,7 +14,7 @@
  * Dönem / yıl sonu raporlarının ay özetleri ve hazır değerlendirme metinleri JSON'a alınır (ortak şablon bunlarla doldurulur); ay özeti dosyada boşsa aylık raporun ilk üç maddesinden yazılır.
  * Çıktı: data/kulup/{id}.json (evraklar: kulübün kendi evrakları — tuzuk, plan, toplum, aylik) + data/kulup/katalog.json (aynı id yeniden çalıştırılırsa yerini alır,
  * diğer kulüplere dokunulmaz) + assets/kulup/{id}/*.docx.
- * TYMM biçimli kulüp paketleri (Matematik, Çocuk Oyunları: aylık raporlar, tüzük, yıllık plan; veli izin belgesi ve sene başı / ikinci dönem / sene sonu toplantıları)
+ * TYMM biçimli kulüp paketleri (Matematik, Çocuk Oyunları: aylık raporlar — gönderilmeyen aylar yıllık plandan —, tüzük, yıllık plan; veli izin belgesi ve sene başı / ikinci dönem / sene sonu toplantıları)
  * PDF olarak geldiğinden Word şablonları ayrıca hazırlanmıştır; paket biçimi aynıdır (evraklar listesinde veli, toplanti olabilir; kademe: ilkokul | ortaokul). */
 import fs from 'node:fs';
 import path from 'node:path';
