@@ -26,17 +26,6 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/oy_roller/$(kullaniciBelgesi().data.rolId));
     }
 
-    function yoneticiRolAdi(ad) {
-      return ad in ['Yönetici', 'YÖNETİCİ', 'Yonetici', 'YONETICI', 'yönetici', 'yonetici'];
-    }
-
-    function yoneticiMi() {
-      return rolBelgemVarMi() && (
-        yoneticiRolAdi(firestore.get(/databases/(default)/documents/oy_roller/$(kullaniciBelgesi().data.rolId)).data.get('ad', ''))
-        || yoneticiRolAdi(firestore.get(/databases/(default)/documents/oy_roller/$(kullaniciBelgesi().data.rolId)).data.get('rolAdi', ''))
-      );
-    }
-
     function moduluDuzenleyebilir(modul) {
       return adminMi() || (rolBelgemVarMi()
         && 'yetkiler' in firestore.get(/databases/(default)/documents/oy_roller/$(kullaniciBelgesi().data.rolId)).data
@@ -63,8 +52,7 @@ service firebase.storage {
     }
 
     match /dokumanlar/{sahipUid}/{dosyaYolu=**} {
-      // Yönetici rolü, Ek Ders evraklarını (yükleyen kim olursa olsun) açabilsin diye dokumanlar yolunu okuyabilir.
-      allow read: if girisYapmis() && (adminMi() || yoneticiMi() || request.auth.uid == sahipUid || resource.metadata.gorunurluk == 'herkes');
+      allow read: if girisYapmis() && (adminMi() || request.auth.uid == sahipUid || resource.metadata.gorunurluk == 'herkes');
       allow create: if girisYapmis()
         && request.resource.metadata.olusturanUid == sahipUid
         && ((request.auth.uid == sahipUid && request.resource.metadata.gorunurluk == 'kisisel')
@@ -74,7 +62,7 @@ service firebase.storage {
         && resource.metadata.olusturanUid == sahipUid
         && request.resource.metadata.olusturanUid == sahipUid
         && request.resource.metadata.gorunurluk == resource.metadata.gorunurluk);
-      allow delete: if adminMi() || yoneticiMi() || (girisYapmis() && request.auth.uid == sahipUid);
+      allow delete: if adminMi() || (girisYapmis() && request.auth.uid == sahipUid);
     }
 
     match /dokumanlar/{legacyDosya} {
