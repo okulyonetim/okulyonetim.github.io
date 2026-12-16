@@ -27,8 +27,8 @@ assert.deepStrictEqual(Object.keys(w.EkDersModule).sort(),['open','render','unmo
 
 /* 3) Menü + yönlendirme + önbellek */
 assert(nav.includes("['ek-ders','Ek Ders İşlemleri','wallet'")&&/\['ek-ders','Ek Ders İşlemleri'[^\]]*'ek-ders','',\{y:1\}\]/.test(nav),'Menüde Personel İşleri altında yönetici sayfası olarak "Ek Ders İşlemleri" bulunmalı.');
-assert(shell.includes("name==='ek-ders'")&&shell.includes("loadScript?.('js/modules/ek-ders.js?v=5')")&&shell.includes("loadScript?.('js/modules/documents.js')")&&shell.includes('EkDersModule.open'),'Kabuk rotası ek-ders.js ve documents.js\'i ihtiyaç anında yüklemeli.');
-assert(sw.includes("'./js/modules/ek-ders.js?v=5'"),'Sayfa çevrimdışı önbellekte olmalı.');
+assert(shell.includes("name==='ek-ders'")&&shell.includes("loadScript?.('js/modules/ek-ders.js?v=6')")&&shell.includes("loadScript?.('js/modules/documents.js')")&&shell.includes('EkDersModule.open'),'Kabuk rotası ek-ders.js ve documents.js\'i ihtiyaç anında yüklemeli.');
+assert(sw.includes("'./js/modules/ek-ders.js?v=6'"),'Sayfa çevrimdışı önbellekte olmalı.');
 for(const c of ['.kek-bolum__baslik{','.kek-dosya{','.kek-dosya__ad{'])assert(base.includes(c)&&!ds.includes(c),c+' yalnız tabanda tanımlı olmalı.');
 const pin=(f,re)=>Number(read(f).match(re)[1]);
 assert(pin('index.html',/shell-ui\.js\?v=(\d+)/)===pin('service-worker.js',/shell-ui\.js\?v=(\d+)/)&&pin('index.html',/app-nav\.js\?v=(\d+)/)===pin('service-worker.js',/app-nav\.js\?v=(\d+)/),'index ve SW sürüm pinleri eşleşmeli.');

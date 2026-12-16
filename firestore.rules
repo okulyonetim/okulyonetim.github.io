@@ -485,10 +485,11 @@ service cloud.firestore {
     }
 
     match /oy_dokumanlar/{id} {
-      allow read: if adminMi() || (girisYapmis() && (resource.data.gorunurluk == 'herkes' || resource.data.olusturanUid == request.auth.uid));
+      // Yönetici rolü yalnız "Ek Ders İşlemleri" kategorisindeki evrakları (kim yüklemiş olursa olsun) okuyup yenileyebilir.
+      allow read: if adminMi() || (girisYapmis() && (resource.data.gorunurluk == 'herkes' || resource.data.olusturanUid == request.auth.uid)) || (yoneticiMi() && resource.data.kategori == 'Ek Ders İşlemleri');
       allow create: if adminMi() || (girisYapmis() && request.resource.data.olusturanUid == request.auth.uid && request.resource.data.gorunurluk == 'kisisel');
       allow update: if adminMi();
-      allow delete: if adminMi() || (girisYapmis() && resource.data.olusturanUid == request.auth.uid);
+      allow delete: if adminMi() || (girisYapmis() && resource.data.olusturanUid == request.auth.uid) || (yoneticiMi() && resource.data.kategori == 'Ek Ders İşlemleri');
     }
 
     match /oy_duyurular/{id} {

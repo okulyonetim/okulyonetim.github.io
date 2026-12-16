@@ -33,7 +33,7 @@ let mounted=false,root=null,unsubs=[];
 /* Belgeler: Dokümanlar ile aynı yerel veri (yönetici hepsini, diğerleri açık + kendi belgelerini görür). */
 function zaman(d){const t=d?.yuklenmeTarihi;if(!t)return 0;if(typeof t.toMillis==='function')return t.toMillis();if(typeof t.seconds==='number')return t.seconds*1000;return new Date(t).getTime()||0}
 function tumBelgeler(){
- const m=new Map(),kaynak=admin()?arr('dokumanlar'):[...arr('dokumanlarAcik'),...arr('dokumanlarBenim')];
+ const m=new Map(),kaynak=admin()?arr('dokumanlar'):[...arr('dokumanlarAcik'),...arr('dokumanlarBenim'),...arr('dokumanlarEkDers')];
  for(const d of kaynak)if(d?.id&&d.kategori===KATEGORI&&global.DokumanlarService?.gorunurMu?.(d)!==false)m.set(d.id,d);
  return[...m.values()].sort((a,b)=>zaman(b)-zaman(a));
 }
@@ -103,13 +103,21 @@ async function sil(id){
  catch(e){toast(e?.message==='sahip-degil'?'Bu belgeyi yalnız yükleyen kişi veya yönetici silebilir.':hataMetni(e))}
 }
 
+/* Yönetici rolü: başkalarının yüklediği Ek Ders evraklarını da eşitler (yalnız bu kategori; kurallar da bununla sınırlıdır). */
+async function yoneticiEvraklari(){
+ const SE=global.SyncEngine,col=global.COL?.dokumanlar;
+ if(admin()||global.PermissionService?.isManager?.()!==true||!SE||!col)return;
+ SE.register('dokumanlarEkDers',col,{query:q=>q.where('kategori','==',KATEGORI)});
+ await SE.localHydrate(['dokumanlarEkDers']);SE.schedule(120);
+}
+
 /* ── yaşam döngüsü ── */
 async function open(target=document.getElementById('v2ModuleRoot')){
  if(!target)return false;
  unmount();mounted=true;root=target;
- ['data.dokumanlar','data.dokumanlarAcik','data.dokumanlarBenim'].forEach(p=>{const u=global.AppStore?.subscribe?.(p,()=>requestAnimationFrame(ciz));if(u)unsubs.push(u)});
+ ['data.dokumanlar','data.dokumanlarAcik','data.dokumanlarBenim','data.dokumanlarEkDers'].forEach(p=>{const u=global.AppStore?.subscribe?.(p,()=>requestAnimationFrame(ciz));if(u)unsubs.push(u)});
  ciz();
- try{await global.DocumentsModule?.prepareLocal?.()}catch(e){console.warn('[Ek Ders/hazırlık]',e?.message||e)}
+ try{await global.DocumentsModule?.prepareLocal?.();await yoneticiEvraklari()}catch(e){console.warn('[Ek Ders/hazırlık]',e?.message||e)}
  ciz();return true;
 }
 function unmount(){mounted=false;root=null;S.mesgul='';unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
