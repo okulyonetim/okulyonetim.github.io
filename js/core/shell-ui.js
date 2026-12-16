@@ -592,7 +592,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     global.AppLoader?.setActiveModule?.(name);
     setTitle(title||meta.label||name);
     try{
-      await global.AppLoader?.loadScript?.('js/modules/rubric-settings.js?v=1069');
+      await global.AppLoader?.loadScript?.('js/modules/rubric-settings.js?v=1070');
       await global.AppLoader?.loadScript?.('js/modules/rubric-tools.js');
       await global.AppLoader?.loadScript?.('js/modules/rubric-tools-engine.js');
       if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;

@@ -34,7 +34,7 @@ define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-eng
 define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/food-official-menus.js?v=1','js/modules/food-menu.js?v=1052']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/reports.js?v=23']);
-define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=12','js/modules/rubric-settings.js?v=1069','js/modules/rubric-tools.js']);
+define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=12','js/modules/rubric-settings.js?v=1070','js/modules/rubric-tools.js']);
 define('settings',['js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/settings.js?v=903']);
 define('committees',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/committees.js?v=7']);
 define('guide',['js/modules/guide-data.js?v=5','js/modules/guide.js?v=2']);
@@ -223,7 +223,7 @@ function permissionKeys(key){const p=String(key||'').split('.').filter(Boolean),
 function permissionSourceLevel(source,key){for(const k of permissionKeys(key)){const n=permissionNormalize(permissionValue(source,k));if(n)return n}return null}
 function legacySourceLevel(source,key){let best=null;for(const alias of LEGACY_PERMISSION_ALIASES[key]||[]){const n=permissionNormalize(permissionValue(source,alias));if(n&&(!best||PERMISSION_RANK[n]>PERMISSION_RANK[best]))best=n}return best}
 function permissionSession(){return{user:window.AKTIF_KULLANICI||AppStore?.get?.('session.user')||null,role:window.AKTIF_ROL||AppStore?.get?.('session.role')||null}}
-function rawPermissionLevel(key){const{user,role}=permissionSession();if(user?.admin===true)return'edit';return permissionSourceLevel(user?.yetkiler,key)||legacySourceLevel(user?.yetkiler,key)||permissionSourceLevel(role?.yetkiler,key)||legacySourceLevel(role?.yetkiler,key)||null}
+function rawPermissionLevel(key){const{user,role}=permissionSession();if(user?.admin===true)return'edit';if(permissionIsManager())return String(key||'').startsWith('settings.statistics')?'hidden':'edit';return permissionSourceLevel(user?.yetkiler,key)||legacySourceLevel(user?.yetkiler,key)||permissionSourceLevel(role?.yetkiler,key)||legacySourceLevel(role?.yetkiler,key)||null}
 function moduleNameForKey(key){const first=String(key||'').split('.')[0];return registry.has(first)?first:null}
 /* moduleLevel varsayılanı: bir rol hiç "module.*" kuralı tanımlamadıysa tüm modüller
  * varsayılan olarak 'edit' (tam erişim) kabul edilir — mevcut roller için geriye dönük

@@ -24,7 +24,8 @@
   const canDelete=()=>active().admin===true||global.PermissionService?.can?.('settings.roles.delete','edit')===true;
   const roleName=r=>String(r?.ad||r?.rolAdi||r?.name||r?.id||'').trim();
   const isModuleKey=key=>String(key||'').startsWith('module.');
-  const selectedRole=host=>host?.querySelector?.('[data-role]')?.value||'';
+  let sonRol='';
+  const selectedRole=host=>host?.querySelector?.('[data-role]')?.value||sonRol||'';
   const roleById=id=>roles().find(r=>String(r.id)===String(id));
   const service=()=>global.KullaniciYonetimiService;
   const notify=m=>global.toast?.(m);
@@ -130,7 +131,8 @@
    * host: #settingsContent içine yerleştirilecek innerHTML hedefi. */
   function render(host,selectedId){
     if(!host||!canOpen())return false;
-    host.innerHTML=html(selectedId||selectedRole(host));
+    const rid=selectedId||selectedRole(host);sonRol=rid;
+    host.innerHTML=html(rid);
     bind(host);
     return true;
   }
@@ -162,7 +164,7 @@
     await service().rolSil(id,roles().length); notify('Rol silindi.'); render(host);
   }
   function bind(host){
-    host.querySelector('[data-role]')?.addEventListener('change',()=>render(host));
+    host.querySelector('[data-role]')?.addEventListener('change',()=>render(host,host.querySelector('[data-role]').value));
     host.querySelector('[data-action="create"]')?.addEventListener('click',()=>createRole(host).catch(e=>{console.error(e);notify('Rol oluşturulamadı.')}));
     host.querySelector('[data-action="clone"]')?.addEventListener('click',()=>cloneRole(host).catch(e=>{console.error(e);notify('Rol kopyalanamadı.')}));
     host.querySelector('[data-action="delete"]')?.addEventListener('click',()=>deleteRole(host).catch(e=>{console.error(e);notify('Rol silinemedi.')}));
@@ -197,5 +199,12 @@
       }catch(e){console.error('[RolePermissionEditor]',e);notify('Rol yetkileri kaydedilemedi.');}
     });
   }
-  global.RolePermissionEditor={render,html,catalog,canOpen,canEdit};
+  /* Kaydedilmemiş değişiklik ya da açık/odaklı bir alan varken dışarıdan gelen yeniden çizimler (senkron, veri aboneliği) editörü sıfırlamaz. */
+  function korunmali(scope){
+    const ed=scope?.querySelector?.('#kaRolePermissionEditor');if(!ed)return false;
+    if(ed.contains(document.activeElement)&&/^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return true;
+    if([...ed.querySelectorAll('[data-permission]')].some(el=>el.value!==el.dataset.original))return true;
+    return [...ed.querySelectorAll('[data-role-name],[data-role-description]')].some(el=>el.value!==el.defaultValue);
+  }
+  global.RolePermissionEditor={render,html,catalog,canOpen,canEdit,korunmali};
 })(window);
