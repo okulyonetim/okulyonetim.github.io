@@ -32,8 +32,9 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/oy_roller/$(kullaniciBelgesi().data.rolId));
     }
 
+    // Uygulamadaki kuralla aynı: rol adında "yönetici" ya da "müdür" geçiyorsa (büyük/küçük harf ve Türkçe karakter gözetmeden).
     function yoneticiRolAdi(ad) {
-      return ad in ['Yönetici', 'YÖNETİCİ', 'Yonetici', 'YONETICI', 'yönetici', 'yonetici'];
+      return ad is string && ad.matches('(?i).*(y[oö]net[iıİ]c[iıİ]|m[uü]d[uü]r).*');
     }
 
     function yoneticiMi() {
