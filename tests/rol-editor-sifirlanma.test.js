@@ -8,3 +8,4 @@ assert(st.includes("RolePermissionEditor?.korunmali?.(document.getElementById('s
 assert(ld.includes("if(permissionIsManager())return String(key||'').startsWith('settings.statistics')?'hidden':'edit'"),'Yönetici rolü admin gibi, istatistik hariç.');
 assert(st.includes("tab==='statistics'&&window.PermissionService?.isManager?.()"),'Yönetici rolü istatistik sayfasını görmemeli.');
 console.log('OK rol-editor-sifirlanma');
+assert(st.includes("if(['app','reminders'].includes(tab))return yonetimYetkili();"),'Yönetici rolü Ana Sayfa ve Hatırlatmalar ayarlarını açabilmeli.');
