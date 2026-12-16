@@ -28,7 +28,7 @@ const isTeacherUser=()=>nav().isTeacherUser();
 /* Sayfa kapıları: öğretmen hesabına kapalı sayfaların listesi AppNav.TEACHER_HIDDEN'dadır (Personel İşleri sayfası vb. aynı kuralı PermissionService.isTeacherAccount ile uygular). */
 const pageAllowed=(name,page='')=>nav().pageAllowed(name,page);
 function navView(id){const i=global.NavPages?.info?.(id);return i?{kind:'nav',name:'nav',bottom:i.tab,page:i.id,title:i.title}:null}
-function sameView(a,b){return !!a&&!!b&&a.kind===b.kind&&a.name===b.name&&a.bottom===b.bottom&&a.page===b.page&&a.title===b.title&&(a.kulupId||'')===(b.kulupId||'')}
+function sameView(a,b){return !!a&&!!b&&a.kind===b.kind&&a.name===b.name&&a.bottom===b.bottom&&a.page===b.page&&a.title===b.title&&(a.kulupId||'')===(b.kulupId||'')&&(a.detay||'')===(b.detay||'')}
 function sameSurface(a,b){if(!a||!b||a.kind!==b.kind)return false;if(a.kind==='route')return a.name===b.name&&(a.page||'')===(b.page||'');if(a.kind==='profile-detail'||a.kind==='nav')return a.page===b.page;return a.kind==='profile'}
 /* replaceNext: çok sayfalı aracın sayfaları arasında geçişte yeni sayfa geri yığınına eklenmez, mevcut sayfanın yerine geçer (routeModule {replace:true}). */
 let replaceNext=false;
@@ -123,7 +123,7 @@ async function ensureToolsPageDependencies(page){
   for(const src of files)await global.AppLoader.loadScript(src);
   return true;
 }
-function applySubpage(name,page,title){
+function applySubpage(name,page,title,detay=''){
   const root=$('#v2ModuleRoot');if(!root||!page)return false;
   const studentPages={'student-attendance':'attendance','student-list':'student-list',homework:'homework',grades:'grades'};
   if(name==='tools'&&page==='student-attendance'){
@@ -141,7 +141,7 @@ function applySubpage(name,page,title){
     if(title)setTitle(title);return true;
   }
   if(name==='management'&&['staff','staff-leaves','leave-annual','leave-health','leave-excuse','leave-other','tasks','leaves','duty','puantaj','dilekce'].includes(page)){
-    const ok=global.ManagementModule?.openPage?.(page,title);
+    const ok=global.ManagementModule?.openPage?.(page,title,detay);
     if(ok===false)return false;
     if(title)setTitle(title);
     return true;
@@ -168,17 +168,17 @@ function applySubpage(name,page,title){
     if(title)setTitle(title);return true;
   }
   if(name==='management'&&['staff','staff-leaves','leave-annual','leave-health','leave-excuse','leave-other','tasks','leaves','duty','puantaj','dilekce'].includes(page)){
-    const ok=global.ManagementModule?.openPage?.(page,title);
+    const ok=global.ManagementModule?.openPage?.(page,title,detay);
     if(ok===false)global.toast?.('Yönetim sayfası açılamadı.');
     if(title)setTitle(title);return true;
   }
   if(name==='communication'&&['announcements','messages','polls','news','notes','calendar'].includes(page)){
-    const ok=global.CommunicationModule?.openPage?.(page,title);
+    const ok=global.CommunicationModule?.openPage?.(page,title,detay);
     if(ok===false)global.toast?.('İletişim sayfası açılamadı.');
     if(title)setTitle(title);return true;
   }
   if(name==='transport'&&['services','busSeats','classSeats'].includes(page)){
-    const ok=global.TransportModule?.openPage?.(page,title);
+    const ok=global.TransportModule?.openPage?.(page,title,detay);
     if(ok===false)global.toast?.('Taşıma sayfası açılamadı.');
     if(title)setTitle(title);return true;
   }
@@ -195,6 +195,7 @@ function applySubpage(name,page,title){
   if(name==='people'&&['teachers','classes','students'].includes(page)){
     const ok=global.PeopleModule?.openPage?.(page,title);
     if(ok===false)global.toast?.('Kişiler sayfası açılamadı.');
+    else if(detay){if(page==='students')global.PeopleModule?.openStudent?.(detay);else if(page==='teachers')global.PeopleModule?.openTeacherDetail?.(detay)}
     if(title)setTitle(title);return true;
   }
   if(name==='tools'&&['checklists','map','attendance'].includes(page)){
@@ -220,7 +221,7 @@ const MODULE_ROOT_SELECTORS=Object.freeze({dashboard:'[data-dashboard-module]',p
 function moduleRouteMounted(name){const root=$('#v2ModuleRoot'),selector=MODULE_ROOT_SELECTORS[name];return !!(selector&&global.AppLoader?.moduleApi?.(name)&&root?.querySelector?.(selector))}
 let routeDepth=0;
 async function routeModule(name,opts={}){if(!routeDepth)replaceNext=opts?.replace===true;routeDepth++;try{return await routeModuleCore(name,opts)}finally{routeDepth--;if(!routeDepth)replaceNext=false}}
-async function routeModuleCore(name,{bottom='',page='',title='',remember=true,parent=null,kulupId=''}={}){
+async function routeModuleCore(name,{bottom='',page='',title='',remember=true,parent=null,kulupId='',detay=''}={}){
   const routeToken=++routeEpoch;
   if(!pageAllowed(name,page)){global.toast?.('Bu sayfa öğretmen kullanıcıları için gizli.');return false}
   /* bottom: alt sekme anahtarı; verilmezse (ya da bu rolde yoksa) rotadan hesaplanır. parent: geri dönülecek sekme sayfası (ör. "tools:sinav"). */
@@ -618,9 +619,9 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
      alt sayfa uygulamamalı. Aksi halde ör. Aylık İşler açılırken geciken
      documents/evrak çağrısı yeni ekrana tekrar Evrak Takibi basabiliyordu. */
   if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;
-  if(page)applySubpage(name,page,title);
+  if(page)applySubpage(name,page,title,detay);
   if(name==='dashboard'||bottom==='home'){navStack=[homeView()];syncShellBack();}
-  else if(remember)rememberView({kind:'route',name,bottom,page,title:title||meta.label||name});
+  else if(remember)rememberView({kind:'route',name,bottom,page,title:title||meta.label||name,detay});
   return true
 }
 const WEB_MEDIA='(min-width:1100px)';
@@ -783,14 +784,14 @@ function checkedSet(root,selector){return new Set($$(selector,root).filter(x=>x.
 function searchFilterState(root){return{category:root.querySelector('[data-search-category][aria-pressed="true"]')?.dataset.searchCategory||'all',classes:checkedSet(root,'[data-search-class]'),services:checkedSet(root,'[data-search-service]'),clubs:checkedSet(root,'[data-search-club]'),gender:root.querySelector('[data-search-gender][aria-pressed="true"]')?.dataset.searchGender||''}}
 function searchActiveFilterCount(root){const f=searchFilterState(root);return f.classes.size+f.services.size+f.clubs.size+(f.gender?1:0)}
 function searchRows(q,f={category:'all',classes:new Set(),services:new Set(),clubs:new Set(),gender:''}){
-  const n=norm(q),rows=[],category=f.category||'all',advanced=!!(f.classes?.size||f.services?.size||f.clubs?.size||f.gender),accept=(cat,hay)=>!advanced&&(category==='all'||category===cat)&&(!n||norm(hay).includes(n)),studentAccept=(x,hay)=>{if(category!=='all'&&category!=='student')return false;if(f.classes?.size&&!f.classes.has(x.sinifId||''))return false;if(f.services?.size&&!f.services.has(studentServiceKey(x,services)))return false;if(f.clubs?.size&&!f.clubs.has(x.kulupId||''))return false;if(f.gender&&norm(x.cinsiyet)!==norm(f.gender))return false;return!n||norm(hay).includes(n)},push=(cat,type,icon,title,meta,route,page,hay)=>{if(accept(cat,hay)&&pageAllowed(route,page))rows.push({cat,type,icon,title,meta,route,page})};
+  const n=norm(q),rows=[],category=f.category||'all',advanced=!!(f.classes?.size||f.services?.size||f.clubs?.size||f.gender),accept=(cat,hay)=>!advanced&&(category==='all'||category===cat)&&(!n||norm(hay).includes(n)),studentAccept=(x,hay)=>{if(category!=='all'&&category!=='student')return false;if(f.classes?.size&&!f.classes.has(x.sinifId||''))return false;if(f.services?.size&&!f.services.has(studentServiceKey(x,services)))return false;if(f.clubs?.size&&!f.clubs.has(x.kulupId||''))return false;if(f.gender&&norm(x.cinsiyet)!==norm(f.gender))return false;return!n||norm(hay).includes(n)},push=(cat,type,icon,title,meta,route,page,hay,id='')=>{if(accept(cat,hay)&&pageAllowed(route,page))rows.push({cat,type,icon,title,meta,route,page,id})};
   if(!advanced&&n&&(category==='all'||category==='tool'))for(const t of nav().search(q))rows.push({cat:'tool',type:'Sayfa',icon:'🧰',title:t.label,meta:t.where||t.sub||'',route:t.route,page:t.page});
-  for(const x of arr('ogretmenler')){const title=x.adSoyad||[x.ad,x.soyad].filter(Boolean).join(' ')||'Öğretmen';push('teacher','Öğretmen','👩‍🏫',title,x.brans||x.unvan||'','people','teachers',`${title} ${x.brans||''} ${x.unvan||''} ${x.telefon||''} ${x.email||''}`)}
+  for(const x of arr('ogretmenler')){const title=x.adSoyad||[x.ad,x.soyad].filter(Boolean).join(' ')||'Öğretmen';push('teacher','Öğretmen','👩‍🏫',title,x.brans||x.unvan||'','people','teachers',`${title} ${x.brans||''} ${x.unvan||''} ${x.telefon||''} ${x.email||''}`,x.id)}
   const classes=arr('siniflar'),services=arr('servisler'),clubs=arr('sosyalKulupler');
-  for(const x of arr('veliler')){const title=x.ogrenciAdi||x.adSoyad||x.ad||'Öğrenci',sinif=classes.find(s=>s.id===x.sinifId),servis=services.find(s=>s.id===x.servisId),kulup=clubs.find(k=>k.id===x.kulupId),meta=[sinif?.ad,x.cinsiyet,x.veliAdi,servis?.guzergah||servis?.servisAdi||(!servis&&f.services?.has(SEARCH_NO_SERVICE)?'Servis atanmamış':''),kulup?.ad].filter(Boolean).join(' · '),hay=`${title} ${meta} ${x.telefon||x.telefon1||''} ${x.ogrenciNo||''}`;if(studentAccept(x,hay))rows.push({cat:'student',type:'Öğrenci',icon:'👨‍🎓',title,meta,route:'people',page:'students'})}
-  for(const x of arr('personel')){const title=x.adSoyad||[x.ad,x.soyad].filter(Boolean).join(' ')||'Personel';push('staff','Personel','🧑‍💼',title,x.gorev||x.unvan||'','management','staff',`${title} ${x.gorev||''} ${x.unvan||''} ${x.telefon||''} ${x.tc||''}`)}
-  for(const x of services){const title=x.guzergah||x.servisAdi||x.plaka||'Servis',meta=[x.plaka,x.soforAdi].filter(Boolean).join(' · ');push('service','Servis','🚌',title,meta,'transport','services',`${title} ${meta} ${x.telefon||x.soforTelefon||''}`)}
-  for(const x of arr('notlar')){const title=x.baslik||'Not',meta=String(x.icerik||'').slice(0,90);push('note','Not','📝',title,meta,'communication','notes',`${title} ${x.icerik||''} ${(x.etiketler||[]).join?.(' ')||''}`)}
+  for(const x of arr('veliler')){const title=x.ogrenciAdi||x.adSoyad||x.ad||'Öğrenci',sinif=classes.find(s=>s.id===x.sinifId),servis=services.find(s=>s.id===x.servisId),kulup=clubs.find(k=>k.id===x.kulupId),meta=[sinif?.ad,x.cinsiyet,x.veliAdi,servis?.guzergah||servis?.servisAdi||(!servis&&f.services?.has(SEARCH_NO_SERVICE)?'Servis atanmamış':''),kulup?.ad].filter(Boolean).join(' · '),hay=`${title} ${meta} ${x.telefon||x.telefon1||''} ${x.ogrenciNo||''}`;if(studentAccept(x,hay))rows.push({cat:'student',type:'Öğrenci',icon:'👨‍🎓',title,meta,route:'people',page:'students',id:x.id})}
+  for(const x of arr('personel')){const title=x.adSoyad||[x.ad,x.soyad].filter(Boolean).join(' ')||'Personel';push('staff','Personel','🧑‍💼',title,x.gorev||x.unvan||'','management','staff',`${title} ${x.gorev||''} ${x.unvan||''} ${x.telefon||''} ${x.tc||''}`,x.id)}
+  for(const x of services){const title=x.guzergah||x.servisAdi||x.plaka||'Servis',meta=[x.plaka,x.soforAdi].filter(Boolean).join(' · ');push('service','Servis','🚌',title,meta,'transport','services',`${title} ${meta} ${x.telefon||x.soforTelefon||''}`,x.id)}
+  for(const x of arr('notlar')){const title=x.baslik||'Not',meta=String(x.icerik||'').slice(0,90);push('note','Not','📝',title,meta,'communication','notes',`${title} ${x.icerik||''} ${(x.etiketler||[]).join?.(' ')||''}`,x.id)}
   return rows.sort((a,b)=>(a.cat==='tool'?0:1)-(b.cat==='tool'?0:1)||String(a.title||'').localeCompare(String(b.title||''),'tr',{sensitivity:'base'})||String(a.type||'').localeCompare(String(b.type||''),'tr',{sensitivity:'base'})).slice(0,160)
 }
 function setSearchCategory(root,key){$$('[data-search-category]',root).forEach(x=>{const on=x.dataset.searchCategory===key;x.setAttribute('aria-pressed',on?'true':'false');x.classList.toggle('active',on)})}
@@ -802,7 +803,7 @@ function renderSearchResults(root,q){
   if(!hasIntent){out.innerHTML=`<div class="ka-search-empty ka-search-empty--idle"><span aria-hidden="true">${SVG.search}</span><strong>Aramaya başlayın</strong><small>İsim, sınıf, telefon veya servis bilgisi yazın. İsterseniz yukarıdan bir kategori seçin.</small></div>`;return}
   const rows=searchRows(q,state);if(count)count.textContent=`${rows.length} sonuç`;
   out.innerHTML=rows.length?rows.map((r,i)=>`<button type="button" class="ka-search-result ka-search-result--${r.cat||'default'}" data-search-result="${i}"><span class="ka-search-result__icon" aria-hidden="true">${r.icon}</span><span class="ka-search-result__copy"><strong>${esc(r.title)}</strong><small><b>${esc(r.type)}</b>${r.meta?`<i aria-hidden="true"></i><span>${esc(r.meta)}</span>`:''}</small></span><span class="ka-search-result__arrow" aria-hidden="true">${SVG.chevron}</span></button>`).join(''):`<div class="ka-search-empty"><span aria-hidden="true">×</span><strong>Sonuç bulunamadı</strong><small>Arama metnini veya seçili filtreleri değiştirerek yeniden deneyin.</small></div>`;
-  $$('[data-search-result]',out).forEach(b=>b.addEventListener('click',()=>{const r=rows[Number(b.dataset.searchResult)];if(r)routeModule(r.route,{page:r.page||'',title:r.cat==='tool'?r.title:r.type})}))
+  $$('[data-search-result]',out).forEach(b=>b.addEventListener('click',()=>{const r=rows[Number(b.dataset.searchResult)];if(r)routeModule(r.route,{page:r.page||'',title:r.cat==='tool'?r.title:r.type,detay:r.id||''})}))
 }
 /* Arama tek sayfadır (dashboard:search): üst çubuktaki düğme, web arama kutusu ve menüye / alt menüye eklenen "Arama" öğesi aynı rotayı açar. */
 function renderSearch(){return routeModule('dashboard',{page:'search',title:'Arama'})}
@@ -852,7 +853,7 @@ function tableQuickHtml(rows,cols,values=[]){let h='<table class="ka-table"><tbo
 function openTableQuickNote(){closeQuickNote();const ov=document.createElement('div');ov.id='kaQuickNoteModal';ov.className='ka-modal-backdrop ka-sheet-backdrop';ov.innerHTML=`<section class="ka-modal ka-quick-note"><div class="ka-modal__header"><div><h3>Tablo Notu</h3><p class="ka-muted">Satır ve sütunlarla düzenli kayıt</p></div><button type="button" class="ka-icon-button" data-note-close>${SVG.close}</button></div><div class="ka-modal__body ka-stack">${quickNoteCommonFields()}<div class="ka-grid"><label class="ka-field"><span class="ka-field__label">Satır</span><input type="number" min="1" max="20" value="3" data-table-rows></label><label class="ka-field"><span class="ka-field__label">Sütun</span><input type="number" min="1" max="10" value="3" data-table-cols></label></div><div style="overflow:auto" data-table-wrap>${tableQuickHtml(3,3)}</div></div><div class="ka-modal__footer"><button type="button" class="ka-btn ka-btn--secondary" data-note-cancel>İptal</button><button type="button" class="ka-btn" data-note-save>Kaydet</button></div></section>`;mountQuickNote(ov);const rebuild=()=>{const vals=[];ov.querySelectorAll('[data-table-cell]').forEach(x=>{const r=Number(x.dataset.r),c=Number(x.dataset.c);(vals[r]??=[])[c]=x.value});const rows=Math.max(1,Math.min(20,Number(ov.querySelector('[data-table-rows]').value)||3)),cols=Math.max(1,Math.min(10,Number(ov.querySelector('[data-table-cols]').value)||3));ov.querySelector('[data-table-wrap]').innerHTML=tableQuickHtml(rows,cols,vals)};ov.querySelector('[data-table-rows]').onchange=rebuild;ov.querySelector('[data-table-cols]').onchange=rebuild;const close=quickNoteCloseAndRestore;ov.querySelector('[data-note-close]').onclick=close;ov.querySelector('[data-note-cancel]').onclick=close;ov.querySelector('[data-note-save]').onclick=async()=>{const rows=Number(ov.querySelector('[data-table-rows]').value)||3,cols=Number(ov.querySelector('[data-table-cols]').value)||3,tabloVeri=[];ov.querySelectorAll('[data-table-cell]').forEach(x=>{const r=Number(x.dataset.r),c=Number(x.dataset.c);(tabloVeri[r]??=[])[c]=x.value.trim()});try{await global.NotlarService?.notKaydet?.(null,quickNotePayload(ov,'tablo',{tabloVeri,tabloSatir:rows,tabloSutun:cols}));close();global.toast?.('Tablo notu kaydedildi.')}catch(e){console.error('[QuickNote/table]',e);global.toast?.('Tablo notu kaydedilemedi.')}}}
 function openQuickNote(){closeHeaderPopover();closeQuickNote();const ov=document.createElement('div');ov.id='kaQuickNoteModal';ov.className='ka-modal-backdrop ka-sheet-backdrop';ov.innerHTML=`<section class="ka-modal ka-quick-note ka-quick-note-launcher"><div class="ka-modal__header"><div><h3>Hızlı Not</h3><p class="ka-muted">Ne eklemek istiyorsunuz?</p></div><button type="button" class="ka-icon-button" data-note-close aria-label="Kapat">${SVG.close}</button></div><div class="ka-modal__body"><div class="ka-quick-note-grid"><button type="button" data-quick-kind="text"><span>📝</span><strong>Metin Notu</strong><small>Başlık ve metin</small></button><button type="button" data-quick-kind="check"><span>☑️</span><strong>Yapılacaklar</strong><small>Kontrol edilebilir görev listesi</small></button><button type="button" data-quick-kind="draw"><span>✏️</span><strong>Çizim</strong><small>El yazısı ve serbest çizim</small></button><button type="button" data-quick-kind="image"><span>🖼️</span><strong>Görsel Not</strong><small>Fotoğraf ve açıklama</small></button><button type="button" data-quick-kind="table"><span>▦</span><strong>Tablo Notu</strong><small>Satır ve sütunlarla kayıt</small></button></div><button type="button" class="ka-quick-note-all" data-quick-kind="all"><span>📚</span><div><strong>Notlarımı Görüntüle</strong><small>Tüm notlarınıza ulaşın</small></div><b>›</b></button></div></section>`;mountQuickNote(ov);ov.querySelector('[data-note-close]')?.addEventListener('click',quickNoteCloseAndRestore);ov.querySelector('[data-quick-kind="text"]')?.addEventListener('click',openTextQuickNote);ov.querySelector('[data-quick-kind="check"]')?.addEventListener('click',openChecklistQuickNote);ov.querySelector('[data-quick-kind="draw"]')?.addEventListener('click',openDrawingQuickNote);ov.querySelector('[data-quick-kind="image"]')?.addEventListener('click',openImageQuickNote);ov.querySelector('[data-quick-kind="table"]')?.addEventListener('click',openTableQuickNote);ov.querySelector('[data-quick-kind="all"]')?.addEventListener('click',()=>{quickNoteCloseAndRestore();routeModule('communication',{page:'notes',title:'Notlarım'})})}
 function home({remember=true}={}){closeHeaderPopover();setBottomActive('home');return routeModule('dashboard',{bottom:'home',title:nav().tab('home')?.label||'Ana Sayfa',remember})}
-async function restoreView(view){if(!view)return false;if(view.kind==='profile'){renderProfile({remember:false});syncShellBack();return true}if(view.kind==='profile-detail'){renderProfileDetail(view.page,{remember:false});syncShellBack();return true}if(view.kind==='nav'){openPage(view.page,{remember:false});syncShellBack();return true}if(view.kind==='route'){const ok=await routeModule(view.name,{bottom:view.bottom||'',page:view.page||'',title:view.title||'',kulupId:view.kulupId||'',remember:false});syncShellBack();return ok}return false}
+async function restoreView(view){if(!view)return false;if(view.kind==='profile'){renderProfile({remember:false});syncShellBack();return true}if(view.kind==='profile-detail'){renderProfileDetail(view.page,{remember:false});syncShellBack();return true}if(view.kind==='nav'){openPage(view.page,{remember:false});syncShellBack();return true}if(view.kind==='route'){const ok=await routeModule(view.name,{bottom:view.bottom||'',page:view.page||'',title:view.title||'',kulupId:view.kulupId||'',detay:view.detay||'',remember:false});syncShellBack();return ok}return false}
 function closeTransientForBack(){
   if(headerPopover){closeHeaderPopover();return true}
   if(document.getElementById('kaQuickNoteModal')){quickNoteCloseAndRestore();return true}

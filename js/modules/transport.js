@@ -34,7 +34,7 @@ const SinifOturmaService={_yetkiKontrol(id){const u=activeUser(),ok=isTeacherUse
 
 (function(){
 'use strict';if(window.TransportModule)return;
-let active='services',query='',serviceFilter='all',serviceDetailId='',mounted=false,unsubs=[],editor=null,pendingPage=null;
+let active='services',query='',serviceFilter='all',serviceDetailId='',mounted=false,unsubs=[],editor=null,pendingPage=null,pendingDetail='';
 const uiUser=()=>window.AKTIF_KULLANICI||window.AppStore?.get?.('session.user')||{};
 const uiTeacherId=()=>{const u=uiUser();return u.bagliOgretmenId||u.ogretmenId||''};
 const uiTeacher=()=>uiUser().admin!==true&&!!uiTeacherId()&&!window.PermissionService?.isManager?.();
@@ -1000,8 +1000,8 @@ function bind(){
  out.dataset.transportEventsBound='true';
 }
 function subscribe(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];['data.servisler','data.veliler','data.siniflar','data.servisOturma','data.sinifOturma','data.resmiTatiller'].forEach(p=>{const u=AppStore?.subscribe?.(p,()=>requestAnimationFrame(render));if(u)unsubs.push(u)})}
-async function mount(root=document.getElementById('v2ModuleRoot')){if(!root)return false;mounted=true;root.innerHTML=shell();bindTransportNav();bind();subscribe();await prepareLocal();if(pendingPage){active=pendingPage.page;query='';serviceDetailId='';const h=document.querySelector('[data-transport-module] > .ka-row h2');if(h&&pendingPage.title)h.textContent=pendingPage.title;pendingPage=null}render();return true}
-function openPage(page,title=''){const allowed=['services','busSeats','classSeats'];if(!allowed.includes(page))return false;if(!mounted){pendingPage={page,title};return true}active=page;query='';serviceDetailId='';const h=document.querySelector('[data-transport-module] > .ka-row h2');if(h&&title)h.textContent=title;render();return true}
+async function mount(root=document.getElementById('v2ModuleRoot')){if(!root)return false;mounted=true;root.innerHTML=shell();bindTransportNav();bind();subscribe();await prepareLocal();if(pendingPage){active=pendingPage.page;query='';serviceDetailId='';const h=document.querySelector('[data-transport-module] > .ka-row h2');if(h&&pendingPage.title)h.textContent=pendingPage.title;pendingDetail=pendingPage.page==='services'?pendingPage.detayId:'';pendingPage=null}render();if(pendingDetail){const d=pendingDetail;pendingDetail='';openServiceDetail(d)}return true}
+function openPage(page,title='',detayId=''){const allowed=['services','busSeats','classSeats'];if(!allowed.includes(page))return false;if(!mounted){pendingPage={page,title,detayId};return true}active=page;query='';serviceDetailId='';const h=document.querySelector('[data-transport-module] > .ka-row h2');if(h&&title)h.textContent=title;render();if(page==='services'&&detayId)openServiceDetail(detayId);return true}
 function unmount(){mounted=false;serviceDetailId='';closeEditor();document.querySelector('[data-service-modal]')?.remove();document.getElementById('transportReportPicker')?.remove();unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
 window.TransportModule={mount,unmount,render,prepareLocal,openBusEditor,openClassSeating,openPage,back};window.addEventListener('koruk:module-ready',e=>{if(e.detail?.name==='transport')mount()});
 })();

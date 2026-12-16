@@ -28,9 +28,9 @@ function clearModuleRoot(){const root=document.getElementById('v2ModuleRoot');if
 define('dashboard',['js/modules/school-live-status.js?v=1074','js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/food-official-menus.js?v=1','js/modules/okul-gorevleri.js?v=1','js/modules/dashboard.js?v=1118']);
 define('people',['js/modules/people.js','js/modules/people-import.js','js/modules/people-classic-ui.js','js/modules/classes-mobile-parity.js','js/modules/people-reports.js','js/modules/student-intake.js','js/modules/terfi-core.js','js/modules/people-directory.js']);
 define('academic',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/yillik-plan-word.js?v=4','js/modules/yillik-plan-excel.js?v=1','js/modules/yillik-plan-dialog.js?v=4','js/modules/yillik-plan-ui.js?v=2','js/modules/academic.js?v=901']);
-define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/management.js?v=903']);
-define('communication',['js/modules/communication.js?v=843','js/modules/assistant.js']);
-define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/transport.js?v=959']);
+define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/management.js?v=904']);
+define('communication',['js/modules/communication.js?v=844','js/modules/assistant.js']);
+define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/transport.js?v=960']);
 define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/food-official-menus.js?v=1','js/modules/food-menu.js?v=1052']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=15','js/modules/reports.js?v=23']);
