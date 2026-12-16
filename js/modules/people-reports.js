@@ -163,7 +163,7 @@ async function teacher(o){
 async function student(v){
   try{
     await ensureEngine();
-    const M=examMath(),cls=arr('siniflar').find(s=>s.id===v.sinifId)?.ad||'Sınıfsız',name=v.ogrenciAdi||'Öğrenci';
+    const M=examMath(),sinifKaydi=arr('siniflar').find(s=>s.id===v.sinifId),cls=sinifKaydi?.ad||'Sınıfsız',name=v.ogrenciAdi||'Öğrenci';
     const att=attendanceOf(v),rows=examRows(v),svc=v.servisAdi||arr('servisler').find(s=>s.id===v.servisId)?.guzergah||'',club=v.kulupAdi||arr('sosyalKulupler').find(k=>k.id===v.kulupId)?.ad||'';
     const lastNet=rows.map(r=>r.net).find(n=>Number.isFinite(n)),lastScore=rows.map(r=>r.score).find(n=>Number.isFinite(n));
     const header=identity(mark(name),name,[cls,v.ogrenciNo&&`No ${v.ogrenciNo}`,v.cinsiyet].filter(Boolean).join(' · '),[
@@ -180,7 +180,7 @@ async function student(v){
     const examHtml=`${table(['Tarih','Sınav','Tür','Net','LGS puanı','Genel sıra','Sınıf sırası'],rows.map(r=>[dateTR(r.tarih),r.ad,r.type,M.fmt(r.net),M.fmt(r.score),r.rank==null?dash:`${M.intFmt(r.rank)}${r.count!=null?' / '+M.intFmt(r.count):''}`,r.crank==null?dash:`${M.intFmt(r.crank)}${r.ccount!=null?' / '+M.intFmt(r.ccount):''}`]),'Sınav sonucu yok.')}${trend?`<div class="pr-chart"><h3 class="pr-sub">Net gelişimi</h3>${trend}</div>`:''}`;
     const last=rows.find(r=>r.lessons.length),lessonHtml=last?`<h3 class="pr-sub">Son sınav ders dağılımı <small>${esc(last.ad)} · ${esc(dateTR(last.tarih))}</small></h3>${table(['Ders','Doğru','Yanlış','Boş','Net'],last.lessons.map(x=>[x.name,M.intFmt(x.d),M.intFmt(x.y),x.b==null?dash:M.intFmt(x.b),M.fmt(x.n)]))}`:'';
     const body=`<div class="pr-doc">${header}${section('Öğrenci bilgileri',info)}${section('Veli ve iletişim',contactHtml)}${section('Devamsızlık',attHtml)}${section('Sınav sonuçları',examHtml+lessonHtml,`${rows.length} sınav`)}${v.notlar?section('Notlar',`<p class="pr-note">${esc(v.notlar)}</p>`):''}</div>`;
-    await global.ReportEngine.printReport(`${name} — Öğrenci Bilgi Raporu`,body,{fileName:`${name}_Ogrenci_Bilgi_Raporu`,compact:true,fontSize:9,kenarBosluk:8});
+    await global.ReportEngine.printReport(`${name} — Öğrenci Bilgi Raporu`,body,{fileName:`${name}_Ogrenci_Bilgi_Raporu`,compact:true,fontSize:9,kenarBosluk:8,sinif:sinifKaydi?.ad||'',duzey:sinifKaydi?.seviye||''});
   }catch(e){console.error('[PeopleReports/student]',e);global.toast?.('Öğrenci raporu açılamadı.')}
 }
 

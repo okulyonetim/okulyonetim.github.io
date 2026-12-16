@@ -29,3 +29,6 @@ assert(fs.readFileSync('js/modules/transport.js','utf8').includes('openServiceDe
 assert(fs.readFileSync('js/modules/management.js','utf8').includes('personelDetayAc(page,detayId)'));
 assert(fs.readFileSync('js/modules/communication.js','utf8').includes('openNoteDetail(item)}return true}'));
 console.log('OK search-detail-route');
+/* Öğrenci bilgi raporu: okul adı ve logo öğrencinin sınıf kademesine göre seçilir (ilkokul → Koruk İlkokulu, ortaokul → Şehit Remzi Yemez Ortaokulu). */
+const rep=fs.readFileSync('js/modules/people-reports.js','utf8');
+assert(rep.includes("sinif:sinifKaydi?.ad||''")&&rep.includes("duzey:sinifKaydi?.seviye||''"),'Öğrenci raporu sınıf kademesini rapor motoruna iletmeli.');
