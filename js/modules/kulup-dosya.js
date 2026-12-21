@@ -65,7 +65,9 @@ function hazirla(kod,b,girdi={}){
   case 'aylik':{
    const secim=(girdi.aylar||[]).map(a=>(paket.aylar||[]).indexOf(a));
    if(secim.some(i=>i<0))throw new Error('Seçilen ay için rapor bulunamadı.');
-   if(secim.length){cikti.donustur=xml=>k.bolumSec(xml,secim);if(secim.length===1){cikti.ek=girdi.aylar[0];cikti.etiket=k.baslikHarfi(girdi.aylar[0])}}
+   const onayYok=al('mudurOnay')!=='1';   // müdür onay ve imza bölümü isteğe bağlı; varsayılan: yok
+   if(onayYok||secim.length)cikti.donustur=xml=>{if(onayYok)xml=k.onaySil(xml);return secim.length?k.bolumSec(xml,secim):xml};
+   if(secim.length===1){cikti.ek=girdi.aylar[0];cikti.etiket=k.baslikHarfi(girdi.aylar[0])}
    break;
   }
   case 'donem':case 'yil':{

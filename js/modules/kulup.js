@@ -12,10 +12,10 @@ if(global.KulupModule)return;
 if(!global.SinifBaglam||!global.KulupCore)throw new Error('Sosyal Kulüpler bileşenleri yüklenmeden açılamaz.');
 
 const SB=global.SinifBaglam,K=global.KulupCore;
-const WORD_CORE='js/modules/ogretmen-dosyasi-core.js?v=5',WORD_DOSYA='js/modules/kulup-dosya.js?v=5',WORD_ONIZLEME='js/modules/word-onizleme.js?v=1',RAPOR_MOTORU='js/modules/report-engine.js?v=15';
+const WORD_CORE='js/modules/ogretmen-dosyasi-core.js?v=5',WORD_DOSYA='js/modules/kulup-dosya.js?v=6',WORD_ONIZLEME='js/modules/word-onizleme.js?v=1',RAPOR_MOTORU='js/modules/report-engine.js?v=15';
 const toast=m=>global.toast?.(m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={yil:'',kulupId:'',istenenId:'',takipId:'',katalog:null,katalogHata:false,paket:null,paketId:'',yukleniyor:false,durum:null,acik:new Set()};
+const S={yil:'',kulupId:'',istenenId:'',takipId:'',katalog:null,katalogHata:false,paket:null,paketId:'',yukleniyor:false,durum:null,acik:new Set(),uyeSinif:''};
 let mounted=false,bagli=false,unsubs=[],offPrefs=null,pushT=0,yazT=0;
 
 /* ── bağlam: kulüpler, danışmanlar, üyeler ── */
@@ -101,11 +101,32 @@ const duzenleAc=(id,baslik,icerik)=>`<details class="klp-duzenle" data-klp-ac="$
 const deger=a=>K.deger(S.durum,a);
 
 /* ── evraklara özgü alanlar ── */
+/* Üye öğrenci seçimi: sınıf seçilir, öğrenciler işaretlenir; kayıt öğrencinin “Kulüp” alanına yazılır (danışman öğretmen kendi kulübü için yapabilir). */
+function uyeSecici(){
+ const k=kulup(),ids=Array.isArray(k?.sinifIdler)?k.sinifIdler.map(String):[],ad=c=>String(c.ad||c.sinifAdi||'');
+ const siniflar=rows('siniflar').filter(c=>!ids.length||ids.includes(String(c.id))).sort((a,b)=>ad(a).localeCompare(ad(b),'tr',{numeric:true,sensitivity:'base'}));
+ if(!siniflar.length)return'';
+ const ogr=S.uyeSinif?rows('veliler').filter(v=>String(v.sinifId||'')===S.uyeSinif&&String(v.ogrenciAdi||v.adSoyad||'').trim()).sort((a,b)=>String(a.ogrenciAdi||a.adSoyad).localeCompare(String(b.ogrenciAdi||b.adSoyad),'tr')):[];
+ const liste=ogr.map(v=>{const bu=String(v.kulupId||'')===S.kulupId,baska=!!v.kulupId&&!bu;
+  return`<li><label class="klp-uye__sec"><input type="checkbox" data-klp-uye="${esc(v.id)}" ${bu?'checked':''} ${baska?'disabled':''}><span class="klp-uye__ad"><strong>${esc(v.ogrenciAdi||v.adSoyad)}</strong>${baska?`<small>Başka kulüpte: ${esc(v.kulupAdi||'')}</small>`:v.ogrenciNo?`<small>No: ${esc(v.ogrenciNo)}</small>`:''}</span></label></li>`}).join('');
+ return`<div class="klp-uyesec"><label class="ka-field"><span class="ka-field__label">Kulübe öğrenci ekle / çıkar — sınıf seçin</span><select class="ka-input" data-klp-alan="uyesinif"><option value="">Sınıf seçiniz</option>${siniflar.map(c=>`<option value="${esc(c.id)}" ${String(c.id)===S.uyeSinif?'selected':''}>${esc(ad(c))}</option>`).join('')}</select></label>${S.uyeSinif?(liste?`<ul class="klp-uyeler klp-uyeler--sec">${liste}</ul>`:'<p class="ka-muted">Bu sınıfta öğrenci yok.</p>'):''}</div>`;
+}
+async function uyeDegistir(el){
+ const id=el.dataset.klpUye,k=kulup(),secili=el.checked;
+ try{
+  if(global.ToolsData?.prepareClubStudents)await global.ToolsData.prepareClubStudents();
+  if(!global.SiniflarService?.ogrenciKulupGuncelle)await global.AppLoader?.loadScript?.('js/modules/people.js');
+  if(!global.SiniflarService?.ogrenciKulupGuncelle)throw new Error('Öğrenci servisi hazır değil.');
+  await global.SiniflarService.ogrenciKulupGuncelle(id,secili?S.kulupId:'',secili?(k?.ad||k?.kulupAdi||''):'');
+  toast(secili?'Öğrenci kulübe eklendi.':'Öğrenci kulüpten çıkarıldı.');
+ }catch(e){el.checked=!secili;toast(String(e?.message||'')==='yetkisiz'?'Bu kulübün öğrencilerini düzenleme yetkiniz yok.':'Kaydedilemedi: '+(e?.message||e))}
+ render();
+}
 function uyelerDuzenle(){
  const l=uyeler();
  const liste=l.length?`<ul class="klp-uyeler">${l.map(u=>`<li><span class="klp-uye__ad"><strong>${esc(u.ad)}</strong><small>${esc(u.sinif)}</small></span>${girdi(`gorev:${u.id}`,'text',u.gorev,'maxlength="60" placeholder="Görevi (örn. Başkan)" aria-label="'+esc(u.ad)+' görevi"')}</li>`).join('')}</ul>`
-  :'<p class="ka-muted">Bu kulübe kayıtlı öğrenci yok. Üyeler, öğrenci kaydındaki “Kulüp” alanından gelir.</p>';
- return `<div class="ka-grid">${field('Kulüp başkanı (imzada)',girdi('baskan','text',deger('baskan'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'baskan',S.durum,'baskan')||'Görevi “Başkan” olan üye')}"`))}${field('Başkan yardımcısı',girdi('baskanYrd','text',deger('baskanYrd'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'baskan',S.durum,'baskanYrd',true)||'Görevi “Başkan Yardımcısı” olan üye')}"`))}${field('Sekreter',girdi('sekreter','text',deger('sekreter'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'sekreter',S.durum,'sekreter')||'Görevi “Sekreter” olan üye')}"`))}</div>${liste}`;
+  :'<p class="ka-muted">Bu kulübe kayıtlı öğrenci yok. Yukarıdan sınıf seçip öğrencileri işaretleyin.</p>';
+ return uyeSecici()+`<div class="ka-grid">${field('Kulüp başkanı (imzada)',girdi('baskan','text',deger('baskan'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'baskan',S.durum,'baskan')||'Görevi “Başkan” olan üye')}"`))}${field('Başkan yardımcısı',girdi('baskanYrd','text',deger('baskanYrd'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'baskan',S.durum,'baskanYrd',true)||'Görevi “Başkan Yardımcısı” olan üye')}"`))}${field('Sekreter',girdi('sekreter','text',deger('sekreter'),`maxlength="80" placeholder="${esc(K.gorevAdi(l,'sekreter',S.durum,'sekreter')||'Görevi “Sekreter” olan üye')}"`))}</div>${liste}`;
 }
 /* Kulübün kendi toplantıları: her toplantının tarihi, saati ve yeri ayrı tutulur (sene başı / ikinci dönem başı / sene sonu). */
 const toplantilarDuzenle=()=>K.TOPLANTILAR.map(t=>`<div class="klp-toplanti"><strong>${esc(t.ad.replace(/^./,c=>c.toLocaleUpperCase('tr')))}</strong><div class="ka-grid">${field('Tarih',girdi(`toplanti:${t.k}:tarih`,'date',deger(`toplanti:${t.k}:tarih`)))}${field('Saat',girdi(`toplanti:${t.k}:saat`,'time',deger(`toplanti:${t.k}:saat`)))}${field('Yer',girdi(`toplanti:${t.k}:yer`,'text',deger(`toplanti:${t.k}:yer`),'maxlength="80" placeholder="Örn. Kütüphane"'))}</div></div>`).join('');
@@ -124,7 +145,7 @@ function ciktilar(kod,paket){
  if(kod==='veli'){const n=uyeler().length;return `<div class="klp-cikti">${n?dugme('veli',`Üyeler için (${n} öğrenci)`,'data-klp-ogrenci="uyeler"'):''}${dugme('veli','Boş belge','data-klp-ogrenci="bos"',n?'ka-btn--secondary':'ka-btn--primary')}</div>${n?'<p class="ka-muted">Her öğrenciye bir sayfa: sınıf, numara ve ad öğrenci kaydından yazılır.</p>':''}`}
  if(kod==='aylik'){
   const l=paket.aylar||[];
-  return `<div class="klp-cikti">${dugme('aylik','Bütün aylar (tek dosya)','data-klp-ay=""')}</div><div class="klp-aylar">${l.map(a=>dugme('aylik',esc(K.baslikHarfi(a)),`data-klp-ay="${esc(a)}"`,'ka-btn--secondary ka-btn--sm')).join('')}</div>`;
+  return `<label class="klp-onay"><input type="checkbox" data-klp-onay ${deger('mudurOnay')==='1'?'checked':''}><span>Okul müdürü onay ve imza bölümünü ekle (isteğe bağlı)</span></label><div class="klp-cikti">${dugme('aylik','Bütün aylar (tek dosya)','data-klp-ay=""')}</div><div class="klp-aylar">${l.map(a=>dugme('aylik',esc(K.baslikHarfi(a)),`data-klp-ay="${esc(a)}"`,'ka-btn--secondary ka-btn--sm')).join('')}</div>`;
  }
  if(kod==='denetleme')return `<div class="klp-cikti">${dugme('denetleme','1. Dönem','data-klp-donem="1"')}${dugme('denetleme','2. Dönem','data-klp-donem="2"')}</div>`;
  if(kod==='donem')return `<div class="klp-cikti">${dugme('donem','1. Dönem raporu','data-klp-donem="1"')}${dugme('donem','2. Dönem raporu','data-klp-donem="2"')}</div>`;
@@ -139,7 +160,7 @@ function donemBloklari(paket){
 }
 function duzenleyici(kod,paket){
  switch(kod){
-  case 'uyeler':return duzenleAc('uyeler','Başkan, sekreter ve üye görevleri',uyelerDuzenle());
+  case 'uyeler':return duzenleAc('uyeler','Üyeler: öğrenci seç, başkan ve görevler',uyelerDuzenle());
   case 'tutanak':return K.kulubunToplantilari(paket)?duzenleAc('toplantilar','Toplantı tarihleri, saatleri ve yerleri',toplantilarDuzenle()):duzenleAc('tutanak','Toplantı tarihi, saati ve yeri',tutanakDuzenle());
   case 'denetleme':return duzenleAc('denetleme','İnceleme tarihi ve kurul üyeleri',denetlemeDuzenle());
   case 'donem':return donemBloklari(paket);
@@ -266,6 +287,9 @@ function onChange(e){
  if(!inPage(e))return;
  const el=e.target,a=el.dataset?.klpAlan;
  if(a==='kulup'){kulupSec(el.value);render();return}
+ if(a==='uyesinif'){S.uyeSinif=el.value;S.acik.add('uyeler');render();return}
+ if(el.dataset?.klpUye){uyeDegistir(el);return}
+ if(el.dataset?.klpOnay!==undefined){K.ayarla(S.durum,'mudurOnay',el.checked?'1':'0');kaydet();return}
  if(a==='eslesme'){K.ayarla(S.durum,'eslesme',el.value);kaydet();S.paket=null;S.paketId='';paketiSec();render();return}
  if(el.dataset?.klpK&&(el.type==='date'||el.type==='time')){K.ayarla(S.durum,el.dataset.klpK,el.value);kaydet()}
 }

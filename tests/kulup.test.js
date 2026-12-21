@@ -192,7 +192,9 @@ const sg=await kulupSinamasi('saglikli-yasam','Sağlıklı Yaşam ve Fiziksel Ak
   assert(hz.metin.includes('Faaliyet ayı: Haziran 2027')&&hz.metin.includes('Rapor no: 10')&&hz.metin.includes('Yıl Sonu Problem Seçkisi')&&hz.metin.includes('HAZİRAN AYI ÖZETİ')&&hz.metin.includes('Rapor tarihi: …/…/2027')&&hz.metin.includes('Sene sonu kulüp toplantısı yapılmış'),'Haziran raporu: sene sonu toplantısı, 2027 tarihi.');}
  const r=await uretK({...okul,durum,paket:pm,kulup:{id:'k1',ad:'Matematik Kulübü'}},'aylik',{aylar:['KASIM']});
  assert(r.metin.includes('Faaliyet ayı: Kasım 2026')&&r.metin.includes('Rapor no: 3')&&r.metin.includes('Harezmi ve Cebirin Doğuşu')&&!r.metin.includes('Eylül 2026')&&r.ad.endsWith('_KASIM.docx'),`Kasım raporu (${r.ad})`);
- assert(r.metin.includes('ATATÜRK ORTAOKULU MÜDÜRLÜĞÜNE')&&r.metin.includes('Ayşe ÖĞRETMEN')&&r.metin.includes('Ali VELİ'),'Okul, danışman ve müdür uygulamadan.');
+ assert(r.metin.includes('ATATÜRK ORTAOKULU MÜDÜRLÜĞÜNE')&&r.metin.includes('Ayşe ÖĞRETMEN')&&!r.metin.includes('UYGUNDUR')&&!r.metin.includes('Ali VELİ'),'Okul ve danışman uygulamadan; müdür onay bölümü varsayılan olarak yok.');
+ {const d2=K.bosDurum();K.ayarla(d2,'mudurOnay','1');const ro=await uretK({...okul,durum:d2,paket:pm,kulup:{id:'k1',ad:'Matematik Kulübü'}},'aylik',{aylar:['KASIM']});
+  assert(ro.metin.includes('UYGUNDUR')&&ro.metin.includes('Ali VELİ'),'Müdür onayı açılınca bölüm ve müdür adı gelir.');}
  assert(ma.plan.metin.includes('MATEMATİK KULÜBÜ YILLIK ÇALIŞMA PLANI (ORTAOKUL)')&&ma.plan.metin.includes('ETKİNLİK KAYNAK, GÜVENLİK VE KAVRAM TABLOSU')&&ma.plan.metin.includes('Pi Günü Etkinlikleri'),'Plan: iki tablo.');
  assert(/w:orient="landscape"/.test(ma.plan.xml),'Yıllık plan yatay A4.');
  assert(ma.tuzuk.metin.includes('MATEMATİK KULÜBÜ ÇALIŞMA ESASLARI (TÜZÜK)')&&ma.tuzuk.metin.includes('Atatürk Ortaokulu bünyesinde')&&ma.tuzuk.metin.includes('14. Yürürlük'),'Tüzük: okul adı metin içinde de uygulamadan.');
@@ -291,7 +293,7 @@ const gizli=nav.match(/const TEACHER_HIDDEN=new Set\(\[([^\]]*)\]/)[1];
 assert(!/'tools:form-kulup'/.test(gizli)&&gizli.includes("'tools:form-kulup-kayit'"),'Öğretmen yeni Sosyal Kulüpler sayfasını görür; klasik kayıt tablosu öğretmenden gizli kalır.');
 assert(nav.includes("['form-kulup','Sosyal Kulüpler','star'")&&nav.includes("'tools','form-kulup'],"),'Menü aracı aynı rotada kalır.');
 assert(/FORM_PAGES=Object\.freeze\(\{[^}]*'form-kulup-kayit':'Sosyal Kulüpler'/.test(shell)&&!/FORM_PAGES=Object\.freeze\(\{[^}]*'form-kulup':/.test(shell),'Klasik tablo form-kulup-kayit sayfasına taşınır.');
-assert(shell.includes("page==='form-kulup'")&&shell.includes('KulupModule.open')&&shell.includes('kulup-core.js?v=6')&&shell.includes('kulup.js?v=8'),'Kabukta Sosyal Kulüpler rotası tanımlı olmalı.');
+assert(shell.includes("page==='form-kulup'")&&shell.includes('KulupModule.open')&&shell.includes('kulup-core.js?v=7')&&shell.includes('kulup.js?v=9'),'Kabukta Sosyal Kulüpler rotası tanımlı olmalı.');
 assert(bridge.includes("'tools:form-kulup-kayit':'tools.formKulup'"));
 /* Öğretmen görünürlüğü ve gizlilik: sayfa rol matrisine takılmaz, yalnız kendi kulübünü görür, profilde "Sosyal kulübüm" bölümü açar */
 {const ui=fs.readFileSync('js/modules/kulup.js','utf8'),cz=fs.readFileSync('js/modules/rubric-settings-core.js','utf8');
@@ -309,8 +311,8 @@ assert(bridge.includes("'tools:form-kulup-kayit':'tools.formKulup'"));
 {const ui=fs.readFileSync('js/modules/kulup.js','utf8'),cz=fs.readFileSync('js/modules/rubric-settings-core.js','utf8');
  assert(ui.includes('data-klp-act="takip">Evrak takibi</button>')&&!ui.includes('Kulüp kayıtları')&&ui.includes('S.takipId=S.kulupId')&&ui.includes('takipKulubu:()=>S.takipId'),'Sekme “Evrak takibi” olur ve seçili kulübü takip sayfasına bildirir.');
  assert(cz.includes('global.KulupModule?.takipKulubu?.()')&&cz.includes("tek?'Evrak Takibi':c.title")&&cz.includes('all.find(x=>String(x.id)===tek)')&&cz.includes('tek?\'\':kind===\'bep\''),'Klasik kulüp çizelgesi kapsam varsa yalnız o kulübü çizer (özet ve araç çubuğu yok).');}
-['kulup-core.js?v=6','kulup.js?v=8','kulup-dosya.js?v=5','word-onizleme.js?v=1','report-engine.js?v=15'].forEach(f=>assert(sw.includes(`./js/modules/${f}`),`${f} önbelleğe alınmalı.`));
-{const ui=fs.readFileSync('js/modules/kulup.js','utf8');assert(ui.includes('kulup-dosya.js?v=5')&&ui.includes('word-onizleme.js?v=1')&&ui.includes('report-engine.js?v=15'),'Kulüp ekranı aynı sürümleri yükler.');}
+['kulup-core.js?v=7','kulup.js?v=9','kulup-dosya.js?v=6','word-onizleme.js?v=1','report-engine.js?v=15'].forEach(f=>assert(sw.includes(`./js/modules/${f}`),`${f} önbelleğe alınmalı.`));
+{const ui=fs.readFileSync('js/modules/kulup.js','utf8');assert(ui.includes('kulup-dosya.js?v=6')&&ui.includes('word-onizleme.js?v=1')&&ui.includes('report-engine.js?v=15'),'Kulüp ekranı aynı sürümleri yükler.');}
 fs.readdirSync('assets/kulup/sablon').forEach(f=>assert(sw.includes(`./assets/kulup/sablon/${f}`),`${f} çevrimdışı için önbelleğe alınmalı.`));
 assert.deepStrictEqual(fs.readdirSync('assets/kulup/sablon').sort(),['denetleme.docx','donem-sonu.docx','tutanak.docx','uye-listesi.docx','yil-sonu.docx'],'Ortak şablonlar: kulübe bağlı olmayan beş evrak.');
 assert(sw.includes('./data/kulup/katalog.json'),'Katalog önbelleğe alınmalı (kulüplerin evrakları seçilince yüklenir).');

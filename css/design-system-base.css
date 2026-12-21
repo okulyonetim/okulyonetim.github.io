@@ -15713,6 +15713,10 @@ html[data-theme] #v2ModuleRoot .klp-uyeler{display:flex;flex-direction:column;ga
 html[data-theme] #v2ModuleRoot .klp-uyeler li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ka-sp-8) var(--ka-sp-12);align-items:center}
 html[data-theme] #v2ModuleRoot .klp-uye__ad{display:flex;flex-direction:column;gap:var(--ka-sp-2);min-width:0;overflow-wrap:anywhere}
 html[data-theme] #v2ModuleRoot .klp-uye__ad small{font-size:var(--ka-fs-11);color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .klp-uyesec{display:flex;flex-direction:column;gap:var(--ka-sp-8);margin-bottom:var(--ka-sp-12)}
+html[data-theme] #v2ModuleRoot .klp-uyeler--sec li{grid-template-columns:minmax(0,1fr)}
+html[data-theme] #v2ModuleRoot .klp-uye__sec{display:flex;align-items:center;gap:var(--ka-sp-10);cursor:pointer}
+html[data-theme] #v2ModuleRoot .klp-onay{display:flex;align-items:center;gap:var(--ka-sp-8);margin-bottom:var(--ka-sp-8);font-size:var(--ka-fs-13)}
 html[data-theme] #v2ModuleRoot .klp-aylar-liste{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
 html[data-theme] #v2ModuleRoot .klp-ay{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.4fr);gap:var(--ka-sp-8);align-items:center}
 html[data-theme] #v2ModuleRoot .klp-ay strong{font-size:var(--ka-fs-13)}

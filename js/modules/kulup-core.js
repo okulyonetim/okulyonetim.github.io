@@ -220,6 +220,25 @@ function bolumle(icerik){
  return{ayirac,bolumler:bolumler.map(b=>b.join('')).filter(b=>/<w:t[ >]/.test(b))};
 }
 /* word/document.xml → yalnız seçilen bölümler (dizinler 0'dan; boşsa hepsi), sayfa sonuyla ayrılmış. */
+/* Aylık rapordaki “UYGUNDUR / Okul Müdürü” onay bölümünü kaldırır: yalnız onay içeren tablo silinir; danışman imzasıyla yan yana ise yalnız onay hücresinin yazıları boşaltılır. */
+function onaySil(xml){
+ /* Onay, danışman imzasıyla aynı hücredeyse yalnız UYGUNDUR … Okul Müdürü paragrafları çıkarılır. */
+ const paragrafKaldir=c=>{
+  const p=[...c.matchAll(/<w:p[ >](?:(?!<w:p[ >])[\s\S])*?<\/w:p>/g)],ilk=p.findIndex(m=>m[0].includes('UYGUNDUR'));
+  if(ilk<0)return c;
+  let son=p.findIndex((m,i)=>i>=ilk&&m[0].includes('Okul Müdürü'));
+  if(son<0)son=ilk;
+  return c.slice(0,p[ilk].index)+c.slice(p[son].index+p[son][0].length);
+ };
+ const sonuc=xml.replace(/<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>/g,t=>{
+  if(!t.includes('UYGUNDUR'))return t;
+  if(!t.includes('Danışman Öğretmen'))return'';
+  return t.replace(/<w:tc>(?:(?!<w:tc>)[\s\S])*?<\/w:tc>/g,c=>c.includes('UYGUNDUR')?(c.includes('Danışman Öğretmen')?paragrafKaldir(c):c.replace(/(<w:t(?:\s[^>]*)?>)[^<]*(<\/w:t>)/g,'$1$2').replace(/<w:br\/>/g,'')):c);
+ });
+ /* Tablo dışındaki (gövdedeki) UYGUNDUR / müdür adı / Okul Müdürü paragrafları */
+ let r=sonuc;for(let g=0;g<60&&r.includes('UYGUNDUR');g++){const y=paragrafKaldir(r);if(y===r)break;r=y}
+ return r;
+}
 function bolumSec(xml,secim){
  const bas=xml.indexOf('<w:body>')+8,son=xml.lastIndexOf('</w:body>');
  if(bas<8||son<0)throw new Error('Word belgesi okunamadı.');
@@ -237,5 +256,5 @@ function degerlendirme(paket,onEk,durum){
 
 global.KulupCore={NOKTA,AYLAR,BELGELER,DONEM_AYLARI,TOPLANTILAR,VELI_BOS,norm,buyuk,baslikHarfi,egitimYili,donemOf,kulupAdi,kulupYonelme,okulYonelme,katalogBul,kulupKademesi,planSecimi,
  paketEvraklari,evrakVar,kulubunToplantilari,yilParcasi,saatEki,saatMetni,kulupOgretmenIdleri,kulupBenim,
- uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,imzaSatirlari,toplantiDegerleri,veliOgrencisi,islerSatirlari,bolumle,bolumSec,degerlendirme};
+ uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,imzaSatirlari,toplantiDegerleri,veliOgrencisi,islerSatirlari,bolumle,bolumSec,onaySil,degerlendirme};
 })(window);
