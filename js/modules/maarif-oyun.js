@@ -197,7 +197,7 @@ function cerceveYaz(frame,html,yuklenince){
 }
 function imzaBelgesi(plan){
  const iz=MP.imzaHtml(model(plan).imza);
- return`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${esc(global.ReportEngine.styleUrl())}"></head><body><div class="mpl-belge">${iz||'<small>İmza bölümü boş.</small>'}</div></body></html>`;
+ return`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${esc(global.ReportEngine.styleUrl())}"></head><body><main class="ka-report"><div class="mpl-belge">${iz||'<small>İmza bölümü boş.</small>'}</div></main></body></html>`;
 }
 function cerceveleriYaz(){
  const plan=ensure().sayfa,R=global.ReportEngine;

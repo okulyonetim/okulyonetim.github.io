@@ -128,7 +128,7 @@ assert(bas>0&&son>bas,'mpl-* stil bloğu var.');
 const mpl=css.slice(bas,son);
 assert(!/\d(?:\.\d+)?px/.test(mpl)&&!/#[0-9a-fA-F]{3,8}\b/.test(mpl),'Kâğıt stili sabit px / renk içermez.');
 assert(/\.mpl-tablo thead\{display:table-header-group\}/.test(mpl)&&/\.mpl-tablo tr\{break-inside:avoid/.test(mpl),'Tablo başlığı her sayfada tekrarlanır, satır bölünmez.');
-assert(/\.mpl-belge \.mpl-tablo th,\.mpl-belge \.mpl-tablo tbody tr:nth-child\(n\) td\{[^}]*!important/.test(mpl),'Hücre stili, rapor motorunun genel tablo stilini (zebra dâhil) ezecek özgüllükte.');
+assert(/\.mpl-belge \.mpl-tablo th,\.ka-report \.mpl-belge \.mpl-tablo tbody tr:nth-child\(n\) td\{[^}]*!important/.test(mpl),'Hücre stili, rapor motorunun genel tablo stilini (zebra dâhil) ezecek özgüllükte.');
 assert(/\.mpl-imzalar\{[^}]*justify-content:space-around[^}]*break-inside:avoid/.test(mpl)&&/\.mpl-imza\{flex:1 1 0/.test(mpl),'İmzalar eşit sütunlarda, sayfa sonunda bölünmez.');
 const ek=css.slice(css.indexOf("/* ===== MAARİF'İN KALBİNDE OYUN › yıllık plan"),bas);
 assert(/\.mok-kagit\{[^}]*width:297mm[^}]*transform-origin:0 0/.test(ek)&&/\.mok-onizle__sahne\{/.test(ek)&&/\.mok-imza-cerceve\{/.test(ek),'Önizleme A4 genişliğinde, ölçekle küçülür.');
