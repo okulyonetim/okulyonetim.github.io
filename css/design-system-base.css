@@ -12555,6 +12555,14 @@ html .ka-photo-crop .ka-modal__footer{flex:0 0 auto}
 .ka-report .vgf-sign b{font-size:10pt;font-weight:700}
 .ka-report .vgf-sign span{display:block;font-size:10pt;line-height:6mm;min-height:6mm}
 .ka-report .vgf-sign .vgf-imza{margin-bottom:9mm}
+.ka-report .vgf-paper--tel .vgf-title{margin-bottom:4mm}
+.ka-report .vgf-paper .vgf-table--tel th.vgf-sub{width:22%}
+.ka-report .vgf-box--tel{border-top:.25mm solid var(--ka-report-border);margin-top:3mm}
+.ka-report .vgf-box--tel.vgf-box--talk{min-height:52mm}
+.ka-report .vgf-box--tel.vgf-box--result{min-height:46mm}
+.ka-report .vgf-izleme{margin:3mm 0 0;font-size:10pt}
+.ka-report .vgf-metin{margin:3mm 0 0;font-size:10pt;line-height:1.4}
+.ka-report .vgf-sign--tek{justify-content:flex-end;padding-right:14mm}
 
 /* ===== A4 FORM — Tutanak (.ttn-*) =====
    js/modules/tutanak.js çıktısı ve önizlemesi; renk --ka-report-text / --ka-report-bg belirteçlerinden gelir. */

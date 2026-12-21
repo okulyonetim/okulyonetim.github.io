@@ -84,3 +84,16 @@ test('görev: ilkokulda Sınıf Öğretmeni, ortaokulda Sınıf Rehber Öğretme
   assert.equal(td(m.reportBody({ sinif: '6-B', gorev: 'Müdür Yardımcısı' })), 'Müdür Yardımcısı');
   assert.equal(td(m.reportBody({ blank: true })), '&nbsp;');
 });
+
+test('telefon görüşme tutanağı sekmesi: çıktı alanları, sekme ve kayıt ayrımı', () => {
+  assert.match(src, /data-vgf-tab="telefon"/);
+  assert.match(src, /data-vgf-tab="yuzyuze"/);
+  const m = yukle();
+  const html = m.reportBody({ tur: 'telefon', ogrenciAd: 'Ali <b>', veliAd: 'Ayşe', telefon: '0555', saat: '10:30', isteyen: 'Veli', neden: 'Devamsızlık', tarih: '2026-12-21', konusulanlar: 'Konu', sonuc: 'Bir\nİki', ogretmenAd: 'Sedat KARAGÖZ', sinif: '6/B' });
+  for (const t of ['VELİ İLE TELEFON GÖRÜŞME TUTANAĞI', 'Aranan telefon', 'Görüşmeyi isteyen', 'Saat', 'Görüşülen konular:', 'Alınan kararlar / öneriler:', 'İzleme (sonraki görüşme) tarihi:', 'telefonla yapılmış', '1. Bir', '2. İki', 'İmza'])
+    assert.ok(html.includes(t), t);
+  assert.ok(!html.includes('<b>') || html.includes('&lt;b&gt;'));
+  assert.ok(!m.reportBody({ tur: '' }).includes('TELEFON GÖRÜŞME'));
+  assert.match(css, /\.vgf-table--tel/);
+  assert.match(src, /\(x\.tur\|\|'yuzyuze'\)===tab/);
+});
