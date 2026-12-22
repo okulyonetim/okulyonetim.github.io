@@ -15,7 +15,7 @@ const upper=v=>String(v??'').toLocaleUpperCase('tr');
 const pad=n=>String(n).padStart(2,'0');
 const PREF_KEY='idareciPano',NOTE_KEY='idareciPanoNotlar';
 const WATCH=['ogretmenler','siniflar','dersProgrami','nobetAtamalari','nobetYerleri','ogretmenIzinleri','sinavlar','denemeSinavlari','toplantiCizelgesi','belirliGunler','hatirlaticilar','duyurular','okulBilgileri','appConfig','dersSaatleri'];
-const SYNC=['ogretmenler','siniflar','dersProgrami','dersSaatleri','nobetAtamalari','nobetYerleri','ogretmenIzinleri','sinavlar','denemeSinavlari','duyurular','hatirlaticilar'];
+const SYNC=['ogretmenler','siniflar','dersProgrami','dersSaatleri','nobetAtamalari','nobetYerleri','ogretmenIzinleri','sinavlar','denemeSinavlari','duyurular','hatirlaticilar','toplantiCizelgesi','belirliGunler','okulBilgileri'];
 
 /* ── kart kataloğu ── */
 const KARTLAR=[

@@ -323,7 +323,7 @@ html.ka-v3 #kaMenuLayer .ka-menu-list>.ka-btn{
   background:transparent !important;
 }
 html.ka-v3 #kaMenuLayer .ka-menu-list>.ka-btn:hover{background:var(--ka-muted-bg) !important}
-html.ka-v3 #kaMenuLayer .ka-menu-list>.ka-btn .ka-avatar{background:var(--ka-primary-soft) !important;color:var(--ka-primary) !important}
+html.ka-v3 #kaMenuLayer .ka-menu-list>.ka-btn .ka-avatar{background:var(--ka-primary-soft) !important;color:var(--ka-primary-ink) !important}
 
 /* masaüstünde de aynı soldan-çekmece dili korunur (ek kural gerekmez,
    .ka-menu-page zaten sabit 360px genişlikte, .ka-menu-layer tam viewport scrim'dir) */

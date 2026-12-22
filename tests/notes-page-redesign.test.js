@@ -31,8 +31,8 @@ test('note cards no longer wash dark theme with fixed pastel surfaces',()=>{
 });
 
 test('note actions are readable and theme-safe',()=>{
-  assert.match(block,/\.ka-note-card__actions \.ka-btn--secondary\{[\s\S]*?background:var\(--ka-primary-soft\);color:var\(--ka-primary\)/);
-  assert.match(block,/\.ka-note-card__actions \.ka-btn--ghost\{[\s\S]*?color:var\(--ka-danger\)/);
+  assert.match(block,/\.ka-note-card__actions \.ka-btn--secondary\{[\s\S]*?background:var\(--ka-primary-soft\);color:var\(--ka-primary-ink\)/);
+  assert.match(block,/\.ka-note-card__actions \.ka-btn--ghost\{[\s\S]*?color:var\(--ka-danger-ink\)/);
 });
 
 test('notes redesign cache versions are wired',()=>{

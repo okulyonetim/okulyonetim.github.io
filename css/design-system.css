@@ -1,6 +1,6 @@
 /* KORUK ASİSTAN — MERKEZİ DESIGN SYSTEM ENTRYPOINT */
 /* Mevcut merkezi tema aynen korunur; bu dosya yalnızca ortak giriş noktasıdır. */
-@import url("./design-system-base.css?v=1402");
+@import url("./design-system-base.css?v=1404");
 
 /* Ders Programı aksiyon butonları: açık ikon kutularında ikon görünürlüğü */
 [data-schedule-add],[data-schedule-import],[data-schedule-report],[data-schedule-sheet-report],[data-schedule-clear]{color:var(--ka-text)!important}
@@ -26,10 +26,10 @@
 [data-people-classic] .ogm-card,[data-people-classic] .ogm-stat,[data-people-classic] .ogm-search input,[data-people-classic] .ogm-filter,[data-people-classic] .ogm-action,[data-people-classic] .ogm-more{background:var(--ka-card-bg)!important;color:var(--ka-text)!important;border-color:var(--ka-border)!important}
 [data-people-classic] .ogm-action.primary{background:var(--ka-button-secondary-bg)!important;color:var(--ka-button-secondary-text)!important;border-color:var(--ka-button-secondary-border)!important}
 [data-people-classic] .ogm-action:disabled,[data-people-classic] .ogm-action.is-disabled{background:var(--ka-muted-bg)!important;color:var(--ka-text-muted)!important;border-color:var(--ka-border)!important;opacity:1!important}
-[data-people-classic] .ogm-title small,[data-people-classic] .ogm-name span,[data-people-classic] .ogm-tag{color:var(--ka-primary)!important}
+[data-people-classic] .ogm-title small,[data-people-classic] .ogm-name span,[data-people-classic] .ogm-tag{color:var(--ka-primary-ink)!important}
 [data-people-classic] .ogm-tag{background:var(--ka-primary-soft)!important;border:var(--ka-border-w) solid var(--ka-border)!important}
 [data-people-classic] .ogm-info-row{color:var(--ka-text-muted)!important}
-[data-people-classic] .ogm-avatar-fallback{background:var(--ka-primary-soft)!important;color:var(--ka-primary)!important;border-color:var(--ka-border)!important}
+[data-people-classic] .ogm-avatar-fallback{background:var(--ka-primary-soft)!important;color:var(--ka-primary-ink)!important;border-color:var(--ka-border)!important}
 [data-people-classic] .ogm-actions .ogm-action:hover,[data-people-classic] .ogm-more:hover,[data-people-classic] .classic-btn:hover{border-color:var(--ka-primary)!important}
 
 /* Öğretmen detay */
@@ -46,7 +46,7 @@
 [data-teacher-profile-detail] .ka-teacher-contact-grid .is-disabled{background:var(--ka-muted-bg)!important;color:var(--ka-text-muted)!important;border-color:var(--ka-border)!important;opacity:1!important}
 [data-teacher-profile-detail] .ka-teacher-stat-grid>.ka-card{background:var(--ka-card-bg)!important;color:var(--ka-text)!important;border-color:var(--ka-border)!important}
 [data-teacher-profile-detail] .ka-teacher-stat-grid .ka-card small,[data-teacher-profile-detail] .ka-teacher-stat-grid .ka-card span{color:var(--ka-text-muted)!important}
-[data-teacher-profile-detail] .ka-teacher-stat-grid .ka-card b{color:var(--ka-primary)!important}
+[data-teacher-profile-detail] .ka-teacher-stat-grid .ka-card b{color:var(--ka-primary-ink)!important}
 [data-teacher-profile-detail] .ka-teacher-detail-section,[data-teacher-profile-detail] .ka-teacher-doc-status,[data-teacher-profile-detail] .ka-teacher-doc-group,[data-teacher-profile-detail] .ka-teacher-info{color:var(--ka-text)!important}
 [data-teacher-profile-detail] .ka-teacher-detail-section .ka-card__header,[data-teacher-profile-detail] .ka-teacher-detail-section .ka-card__body,[data-teacher-profile-detail] .ka-teacher-info>div{background:var(--ka-card-bg)!important;color:var(--ka-text)!important;border-color:var(--ka-border)!important}
 [data-teacher-profile-detail] .ka-teacher-section-icon{background:var(--ka-muted-bg)!important;color:var(--ka-text)!important;border-color:var(--ka-border)!important}
@@ -162,7 +162,7 @@ html,body{min-height:100dvh}
 .kh-reader-popover__head button{width:calc(32px + var(--ka-btn-grow));height:calc(32px + var(--ka-btn-grow));border:0;border-radius:var(--ka-btn-radius-sm);background:var(--ka-muted-bg);color:var(--ka-text);font-size:var(--ka-fs-20);cursor:pointer}
 .kh-reader-popover__list{max-height:280px;overflow:auto;padding:var(--ka-sp-5) var(--ka-sp-8) var(--ka-sp-8)}
 .kh-reader-popover__row{display:grid;grid-template-columns:31px minmax(0,1fr);gap:var(--ka-sp-9);align-items:center;padding:var(--ka-sp-7) var(--ka-sp-4);border-bottom:var(--ka-border-w) solid color-mix(in srgb,var(--ka-border) 72%,transparent)}
-.kh-reader-popover__row:last-child{border-bottom:0}.kh-reader-popover__row>span{width:var(--ka-ic-31);height:var(--ka-ic-31);border-radius:50%;display:grid;place-items:center;background:var(--ka-primary-soft);color:var(--ka-primary);font-size:var(--ka-fs-10);font-weight:var(--ka-fw-900)}
+.kh-reader-popover__row:last-child{border-bottom:0}.kh-reader-popover__row>span{width:var(--ka-ic-31);height:var(--ka-ic-31);border-radius:50%;display:grid;place-items:center;background:var(--ka-primary-soft);color:var(--ka-primary-ink);font-size:var(--ka-fs-10);font-weight:var(--ka-fw-900)}
 .kh-reader-popover__row>div{display:grid;min-width:0}.kh-reader-popover__row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ka-fs-10)}.kh-reader-popover__row small{margin-top:var(--ka-sp-1);color:var(--ka-text-muted);font-size:var(--ka-fs-7-8)}
 .kh-reader-popover__empty{padding:var(--ka-sp-18) var(--ka-sp-12);text-align:center;color:var(--ka-text-muted);font-size:var(--ka-fs-10)}
 .ka-home-announcement-lightbox{position:fixed;inset:0;z-index:2700;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(var(--k-green-000403),.97);color:var(--ka-text-inverse);overscroll-behavior:contain}

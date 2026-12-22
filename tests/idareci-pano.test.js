@@ -325,5 +325,11 @@ const NK='ka-nav-layout:u1:idareci';
   const html=fs.readFileSync('index.html','utf8');
   assert(Number((html.match(/css\/design-system\.css\?v=(\d+)/)||[])[1])>=1211,'Duyuru görseli düzeltmesi için tasarım sistemi önbelleği yenilenmeli.');
 }
+/* ── veri akışı: Pano'nun okuduğu her koleksiyon izlenmeli ve senkronize edilmeli (soğuk açılışta boş kalmasın) ── */
+{
+  const pano=fs.readFileSync('js/modules/idareci-pano.js','utf8');
+  const sync=(pano.match(/const SYNC=\[([^\]]*)\]/)||[])[1]||'',watch=(pano.match(/const WATCH=\[([^\]]*)\]/)||[])[1]||'';
+  ['toplantiCizelgesi','belirliGunler','okulBilgileri'].forEach(k=>assert(sync.includes("'"+k+"'")&&watch.includes("'"+k+"'"),'Pano '+k+' koleksiyonunu hem izlemeli hem senkronize etmeli.'));
+}
 
 console.log('İdareci Pano çekirdek testi geçti.');
