@@ -127,5 +127,6 @@ assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');
 assert(/data-brf-kaydet/.test(uiSrc)&&/son:JSON\.stringify/.test(uiSrc)&&/SyncEngine\?\.pull/.test(uiSrc),'Kaydet düğmesi, son hâl kaydı ve önce veritabanından çekme.');
 for(const r of css.match(/[^\n]*\.brf-t(?: tr th|\{)[^\n]*border-color[^\n]*/g)||[])assert(!/border:0 solid var/.test(r));assert((css.match(/border-style:solid!important;border-color:var\(--brf-tablo\)!important/g)||[]).length===1,'Tablo çizgileri tek renk, tek kalınlık; rapora gömülünce kaybolmaz.');
+assert(css.includes('.ka-report:not(#_x):not(#_y) .brf-sayfa :is(span,b,small){color:inherit!important}'),'Koyu temada kâğıttaki yazılar okunur kalır.');
 assert(!/localStorage\.setItem/.test(coreSrc+uiSrc+wordSrc));
 console.log('brifing: OK');

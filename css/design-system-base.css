@@ -16409,6 +16409,11 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
 .ka-report .brf-kapak--foto .brf-kapak-yil{font-size:40pt}
 
 /* ===== BRİFİNG DOSYASI (brf-*) — ekran ===== */
+/* Kâğıt her temada beyazdır: uygulamanın koyu tema yazı rengi sayfa içine geçmez. */
+.ka-report:not(#_x):not(#_y) .brf-sayfa :is(span,b,small){color:inherit!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-ad b{color:var(--brf-yesil)!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-bolum-ad small{color:var(--brf-soluk)!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-altlik span{color:var(--brf-beyaz)!important}
 html[data-theme] #v2ModuleRoot .brf-page{display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
 html[data-theme] #v2ModuleRoot .brf-head h2{margin:0 0 var(--ka-sp-4)}
 html[data-theme] #v2ModuleRoot .brf-head p{margin:0}
