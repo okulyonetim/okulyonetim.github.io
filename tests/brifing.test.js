@@ -42,6 +42,24 @@ eq(bul(C.model({yil:'2027-2028',simdiki:'2027-2028',kayitlar:[{id:'brifing-2026-
 const bosM=C.model({yil:'2026-2027',simdiki:'2026-2027',kayitlar:[],canli:C.otomatik({},'2026-2027')});eq([bul(bosM,'yon:mudur:e').v,bul(bosM,'yon:mudur:e').s],['','bos']);
 /* geçmiş yıl, o yıl saklanan anlık değerle açılır */
 const M27=C.model({yil:'2026-2027',simdiki:'2027-2028',kayitlar:[{id:'brifing-2026-2027',elle:{},oto:JSON.stringify({d:O.d,satir:O.satir})}]});eq(bul(M27,'sinif:1:k').v,'1');
+/* yıl kaydı: geçmiş yıl kaydedildiği hâliyle açılır; elle değişiklikte toplam yeniden hesaplanır */
+{const C26=C.cozucu({yil:'2026-2027',simdiki:'2026-2027',kayitlar:[kayit],canli:O}),harita=new Map();const M=C.model({yil:'2026-2027',simdiki:'2026-2027',kayitlar:[kayit],canli:O,bugun:'23/12/2026'});
+ for(const b of M.bolumler){for(const m of b.maddeler)for(const p of m.parca){if(p.a)harita.set(p.a.k,p.a);for(const r of p.satir||[])for(const c of r.c)if(c.a)harita.set(c.a.k,c.a)}for(const c of b.son?.c||[])if(c.a)harita.set(c.a.k,c.a)}
+ const son=C.sonHal(harita,C26);assert(son.l.mudurler.length===5&&son.a.ogrenim==='Tam gün'&&!Object.keys(son.a).some(k=>k.startsWith('L:')));
+ const eski=[{id:'brifing-2025-2026',elle:{misyon:'sonradan değişti'}},{...kayit,oto:JSON.stringify({d:O.d,satir:O.satir}),son:JSON.stringify(son)}];
+ const G=C.model({yil:'2026-2027',simdiki:'2027-2028',kayitlar:eski,bugun:'01/01/2028'}),g=k=>bul(G,k).v;
+ assert(g('misyon').startsWith('Öğrencilerimiz')&&g('imza:tarih')==='23/12/2026'&&g('yon:T:t')==='5'&&g('L:mudurler:4:ad')==='Bilal BAYKAR','Geçmiş yıl sonradan değişmez.');
+ eski[1].elle={...kayit.elle,'yon:mudur:k':'1'};eq(bul(C.model({yil:'2026-2027',simdiki:'2027-2028',kayitlar:eski}),'yon:T:t').v,'3')}
+
+/* açılır listeler */
+vm.runInContext(read('js/modules/brifing-secenek.js'),ctx);const SC=ctx.BrifingSecenek,ort={yil:'2026-2027',bugun:'23/12/2026',ogretmenler:[{ad:'A B'},{ad:'M D',yonetici:true}],dersler:['Seçmeli Satranç','Matematik'],branslar:['Rehberlik'],gecmis:k=>k==='deger'?['Hoşgörü\nDürüstlük']:k==='ogrenim'?['Yarım gün']:[]};
+eq(SC.al('L:mudurler:0:ad',ort).l,['M D','A B'],'Yönetici adları önce.');eq(SC.al('L:brans+:0:ad',ort).l,['Rehberlik']);
+assert(SC.al('secmeli:5:ders',ort).l.includes('Seçmeli Satranç')&&!SC.al('secmeli:5:ders',ort).l.includes('Matematik'));
+assert(SC.al('ogrenim',ort).l.includes('Yarım gün')&&SC.al('deger',ort).l.includes('Hoşgörü')&&SC.al('deger',ort).l.filter(x=>x==='Dürüstlük').length===1,'Önceki yıllarda yazılanlar listeye girer, yinelenmez.');
+eq([SC.al('yon:mudur:k',ort),SC.al('telefon',ort)],[null,null]);eq([SC.degistir('a, b','c',', '),SC.degistir('a, b','a',', '),SC.degistir('eski','yeni','')],['a, b, c','b','yeni']);
+/* sayı ve metin alanlarının listeleri: bütün bölümlerde seçenek var */
+for(const k of ['amac','misyon','vizyon','deger','ilke','calisan','ozellik','kayitkabul','yatili','alan','derslik','guvenlik','lojman','kantin','p:kapasite','s:bina','s:ogretmen','s:personel','s:kontenjan','s:kapasite','s:diger','s:oneri','b:spor','b:sanat','b:ulusal','b:uluslararasi','b:proje','imza:unvan','L:odalar:0:ad','L:teknoloji:0:s','L:katlar:0:idari','L:bina:0:yapi'])assert(SC.al(k,ort)?.l.length,`${k} için seçenek olmalı.`);
+
 /* başka okul: hazır değerler gelmez, satır adları gelir */
 const B=C.model({yil:'2025-2026',simdiki:'2025-2026',kayitlar:[],canli:C.otomatik({},'2025-2026'),tohum:false});eq([bul(B,'misyon').v,bul(B,'L:odalar:0:ad').v,bul(B,'L:odalar:0:s').v],['','Müdür Odası','']);
 assert(!JSON.stringify(B).includes('Koruk')&&!JSON.stringify(B).includes('BAYKAR'),'Başka okulun dosyasında bu okulun bilgisi bulunmaz.');
@@ -57,15 +75,21 @@ for(const elle of [{},{tarihce:uzun}]){
  if(elle.tarihce){const p=[...Y.sayfalar.join('').matchAll(/data-k="tarihce" data-dilim="\d+" data-bag="(\w*)">([\s\S]*?)<\/div>/g)];assert(p.length>1);eq(p.map(x=>x[2].replace(/<br>/g,'\n')+({satir:'\n',bosluk:' '}[x[1]]||'')).join(''),uzun,'Bölünen metin kayıpsız birleşir.')}
 }
 assert(C.icindekilerSayfalari(Array.from({length:84},(_,i)=>i%12?{no:i,ad:'x',sayfa:1}:{bolum:'I',ad:'y',sayfa:1})).length===2);
+/* üst başlık ve kapak yazıları büyük harf (Türkçe i/İ), okul adı tek satır */
+eq([M26.ust.okul.v,M26.ust.ad,M26.kapak.okul.v,M26.kapak.alt.v],['KORUK İLKOKULU / ŞEHİT REMZİ YEMEZ ORTAOKULU MÜDÜRLÜĞÜ','2026-2027 EĞİTİM VE ÖĞRETİM YILI BRİFİNG DOSYASI','KORUK İLKOKULU / ŞEHİT REMZİ YEMEZ ORTAOKULU MÜDÜRLÜĞÜ','ELAZIĞ 2026']);
+assert.strictEqual(M26.ust.okul.v,M26.ust.okul.v.toLocaleUpperCase('tr'),'Dokunup çıkmak elle kayıt oluşturmaz.');
+assert(/\.brf-okul\{white-space:nowrap\}/.test(css)&&/tekSatir\(o\.el,M\.ust\.okul/.test(uiSrc),'Okul adı tek satıra sığdırılır.');
 /* kaçış */
 assert(!C.tabloHtml({gen:[1],bas:[[{m:'<b>'}]],satir:[{c:[{a:{k:'"x',v:'<img>',s:'elle'}}]}]}).includes('<img'),'Metinler kaçışlanır.');
 
 /* uygulama bağlantıları */
 assert(/\['brifing','Brifing Dosyası','doc'[^\]]*\{y:1,need:adminOrManager\}\]/.test(nav)&&nav.includes("'brifing:'"),'Yalnız yönetici menüsünde.');
 assert(/if\(name==='brifing'\)\{[\s\S]*?BrifingModule\.open\(\)/.test(shell));
-for(const f of ['js/modules/brifing-core.js?v=1','js/modules/brifing.js?v=1','js/modules/brifing-word.js?v=1','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
+for(const f of ['js/modules/brifing-core.js?v=2','js/modules/brifing.js?v=2','js/modules/brifing-secenek.js?v=1','js/modules/brifing-word.js?v=2','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
 assert(/data-staff-gender/.test(read('js/modules/management.js'))&&(read('js/modules/settings.js').match(/tur!=='brifing'/g)||[]).length===2,'Personel cinsiyeti ve idari bilgi ayrımı.');
 assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm üst / alt boşluk.');
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');
+assert(/data-brf-kaydet/.test(uiSrc)&&/son:JSON\.stringify/.test(uiSrc)&&/SyncEngine\?\.pull/.test(uiSrc),'Kaydet düğmesi, son hâl kaydı ve önce veritabanından çekme.');
+for(const r of css.match(/[^\n]*\.brf-t(?: tr th|\{)[^\n]*border-color[^\n]*/g)||[])assert(!/border:0 solid var/.test(r));assert((css.match(/border-style:solid!important;border-color:var\(--brf-tablo\)!important/g)||[]).length===2,'Tablo çizgileri tek renk, tek kalınlık; rapora gömülünce kaybolmaz.');
 assert(!/localStorage\.setItem/.test(coreSrc+uiSrc+wordSrc));
 console.log('brifing: OK');

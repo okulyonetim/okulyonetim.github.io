@@ -7,7 +7,8 @@
  *  3) hesap: tablodaki öteki hücrelerden çıkan toplam / oran,
  *  4) miras: önceki yılın dosyasındaki metin (misyon, vizyon, bina bilgileri…). Yıla bağlı sayılar anahtarında yılı taşır, yanlış yıla geçmez.
  * 2025-2026 dosyası okulun gönderdiği belgedeki değerlerle hazır gelir (TOHUM).
- * Kayıt: oy_idariBilgiler/brifing-<yıl> → { tur:'brifing', yil, elle:{anahtar:değer|null}, oto:'<json>' }. null = elle yazılan değer kaldırıldı.
+ * Kayıt: oy_idariBilgiler/brifing-<yıl> → { tur:'brifing', yil, elle:{anahtar:değer|null}, oto:'<json>', son:'<json>', kaydeden, kayitZamani }. null = elle yazılan değer kaldırıldı.
+ * son: dosyanın kaydedildiği andaki bütün alanları ve tabloları; geçmiş yılın dosyası bu kayıttan, o günkü hâliyle açılır.
  * Ekran: brifing.js · Word: brifing-word.js · Kâğıt stili: css/design-system-base.css (.brf-*).
  */
 (function(global){
@@ -87,7 +88,7 @@ function otomatik(veri={},yil=egitimYili()){
  const il=String(o.il||'').trim(),koy=(k,v)=>{if(dolu(v))d[k]=String(v)};
  const art=(k,n=1)=>{d[k]=(d[k]||0)+n};
  /* kimlik */
- koy('ust:okul',mudurluk(birlesikAd(A,B)));koy('kapak:okul',mudurluk(birlesikAd(A,B,'-')));koy('ad',mudurluk(birlesikAd(A,B,' – ',false)));
+ koy('ust:okul',mudurluk(birlesikAd(A,B)));koy('kapak:okul',mudurluk(birlesikAd(A,B)));koy('ad',mudurluk(birlesikAd(A,B,' – ',false)));
  if(il){koy('kapak:il',`${il.toLocaleUpperCase('tr')} VALİLİĞİ`);koy('kapak:alt',`${basHarf(il)} ${parseInt(yil,10)}`)}
  const kodlar=['ilkokul','ortaokul'].filter(var_).map(kod).filter(Boolean);
  koy('kod',kodlar.join(' - '));koy('eposta',kodlar.map(k=>`${k}@meb.k12.tr`).join('   -   '));koy('adres',o.adres);
@@ -216,6 +217,7 @@ const ISKELET=(()=>{const T=TOHUM.elle,bos=(l,...k)=>l.map(r=>Object.fromEntries
 function cozucu({yil,simdiki=egitimYili(),kayitlar=[],canli=null,tohum:hazir=true}){
  const belge=y=>arr(kayitlar).find(x=>x&&x.id===belgeKimligi(y))||null,kendi=belge(yil),guncel=yil===simdiki;
  const anlik=guncel&&canli?canli:otoCoz(kendi)||{d:{},satir:hazir||!TOHUM.satir?TOHUM.satir:{...TOHUM.satir,yer:[]}};
+ const son=(()=>{if(guncel)return{};try{return JSON.parse(kendi?.son||'{}')||{}}catch(_){return{}}})();
  const tohum=y=>y===ILK_YIL?(hazir?TOHUM.elle:ISKELET):null;
  const elleVar=(y,k)=>{const v=belge(y)?.elle?.[k];return v!==undefined&&v!==null};
  const elleOku=(y,k)=>elleVar(y,k)?belge(y).elle[k]:tohum(y)?.[k];
@@ -226,6 +228,7 @@ function cozucu({yil,simdiki=egitimYili(),kayitlar=[],canli=null,tohum:hazir=tru
  function al(k,{oto,otoVar=false,hesap,miras,gecmisYil=false}={}){
   const ot=oto!==undefined?oto:anlik.d?.[k],otomu=otoVar||oto!==undefined||anlik.d?.[k]!==undefined;
   if(elleVar(yil,k))return{k,v:String(belge(yil).elle[k]),s:'elle',oto:ot!==undefined?String(ot):hesap!==undefined?String(hesap):tohum(yil)?.[k]};
+  if(son.a?.[k]!==undefined&&hesap===undefined)return{k,v:String(son.a[k]),s:'kayit'};
   if(tohum(yil)?.[k]!==undefined&&!(guncel&&canli&&otomu))return{k,v:String(tohum(yil)[k]),s:'belge'};
   const oncekiElle=()=>{for(const y of oncekiler){const v=elleOku(y,k);if(v!==undefined)return{k,v:String(v),s:'miras'}}return null};
   if(gecmisYil){const o=oncekiElle();if(o)return o}
@@ -235,13 +238,17 @@ function cozucu({yil,simdiki=egitimYili(),kayitlar=[],canli=null,tohum:hazir=tru
   return{k,v:'',s:'bos'};
  }
  /* Satır eklenip silinebilen elle tablolar. */
- function liste(k){for(const y of [yil,...oncekiler]){const v=elleOku(y,k);if(Array.isArray(v))return v}return[]}
+ function liste(k){if(!elleVar(yil,k)&&Array.isArray(son.l?.[k]))return son.l[k];for(const y of [yil,...oncekiler]){const v=elleOku(y,k);if(Array.isArray(v))return v}return[]}
  const satirlar=ad=>{const l=arr(anlik.satir?.[ad]),gizli=new Set(liste(`${ad}-`));return l.filter(x=>!gizli.has(x[0]))};
  return{yil,al,liste,gecmis,satirlar,anlik,guncel,elleVar:k=>elleVar(yil,k),gizliVar:ad=>liste(`${ad}-`).length>0};
 }
 
+/* Modeldeki bütün alan değerleri ve tablolar: yıl kaydına yazılan "son hâl". */
+const LISTELER=['mudurler','odalar','teknoloji','alanlar','katlar','bina','pbina','brans+','brans-','personel+','personel-','yer+','yer-'];
+function sonHal(alanlar,coz){const a={},l={};for(const [k,x] of alanlar)if(!k.startsWith('L:'))a[k]=x.v;for(const k of LISTELER){const v=coz.liste(k);if(v.length)l[k]=v}return{a,l}}
+
 /* ── belge modeli ──
- * bölüm: {no, ad, maddeler:[{ad, iki?:true, parca:[…]}], bitisik?}
+ * bölüm: {no, ad, maddeler:[{ad, parca:[…]}], bitisik?}
  * parça: {t:'metin', a:alan, ...} · {t:'alt', m} · {t:'tablo', gen:[mm…], bas:[[hücre]], satir:[[hücre]], …} · {t:'imza', …}
  * hücre: {m:sabit metin} | {a:alan} + {o:ortalı, b:kalın, cs, rs, d:dikey yazı}  ·  alan: {k, v, s, oto?} */
 const H=(m,x={})=>({m,...x});
@@ -265,7 +272,7 @@ function model(baglam){
  const O={o:1},sn=n=>`${n}. Sınıf`;
 
  const binaKolon=[['yapi',O],['kat',O],['isinma',O],['su',O],['yil',O]],binaBas=[H('Yapı Tipi'),H('Kat Sayısı\n(Zemin Dahil)'),H('Isınma\nDurumu'),H('Su ve\nKanalizasyon'),H('Hizmete\nGiriş Yılı')];
- const ogrt=(tur,ad1,ad2='Öğretmen (Görevlendirme)')=>[{t:'alt',m:'(İlgili Okul/Kurumlar)',orta:1},ke({bas:['Kadın','Erkek'],ilk:'',on:`ogrt:${tur}`,satirlar:[['kad',ad1],['gor',ad2]]})];
+ const ogrt=(tur,ad1,ad2='Öğretmen (Görevlendirme)')=>[{t:'alt',m:'İlgili Okul/Kurumlar'},ke({bas:['Kadın','Erkek'],ilk:'',on:`ogrt:${tur}`,satirlar:[['kad',ad1],['gor',ad2]]})];
 
  /* yaş tablosu (belgedeki sıra: E – K) */
  function yasTablo(ss,[a,b],kim){
@@ -300,13 +307,13 @@ function model(baglam){
  {const k=hesapla(`yeni:${yil}:T:k`,yeniSatir.map(r=>r.k)),e=hesapla(`yeni:${yil}:T:e`,yeniSatir.map(r=>r.e));yeniSatir.push({top:1,c:[H('TOPLAM',{o:1,b:1}),{a:k,o:1,b:1},{a:e,o:1,b:1},{a:hesapla(`yeni:${yil}:T:t`,[k,e]),o:1,b:1}]})}
  const anaYas=[3,4,5,6],anaE=anaYas.map(y=>al(`ana:${y}:e`,{otoVar:true})),anaK=anaYas.map(y=>al(`ana:${y}:k`,{otoVar:true}));
 
- const madde=(ad,...parca)=>({ad,parca:parca.flat()}),mi=(ad,...parca)=>({ad,iki:true,parca:parca.flat()});
+ const madde=(ad,...parca)=>({ad,parca:parca.flat()});
  const bolumler=[
   {no:'I',ad:'Okul/Kurum Kimliği',maddeler:[
-   mi('Adı',{...m('ad',{miras:true}),b:1}),mi('Kurum Kodu',m('kod',{miras:true})),mi('Telefon Numarası',m('telefon')),mi('Adresi',m('adres',{miras:true})),mi('Elektronik Posta Adresi',m('eposta',{miras:true})),mi('WEB Adresi',m('web',{miras:true})),
-   mi('Okul/Kurumun Amaçları',m('amac')),mi('Seviyesi / Türü',m('seviye',{miras:true})),mi('Öğrenim Şekli',m('ogrenim')),mi('Hizmete Giriş Tarihi',m('hizmet')),
-   mi('Müdürleri (Öncekiler Dâhil)',listeTablo('mudurler',[26,26,70],[H('Başlama\nTarihi'),H('Bitiş\nTarihi'),H('Adı Soyadı')],[['bas',O],['bit',O],['ad',{}]],{no:true})),
-   mi('Okutulan Yabancı Diller',m('dil')),mi('Yeni Kayıt',m('yenikayit',{miras:false})),mi('Kurum Açma Tarih ve Sayısı',m('acma'))]},
+   madde('Adı',{...m('ad',{miras:true}),b:1}),madde('Kurum Kodu',m('kod',{miras:true})),madde('Telefon Numarası',m('telefon')),madde('Adresi',m('adres',{miras:true})),madde('Elektronik Posta Adresi',m('eposta',{miras:true})),madde('WEB Adresi',m('web',{miras:true})),
+   madde('Okul/Kurumun Amaçları',m('amac')),madde('Seviyesi / Türü',m('seviye',{miras:true})),madde('Öğrenim Şekli',m('ogrenim')),madde('Hizmete Giriş Tarihi',m('hizmet')),
+   madde('Müdürleri (Öncekiler Dâhil)',listeTablo('mudurler',[26,26,70],[H('Başlama\nTarihi'),H('Bitiş\nTarihi'),H('Adı Soyadı')],[['bas',O],['bit',O],['ad',{}]],{no:true})),
+   madde('Okutulan Yabancı Diller',m('dil')),madde('Yeni Kayıt',m('yenikayit',{miras:false})),madde('Kurum Açma Tarih ve Sayısı',m('acma'))]},
   {no:'II',ad:'Okul/Kurumun Genel Özellikleri',maddeler:[
    madde('Okul/Kurumun Tarihçesi',m('tarihce')),madde('Okul/Kurumun Misyonu',m('misyon')),madde('Okul/Kurumun Vizyonu',m('vizyon')),madde('Okul/Kurumun Değerleri',m('deger')),madde('Okul/Kurumun İlkeleri',m('ilke')),
    madde('Okul/Kurumun Çalışanlarının İlkeleri',m('calisan')),madde('Okul/Kurumun Özellikleri',m('ozellik')),madde('Okul/Kurumun Kayıt-Kabul Şartları',m('kayitkabul')),madde('Okul/Kurum Yatılı Giriş Şartları',m('yatili')),madde('Okul/Kurumda Eğitimi Verilen Alanlar',m('alan')),
@@ -333,36 +340,38 @@ function model(baglam){
     {t:'alt',m:'Ortaokul'},ke({bas:['Kız','Erkek'],ilk:'Sınıfı',on:'sinif',adOrta:1,adDuz:false,satirlar:ORTA.map(n=>[n,sn(n)])}),
     {t:'alt',m:'Özel Eğitim Uygulama Merkezi (II. Kademe)'},ke({bas:['Kız','Erkek'],ilk:'Sınıfı',on:'ozel',adOrta:1,adDuz:false,topla:false,satirlar:ORTA.map(n=>[n,sn(n)])})),
    madde('Yaş Gruplarına Göre Öğrenci Sayıları',
-    {t:'alt',m:'Okul Öncesi Eğitim;'},T({sik:1,gen:[26,...Array(10).fill(9)],bas:[[H('',{rs:2}),...anaYas.map(y=>H(`${y} Yaş`,{cs:2})),H('Toplam',{cs:2})],Array.from({length:10},(_,i)=>H(i%2?'K':'E'))],satir:[{c:[H('Anasınıfı'),...anaYas.flatMap((_,i)=>[{a:anaE[i],o:1},{a:anaK[i],o:1}]),{a:hesapla('ana:yasT:e',anaE),o:1},{a:hesapla('ana:yasT:k',anaK),o:1}]}]}),
-    {t:'alt',m:'İlkokul;'},yasTablo(ILK,YASLAR.ilk,'i'),{t:'alt',m:'Ortaokul;'},yasTablo(ORTA,YASLAR.orta,'o')),
+    {t:'alt',m:'Okul Öncesi Eğitim'},T({sik:1,gen:[26,...Array(10).fill(9)],bas:[[H('',{rs:2}),...anaYas.map(y=>H(`${y} Yaş`,{cs:2})),H('Toplam',{cs:2})],Array.from({length:10},(_,i)=>H(i%2?'K':'E'))],satir:[{c:[H('Anasınıfı'),...anaYas.flatMap((_,i)=>[{a:anaE[i],o:1},{a:anaK[i],o:1}]),{a:hesapla('ana:yasT:e',anaE),o:1},{a:hesapla('ana:yasT:k',anaK),o:1}]}]}),
+    {t:'alt',m:'İlkokul'},yasTablo(ILK,YASLAR.ilk,'i'),{t:'alt',m:'Ortaokul'},yasTablo(ORTA,YASLAR.orta,'o')),
    madde('Sınıflara Göre Gündüzlü Öğrenci Sayıları',ke({bas:['Kız','Erkek'],ilk:'Sınıfı',on:'gun',sira:'ek',adOrta:1,adDuz:false,bosSifir:true,satirlar:[['ana','Okul Öncesi'],...SINIFLAR.map(n=>[n,sn(n)])]})),
    madde('Sınıflara Göre Taşımalı Eğitim Öğrenci Sayıları',ke({bas:['Kız','Erkek'],ilk:'Sınıfı',on:'tas',adOrta:1,adDuz:false,satirlar:SINIFLAR.map(n=>[n,sn(n)])})),
    madde('Taşınan Yerleşim Yerine Göre Taşımalı Eğitim Öğrenci Sayısı',{t:'alt',m:'İlkokul'},yerTablo(ILK,'i'),{t:'alt',m:'Ortaokul'},yerTablo(ORTA,'o')),
    madde('Yeni Kayıt Öğrenci Sayısı',T({gen:[62,18,18,18],bas:[[H('Sınıfı'),H('Kız'),H('Erkek'),H('Toplam')]],satir:yeniSatir})),
    madde('Mezun Öğrenci Sayısı',T({gen:[62,18,18,18],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Kız'),H('Erkek'),H('Toplam')]],satir:mezunlar.map(r=>({c:[H(r.y,O),{a:r.k,o:1},{a:r.e,o:1},{a:r.t,o:1}]}))})),
-   madde('Mezun Öğrencilerin Devam Ettiği Kurumlar',{t:'alt',m:'Ortaokul;'},T({gen:[24,...Array(9).fill(12)],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Mezun Öğrenci\nSayısı',{d:1}),...DEVAM.map(x=>H(x[1],{d:1}))]],satir:mezunlar.map(r=>({c:[H(r.y,O),{a:al(`devamettigi:${r.y}:top`,{gecmisYil:true,hesap:r.t.v}),o:1},...DEVAM.map(x=>({a:al(`devamettigi:${r.y}:${x[0]}`),o:1}))]}))}))]},
+   madde('Mezun Öğrencilerin Devam Ettiği Kurumlar',{t:'alt',m:'Ortaokul'},T({gen:[24,...Array(9).fill(12)],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Mezun Öğrenci\nSayısı',{d:1}),...DEVAM.map(x=>H(x[1],{d:1}))]],satir:mezunlar.map(r=>({c:[H(r.y,O),{a:al(`devamettigi:${r.y}:top`,{gecmisYil:true,hesap:r.t.v}),o:1},...DEVAM.map(x=>({a:al(`devamettigi:${r.y}:${x[0]}`),o:1}))]}))}))]},
   {no:'VI',ad:'Okul/Kurumun Sorunları ve Çözümü',maddeler:[
    madde('Okul/Kurum Binası ile İlgili Sorunlar',m('s:bina')),madde('Öğretmen ve Yönetici ile İlgili Sorunlar',m('s:ogretmen')),madde('Personel ile İlgili Sorunlar',m('s:personel')),madde('Kontenjan ile İlgili Sorunlar',m('s:kontenjan')),madde('Okul Kapasitesi ile İlgili Sorunlar',m('s:kapasite')),
    madde('Öğrenci Devam-Devamsızlığı ile İlgili Sorunlar',T({gen:[26,34,24,24,20],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Devamsız\nGün Sayısı'),H('Devamsız\nÖğrenci Sayısı'),H('Toplam\nÖğrenci Sayısı'),H('Oranı\n(%)')]],satir:devamsiz})),
    madde('Çözülemeyen Diğer Sorunlar',m('s:diger')),madde('Üst Makamlara Öneriler ve Cevapları',m('s:oneri'))]},
   {no:'VII',ad:'Okul/Kurumun Başarıları',maddeler:[
    madde('Spor Alanındaki Başarılar',m('b:spor')),madde('Sanat Alanındaki Başarılar',m('b:sanat')),
-   madde('Merkezi Sınav Başarıları',{t:'alt',m:'✓ LGS Sınavı;'},T({gen:[28,...Array(8).fill(13)],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('8.Sınıf',{cs:2}),H('Ortalama Net Sayısı',{cs:6})],['Şube Sayısı','Öğrenci Sayısı','Türkçe','Matematik','Fen Bilimleri','Yabancı Dil','Din Kültürü ve\nAhlak Bilgisi','T.C. İnkılâp Tarihi\nve Atatürkçülük'].map(x=>H(x,{d:1}))],satir:lgs})),
+   madde('Merkezi Sınav Başarıları',{t:'alt',m:'LGS Sınavı'},T({gen:[28,...Array(8).fill(13)],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('8.Sınıf',{cs:2}),H('Ortalama Net Sayısı',{cs:6})],['Şube Sayısı','Öğrenci Sayısı','Türkçe','Matematik','Fen Bilimleri','Yabancı Dil','Din Kültürü ve\nAhlak Bilgisi','T.C. İnkılâp Tarihi\nve Atatürkçülük'].map(x=>H(x,{d:1}))],satir:lgs})),
    madde('Ulusal Yarışmalardaki Başarılar',m('b:ulusal')),madde('Uluslararası Yarışmalardaki Başarılar',m('b:uluslararasi')),madde('Ulusal Projeler',m('b:proje')),
    madde('Disiplin Durumu',T({gen:[26,22,12,14,14,14,12,18],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('Disiplin Kurulu\nToplantı Sayısı',{rs:2}),H('Disiplin Cezalarının Dağılımı',{cs:5}),H('Ceza Alan\nÖğrenci\nOranı %',{rs:2})],['Kınama','Kısa Süreli\nUzaklaştırma','Okul\nDeğiştirme','Örgün Eğitim\nDışına Çıkarma','Toplam'].map(x=>H(x,{d:1}))],satir:disiplin})),
    madde('Ödüller, Teşekkür ve Takdir Belgeleri',T({gen:[24,20,14,12,14,12,14,12,14],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('Dönemi',{rs:2}),H('Toplam Öğrenci\nSayısı',{rs:2,d:1}),H('Teşekkür\nBelgesi',{cs:2}),H('Takdir\nBelgesi',{cs:2}),H('Onur\nBelgesi',{cs:2})],Array.from({length:6},(_,i)=>H(i%2?'Oranı':'Öğrenci Sayısı',{d:1}))],satir:odul})),
    madde('Sınıf Tekrarı Yapan Öğrenci Sayısı',ke({bas:['Kız','Erkek'],ilk:'Sınıfı',on:`tekrar:${yil}`,adOrta:1,adDuz:false,otoVar:false,satirlar:SINIFLAR.map(n=>[n,sn(n)])}))],
    son:{t:'imza',c:[H('Kayıtlarımıza Uygundur.',{b:1}),{a:al('imza:tarih',{oto:baglam.bugun,miras:false})},{a:al('imza:ad',{miras:true})},{a:al('imza:unvan')}]}}
  ];
+ /* Üst başlık ve kapak yazıları her zaman büyük harftir; oto değer de öyle karşılaştırılır. */
+ const buyuk=(k)=>{const a=al(k,{miras:true}),f=v=>v===undefined?v:String(v).toLocaleUpperCase('tr');return{...a,v:f(a.v),oto:f(a.oto)}};
  return{yil,bolumler,
-  kapak:{tc:'T.C.',il:al('kapak:il',{miras:true}),okul:al('kapak:okul',{miras:true}),baslik:'BRİFİNG DOSYASI',yil:`${yil} EĞİTİM VE\nÖĞRETİM YILI`,alt:al('kapak:alt',{miras:true})},
-  ust:{okul:al('ust:okul',{miras:true}),yil,ad:'Eğitim ve Öğretim Yılı Brifing Dosyası'},eksik:C.anlik.eksik||[]};
+  kapak:{tc:'T.C.',il:buyuk('kapak:il'),okul:buyuk('kapak:okul'),baslik:'BRİFİNG\nDOSYASI',yil,yazi:'EĞİTİM VE ÖĞRETİM YILI',alt:buyuk('kapak:alt')},
+  ust:{okul:buyuk('ust:okul'),ad:`${yil} EĞİTİM VE ÖĞRETİM YILI BRİFİNG DOSYASI`},eksik:C.anlik.eksik||[]};
 }
 
 /* ── HTML ── */
 const nl=s=>esc(s).replace(/\n/g,'<br>');
-/* Düzenlenebilir alan; ek: bölünmüş uzun metnin parça bilgisi. */
-const alan=(a,etiket='span',sinif='',ek='')=>`<${etiket} class="brf-a brf-a--${a.s}${sinif?' '+sinif:''}" data-k="${esc(a.k)}"${ek}>${nl(a.v)}</${etiket}>`;
+/* Düzenlenebilir alan (a.pt: tek satıra sığan yazı boyu); ek: bölünmüş uzun metnin parça bilgisi. */
+const alan=(a,etiket='span',sinif='',ek='')=>`<${etiket} class="brf-a brf-a--${a.s}${sinif?' '+sinif:''}" data-k="${esc(a.k)}"${a.pt?` style="font-size:${a.pt}pt"`:''}${ek}>${nl(a.v)}</${etiket}>`;
 const hucreHtml=(c,et)=>{
  const s=[c.o||et==='th'?'brf-o':'',c.b?'brf-b':'',c.d?'brf-dikey':''].filter(Boolean).join(' ');
  const ic=c.a?null:c.d?`<span class="brf-dy">${nl(c.m)}</span>`:nl(c.m),oz=`${c.cs>1?` colspan="${c.cs}"`:''}${c.rs>1?` rowspan="${c.rs}"`:''}`;
@@ -372,17 +381,19 @@ function tabloHtml(p,satir=p.satir){
  const top=p.gen.reduce((a,b)=>a+b,0);
  return`<table class="brf-t${p.sik?' brf-t--sik':''}"${p.liste?` data-liste="${esc(p.liste)}"`:''}${p.ekle?` data-ekle="${esc(p.ekle)}"`:''}><colgroup>${p.gen.map(g=>`<col style="width:${(g/top*100).toFixed(2)}%">`).join('')}</colgroup><thead>${p.bas.map(r=>`<tr>${r.map(c=>hucreHtml(c,'th')).join('')}</tr>`).join('')}</thead><tbody>${satir.map((r,i)=>`<tr class="${r.top?'brf-top':i%2?'brf-cift':''}"${r.id!==undefined?` data-id="${esc(r.id)}"`:''}${r.ek!==undefined?` data-ek="${r.ek}"`:''}>${r.c.map(c=>hucreHtml(c,'td')).join('')}</tr>`).join('')}</tbody></table>`;
 }
-const parcaHtml=p=>p.t==='metin'?alan(p.a,'div',`brf-metin${p.b?' brf-b':''}`,p.dilim?` data-dilim="${p.dilim}" data-bag="${p.bag==='\n'?'satir':p.bag?'bosluk':''}"`:''):p.t==='alt'?`<div class="brf-alt${p.orta?' brf-alt--orta':''}">${esc(p.m)}</div>`:tabloHtml(p);
+const parcaHtml=p=>p.t==='metin'?alan(p.a,'div',`brf-metin${p.b?' brf-b':''}`,p.dilim?` data-dilim="${p.dilim}" data-bag="${p.bag==='\n'?'satir':p.bag?'bosluk':''}"`:''):p.t==='alt'?`<div class="brf-alt">${esc(p.m)}</div>`:tabloHtml(p);
 /* Bir maddenin bir sayfadaki parçası. birimler: [[parça…]…] */
-const maddeHtml=(x,birimler)=>`<div class="brf-madde${x.koyu?' brf-koyu':''}${x.iki?' brf-iki':''}" data-madde="${esc(x.kimlik)}"><div class="brf-ad"><b>${x.no}.</b><span>${esc(x.ad)}${x.devam?' (devamı)':''}</span></div>${x.iki?'<div class="brf-nokta">:</div>':''}<div class="brf-ic">${birimler.map(b=>`<div class="brf-birim">${b.map(parcaHtml).join('')}</div>`).join('')}</div></div>`;
-const bolumHtml=b=>`<div class="brf-bolum" data-bolum="${b.no}"><div><i>${b.no}.</i> BÖLÜM:</div><div>${esc(b.ad)}</div></div>`;
+const maddeHtml=(x,birimler)=>`<div class="brf-madde" data-madde="${esc(x.kimlik)}"><div class="brf-ad"><b>${x.no}</b><span>${esc(x.ad)}${x.devam?' (devamı)':''}</span></div><div class="brf-ic">${birimler.map(b=>`<div class="brf-birim">${b.map(parcaHtml).join('')}</div>`).join('')}</div></div>`;
+const bolumHtml=b=>`<div class="brf-bolum" data-bolum="${b.no}"><div class="brf-bolum-no">${b.no}</div><div class="brf-bolum-ad"><small>${b.no}. BÖLÜM</small>${esc(b.ad)}</div></div>`;
 const imzaHtml=p=>`<div class="brf-imza">${p.c.map(c=>c.a?alan(c.a,'div'):`<div class="${c.b?'brf-b':''}">${esc(c.m)}</div>`).join('')}</div>`;
 const G=ad=>`<i class="brf-g brf-g--${ad}" aria-hidden="true"></i>`;
-const ustHtml=u=>`<div class="brf-ust">${G('meb')}<div>${alan(u.okul,'div','brf-ust-okul')}<div>${esc(u.yil)}</div><div>${esc(u.ad)}</div></div>${G('okul')}</div>`;
+const ustHtml=u=>`<div class="brf-ust">${G('meb')}<div>${alan(u.okul,'div','brf-okul')}<div class="brf-ust-ad">${esc(u.ad)}</div></div>${G('okul')}</div>`;
 const sayfaHtml=(u,govde,no,{olcek=1,sinif=''}={})=>`<section class="brf-sayfa${sinif?' '+sinif:''}" data-no="${esc(no)}" data-olcek="${olcek}" style="--brf-s:${olcek}">${ustHtml(u)}<div class="brf-govde">${govde}</div><div class="brf-altlik"><span>Sayfa ${esc(no)}</span></div></section>`;
-/* Kapak süsü: iki yanda turuncu şerit ve ince eğriler. */
-const KAPAK_SVG=(()=>{const e=(d,r,w)=>`<path d="${d}" fill="none" stroke="${r}" stroke-width="${w}"/>`;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 276" preserveAspectRatio="none"><path d="M0 0h5v276H0zM185 0h5v276h-5z" fill="#C55A11"/>${e('M148 0C176 34 184 72 176 118','#1F3150',.55)}${e('M154 0C182 40 188 84 180 130','#1F3150',.35)}${e('M140 0C178 40 180 96 134 122','#D9CFC8',.5)}${e('M160 0C186 46 184 90 172 112','#C9A896',.5)}${e('M6 126C6 190 14 240 36 276','#1F3150',.55)}${e('M16 158C10 206 18 246 42 276','#1F3150',.35)}${e('M6 140C10 196 20 244 32 276','#C9A896',.5)}${e('M60 156C26 184 14 230 28 276','#D9CFC8',.5)}</svg>`})();
-const kapakHtml=k=>`<section class="brf-sayfa brf-kapak" data-no="kapak">${KAPAK_SVG}<div class="brf-kapak-ust"><div>${esc(k.tc)}</div>${alan(k.il,'div')}${alan(k.okul,'div')}</div><div class="brf-kapak-logo">${G('bayrak')}${G('meb')}${G('okul')}</div><div class="brf-kapak-baslik">${esc(k.baslik)}</div><div class="brf-kapak-yil">${nl(k.yil)}</div>${alan(k.alt,'div','brf-kapak-alt')}</section>`;
+/* Kapak süsü: logodaki güneşin ışınları, okul logosunun arkasında altın ve yeşil olarak ufuk çizgisinin iki yanına yayılır. */
+const KAPAK_SVG=(()=>{
+ const X=95,Y=151,p=(a,r)=>`${(X+r*Math.cos(a)).toFixed(2)} ${(Y+r*Math.sin(a)).toFixed(2)}`,N=13,isin=(bas,r,renk)=>Array.from({length:N},(_,i)=>{const w=Math.PI/(2*N-1),a=bas+2*i*w,b=a+w;return`<path d="M${X} ${Y}L${p(a,r)}A${r} ${r} 0 0 1 ${p(b,r)}z" fill="${renk}"/>`}).join('');
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 276" preserveAspectRatio="none"><path d="M0 151h190v125H0z" fill="#0f5a3c"/>${isin(Math.PI,96,'#fff3cc')}${isin(0,92,'#176a48')}<path d="M0 150h190v2H0z" fill="#e0b12f"/><circle cx="95" cy="151" r="32" fill="#fff"/><path d="M0 0h190v1.6H0z" fill="#0f5a3c"/><path d="M75 239h40v.6H75z" fill="#e0b12f"/></svg>`})();
+const kapakHtml=k=>`<section class="brf-sayfa brf-kapak" data-no="kapak">${KAPAK_SVG}<div class="brf-kapak-ust">${G('bayrak')}<div><div>${esc(k.tc)}</div>${alan(k.il,'div')}</div>${G('meb')}</div>${alan(k.okul,'div','brf-okul')}<div class="brf-kapak-baslik">${nl(k.baslik)}</div>${G('okul')}<div class="brf-kapak-yil">${esc(k.yil)}</div><div class="brf-kapak-yazi">${esc(k.yazi)}</div>${alan(k.alt,'div','brf-kapak-alt')}</section>`;
 const ROMA=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 
 /* Maddeleri sayfaya bölünebilir birimlere ayırır: alt başlık + tablo tek birimdir. */
@@ -413,7 +424,7 @@ function yerlestir(M,olc,H_){
   if(!s||!b.bitisik||s.h+bH+ilkH()>H_)yeni();
   const basSayfa=sayfalar.length;koy(bh,bH);icindekiler.push({bolum:b.no,ad:b.ad,sayfa:sayfalar.length});
   b.maddeler.forEach((md,i)=>{
-   const x={...md,no:i+1,kimlik:`${b.no}.${i+1}`,koyu:i%2===(b.no==='I'?1:0)&&b.no!=='VII'||b.no==='VII'&&i%2===1};
+   const x={...md,no:i+1,kimlik:`${b.no}.${i+1}`};
    let br=birimler(md.parca),h=olc(maddeHtml(x,br));
    if(s.h+h>H_){
     const kalan=H_-s.h;
@@ -440,7 +451,7 @@ function yerlestir(M,olc,H_){
  }
  return{sayfalar:sayfalar.map(x=>x.html.join('')),icindekiler};
 }
-const icSatir=x=>`<div class="brf-ics${x.bolum?' brf-ics--bolum':''}"><span>${x.bolum?`${x.bolum}. BÖLÜM: ${esc(x.ad)}`:`${x.no}. ${esc(x.ad)}`}</span><i></i><b>${x.sayfa}</b></div>`;
+const icSatir=x=>`<div class="brf-ics${x.bolum?' brf-ics--bolum':''}">${x.bolum?`<em>${x.bolum}</em>`:''}<span>${x.bolum?esc(x.ad):`${x.no}. ${esc(x.ad)}`}</span><i></i><b>${x.sayfa}</b></div>`;
 /* İçindekiler: bölüm başlığı sayfa sonunda yalnız kalmaz; satırlar sayfalara eşit dağılır. */
 function icindekilerSayfalari(l,satirSay=46){
  const n=Math.max(1,Math.ceil(l.length/satirSay)),hedef=Math.ceil(l.length/n),out=[];let a=0;
@@ -448,6 +459,6 @@ function icindekilerSayfalari(l,satirSay=46){
  return out;
 }
 
-global.BrifingCore={ILK_YIL,TOHUM,BRANSLAR,PERSONEL,esc,fold,slug,sayi,yillar,yilKaydir,egitimYili,belgeKimligi,otomatik,yasOf,gorevlendirme,birlesikAd,cozucu,model,birimler,yerlestir,icindekilerSayfalari,
+global.BrifingCore={ILK_YIL,TOHUM,BRANSLAR,PERSONEL,esc,fold,slug,sayi,yillar,yilKaydir,egitimYili,belgeKimligi,otomatik,yasOf,gorevlendirme,birlesikAd,cozucu,sonHal,model,birimler,yerlestir,icindekilerSayfalari,
  kapakHtml,sayfaHtml,maddeHtml,bolumHtml,tabloHtml,KAPAK_SVG,ROMA};
 })(window);

@@ -1142,17 +1142,17 @@
   --k-cyan-e7f2fb:231,242,251;  /* ka-search-result ×1 */
   --k-cyan-eef3f6:238,243,246;  /* kh-bell-weekend ×1 */
   /* blue */
-  /* Brifing Dosyası kâğıdı: okulun Word belgesindeki renkler */
-  --k-brf-4472c4:68,114,196;
-  --k-brf-bdd6ee:189,214,238;
-  --k-brf-f2f2f2:242,242,242;
-  --k-brf-c00000:192,0,0;
-  --k-brf-833c0b:131,60,11;
-  --k-brf-c55a11:197,90,17;
-  --k-brf-0000ff:0,0,255;
-  --k-brf-2e7d5b:46,125,91;
+  /* Brifing Dosyası kâğıdı: okul logosunun yeşili ve altını */
+  --k-brf-0f5a3c:15,90,60;
+  --k-brf-8aa898:138,168,152;
+  --k-brf-eef5f0:238,245,240;
+  --k-brf-c5d6cb:197,214,203;
+  --k-brf-e0b12f:224,177,47;
+  --k-brf-fff3cc:255,243,204;
+  --k-brf-1e2a24:30,42,36;
+  --k-brf-5b6b62:91,107,98;
+  --k-brf-c2570c:194,87,12;
   --k-brf-ffffff:255,255,255;
-  --k-brf-000000:0,0,0;
   --k-blue-06060c:6,6,12;  /* html ×2 */
   --k-blue-0d0d10:13,13,16;  /* ka-app-nav ×1 */
   --k-blue-101014:16,16,20;  /* ka-app-nav ×1 */
@@ -16321,65 +16321,81 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
 .ka-pt-edit-open{display:inline-flex;align-items:center;gap:var(--ka-sp-5);margin-left:var(--ka-sp-8);color:var(--ka-text)}
 
 /* ===== A4 — Brifing Dosyası (.brf-*) =====
-   js/modules/brifing-core.js çıktısının kâğıt stili (okulun Word belgesinin düzeni). Her .brf-sayfa yazdırılabilir alana (190 × 276 mm) tam oturan ayrı bir A4 sayfadır;
-   sayfa kenarındaki 10 mm boşluğu ekranda .brf-kagit, yazdırmada ReportEngine verir. --brf-s: sayfayı dolduran satır aralığı ölçeği (brifing.js hesaplar). */
-.ka-report .brf-sayfa{--brf-mavi:rgba(var(--k-brf-4472c4),1);--brf-acik:rgba(var(--k-brf-bdd6ee),1);--brf-gri:rgba(var(--k-brf-f2f2f2),1);--brf-kirmizi:rgba(var(--k-brf-c00000),1);--brf-kahve:rgba(var(--k-brf-833c0b),1);--brf-turuncu:rgba(var(--k-brf-c55a11),1);--brf-baslik:rgba(var(--k-brf-0000ff),1);--brf-yesil:rgba(var(--k-brf-2e7d5b),1);--brf-beyaz:rgba(var(--k-brf-ffffff),1);--brf-siyah:rgba(var(--k-brf-000000),1);
- position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:190mm;height:276mm;margin:0;overflow:hidden;background:var(--brf-beyaz);color:var(--brf-siyah);font-family:"Times New Roman",Times,"Liberation Serif",serif;font-size:10.5pt;line-height:1.22;text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+   js/modules/brifing-core.js çıktısının kâğıt stili. Renkler okul logosundan: koyu yeşil (yapı) ve altın sarısı (toplam satırı, vurgu; üzerinde daima koyu yazı).
+   Her .brf-sayfa yazdırılabilir alana (190 × 276 mm) tam oturan ayrı bir A4 sayfadır; sayfa kenarındaki 10 mm boşluğu ekranda .brf-kagit, yazdırmada ReportEngine verir.
+   --brf-s: sayfayı dolduran satır aralığı ölçeği (brifing.js hesaplar). Word karşılığı: brifing-word.js. */
+.ka-report .brf-sayfa{--brf-yesil:rgba(var(--k-brf-0f5a3c),1);--brf-zemin:rgba(var(--k-brf-eef5f0),1);--brf-cizgi:rgba(var(--k-brf-c5d6cb),1);--brf-tablo:rgba(var(--k-brf-8aa898),1);--brf-altin:rgba(var(--k-brf-e0b12f),1);--brf-toplam:rgba(var(--k-brf-fff3cc),1);--brf-yazi:rgba(var(--k-brf-1e2a24),1);--brf-soluk:rgba(var(--k-brf-5b6b62),1);--brf-elle:rgba(var(--k-brf-c2570c),1);--brf-beyaz:rgba(var(--k-brf-ffffff),1);
+ position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:190mm;height:276mm;margin:0;overflow:hidden;background:var(--brf-beyaz);color:var(--brf-yazi);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;font-size:11pt;line-height:1.24;text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .ka-report .brf-sayfa:last-child{break-after:auto;page-break-after:auto}
-.ka-report .brf-ust{flex:none;display:grid;grid-template-columns:18mm 1fr 18mm;align-items:center;gap:3mm;height:18mm;margin:0 0 2.5mm;padding:0 4mm 1.2mm;border-bottom:1.3mm double var(--brf-turuncu);box-sizing:content-box;text-align:center;font-family:"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;font-size:10.5pt;font-weight:700;line-height:1.15}
-.ka-report .brf-ust-okul{color:var(--brf-kirmizi);font-size:14pt}
 .ka-report .brf-g{display:block;width:16mm;height:16mm;margin:auto;background:center/contain no-repeat}
 .ka-report .brf-g--meb{background-image:url("../assets/brifing/meb.png")}
 .ka-report .brf-g--bayrak{background-image:url("../assets/brifing/bayrak.png")}
 .ka-report .brf-g--okul{background-image:url("../assets/icon-512.png")}
-.ka-report .brf-govde{flex:1 1 auto;min-height:0}
-.ka-report .brf-altlik{flex:none;display:flex;justify-content:flex-end;height:6mm;margin-top:1.5mm}
-.ka-report .brf-altlik span{display:block;width:46mm;background:var(--brf-yesil);color:var(--brf-beyaz);text-align:center;font-size:12pt;font-style:italic;font-weight:700;line-height:6mm}
-.ka-report .brf-bolum{padding:calc(1.5mm*var(--brf-s)) 0 calc(2mm*var(--brf-s));text-align:center;color:var(--brf-baslik);font-size:13.5pt;font-weight:700;line-height:1.25}
-.ka-report .brf-bolum i{color:var(--brf-siyah);font-style:normal}
-.ka-report .brf-madde{display:grid;grid-template-columns:44mm minmax(0,1fr);column-gap:3mm;padding:calc(1.1mm*var(--brf-s)) 3mm}
-.ka-report .brf-iki{grid-template-columns:44mm 2mm minmax(0,1fr)}
-.ka-report .brf-koyu{background:var(--brf-gri)}
-.ka-report .brf-ad{display:grid;grid-template-columns:7mm minmax(0,1fr);gap:1mm;color:var(--brf-kahve);font-weight:700}
-.ka-report .brf-ad b{text-align:right;font-weight:700}
-.ka-report .brf-nokta{color:var(--brf-kahve);font-weight:700}
-.ka-report .brf-birim + .brf-birim{margin-top:calc(1.4mm*var(--brf-s))}
-.ka-report .brf-metin{min-height:1.22em;white-space:pre-wrap;overflow-wrap:anywhere;text-align:justify}
+.ka-report .brf-okul{white-space:nowrap}
 .ka-report .brf-b{font-weight:700}
-.ka-report .brf-alt{padding:0 0 .6mm;color:var(--brf-kirmizi);font-size:10pt;font-style:italic;font-weight:700}
-.ka-report .brf-alt--orta{text-align:center}
-.ka-report:not(#_x):not(#_y) .brf-sayfa table.brf-t{width:100%!important;margin:0;border-collapse:collapse!important;table-layout:fixed}
+
+/* üst başlık ve alt bilgi */
+.ka-report .brf-ust{flex:none;display:grid;grid-template-columns:18mm minmax(0,1fr) 18mm;align-items:center;gap:3mm;height:17mm;margin:0 0 3mm;padding:0 0 2mm;border-bottom:.8mm solid var(--brf-yesil);box-sizing:content-box;text-align:center}
+.ka-report .brf-ust::after{content:"";position:absolute;top:19mm;left:65mm;width:60mm;height:.8mm;background:var(--brf-altin)}
+.ka-report .brf-ust .brf-okul{color:var(--brf-yesil);font-size:15pt;font-weight:700;line-height:1.25}
+.ka-report .brf-ust-ad{color:var(--brf-soluk);font-size:10pt;font-weight:700;letter-spacing:.25mm;line-height:1.3}
+.ka-report .brf-govde{flex:1 1 auto;min-height:0}
+.ka-report .brf-altlik{flex:none;display:flex;align-items:center;gap:3mm;height:6mm;margin-top:1.5mm}
+.ka-report .brf-altlik::before{content:"";flex:1 1 auto;height:.3mm;background:var(--brf-cizgi)}
+.ka-report .brf-altlik span{min-width:24mm;padding:0 3mm;background:var(--brf-yesil);color:var(--brf-beyaz);text-align:center;font-size:10pt;font-weight:700;line-height:6mm}
+
+/* bölüm başlığı ve maddeler */
+.ka-report .brf-bolum{display:grid;grid-template-columns:18mm minmax(0,1fr);align-items:stretch;margin:0 0 calc(1mm*var(--brf-s));background:var(--brf-zemin)}
+.ka-report .brf-madde + .brf-bolum{margin-top:calc(3mm*var(--brf-s))}
+.ka-report .brf-bolum-no{display:grid;place-items:center;background:var(--brf-yesil);color:var(--brf-beyaz);font-size:19pt;font-weight:700;line-height:1}
+.ka-report .brf-bolum-ad{padding:1.6mm 4mm;color:var(--brf-yesil);font-size:15pt;font-weight:700;line-height:1.15}
+.ka-report .brf-bolum-ad small{display:block;color:var(--brf-soluk);font-size:9pt;letter-spacing:.3mm}
+.ka-report .brf-madde{display:grid;grid-template-columns:47mm minmax(0,1fr);column-gap:4mm;padding:calc(1.15mm*var(--brf-s)) 0;border-bottom:.2mm solid var(--brf-cizgi)}
+.ka-report .brf-ad{display:grid;grid-template-columns:7mm minmax(0,1fr);gap:2mm;align-items:start;font-weight:700;line-height:1.2}
+.ka-report .brf-ad b{display:block;background:var(--brf-zemin);color:var(--brf-yesil);text-align:center;font-size:10pt;line-height:4.8mm}
+.ka-report .brf-birim + .brf-birim{margin-top:calc(1.5mm*var(--brf-s))}
+.ka-report .brf-metin{min-height:1.24em;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.ka-report .brf-alt{margin:0 0 .8mm;padding:0 0 0 2mm;border-left:.9mm solid var(--brf-altin);color:var(--brf-yesil);font-size:10.5pt;font-weight:700;line-height:1.2}
+
+/* tablolar: her çizgi bir kez çizilir (tablo üst ve solu, hücre sağ ve altı verir). Kısa "border" yazılmaz: değişkenli kısa yazım rapora gömülürken (cssText) kaybolur; hepsi aynı renk ve 1 CSS pikseli (.2646mm) kalınlıkta */
+.ka-report:not(#_x):not(#_y) .brf-sayfa table.brf-t{box-sizing:border-box;width:100%!important;margin:0;border-style:solid!important;border-color:var(--brf-tablo)!important;border-width:.2646mm 0 0 .2646mm!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t thead{display:table-row-group}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td{height:auto;padding:calc(.55mm*var(--brf-s)) 1.2mm!important;border:.2mm solid var(--brf-mavi)!important;background:var(--brf-beyaz)!important;color:var(--brf-siyah)!important;font-family:inherit!important;font-size:9.5pt!important;font-weight:400!important;line-height:1.15!important;text-align:left!important;vertical-align:middle!important;overflow-wrap:anywhere;white-space:pre-wrap}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td{height:auto;padding:calc(.55mm*var(--brf-s)) 1.4mm!important;border-style:solid!important;border-color:var(--brf-tablo)!important;border-width:0 .2646mm .2646mm 0!important;background:var(--brf-beyaz)!important;color:var(--brf-yazi)!important;font-family:inherit!important;font-size:10pt!important;font-weight:400!important;line-height:1.15!important;text-align:left!important;vertical-align:middle!important;overflow-wrap:anywhere;white-space:pre-wrap}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td::before{content:"\200b"}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th{border-color:var(--brf-beyaz)!important;background:var(--brf-mavi)!important;color:var(--brf-beyaz)!important;font-size:9pt!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important;vertical-align:bottom!important}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-cift td{background:var(--brf-acik)!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th{background:var(--brf-yesil)!important;color:var(--brf-beyaz)!important;font-size:9.5pt!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-cift td{background:var(--brf-zemin)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td.brf-o{text-align:center!important}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td.brf-b,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-top td{font-weight:700!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td.brf-b{font-weight:700!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-top td{background:var(--brf-toplam)!important;font-weight:700!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t--sik tr th,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t--sik tbody tr td{padding-left:.4mm!important;padding-right:.4mm!important}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th.brf-dikey{padding:.8mm .2mm!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th.brf-dikey{padding:.8mm .2mm!important;vertical-align:bottom!important}
 .ka-report .brf-dy{display:inline-block;max-height:34mm;padding:1mm 0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;white-space:pre;line-height:1.05}
-.ka-report .brf-imza{width:62mm;margin:9mm 6mm 0 auto;text-align:center;font-size:11pt;line-height:1.35}
-.ka-report .brf-imza>div:nth-child(2){margin:3mm 0}
-.ka-report .brf-ic-baslik{padding:1mm 0 4mm;text-align:center;color:var(--brf-baslik);font-size:14pt;font-weight:700}
-.ka-report .brf-icl{padding:0 4mm}
-.ka-report .brf-ics{display:flex;align-items:baseline;gap:1mm;padding-left:4mm;line-height:calc(1.18 + .1*var(--brf-s))}
-.ka-report .brf-ics i{flex:1 1 auto;min-width:6mm;border-bottom:.25mm dotted var(--brf-siyah)}
-.ka-report .brf-ics b{font-weight:400}
-.ka-report .brf-ics--bolum{padding:2.2mm 0 .4mm;font-weight:700}
-.ka-report .brf-ics--bolum b{font-weight:700}
-.ka-report .brf-kapak{align-items:center;text-align:center;font-weight:700}
+
+/* onay ve içindekiler */
+.ka-report .brf-imza{width:66mm;margin:8mm 0 0 auto;padding:3mm 0 0;border-top:.8mm solid var(--brf-yesil);text-align:center;font-size:11.5pt;line-height:1.35}
+.ka-report .brf-imza>div:nth-child(2){margin:2mm 0 9mm}
+.ka-report .brf-imza>div:nth-child(3){font-weight:700}
+.ka-report .brf-ic-baslik{padding:0 0 3mm;color:var(--brf-yesil);font-size:21pt;font-weight:700;line-height:1.1}
+.ka-report .brf-ics{display:flex;align-items:baseline;gap:1.5mm;padding-left:18mm;font-size:10.5pt;line-height:calc(1.14 + .1*var(--brf-s))}
+.ka-report .brf-ics i{flex:1 1 auto;min-width:6mm;border-bottom:.25mm dotted var(--brf-soluk)}
+.ka-report .brf-ics b{min-width:6mm;font-weight:400;text-align:right}
+.ka-report .brf-ics--bolum{margin:1.8mm 0 .6mm;padding:.5mm 0;gap:4mm;background:var(--brf-zemin);color:var(--brf-yesil);font-size:11.5pt;font-weight:700}
+.ka-report .brf-ics--bolum em{flex:0 0 14mm;font-style:normal;text-align:center}
+.ka-report .brf-ics--bolum i{border-bottom-color:transparent}
+.ka-report .brf-ics--bolum b{padding-right:2mm;font-weight:700}
+
+/* kapak: satır yükseklikleri brifing-word.js KAPAK ile aynıdır */
+.ka-report .brf-kapak{display:grid;grid-template-rows:40mm 16mm 62mm 66mm 12mm 26mm 12mm 28mm 14mm;align-items:center;justify-items:center;text-align:center;font-weight:700}
 .ka-report .brf-kapak>svg{position:absolute;inset:0;width:100%;height:100%}
 .ka-report .brf-kapak>*:not(svg){position:relative}
-.ka-report .brf-kapak-ust{padding:14mm 22mm 0;font-size:15pt;line-height:1.3}
-.ka-report .brf-kapak-logo{display:grid;grid-template-columns:36mm 24mm 36mm;grid-template-rows:36mm 36mm;margin-top:8mm}
-.ka-report .brf-kapak-logo .brf-g{width:36mm;height:36mm}
-.ka-report .brf-kapak-logo .brf-g--bayrak{grid-column:1/4;grid-row:1}
-.ka-report .brf-kapak-logo .brf-g--meb{grid-column:1;grid-row:2}
-.ka-report .brf-kapak-logo .brf-g--okul{grid-column:3;grid-row:2}
-.ka-report .brf-kapak-baslik{margin-top:20mm;color:var(--brf-kirmizi);font-size:30pt}
-.ka-report .brf-kapak-yil{margin-top:34mm;font-size:27pt;line-height:1.3}
-.ka-report .brf-kapak-alt{margin-top:auto;padding-bottom:12mm;font-size:12pt}
+.ka-report .brf-kapak-ust{display:grid;grid-template-columns:44mm 1fr 44mm;align-items:center;width:100%;font-size:17pt;line-height:1.3}
+.ka-report .brf-kapak-ust .brf-g{width:26mm;height:26mm}
+.ka-report .brf-kapak .brf-okul{color:var(--brf-yesil);font-size:19pt}
+.ka-report .brf-kapak-baslik{color:var(--brf-yesil);font-size:62pt;line-height:.98}
+.ka-report .brf-kapak>.brf-g{width:58mm;height:58mm}
+.ka-report .brf-kapak-yil{grid-row:6;color:var(--brf-beyaz);font-size:48pt;line-height:1}
+.ka-report .brf-kapak-yazi{grid-row:7;color:var(--brf-beyaz);font-size:18pt;letter-spacing:.6mm}
+.ka-report .brf-kapak-alt{grid-row:9;color:var(--brf-toplam);font-size:15pt;letter-spacing:.4mm}
 
 /* ===== BRİFİNG DOSYASI (brf-*) — ekran ===== */
 html[data-theme] #v2ModuleRoot .brf-page{display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
@@ -16395,8 +16411,16 @@ html[data-theme] #v2ModuleRoot .brf-tuval{overflow-x:auto;overscroll-behavior-x:
 html[data-theme] #v2ModuleRoot .brf-kagitlar{display:flex;flex-direction:column;gap:6mm;width:210mm;margin:0 auto;padding:0;background:transparent;box-shadow:none}
 html[data-theme] #v2ModuleRoot .brf-kagit{box-sizing:border-box;width:210mm;height:297mm;padding:10mm;background:var(--ka-report-bg);border:.2mm solid var(--ka-border)}
 html[data-theme] #v2ModuleRoot .brf-kagit .brf-a{outline:.2mm dashed transparent;outline-offset:-.2mm;cursor:text}
-html[data-theme] #v2ModuleRoot .brf-kagit .brf-metin.brf-a--bos{outline-color:var(--brf-acik)}
-html[data-theme] #v2ModuleRoot .brf-kagit .brf-a--oto,html[data-theme] #v2ModuleRoot .brf-kagit .brf-a--hesap{box-shadow:inset 0 -.45mm 0 0 var(--brf-yesil)}
-html[data-theme] #v2ModuleRoot .brf-kagit .brf-a--elle{box-shadow:inset 0 -.45mm 0 0 var(--brf-turuncu)}
-html[data-theme] #v2ModuleRoot .brf-kagit .brf-a:focus{outline:.5mm solid var(--brf-mavi)}
+html[data-theme] #v2ModuleRoot .brf-kagit .brf-metin.brf-a--bos{outline-color:var(--brf-cizgi)}
+html[data-theme] #v2ModuleRoot .brf-kagit .brf-sayfa:not(.brf-kapak):not(#_x):not(#_y):not(#_z) .brf-a--elle{color:var(--brf-elle)!important}
+html[data-theme] #v2ModuleRoot .brf-kagit .brf-a:focus{outline:.5mm solid var(--brf-yesil)}
 .ka-report.brf-olcer{position:absolute;left:-400mm;top:0;width:190mm;visibility:hidden;pointer-events:none}
+html[data-theme] #v2ModuleRoot .brf-kagit .brf-secenekli{position:relative}
+html[data-theme] #v2ModuleRoot .brf-kagit .brf-secenekli::after{content:"▾";position:absolute;right:.6mm;top:50%;transform:translateY(-50%);color:var(--brf-soluk);font-size:7pt;line-height:1;pointer-events:none}
+html[data-theme] .brf-menu{position:fixed;z-index:990;display:flex;flex-direction:column;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:var(--ka-sp-6);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-12);background:var(--ka-sticky-bg);color:var(--ka-text);box-shadow:0 2mm 6mm var(--ka-border)}
+html[data-theme] .brf-menu[hidden]{display:none}
+html[data-theme] .brf-menu small{flex:none;padding:var(--ka-sp-4) var(--ka-sp-10)}
+html[data-theme] .brf-menu button{flex:none;display:block;width:100%;min-height:var(--ka-sp-42);padding:var(--ka-sp-8) var(--ka-sp-10);border:0;border-radius:var(--ka-sp-8);background:transparent;color:var(--ka-text);font:inherit;font-size:var(--ka-fs-14);line-height:inherit;text-align:left;cursor:pointer}
+html[data-theme] .brf-menu button:hover,html[data-theme] .brf-menu button:focus-visible{background:var(--ka-muted-bg)}
+html[data-theme] .brf-menu button[aria-selected="true"]{background:var(--ka-primary-soft);font-weight:var(--ka-fw-700)}
+html[data-theme] .brf-menu button[aria-selected="true"]::before{content:"✓ "}
