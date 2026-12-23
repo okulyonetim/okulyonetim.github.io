@@ -18,7 +18,7 @@ function canImport(){return !global.PermissionService||global.PermissionService.
 function canImportTeachers(){return !global.PermissionService||global.PermissionService.can('people.teachers','edit')}
 function loadScript(src,test){if(test())return Promise.resolve();return new Promise((ok,no)=>{const old=[...document.scripts].find(s=>s.src===src);if(old){old.addEventListener('load',ok,{once:true});old.addEventListener('error',no,{once:true});return}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const ensureXlsx=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>!!global.XLSX);
-async function rows(file){await ensureXlsx();const wb=global.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];return global.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null})}
+async function rows(file,{cellDates=true}={}){await ensureXlsx();const wb=global.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates}),ws=wb.Sheets[wb.SheetNames[0]];return global.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null})}
 function headerIndex(data,test){return data.findIndex(r=>Array.isArray(r)&&test(r))}
 function col(h,...names){for(const n of names){const i=h.indexOf(n);if(i>=0)return i}return-1}
 function classByName(name){return arr('siniflar').find(s=>String(s.ad||'').localeCompare(String(name||''),'tr',{sensitivity:'base'})===0)||null}
@@ -79,6 +79,45 @@ async function parseEOkul(file){
  }
  if(block.length)blocks.push(block);if(!blocks.length)throw new Error('Dosyada öğrenci bloğu bulunamadı.');return blocks;
 }
+/* ── e-Okul yaş listesi (S.No, Öğrenci No, Adı, Soyadı, Cinsiyet, Doğum Tarihi, Yaşı) → öğrenci kaydındaki doğum tarihi ──
+ * Listede sınıf yazmaz ve ilkokul/ortaokul numaraları çakışır: öğrenci önce adıyla, aynı adda birden çok kişi varsa numarasıyla bulunur.
+ * Yalnız doğum tarihi (ve boşsa cinsiyet) yazılır; öğrenci eklenmez, silinmez. Yaş kaydedilmez, doğum tarihinden hesaplanır. */
+const sade=v=>String(v??'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+/* Tarih hücresi Excel gün sayısıdır; saat dilimi kayması olmasın diye Date yerine doğrudan güne çevrilir. */
+function isoGun(v){
+ if(typeof v==='number'&&v>20000&&v<80000)return new Date(Math.round((Math.floor(v)-25569)*864e5)).toISOString().slice(0,10);
+ const m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(String(v??'').trim());return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:'';
+}
+const yasBasligi=r=>Array.isArray(r)&&['ADI','SOYADI','DOĞUM TARİHİ'].every(b=>r.some(c=>norm(c)===b));
+function yasSatirlari(data){
+ const hi=headerIndex(data,yasBasligi);if(hi<0)return null;const h=data[hi].map(norm),k=ad=>h.indexOf(ad),i=[k('ÖĞRENCİ NO'),k('ADI'),k('SOYADI'),k('CİNSİYET'),k('DOĞUM TARİHİ')],out=[];
+ for(const r of data.slice(hi+1)){const [no,ad,soyad,c,d]=i.map(x=>x>=0?r?.[x]:null),dogum=isoGun(d);if(!String(ad||'').trim()||!dogum)continue;out.push({no:String(no??'').trim(),ad:String(ad).trim(),soyad:String(soyad||'').trim(),cinsiyet:/^k/i.test(String(c||''))?'Kız':/^e/i.test(String(c||''))?'Erkek':'',dogum})}
+ return out;
+}
+function yasEslestir(liste,ogrenciler){
+ const kalan=new Set(ogrenciler),adi=v=>sade(v.ogrenciAdi),no=v=>String(v.ogrenciNo||'').trim(),es=[],yok=[];
+ const al=(x,l)=>{if(l.length!==1)return false;kalan.delete(l[0]);es.push({x,v:l[0]});return true};
+ const ikinci=[];
+ for(const x of liste){const k=sade(x.ad+x.soyad),l=[...kalan].filter(v=>adi(v)===k);if(!al(x,l)&&!al(x,l.filter(v=>no(v)===x.no)))ikinci.push(x)}
+ /* Yazımı farklı adlar: numara tutuyor ve adın ya da soyadın biri aynıysa */
+ for(const x of ikinci){const a=sade(x.ad.split(/\s+/)[0]),s=sade(x.soyad);if(!al(x,[...kalan].filter(v=>no(v)===x.no&&((a.length>2&&adi(v).startsWith(a))||(s.length>2&&adi(v).endsWith(s))))))yok.push(x)}
+ return{es,yok};
+}
+async function importDogumTarihleri(files){
+ if(!canImport())throw new Error('Bu işlem için yetkiniz yok.');
+ const liste=[];for(const f of files){const l=yasSatirlari(await rows(f,{cellDates:false}));if(!l?.length)throw new Error(`“${f.name}” dosyasında Adı, Soyadı ve Doğum Tarihi sütunları bulunamadı.`);liste.push(...l)}
+ const {es,yok}=yasEslestir(liste,arr('veliler')),yaz=es.filter(({x,v})=>v.dogumTarihi!==x.dogum||(!v.cinsiyet&&x.cinsiyet)),eslesen=new Set(es.map(e=>e.v.id)),eksik=arr('veliler').filter(v=>!eslesen.has(v.id)&&!v.dogumTarihi);
+ closeModal();const ov=document.createElement('div');ov.className='ka-modal-backdrop';ov.dataset.peopleImportModal='';
+ const adlar=l=>`<small class="ka-muted">${esc(l.join(', '))}</small>`;
+ ov.innerHTML=`<section class="ka-modal" role="dialog" aria-modal="true" aria-label="e-Okul yaş listesi"><div class="ka-modal__header"><div><h2>e-Okul yaş listesi</h2><p class="ka-muted">${liste.length} öğrenci okundu.</p></div><button class="ka-icon-button" type="button" data-close aria-label="Kapat">×</button></div><div class="ka-modal__body ka-stack"><p>${es.length} öğrenci kayıtlarla eşleşti. ${yaz.length?`<strong>${yaz.length} öğrencinin</strong> doğum tarihi kaydedilecek.`:'Hepsinin doğum tarihi zaten kayıtlı.'}</p>${yok.length?`<div><strong>Kayıtlarda bulunamayan ${yok.length} öğrenci (atlanacak)</strong>${adlar(yok.map(x=>`${x.ad} ${x.soyad} (${x.no})`))}</div>`:''}${eksik.length?`<div><strong>Listede olmayan, doğum tarihi boş ${eksik.length} öğrenci</strong>${adlar(eksik.map(v=>`${v.ogrenciAdi||'Öğrenci'}${v.ogrenciNo?` (${v.ogrenciNo})`:''}`))}</div>`:''}</div><div class="ka-modal__footer"><button class="ka-btn ka-btn--secondary" type="button" data-close>${yaz.length?'Vazgeç':'Kapat'}</button>${yaz.length?'<button class="ka-btn" type="button" data-yas-kaydet>Kaydet</button>':''}</div></section>`;
+ document.body.appendChild(ov);$$('[data-close]',ov).forEach(b=>b.onclick=closeModal);
+ $('[data-yas-kaydet]',ov)?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;let n=0;try{for(const {x,v} of yaz){b.textContent=`Kaydediliyor… ${n+1}/${yaz.length}`;await global.DeviceData.update('veliler',global.COL.veliler,v.id,{dogumTarihi:x.dogum,...(!v.cinsiyet&&x.cinsiyet?{cinsiyet:x.cinsiyet}:{})});n++}ov.remove();global.toast?.(`${n} öğrencinin doğum tarihi kaydedildi.`)}catch(err){console.error('[PeopleImport/yas]',err);global.toast?.(`${n} öğrenci kaydedildi, sonra hata oluştu: ${err?.message||err}`);b.disabled=false;b.textContent='Kaydet'}});
+ return{okunan:liste.length,eslesen:es.length,yazilacak:yaz.length,bulunamayan:yok.length};
+}
+function yasListesiSec(){
+ if(!canImport())return global.toast?.('Bu işlem için yetkiniz yok.');const i=document.createElement('input');i.type='file';i.accept='.xls,.xlsx';i.multiple=true;
+ i.addEventListener('change',async()=>{const f=[...(i.files||[])];if(!f.length)return;try{await importDogumTarihleri(f)}catch(e){console.error('[PeopleImport/yas]',e);global.toast?.('Yaş listesi okunamadı: '+(e?.message||e))}});i.click();
+}
 function closeModal(){document.querySelector('[data-people-import-modal]')?.remove()}
 function eOkulModal(blocks,targetClassId=''){
  closeModal();const classes=arr('siniflar').slice().sort((a,b)=>String(a.ad||'').localeCompare(String(b.ad||''),'tr',{numeric:true})),ov=document.createElement('div');ov.className='ka-modal-backdrop';ov.dataset.peopleImportModal='';
@@ -86,7 +125,8 @@ function eOkulModal(blocks,targetClassId=''){
  document.body.appendChild(ov);$$('[data-close]',ov).forEach(b=>b.onclick=closeModal);ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
  $('[data-eok-apply]',ov).onclick=async()=>{if(busy)return;const rs=$$('[data-eok-row]',ov),mapped=blocks.map((block,i)=>({block,sinifId:$('[data-eok-class]',rs[i])?.value||''})).filter(x=>x.sinifId);if(!mapped.length)return global.toast?.('En az bir blok için sınıf seçmelisiniz.');let add=0,update=0,remove=0;const plans=mapped.map(x=>{const existing=arr('veliler').filter(v=>v.sinifId===x.sinifId),matches=x.block.map(o=>({o,eslesen:global.SiniflarService.eOkulEslesenBul(existing,o.ogrenciNo,o.ogrenciAdi)}));add+=matches.filter(x=>!x.eslesen).length;update+=matches.filter(x=>x.eslesen).length;const ids=new Set(matches.filter(x=>x.eslesen).map(x=>x.eslesen.id)),deleted=existing.filter(v=>!ids.has(v.id));remove+=deleted.length;return{sinifId:x.sinifId,eslesmeler:matches,silinecekler:deleted}});if(!confirm(`${add} öğrenci eklenecek, ${update} güncellenecek, ${remove} öğrenci silinecek. Onaylıyor musunuz?`))return;busy=true;const apply=$('[data-eok-apply]',ov);apply.disabled=true;try{const r=await global.SiniflarService.eOkulPlanlariniUygula(plans);closeModal();global.toast?.(`İçe aktarıldı: ${r.eklenecek||0} eklendi, ${r.guncellenecek||0} güncellendi, ${r.silinecek||0} silindi.`)}catch(e){console.error('[PeopleImport/eOkul]',e);global.toast?.('İçe aktarma hatası: '+(e?.message||e))}finally{busy=false;if(apply.isConnected)apply.disabled=false}};
 }
-async function importEOkul(file,targetClassId=''){if(!canImport())throw new Error('Bu işlem için yetkiniz yok.');eOkulModal(await parseEOkul(file),targetClassId)}
+/* Yaş listesinde sınıf ayrımı yoktur; sınıf listesi sanılırsa bütün okul tek sınıfa yazılırdı. Tanınınca doğum tarihi aktarımına yönlendirilir. */
+async function importEOkul(file,targetClassId=''){if(!canImport())throw new Error('Bu işlem için yetkiniz yok.');if((await rows(file)).some(yasBasligi))return importDogumTarihleri([file]);eOkulModal(await parseEOkul(file),targetClassId)}
 function currentClassId(){const detail=$('.ka-class-detail');if(!detail)return'';const direct=$('[data-class-seating]',detail)?.dataset.classSeating||$('[data-class-student-add]',detail)?.dataset.classStudentAdd||$('[data-class-edit]',detail)?.dataset.classEdit||'';if(direct)return direct;const name=$('.ka-detail-topbar h2',detail)?.textContent?.trim()||'';return classByName(name)?.id||''}
 function toolbar(target,targetClassId=''){
  if(!target||target.querySelector('[data-legacy-class-imports]')||!canImport())return;
@@ -137,5 +177,5 @@ function scheduleResultChart(){if(resultChartScheduled)return;resultChartSchedul
 function trackStudent(e){const exportBtn=e.target?.closest?.('[data-teacher-export]');if(exportBtn&&$('.ka-teacher-directory')){e.preventDefault();e.stopImmediatePropagation();chooseTeacherExcel();return}const detail=e.target?.closest?.('[data-student-detail]');if(detail?.dataset.studentDetail)resultStudentId=detail.dataset.studentDetail;if(e.target?.closest?.('[data-student-back]')){resultStudentId='';destroyResultChart()}if(e.target?.closest?.('[data-results-back]'))destroyResultChart()}
 function enhance(){if(global.AppStore?.get?.('ui.route')!=='people'){destroyResultChart();closeClubModal();return}const list=$('.ka-class-directory .ka-people-page-head');if(list)toolbar(list,'');const detail=$('.ka-class-detail');if(detail){const tab=$('.ka-detail-tabs',detail),studentsActive=$('[data-class-tab="students"].active',detail);if(tab&&studentsActive){let holder=tab.nextElementSibling;if(!holder||!holder.classList.contains('ka-class-actions')){holder=document.createElement('div');holder.className='ka-class-actions';tab.insertAdjacentElement('afterend',holder)}toolbar(holder,currentClassId())}}const teacherExcel=$('.ka-teacher-directory [data-teacher-export]');if(teacherExcel)teacherExcel.textContent='Excel';enhanceTeacherProfile();if($('.ka-student-results'))scheduleResultChart();else destroyResultChart()}
 function init(){if(observer)return;const root=document.getElementById('v2ModuleRoot')||document.body;root.addEventListener('click',trackStudent,true);observer=new MutationObserver(()=>requestAnimationFrame(enhance));observer.observe(root,{childList:true,subtree:true});window.addEventListener('koruk:module-ready',e=>{if(e.detail?.name==='people')requestAnimationFrame(enhance)});requestAnimationFrame(enhance)}
-global.PeopleImportUI={init,importStudents,importEOkul,importTeachers,parseStudentExcel,parseEOkul,parseTeacherExcel,clubStudentModal,printClubStudents,teacherNormData,prepareTeacherNormData,clubStudents,canManageClub};init();
+global.PeopleImportUI={init,importDogumTarihleri,yasListesiSec,yasSatirlari,yasEslestir,importStudents,importEOkul,importTeachers,parseStudentExcel,parseEOkul,parseTeacherExcel,clubStudentModal,printClubStudents,teacherNormData,prepareTeacherNormData,clubStudents,canManageClub};init();
 })(window);

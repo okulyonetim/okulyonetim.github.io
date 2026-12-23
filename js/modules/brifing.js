@@ -164,7 +164,7 @@ function bilgiYaz(){
 const yakin=n=>{S.zoom=Math.max(.3,Math.min(2,Math.round(((S.zoom||S.sig)+n)*10)/10));olcekUygula()};
 function eksikKarti(){
  const l=guncelMi()?S.canli?.eksik||[]:[];if(!l.length)return'';
- return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Sayıları tamamlamak için eksik kayıtlar</strong><ul class="brf-eksik">${l.map((x,i)=>`<li><span>${esc(x.m)}</span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-git="${i}">Kayıtlara git</button></li>`).join('')}</ul></div></article>`;
+ return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>Sayıları tamamlamak için eksik kayıtlar</strong><ul class="brf-eksik">${l.map((x,i)=>`<li><span>${esc(x.m)}</span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-git="${i}">Kayıtlara git</button>${x.yas?'<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-brf-yas>e-Okul yaş listesi yükle</button>':''}</li>`).join('')}</ul></div></article>`;
 }
 function render(kok=document.getElementById('v2ModuleRoot')){
  if(!kok)return false;
@@ -242,6 +242,7 @@ function baglan(p){
   if(b.matches('[data-brf-kucult]'))yakin(-.1);else if(b.matches('[data-brf-buyut]'))yakin(.1);else if(b.matches('[data-brf-sigdir]')){S.zoom=0;olcekUygula()}
   else if(b.matches('[data-brf-geri]'))geriAl();else if(b.matches('[data-brf-resim]'))p.querySelector('[data-brf-dosya]').click();else if(b.matches('[data-brf-resim-sil]'))mesgul(b,()=>kapakYaz(''));
   else if(b.matches('[data-brf-kaydet]'))mesgul(b,kaydetDugmesi);else if(b.matches('[data-brf-yazdir]'))mesgul(b,yazdir);else if(b.matches('[data-brf-word]'))mesgul(b,()=>word());
+  else if(b.matches('[data-brf-yas]'))mesgul(b,async()=>{if(!global.PeopleImportUI)await global.AppLoader?.loadScript?.('js/modules/people-import.js');global.PeopleImportUI.yasListesiSec()});
   else if(b.dataset.brfGit!==undefined){const g=S.canli.eksik[Number(b.dataset.brfGit)]?.git;if(g)global.ShellUI?.routeModule?.(g[0],{page:g[1]})}
   if(S?.bekleyenCizim){S.bekleyenCizim=false;ciz()}
  });

@@ -51,8 +51,8 @@ function dogumOku(v){
  const s=String(v||'').trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return[+m[1],+m[2],+m[3]];
  m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(s);return m?[+m[3],+m[2],+m[1]]:null;
 }
-/* Öğretim yılının 30 Eylül'ünde doldurulmuş yaş (1. sınıf kaydındaki "eylül sonu" ölçüsü). */
-function yasOf(dogum,yil){const g=dogumOku(dogum);if(!g)return null;const y=parseInt(yil,10)-g[0]-(g[1]>9?1:0);return y>=2&&y<=20?y:null}
+/* Verilen günde doldurulmuş yaş; e-Okul yaş listesiyle aynı hesap. */
+function yasOf(dogum,gun=new Date()){const g=dogumOku(dogum);if(!g)return null;const y=gun.getFullYear()-g[0]-((gun.getMonth()+1)*100+gun.getDate()<g[1]*100+g[2]?1:0);return y>=2&&y<=20?y:null}
 function sinifBilgisi(c){
  const ad=fold(c?.ad||c?.sinifAdi),n=parseInt(ad,10)||parseInt(c?.seviye,10)||0;
  if(/ana ?sinif|okul ?oncesi/.test(ad))return{tur:'ana'};
@@ -81,7 +81,7 @@ function birlesikAd(a,b,ayrac=' / ',kisalt=true){
 const mudurluk=ad=>ad?(/m[üu]d[üu]rl[üu][ğg][üu]$/i.test(ad)?ad:`${ad} Müdürlüğü`):'';
 const basHarf=s=>{const t=String(s||'').trim();return t.charAt(0).toLocaleUpperCase('tr')+t.slice(1).toLocaleLowerCase('tr')};
 
-function otomatik(veri={},yil=egitimYili()){
+function otomatik(veri={},yil=egitimYili(),gun=new Date()){
  const d={},eksik=[],o=veri.okul||{},satir={brans:BRANSLAR.map(b=>[b[0],b[1]]),personel:PERSONEL.map(p=>[p[0],p[1]]),yer:[]};
  const kod=k=>String(o[`${k}KurumKodu`]||'').trim(),adlar=veri.okulAdlari||{},ilkAd=String(adlar.ilkokul||'').trim(),ortaAd=String(adlar.ortaokul||'').trim();
  const kademeler=arr(o.kademeler),var_=k=>!kademeler.length||kademeler.includes(k),A=var_('ilkokul')?ilkAd:'',B=var_('ortaokul')?ortaAd:'';
@@ -133,7 +133,7 @@ function otomatik(veri={},yil=egitimYili()){
   for(const v of og){
    const s=sinifMap.get(String(v.sinifId));if(!s.tur)continue;
    const c=cins(v.cinsiyet);if(!c){cinsiyetsiz++;continue}
-   const yas=yasOf(v.dogumTarihi,yil);if(yas===null)dogumsuz++;
+   const yas=yasOf(v.dogumTarihi,gun);if(yas===null)dogumsuz++;
    const servisId=String(v.servisId||'').trim(),tasima=!!servisId;
    if(s.tur==='ana'){art(`ana:top:${c}`);if(yas!==null)art(`ana:${Math.min(6,Math.max(3,yas))}:${c}`);if(!tasima)art(`gun:ana:${c}`);continue}
    if(s.tur==='ozel'){if(ORTA.includes(s.duzey))art(`ozel:${s.duzey}:${c}`);continue}
@@ -149,7 +149,7 @@ function otomatik(veri={},yil=egitimYili()){
   d['ogrenci:toplam']=toplam+d['ana:top:k']+d['ana:top:e'];
   const yk=[var_('ilkokul')?`1.sınıf: ${d['secmeli:1:ogr']}`:'',var_('ortaokul')?`5.sınıf: ${d['secmeli:5:ogr']}`:''].filter(Boolean).join(', ');koy('yenikayit',yk);
   if(cinsiyetsiz)eksik.push({m:`${cinsiyetsiz} öğrencinin cinsiyeti yazılmamış; sayılara katılmadı.`,git:['people','students']});
-  if(dogumsuz)eksik.push({m:`${dogumsuz} öğrencinin doğum tarihi yazılmamış; yaş tablosunda görünmez.`,git:['people','students']});
+  if(dogumsuz)eksik.push({m:`${dogumsuz} öğrencinin doğum tarihi yazılmamış; yaş tablosunda görünmez.`,git:['people','students'],yas:true});
  }else eksik.push({m:'Öğrenci kaydı bulunamadı.',git:['people','students']});
  return{d,satir,eksik};
 }
@@ -276,8 +276,10 @@ function model(baglam){
 
  /* yaş tablosu (belgedeki sıra: E – K) */
  function yasTablo(ss,[a,b],kim){
-  const yaslar=new Set();for(let y=a;y<=b;y++)yaslar.add(y);
+  const yaslar=new Set();
   for(const src of [C.anlik.d||{},yil===ILK_YIL&&baglam.tohum!==false?TOHUM.elle:{}])for(const k of Object.keys(src)){const x=/^yas:(\d+):(\d+):/.exec(k);if(x&&ss.includes(+x[2]))yaslar.add(+x[1])}
+  /* kayıt yoksa belgedeki yaş aralığı; varsa en küçük–en büyük yaş arası (arada boş yaş atlanmaz) */
+  const uc=yaslar.size?[Math.min(...yaslar),Math.max(...yaslar)]:[a,b];for(let y=uc[0];y<=uc[1];y++)yaslar.add(y);
   const te=[],tk=[],satir=[...yaslar].sort((x,y)=>x-y).map(y=>{const E=[],K=[],c=ss.flatMap(n=>['e','k'].map(g=>{const v=al(`yas:${y}:${n}:${g}`,{otoVar:true});v.v=bosYap(v.v);(g==='e'?E:K).push(v);return{a:v,o:1}}));const e=hesapla(`yas:${y}:${kim}T:e`,E),k=hesapla(`yas:${y}:${kim}T:k`,K);te.push(e);tk.push(k);return{c:[H(String(y),{o:1,b:1}),...c,{a:e,o:1},{a:k,o:1}]}});
   satir.push({top:1,c:[H('TOPLAM',{o:1,b:1,cs:9}),{a:hesapla(`yas:${kim}T:e`,te),o:1,b:1},{a:hesapla(`yas:${kim}T:k`,tk),o:1,b:1}]});
   return T({gen:[16,...Array(10).fill(10)],bas:[[H('Yaş',{rs:2}),...ss.map(n=>H(sn(n),{cs:2})),H('Toplam',{cs:2})],Array.from({length:10},(_,i)=>H(i%2?'K':'E'))],satir,sik:1});

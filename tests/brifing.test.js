@@ -6,8 +6,9 @@ const ctx={console};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(coreSrc
 const C=ctx.BrifingCore,J=x=>JSON.parse(JSON.stringify(x)),eq=(a,b,m)=>assert.deepStrictEqual(J(a),J(b),m);
 
 /* yıl ve yaş */
+const G=new Date(2026,11,23);
 eq(C.yillar('2027-2028'),['2027-2028','2026-2027','2025-2026']);eq(C.yilKaydir('2025-2026',-4),'2021-2022');
-eq([C.yasOf('2020-09-30','2026-2027'),C.yasOf('2020-10-01','2026-2027'),C.yasOf('15.03.2019','2026-2027'),C.yasOf('','2026-2027')],[6,5,7,null],'Yaş 30 Eylül itibarıyla.');
+eq([C.yasOf('2020-12-23',G),C.yasOf('2020-12-24',G),C.yasOf('15.03.2019',G),C.yasOf('',G)],[6,5,7,null],'Yaş, o günkü doldurulmuş yaş (e-Okul ile aynı).');
 /* okul adı ve görevlendirme */
 eq([C.birlesikAd('Koruk İlkokulu','Koruk Ortaokulu'),C.birlesikAd('Koruk İlkokulu','Örnek Ortaokulu'),C.birlesikAd('','Koruk Ortaokulu')],['Koruk İlkokulu / Ortaokulu','Koruk İlkokulu / Örnek Ortaokulu','Koruk Ortaokulu']);
 const okullar=['Koruk İlkokulu','Şehit Remzi Yemez Ortaokulu'],gor=k=>C.gorevlendirme({kadrosu:k},okullar);
@@ -19,7 +20,7 @@ const veri={okul:{il:'ELAZIĞ',mudurId:'t1',ilkokulKurumKodu:'719060',ortaokulKu
  ogretmenler:[{id:'t1',brans:'Fen Bilimleri',cinsiyet:'Erkek',unvan:'Öğretmen'},{id:'t2',unvan:'Müdür Yardımcısı',brans:'Türkçe',cinsiyet:'Kadın'},{id:'t3',brans:'Sınıf Öğretmenliği',cinsiyet:'Kadın'},{id:'t4',brans:'Sınıf Öğretmenliği',cinsiyet:'Kadın',kadrosu:'Görevlendirme'},{id:'t5',brans:'Rehberlik',cinsiyet:'Erkek'},{id:'t6',brans:'Matematik',cinsiyet:''},{id:'t7',brans:'Matematik',cinsiyet:'Erkek',aktif:false}],
  personel:[{id:'p1',gorev:'Hizmetli',cinsiyet:'Erkek'},{id:'p2',gorev:'Aşçı',cinsiyet:'Kadın'},{id:'p3',gorev:'Memur'}],
  veliler:[{sinifId:'a',cinsiyet:'Kız',servisId:'s',dogumTarihi:'2020-01-05'},{sinifId:'a',cinsiyet:'Erkek',dogumTarihi:'2020-02-05'},{sinifId:'b',cinsiyet:'Erkek',servisId:'s'},{sinifId:'c',cinsiyet:'Kız',dogumTarihi:'2021-05-01'},{sinifId:'a',cinsiyet:''},{sinifId:'yok',cinsiyet:'Kız'}]};
-const O=C.otomatik(veri,'2026-2027'),d=O.d;
+const O=C.otomatik(veri,'2026-2027',G),d=O.d;
 eq([d['yon:mudur:e'],d['yon:myrd:k'],d['ogrt:sinif:kad:k'],d['ogrt:sinif:gor:k'],d['ogrt:genel:kad:e'],d['brans:fen:e'],d['brans:matematik:e'],d['brans:rehberlik:e']],[1,1,1,1,1,1,0,1],'Yönetici yalnız branşta sayılır; pasif ve cinsiyetsiz öğretmen sayılmaz.');
 eq([d['per:hizmetli:e'],d['per:asci:k'],d['per:memur:k'],d['per:memur:e']],[1,1,0,0]);
 eq([d['sinif:1:k'],d['sinif:1:e'],d['tas:1:k'],d['gun:1:e'],d['tas:5:e'],d['ana:top:k'],d['ana:5:k'],d['yas:6:1:k'],d['yer:aydinlar-balibey:1:k'],d['ogrenci:toplam']],[1,1,1,1,1,1,1,1,1,4]);
@@ -100,7 +101,7 @@ assert(!C.tabloHtml({gen:[1],bas:[[{m:'<b>'}]],satir:[{c:[{a:{k:'"x',v:'<img>',s
 /* uygulama bağlantıları */
 assert(/\['brifing','Brifing Dosyası','doc'[^\]]*\{y:1,need:adminOrManager\}\]/.test(nav)&&nav.includes("'brifing:'"),'Yalnız yönetici menüsünde.');
 assert(/if\(name==='brifing'\)\{[\s\S]*?BrifingModule\.open\(\)/.test(shell));
-for(const f of ['js/modules/brifing-core.js?v=4','js/modules/brifing.js?v=3','js/modules/brifing-secenek.js?v=2','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
+for(const f of ['js/modules/brifing-core.js?v=5','js/modules/brifing.js?v=4','js/modules/brifing-secenek.js?v=2','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
 assert(/data-staff-gender/.test(read('js/modules/management.js'))&&(read('js/modules/settings.js').match(/tur!=='brifing'/g)||[]).length===2,'Personel cinsiyeti ve idari bilgi ayrımı.');
 assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm üst / alt boşluk.');
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');
