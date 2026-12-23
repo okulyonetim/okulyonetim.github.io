@@ -38,3 +38,6 @@ function ortam(){
 {const fs=require('fs'),path=require('path'),oku=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),m=oku('js/modules/yerlesim-motoru.js'),t=oku('js/modules/folder-spine-tasarim.js'),c=oku('css/design-system-base.css');
 for(const x of ["'gorunum','Görünüm'","'yer','Boyut ve yer'","'sira','Sıra ve hiza'",'Çizgi kalınlığı','Saydamlık','data-sr=','elementsFromPoint'])require('assert')(m.includes(x),'Öğe özellikleri eksik: '+x);
 require('assert')(t.includes('data-secili')&&c.includes('.ka-tv-tas[data-secili] .ka-tv-sagk'),'Telefonda seçili öğenin özellikleri tuvalin hemen altında açılmalı.');}
+{const fs=require('fs'),path=require('path'),a=require('assert'),oku=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),t=oku('js/modules/folder-spine-tasarim.js'),c=oku('css/design-system-base.css');
+a(t.includes("p.setAttribute('role','dialog')")&&t.includes('data-close'),'Telefonda tam ekran tasarım Android geri tuşuyla kapanabilmeli.');
+a(t.includes('parmak.size===2')&&t.includes('yakinlas(iki.z*o.d/iki.d'),'Tuval iki parmakla yakınlaşmalı.');a(/\.ka-tv-sahne\{[^}]*touch-action:none/.test(c),'Tuvalde tarayıcı hareketi kapalı olmalı.');}

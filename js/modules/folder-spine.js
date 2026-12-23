@@ -405,7 +405,7 @@ function logoPrepare(){
 let kip='sablon';
 const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest tasarım açılamadı: '+(e?.message||e),{tur:'hata'})};
 async function tasarimHazir(){
-  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=2'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=2']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
+  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=3'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=3']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
   await logoReady;return global.FolderSpineTasarim;
 }
 async function kipAc(k){
@@ -413,7 +413,7 @@ async function kipAc(k){
   kip=k==='serbest'?'serbest':'sablon';
   pg.querySelectorAll('[data-kip]').forEach(b=>{const on=b.dataset.kip===kip;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
   const el=pg.querySelector('[data-serbest]');el.hidden=kip!=='serbest';pg.querySelector('[data-sablon]').hidden=kip==='serbest';
-  if(kip==='serbest')await T.open(el);else{T.close();el.replaceChildren();sablonlariCiz();refresh()}
+  if(kip==='serbest')await T.open(el,{kapat:()=>kipAc('sablon').catch(kipHata)});else{T.close();el.replaceChildren();sablonlariCiz();refresh()}
 }
 async function serbeste(){const T=await tasarimHazir();await T.ekle(T.sablondan(st));await kipAc('serbest');global.toast?.('Şablon serbest tasarıma aktarıldı. Her parçayı taşıyıp değiştirebilirsiniz.')}
 async function sablonlariCiz(){const T=await tasarimHazir(),el=pg?.querySelector('[data-sablonlarim]');if(el)await T.sablonlarim(el,()=>kipAc('serbest').catch(kipHata))}
