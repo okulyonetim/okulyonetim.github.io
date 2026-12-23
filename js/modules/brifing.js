@@ -22,7 +22,7 @@ function canli(){
  return C.otomatik({okul:okulKaydi(),ogretmenler:rows('ogretmenler'),siniflar:rows('siniflar'),veliler:rows('veliler'),servisler:rows('servisler'),personel:rows('personel'),okulAdlari:{ilkokul:ad('ilkokul'),ortaokul:ad('ortaokul')},mudur:B.okulMuduru()},C.egitimYili());
 }
 const bugun=()=>new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\./g,'/');
-function depodan(){return rows(TIP).filter(x=>/^brifing-/.test(String(x?.id||'')))}
+function depodan(){return rows(TIP).filter(x=>/^brifing-\d{4}-\d{4}$/.test(String(x?.id||'')))}
 function baglam(){
  const kendi=C.belgeKimligi(S.yil),kayitlar=depodan().filter(x=>x.id!==kendi);
  if(S.belge)kayitlar.push(S.belge);
@@ -135,7 +135,7 @@ function tekSatir(d,a,sinif,enPt,mm){
 function govdeYuksekligi(d,ust){const s=document.createElement('div');s.innerHTML=C.sayfaHtml(ust,'','1');d.appendChild(s);const h=s.querySelector('.brf-govde').getBoundingClientRect().height;s.remove();return h}
 /* → .brf-sayfa HTML dizisi */
 function sayfala(kok){
- const M=C.model(baglam()),o=olcer(kok);S.model=M;S.alanlar=new Map();
+ const M=C.model(baglam()),o=olcer(kok);M.kapak.foto=C.kapakResmi(rows(TIP),S.yil);S.model=M;S.alanlar=new Map();
  const topla=a=>{if(a?.k)S.alanlar.set(a.k,a)};[M.ust.okul,M.kapak.il,M.kapak.okul,M.kapak.alt].forEach(topla);
  for(const b of M.bolumler){for(const m of b.maddeler)for(const p of m.parca){topla(p.a);(p.satir||[]).forEach(r=>r.c.forEach(c=>topla(c.a)))}b.son?.c.forEach(c=>topla(c.a))}
  try{
@@ -155,7 +155,9 @@ function olcekUygula(){
  const e=p.querySelector('[data-brf-olcek]');if(e)e.textContent=`%${Math.round((S.zoom||sig)*100)}`;
 }
 function bilgiYaz(){
- const p=kokBul(),e=p?.querySelector('[data-brf-bilgi]');if(!e)return;const t=new Date(S.belge.kayitZamani||NaN),var_=Number.isFinite(t.getTime());
+ const p=kokBul(),kp=p?.querySelector('[data-brf-kapak]'),var2=!!S.model?.kapak.foto;
+ if(kp&&kp.dataset.var!==String(var2)){kp.dataset.var=String(var2);kp.innerHTML=`<span class="ka-muted">Kapak resmi (okul binası)</span><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-brf-resim>${var2?'Resmi değiştir':'Resim seç'}</button>${var2?'<button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-resim-sil>Resmi kaldır</button>':''}`}
+ const e=p?.querySelector('[data-brf-bilgi]');if(!e)return;const t=new Date(S.belge.kayitZamani||NaN),var_=Number.isFinite(t.getTime());
  e.textContent=var_?`${S.yil} dosyasının son kaydı: ${t.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${S.belge.kaydeden?` · ${S.belge.kaydeden}`:''}`:`${S.yil} dosyası henüz kaydedilmedi.`;
  const kayitli=new Set(depodan().map(x=>x.id));p.querySelectorAll('[data-brf-yil] option').forEach(o=>{const m=`${o.value}${kayitli.has(C.belgeKimligi(o.value))?' · kayıtlı':''}`;if(o.textContent!==m)o.textContent=m});
 }
@@ -169,7 +171,8 @@ function render(kok=document.getElementById('v2ModuleRoot')){
  kok.innerHTML=`<section class="brf-page" data-brf-page>
  <header class="brf-head"><h2>Brifing Dosyası</h2><p class="ka-muted">Alana dokunun; açılan listeden seçin ya da kendiniz yazın. Her yılın dosyası veritabanında ayrı saklanır, yeni yıl önceki yılın bilgileriyle başlar. Sayılar uygulama kayıtlarından dolar; elle yazdıklarınız ekranda turuncu görünür, çıktıda normal renktedir.</p></header>
  <article class="ka-card"><div class="ka-card__body ka-stack"><div class="ka-grid"><label class="ka-field"><span class="ka-field__label">Eğitim-öğretim yılı</span><select class="ka-select" data-brf-yil>${C.yillar().map(y=>`<option value="${y}"${y===S.yil?' selected':''}>${y}</option>`).join('')}</select></label><label class="ka-field"><span class="ka-field__label">Bölüme git</span><select class="ka-select" data-brf-bolum></select></label></div>
- <div class="brf-eylem brf-eylem--yazdir"><button type="button" class="ka-btn ka-btn--primary" data-brf-kaydet>Kaydet</button><button type="button" class="ka-btn ka-btn--secondary" data-brf-yazdir>Yazdır / PDF</button><button type="button" class="ka-btn ka-btn--secondary" data-brf-word>Word olarak indir</button></div><small class="ka-muted" data-brf-bilgi></small></div></article>
+ <div class="brf-eylem brf-eylem--yazdir"><button type="button" class="ka-btn ka-btn--primary" data-brf-kaydet>Kaydet</button><button type="button" class="ka-btn ka-btn--secondary" data-brf-yazdir>Yazdır / PDF</button><button type="button" class="ka-btn ka-btn--secondary" data-brf-word>Word olarak indir</button></div>
+ <div class="brf-eylem" data-brf-kapak></div><input type="file" accept="image/*" data-brf-dosya hidden><small class="ka-muted" data-brf-bilgi></small></div></article>
  <div data-brf-eksik>${eksikKarti()}</div>
  <div class="brf-tuval" data-brf-tuval><div class="ka-report brf-kagitlar" data-brf-kagitlar></div></div>
  <div class="brf-arac" data-brf-arac><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-kucult aria-label="Uzaklaştır">−</button><span data-brf-olcek></span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-buyut aria-label="Yakınlaştır">+</button><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-sigdir>Sığdır</button><span data-brf-durum></span><span data-brf-eylemler class="brf-eylem"></span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-geri>Geri al</button><small class="ka-muted" data-brf-kayit></small></div>
@@ -237,21 +240,50 @@ function baglan(p){
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.is){const y=b.closest('[data-brf-eylemler]'),e=document.activeElement?.closest?.('.brf-kagit .brf-a');if(e&&b.dataset.is!=='oto')isle(e);S.bekleyenCizim=false;isYap(y,b.dataset.is);return}
   if(b.matches('[data-brf-kucult]'))yakin(-.1);else if(b.matches('[data-brf-buyut]'))yakin(.1);else if(b.matches('[data-brf-sigdir]')){S.zoom=0;olcekUygula()}
-  else if(b.matches('[data-brf-geri]'))geriAl();else if(b.matches('[data-brf-kaydet]'))mesgul(b,kaydetDugmesi);else if(b.matches('[data-brf-yazdir]'))mesgul(b,yazdir);else if(b.matches('[data-brf-word]'))mesgul(b,()=>word());
+  else if(b.matches('[data-brf-geri]'))geriAl();else if(b.matches('[data-brf-resim]'))p.querySelector('[data-brf-dosya]').click();else if(b.matches('[data-brf-resim-sil]'))mesgul(b,()=>kapakYaz(''));
+  else if(b.matches('[data-brf-kaydet]'))mesgul(b,kaydetDugmesi);else if(b.matches('[data-brf-yazdir]'))mesgul(b,yazdir);else if(b.matches('[data-brf-word]'))mesgul(b,()=>word());
   else if(b.dataset.brfGit!==undefined){const g=S.canli.eksik[Number(b.dataset.brfGit)]?.git;if(g)global.ShellUI?.routeModule?.(g[0],{page:g[1]})}
   if(S?.bekleyenCizim){S.bekleyenCizim=false;ciz()}
  });
  p.querySelector('[data-brf-yil]').addEventListener('change',async ev=>{const y=ev.target.value;await kaydet();S={...yeniDurum(),yil:y,esitlendi:S.esitlendi};belgeAl();ciz()});
+ p.querySelector('[data-brf-dosya]').addEventListener('change',async ev=>{const f=ev.target.files?.[0];ev.target.value='';if(!f)return;try{const r=await resimYerlestir(f);if(r)await kapakYaz(r)}catch(e){console.error('[Brifing/kapak]',e);global.toast?.(e?.message||'Resim eklenemedi.')}});
  p.querySelector('[data-brf-bolum]').addEventListener('change',ev=>{k.querySelector(`[data-bolum="${ev.target.value}"]`)?.closest('.brf-kagit')?.scrollIntoView({behavior:'smooth',block:'start'});ev.target.value=''});
 }
 async function mesgul(b,f){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent=b.matches('[data-brf-kaydet]')?'Kaydediliyor…':'Hazırlanıyor…';try{await f()}catch(e){console.error('[Brifing]',e);global.toast?.('Brifing hazırlanamadı: '+(e?.message||e))}finally{b.disabled=false;b.textContent=t}}
+
+/* ── kapak resmi ── */
+const EN_BUYUK=600000; /* veritabanı belgesi 1 MB ile sınırlıdır; resim bu boyutun altına sıkıştırılır */
+async function kapakYaz(resim){
+ const D=global.DeviceData,kol=global.COL?.idariBilgiler,id=C.kapakKimligi(S.yil);if(!D?.set||!kol)throw new Error('Kayıt hazır değil; biraz sonra yeniden deneyin.');
+ await D.set(TIP,kol,id,{tur:'brifing',yil:S.yil,resim,kaydeden:kullanici()},{merge:true});ciz();
+ const ok=await ulastiMi(id);global.toast?.(resim?(ok?'Kapak resmi veritabanına kaydedildi.':'Kapak resmi cihaza kaydedildi; internet gelince gönderilecek.'):'Kapak resmi kaldırıldı.');
+}
+function resimAc(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Resim açılamadı. JPG, PNG ya da WEBP seçin.'))};im.src=u})}
+/* Kaynağı kadraja çizer. g: {z:1–4, x,y: −1…1 (kenardan kenara)} */
+function kadraj(c,src,g){const k=Math.max(c.width/src.width,c.height/src.height)*g.z,w=src.width*k,h=src.height*k,t=c.getContext('2d');t.fillStyle='white';t.fillRect(0,0,c.width,c.height);t.imageSmoothingQuality='high';t.drawImage(src,(c.width-w)/2*(1-g.x),(c.height-h)/2*(1-g.y),w,h);return{fx:(w-c.width)/2,fy:(h-c.height)/2}}
+/* Resmi kapaktaki çerçeveye yerleştirme penceresi → JPEG data URL (vazgeçilirse '') */
+async function resimYerlestir(f){
+ const src=await resimAc(f),W=1520,Hy=Math.round(W*C.FOTO.h/C.FOTO.w);
+ return new Promise(bitir=>{
+  const ov=document.createElement('div');ov.className='ka-modal-backdrop';
+  ov.innerHTML=`<section class="ka-modal" role="dialog" aria-modal="true" aria-label="Kapak resmi"><div class="ka-modal__header"><div><h2>Kapak resmi</h2><p class="ka-muted">Resmi sürükleyerek yerleştirin, kaydırıcıyla yakınlaştırın.</p></div></div><div class="ka-modal__body ka-stack"><canvas class="brf-kadraj" width="${W}" height="${Hy}"></canvas><label class="ka-field"><span class="ka-field__label">Yakınlaştır</span><input type="range" min="1" max="4" step="0.02" value="1"></label></div><div class="ka-modal__footer"><button class="ka-btn ka-btn--secondary" type="button" data-vazgec>Vazgeç</button><button class="ka-btn" type="button" data-tamam>Kapağa koy</button></div></section>`;
+  document.body.appendChild(ov);const c=ov.querySelector('canvas'),g={z:1,x:0,y:0};let pay=kadraj(c,src,g),son=null;const sinir=v=>Math.max(-1,Math.min(1,v)),yeni=()=>{pay=kadraj(c,src,g)};
+  const kapat=v=>{ov.remove();document.removeEventListener('keydown',tus);bitir(v)},tus=e=>{if(e.key==='Escape')kapat('')};document.addEventListener('keydown',tus);
+  ov.querySelector('input').addEventListener('input',e=>{g.z=Number(e.target.value);yeni()});
+  c.addEventListener('pointerdown',e=>{son=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!son)return;const k=c.width/c.clientWidth,dx=(e.clientX-son[0])*k,dy=(e.clientY-son[1])*k;son=[e.clientX,e.clientY];if(pay.fx>.5)g.x=sinir(g.x+dx/pay.fx);if(pay.fy>.5)g.y=sinir(g.y+dy/pay.fy);yeni()});
+  for(const t of ['pointerup','pointercancel'])c.addEventListener(t,()=>{son=null});
+  ov.querySelector('[data-vazgec]').onclick=()=>kapat('');
+  ov.querySelector('[data-tamam]').onclick=()=>{let q=.86,v=c.toDataURL('image/jpeg',q);while(v.length>EN_BUYUK&&q>.35){q-=.08;v=c.toDataURL('image/jpeg',q)}kapat(v)};
+ });
+}
 
 /* ── çıktı ── */
 const resimBellek=new Map();
 function tuval(src,w,h){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/png'))}catch(e){no(e)}};im.onerror=()=>no(new Error('Logo yüklenemedi.'));im.src=src})}
 /* Yazdırma belgesi uygulamanın dosyalarına erişemez (Android): logolar küçültülüp belgeye gömülür. */
 async function resimler(){
- const y={bayrak:['assets/brifing/bayrak.png',320,320],meb:['assets/brifing/meb.png',325,325],okul:[global.SchoolIdentity?.LOGO?.genel||'assets/logo.png',320,320],kapak:['data:image/svg+xml;charset=utf-8,'+encodeURIComponent(C.KAPAK_SVG.replace('<svg ','<svg width="1140" height="1656" ')),1140,1656]},out={};
+ const y={bayrak:['assets/brifing/bayrak.png',320,320],meb:['assets/brifing/meb.png',325,325],okul:[global.SchoolIdentity?.LOGO?.genel||'assets/logo.png',320,320],kapak:['data:image/svg+xml;charset=utf-8,'+encodeURIComponent(C.kapakSvg(false).replace('<svg ','<svg width="1140" height="1656" ')),1140,1656]},out={};
  for(const [ad,a] of Object.entries(y)){if(!resimBellek.has(ad))resimBellek.set(ad,await tuval(...a));out[ad]=resimBellek.get(ad)}
  return out;
 }
@@ -259,10 +291,18 @@ const dosyaAdi=()=>`Brifing Dosyası ${S.yil}`;
 /* Açık alan varsa önce onu işler, sonra sayfaları güncel veriyle kurar. */
 const acikAlaniIsle=()=>{const e=document.activeElement?.closest?.('.brf-kagit .brf-a');if(e)degistir(e.dataset.k,alanDegeri(e));clearTimeout(cizZaman)};
 async function hazirla(){acikAlaniIsle();ciz();await kaydet({zorla:true});return resimler()}
+/* Word kapağının arka planı: okul resmi ve üzerindeki süs tek görüntüde birleşir. */
+async function kapakZemini(foto){
+ const c=document.createElement('canvas');c.width=1520;c.height=2208;const k=c.width/190,t=c.getContext('2d'),F=C.FOTO;t.fillStyle='white';t.fillRect(0,0,c.width,c.height);
+ const ac=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Kapak resmi okunamadı.'));i.src=s});
+ t.drawImage(await ac(foto),F.x*k,F.y*k,F.w*k,F.h*k);t.drawImage(await ac('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(C.kapakSvg(true).replace('<svg ',`<svg width="${c.width}" height="${c.height}" `))),0,0);
+ return c.toDataURL('image/jpeg',.9);
+}
 async function wordIndir(kok){
  if(!global.WordBelge?.kaydet)await global.AppLoader?.loadScript?.('js/modules/word-belge.js?v=1');
- if(!global.BrifingWord)await global.AppLoader?.loadScript?.('js/modules/brifing-word.js?v=2');
- const blob=await global.BrifingWord.paketle(kok,await resimler());await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
+ if(!global.BrifingWord)await global.AppLoader?.loadScript?.('js/modules/brifing-word.js?v=3');
+ const r={...await resimler()},foto=kok.querySelector('.brf-kapak-foto')?.getAttribute('src');if(foto)r.kapak=await kapakZemini(foto);
+ const blob=await global.BrifingWord.paketle(kok,r);await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
 }
 async function word(){await hazirla();const d=document.createElement('div');d.innerHTML=S.sayfalar.join('');await wordIndir(d)}
 async function yazdir(){

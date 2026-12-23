@@ -12,7 +12,7 @@ const xml=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u200
 const R={yesil:'0F5A3C',zemin:'EEF5F0',cizgi:'C5D6CB',tablo:'8AA898',altin:'E0B12F',toplam:'FFF3CC',yazi:'1E2A24',soluk:'5B6B62',beyaz:'FFFFFF'},FONT='Calibri',SIK=224; /* SIK: tablo satır aralığı (kâğıttaki 1,15 yazı boyunun Calibri karşılığı) */
 const GENIS=190,ETIKET=49; /* etiket sütunu 47 mm + aralık */
 /* Kapak satır yükseklikleri (mm): design-system-base.css .brf-kapak grid-template-rows ile aynı. */
-const KAPAK=[40,16,62,66,12,26,12,28,14];
+const KAPAK=[40,16,62,66,12,26,12,28,14],KAPAK_FOTO=[40,16,26,82,44,24,12,18,14];
 
 /* Öğe metni: <br> ve blok sınırları satır sonudur. */
 function metin(el){
@@ -81,12 +81,13 @@ function icindekiler(s,ilk,sect){
 }
 /* Kapak: sabit yükseklikli satırlardan oluşan tablo; süs (ışınlar, yeşil zemin) arkadaki tam sayfa resimdir. */
 function kapak(s,sect){
+ const foto=s.classList.contains('brf-kapak--foto');
  const u=[...s.querySelector('.brf-kapak-ust>div').children].map(metin),okul=s.querySelector('.brf-okul'),boy=(parseFloat(okul.style.fontSize)||18)*.97,g=[tw(44),tw(102),tw(44)],o={al:'center'},m=(q,x={})=>par(kosu(metin(s.querySelector(q)),{b:true,...x}),o);
  const satir=(h,ic)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(h)}" w:hRule="exact"/></w:trPr>${ic}</w:tr>`,tam=ic=>hucre(tw(190),ic,{cs:3});
  const ic=[hucre(g[0],par(resim('rBayrak',26),o))+hucre(g[1],u.map(x=>par(kosu(x,{b:true,sz:34,renk:R.yazi}),o)).join(''))+hucre(g[2],par(resim('rMeb',26),o)),
-  tam(m('.brf-okul',{sz:Math.floor(boy*2),renk:R.yesil})),tam(metin(s.querySelector('.brf-kapak-baslik')).split('\n').map(x=>par(kosu(x,{b:true,sz:124,renk:R.yesil}),{...o,satir:1220,kural:'exact'})).join('')),tam(par(resim('rOkul',58),o)),tam(ince()),
-  tam(m('.brf-kapak-yil',{sz:96,renk:R.beyaz})),tam(m('.brf-kapak-yazi',{sz:36,renk:R.beyaz,aralik:34})),tam(ince()),tam(m('.brf-kapak-alt',{sz:30,renk:R.toplam,aralik:22}))];
- return ince().replace('</w:p>',arkaResim('rKapak',10,10,190,276)+'</w:p>')+tabloBas(g)+ic.map((x,i)=>satir(KAPAK[i],x)).join('')+'</w:tbl>'+ince({sect});
+  tam(m('.brf-okul',{sz:Math.floor(boy*2),renk:R.yesil})),tam(metin(s.querySelector('.brf-kapak-baslik')).split('\n').map(x=>par(kosu(x,{b:true,sz:foto?80:124,renk:R.yesil}),{...o,satir:foto?840:1220,kural:'exact'})).join('')),...(foto?[tam(ince()),tam(par(resim('rOkul',42),o))]:[tam(par(resim('rOkul',58),o)),tam(ince())]),
+  tam(m('.brf-kapak-yil',{sz:foto?80:96,renk:R.beyaz})),tam(m('.brf-kapak-yazi',{sz:36,renk:R.beyaz,aralik:34})),tam(ince()),tam(m('.brf-kapak-alt',{sz:30,renk:R.toplam,aralik:22}))];
+ return ince().replace('</w:p>',arkaResim('rKapak',10,10,190,276)+'</w:p>')+tabloBas(g)+ic.map((x,i)=>satir((foto?KAPAK_FOTO:KAPAK)[i],x)).join('')+'</w:tbl>'+ince({sect});
 }
 function ustBilgi(s){
  const okul=s.querySelector('.brf-ust .brf-okul'),ad=s.querySelector('.brf-ust-ad'),g=[tw(20),tw(150),tw(20)],boy=(parseFloat(okul.style.fontSize)||14)*.97;
@@ -102,19 +103,19 @@ function parcalar(kok){
  const govde=(k?kapak(k,bolumDuzeni('kapak')):'')+on.map((x,i)=>icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'')).join('')+ana.map((x,i)=>icerikSayfasi(x,!i)).join('');
  return{document:`${BAS}<w:document ${NS}><w:body>${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:ustBilgi(ana[0]||on[0]),footer:altBilgi()};
 }
-/* resimler: {bayrak,meb,okul,kapak} PNG data URL */
+/* resimler: {bayrak,meb,okul} PNG, kapak PNG ya da (okul resmi varsa) JPEG data URL */
 async function paketle(kok,resimler){
  if(typeof global.JSZip==='undefined')await global.AppLoader?.loadScript?.(JSZIP);
  if(typeof global.JSZip==='undefined')throw new Error('Word paketleyici yüklenemedi.');
  const p=parcalar(kok),z=new global.JSZip(),koy=(ad,v,o={})=>z.file(ad,v,{createFolders:false,...o}),T='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  const iliski=l=>`${BAS}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${l.map(([id,t,h])=>`<Relationship Id="${id}" Type="${T}/${t}" Target="${h}"/>`).join('')}</Relationships>`;
- const img=[['rBayrak','bayrak'],['rMeb','meb'],['rOkul','okul'],['rKapak','kapak']];
- koy('[Content_Types].xml',`${BAS}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${[['document','document.main'],['styles','styles'],['header1','header'],['footer1','footer']].map(([a,b])=>`<Override PartName="/word/${a}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${b}+xml"/>`).join('')}</Types>`);
+ const uz=ad=>/^data:image\/jpeg/.test(resimler[ad]||'')?'jpeg':'png',img=[['rBayrak','bayrak'],['rMeb','meb'],['rOkul','okul'],['rKapak','kapak']];
+ koy('[Content_Types].xml',`${BAS}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>${[['document','document.main'],['styles','styles'],['header1','header'],['footer1','footer']].map(([a,b])=>`<Override PartName="/word/${a}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${b}+xml"/>`).join('')}</Types>`);
  koy('_rels/.rels',iliski([['rId1','officeDocument','word/document.xml']]));koy('word/document.xml',p.document);koy('word/header1.xml',p.header);koy('word/footer1.xml',p.footer);
  koy('word/styles.xml',`${BAS}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/></w:style></w:styles>`);
- koy('word/_rels/document.xml.rels',iliski([['rStil','styles','styles.xml'],['rUst','header','header1.xml'],['rAlt','footer','footer1.xml'],...img.map(([id,ad])=>[id,'image',`media/${ad}.png`])]));
- koy('word/_rels/header1.xml.rels',iliski(img.slice(1,3).map(([id,ad])=>[id,'image',`media/${ad}.png`])));
- for(const [,ad] of img)koy(`word/media/${ad}.png`,String(resimler[ad]||'').split(',')[1]||'',{base64:true});
+ koy('word/_rels/document.xml.rels',iliski([['rStil','styles','styles.xml'],['rUst','header','header1.xml'],['rAlt','footer','footer1.xml'],...img.map(([id,ad])=>[id,'image',`media/${ad}.${uz(ad)}`])]));
+ koy('word/_rels/header1.xml.rels',iliski(img.slice(1,3).map(([id,ad])=>[id,'image',`media/${ad}.${uz(ad)}`])));
+ for(const [,ad] of img)koy(`word/media/${ad}.${uz(ad)}`,String(resimler[ad]||'').split(',')[1]||'',{base64:true});
  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
 }
 global.BrifingWord={metin,parcalar,paketle};

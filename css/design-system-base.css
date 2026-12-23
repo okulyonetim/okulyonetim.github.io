@@ -16396,6 +16396,12 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
 .ka-report .brf-kapak-yil{grid-row:6;color:var(--brf-beyaz);font-size:48pt;line-height:1}
 .ka-report .brf-kapak-yazi{grid-row:7;color:var(--brf-beyaz);font-size:18pt;letter-spacing:.6mm}
 .ka-report .brf-kapak-alt{grid-row:9;color:var(--brf-toplam);font-size:15pt;letter-spacing:.4mm}
+/* okul binası resimli kapak: satırlar brifing-word.js KAPAK_FOTO, resim brifing-core.js FOTO ile aynı ölçüdedir */
+.ka-report .brf-kapak--foto{grid-template-rows:40mm 16mm 26mm 82mm 44mm 24mm 12mm 18mm 14mm}
+.ka-report .brf-kapak>.brf-kapak-foto{position:absolute;left:0;top:82mm;width:190mm;height:104mm;max-width:none;object-fit:cover}
+.ka-report .brf-kapak--foto .brf-kapak-baslik{font-size:40pt}
+.ka-report .brf-kapak--foto>.brf-g{grid-row:5;width:42mm;height:42mm}
+.ka-report .brf-kapak--foto .brf-kapak-yil{font-size:40pt}
 
 /* ===== BRİFİNG DOSYASI (brf-*) — ekran ===== */
 html[data-theme] #v2ModuleRoot .brf-page{display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
@@ -16424,3 +16430,4 @@ html[data-theme] .brf-menu button{flex:none;display:block;width:100%;min-height:
 html[data-theme] .brf-menu button:hover,html[data-theme] .brf-menu button:focus-visible{background:var(--ka-muted-bg)}
 html[data-theme] .brf-menu button[aria-selected="true"]{background:var(--ka-primary-soft);font-weight:var(--ka-fw-700)}
 html[data-theme] .brf-menu button[aria-selected="true"]::before{content:"✓ "}
+html[data-theme] .brf-kadraj{display:block;width:100%;height:auto;border-radius:var(--ka-sp-8);touch-action:none;cursor:grab}

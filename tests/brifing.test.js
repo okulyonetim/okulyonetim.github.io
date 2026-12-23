@@ -51,6 +51,13 @@ const M27=C.model({yil:'2026-2027',simdiki:'2027-2028',kayitlar:[{id:'brifing-20
  assert(g('misyon').startsWith('Öğrencilerimiz')&&g('imza:tarih')==='23/12/2026'&&g('yon:T:t')==='5'&&g('L:mudurler:4:ad')==='Bilal BAYKAR','Geçmiş yıl sonradan değişmez.');
  eski[1].elle={...kayit.elle,'yon:mudur:k':'1'};eq(bul(C.model({yil:'2026-2027',simdiki:'2027-2028',kayitlar:eski}),'yon:T:t').v,'3')}
 
+/* kapak resmi: yılın resmi, yoksa önceki yılınki; boş metin kaldırılmış demektir */
+{const R='data:image/jpeg;base64,AAAA',k=(y,resim)=>({id:C.kapakKimligi(y),resim}),r=(l,y)=>C.kapakResmi(l,y);
+ eq([r([],'2026-2027'),r([k('2025-2026',R)],'2026-2027'),r([k('2025-2026',R),k('2026-2027','')],'2026-2027'),r([k('2026-2027',R)],'2025-2026'),r([k('2026-2027','javascript:x')],'2026-2027')],['',R,'','','']);
+ const h=C.kapakHtml({...M26.kapak,foto:R}),b=C.kapakHtml(M26.kapak);assert(h.includes('brf-kapak--foto')&&h.includes(R)&&h.includes('BRİFİNG DOSYASI')&&!b.includes('<img')&&b.includes('BRİFİNG<br>DOSYASI'));
+ for(const [ad,mm] of [['KAPAK_FOTO',276],['KAPAK',276]]){const m=new RegExp(`${ad}=\\[([\\d,]+)\\]`).exec(wordSrc)[1].split(',').map(Number);assert.strictEqual(m.reduce((a,b)=>a+b),mm);assert(css.includes('grid-template-rows:'+m.map(x=>x+'mm').join(' ')),`${ad}: Word ve kâğıt satırları aynı.`)}
+ assert(uiSrc.includes("/^brifing-\\d{4}-\\d{4}$/"),'Kapak resmi belgesi yıl dosyası sayılmaz.')}
+
 /* açılır listeler */
 vm.runInContext(read('js/modules/brifing-secenek.js'),ctx);const SC=ctx.BrifingSecenek,ort={yil:'2026-2027',bugun:'23/12/2026',ogretmenler:[{ad:'A B'},{ad:'M D',yonetici:true}],dersler:['Seçmeli Satranç','Matematik'],branslar:['Rehberlik'],gecmis:k=>k==='deger'?['Hoşgörü\nDürüstlük']:k==='ogrenim'?['Yarım gün']:[]};
 eq(SC.al('L:mudurler:0:ad',ort).l,['M D','A B'],'Yönetici adları önce.');eq(SC.al('L:brans+:0:ad',ort).l,['Rehberlik']);
@@ -85,7 +92,7 @@ assert(!C.tabloHtml({gen:[1],bas:[[{m:'<b>'}]],satir:[{c:[{a:{k:'"x',v:'<img>',s
 /* uygulama bağlantıları */
 assert(/\['brifing','Brifing Dosyası','doc'[^\]]*\{y:1,need:adminOrManager\}\]/.test(nav)&&nav.includes("'brifing:'"),'Yalnız yönetici menüsünde.');
 assert(/if\(name==='brifing'\)\{[\s\S]*?BrifingModule\.open\(\)/.test(shell));
-for(const f of ['js/modules/brifing-core.js?v=2','js/modules/brifing.js?v=2','js/modules/brifing-secenek.js?v=1','js/modules/brifing-word.js?v=2','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
+for(const f of ['js/modules/brifing-core.js?v=3','js/modules/brifing.js?v=3','js/modules/brifing-secenek.js?v=1','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
 assert(/data-staff-gender/.test(read('js/modules/management.js'))&&(read('js/modules/settings.js').match(/tur!=='brifing'/g)||[]).length===2,'Personel cinsiyeti ve idari bilgi ayrımı.');
 assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm üst / alt boşluk.');
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');

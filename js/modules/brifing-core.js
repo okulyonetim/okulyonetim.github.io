@@ -389,11 +389,17 @@ const imzaHtml=p=>`<div class="brf-imza">${p.c.map(c=>c.a?alan(c.a,'div'):`<div 
 const G=ad=>`<i class="brf-g brf-g--${ad}" aria-hidden="true"></i>`;
 const ustHtml=u=>`<div class="brf-ust">${G('meb')}<div>${alan(u.okul,'div','brf-okul')}<div class="brf-ust-ad">${esc(u.ad)}</div></div>${G('okul')}</div>`;
 const sayfaHtml=(u,govde,no,{olcek=1,sinif=''}={})=>`<section class="brf-sayfa${sinif?' '+sinif:''}" data-no="${esc(no)}" data-olcek="${olcek}" style="--brf-s:${olcek}">${ustHtml(u)}<div class="brf-govde">${govde}</div><div class="brf-altlik"><span>Sayfa ${esc(no)}</span></div></section>`;
-/* Kapak süsü: logodaki güneşin ışınları, okul logosunun arkasında altın ve yeşil olarak ufuk çizgisinin iki yanına yayılır. */
-const KAPAK_SVG=(()=>{
- const X=95,Y=151,p=(a,r)=>`${(X+r*Math.cos(a)).toFixed(2)} ${(Y+r*Math.sin(a)).toFixed(2)}`,N=13,isin=(bas,r,renk)=>Array.from({length:N},(_,i)=>{const w=Math.PI/(2*N-1),a=bas+2*i*w,b=a+w;return`<path d="M${X} ${Y}L${p(a,r)}A${r} ${r} 0 0 1 ${p(b,r)}z" fill="${renk}"/>`}).join('');
- return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 276" preserveAspectRatio="none"><path d="M0 151h190v125H0z" fill="#0f5a3c"/>${isin(Math.PI,96,'#fff3cc')}${isin(0,92,'#176a48')}<path d="M0 150h190v2H0z" fill="#e0b12f"/><circle cx="95" cy="151" r="32" fill="#fff"/><path d="M0 0h190v1.6H0z" fill="#0f5a3c"/><path d="M75 239h40v.6H75z" fill="#e0b12f"/></svg>`})();
-const kapakHtml=k=>`<section class="brf-sayfa brf-kapak" data-no="kapak">${KAPAK_SVG}<div class="brf-kapak-ust">${G('bayrak')}<div><div>${esc(k.tc)}</div>${alan(k.il,'div')}</div>${G('meb')}</div>${alan(k.okul,'div','brf-okul')}<div class="brf-kapak-baslik">${nl(k.baslik)}</div>${G('okul')}<div class="brf-kapak-yil">${esc(k.yil)}</div><div class="brf-kapak-yazi">${esc(k.yazi)}</div>${alan(k.alt,'div','brf-kapak-alt')}</section>`;
+/* Kapak süsü: logodaki güneşin ışınları, okul logosunun arkasında ufuk çizgisinin iki yanına yayılır.
+ * Okul binasının resmi varsa ufkun üstünü resim doldurur; süs, resmin üzerine bindiği için o bölge saydamdır. Ölçüler (mm): FOTO. */
+const FOTO={x:0,y:82,w:190,h:104};
+const kapakSvg=foto=>{
+ const X=95,Y=foto?FOTO.y+FOTO.h:151,r=foto?24:32,p=(a,b)=>`${(X+b*Math.cos(a)).toFixed(2)} ${(Y+b*Math.sin(a)).toFixed(2)}`,N=13;
+ const isin=(bas,b,renk)=>Array.from({length:N},(_,i)=>{const w=Math.PI/(2*N-1),a=bas+2*i*w;return`<path d="M${X} ${Y}L${p(a,b)}A${b} ${b} 0 0 1 ${p(a+w,b)}z" fill="${renk}"/>`}).join('');
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 276" preserveAspectRatio="none"><path d="M0 ${Y}h190V276H0z" fill="#0f5a3c"/>${foto?'<path d="M0 81h190v2H0z" fill="#e0b12f"/>':isin(Math.PI,96,'#fff3cc')}${isin(0,foto?82:92,'#176a48')}<path d="M0 ${Y-1}h190v2H0z" fill="#e0b12f"/><circle cx="95" cy="${Y}" r="${r}" fill="#fff"/><path d="M0 0h190v1.6H0z" fill="#0f5a3c"/><path d="M75 ${foto?250:239}h40v.6H75z" fill="#e0b12f"/></svg>`};
+const kapakHtml=k=>`<section class="brf-sayfa brf-kapak${k.foto?' brf-kapak--foto':''}" data-no="kapak">${k.foto?`<img class="brf-kapak-foto" src="${esc(k.foto)}" alt="Okul binası">`:''}${kapakSvg(!!k.foto)}<div class="brf-kapak-ust">${G('bayrak')}<div><div>${esc(k.tc)}</div>${alan(k.il,'div')}</div>${G('meb')}</div>${alan(k.okul,'div','brf-okul')}<div class="brf-kapak-baslik">${k.foto?esc(k.baslik.replace('\n',' ')):nl(k.baslik)}</div>${G('okul')}<div class="brf-kapak-yil">${esc(k.yil)}</div><div class="brf-kapak-yazi">${esc(k.yazi)}</div>${alan(k.alt,'div','brf-kapak-alt')}</section>`;
+/* Yılın kapak resmi: o yıl seçilen, yoksa en yakın önceki yılın resmi; boş metin "resim kaldırıldı" demektir. Kayıt: oy_idariBilgiler/brifing-kapak-<yıl>. */
+const kapakKimligi=yil=>`brifing-kapak-${yil}`;
+function kapakResmi(kayitlar,yil){for(let y=yil;y>=ILK_YIL;y=yilKaydir(y,-1)){const v=arr(kayitlar).find(x=>x?.id===kapakKimligi(y))?.resim;if(typeof v==='string')return/^data:image\/(jpeg|png|webp);base64,/.test(v)?v:''}return''}
 const ROMA=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 
 /* Maddeleri sayfaya bölünebilir birimlere ayırır: alt başlık + tablo tek birimdir. */
@@ -460,5 +466,5 @@ function icindekilerSayfalari(l,satirSay=46){
 }
 
 global.BrifingCore={ILK_YIL,TOHUM,BRANSLAR,PERSONEL,esc,fold,slug,sayi,yillar,yilKaydir,egitimYili,belgeKimligi,otomatik,yasOf,gorevlendirme,birlesikAd,cozucu,sonHal,model,birimler,yerlestir,icindekilerSayfalari,
- kapakHtml,sayfaHtml,maddeHtml,bolumHtml,tabloHtml,KAPAK_SVG,ROMA};
+ kapakHtml,sayfaHtml,maddeHtml,bolumHtml,tabloHtml,kapakSvg,kapakResmi,kapakKimligi,FOTO,ROMA};
 })(window);
