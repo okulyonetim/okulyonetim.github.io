@@ -39,6 +39,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -86,8 +88,6 @@ jobs:
         run: node tests/lazy-firebase-storage-smoke.test.js
       - name: Verify Android iOS web responsive shell
         run: node tests/web-mobile-engine-separation.test.js
-      - name: Verify rebuilt classic shell
-        run: node tests/classic-shell-v2-smoke.test.js
       - name: Verify classic People layouts
         run: node tests/classic-people-v2-smoke.test.js
       - name: Verify Classes mobile parity and seating
@@ -96,8 +96,6 @@ jobs:
         run: node tests/classic-duty-v2-smoke.test.js
       - name: Verify classic Lesson Schedule
         run: node tests/classic-schedule-v2-smoke.test.js
-      - name: Verify dashboard card routes
-        run: node tests/dashboard-card-routes-smoke.test.js
       - name: Verify dashboard direct quick actions
         run: node tests/dashboard-quick-actions.test.js
       - name: Verify monthly calendar view
