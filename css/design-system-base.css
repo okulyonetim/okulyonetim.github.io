@@ -14599,6 +14599,8 @@ html #v2ModuleRoot :is(.ka-nav-page) :is(button,[role="button"],input):focus-vis
 /* ── araç simgeleri (.ka-glyph): eski menüdeki emoji; bilinen emoji aşağıda çizgi simgeye (mask --ic) çevrilir, js/core/app-nav.js markGlyphs() maskelenenlere .has-ic verir, bilinmeyenler emoji kalır ── */
 html .ka-glyph{position:relative;width:100%;height:100%;display:grid;place-items:center;font-style:normal;font-size:var(--ka-fs-20);line-height:1}
 html .ka-nav-ico:is([data-size="30"],[data-size="32"]) .ka-glyph{font-size:var(--ka-fs-16)}
+/* Geniş ekranda alt menü yoktur: Brifing sayfasının yüzen denetimi ekranın altına iner. */
+@media(min-width:1100px){html .brf-page{--brf-alt:var(--ka-sp-16)}}
 @media(min-width:1100px){html .ka-web-ico--sub .ka-glyph{font-size:var(--ka-fs-14)}}
 html .ka-glyph.has-ic{font-size:0}
 html .ka-glyph.has-ic::before{content:"";position:absolute;inset:22%;background:currentColor;-webkit-mask:var(--ic,none) center/contain no-repeat;mask:var(--ic,none) center/contain no-repeat}
@@ -16414,8 +16416,12 @@ html[data-theme] #v2ModuleRoot .brf-eylem{display:flex;flex-wrap:wrap;gap:var(--
 html[data-theme] #v2ModuleRoot .brf-eylem--yazdir .ka-btn{flex:1 1 auto}
 html[data-theme] #v2ModuleRoot .brf-eksik{display:flex;flex-direction:column;gap:var(--ka-sp-6);margin:0;padding:0;list-style:none}
 html[data-theme] #v2ModuleRoot .brf-eksik li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ka-sp-8)}
-html[data-theme] #v2ModuleRoot .brf-arac{position:sticky;bottom:calc(var(--ka-bottom-nav-height) + var(--ka-safe-bottom) + var(--ka-sp-8));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--ka-sp-1) var(--ka-sp-8);padding:var(--ka-sp-4) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-12);background:var(--ka-card-bg);color:var(--ka-text)}
-html[data-theme] #v2ModuleRoot .brf-arac [data-brf-durum]{flex:1 1 12rem;min-width:0;font-size:var(--ka-fs-12);color:var(--ka-text-muted)}
+/* Sağ altta küçük denetim: yakınlaştırma her zaman; alan bilgisi ve eylemler yalnız bir alan seçiliyken. Alt menü yalnız dar ekranda vardır. */
+html[data-theme] #v2ModuleRoot .brf-arac{position:sticky;bottom:var(--brf-alt,calc(var(--ka-bottom-nav-height) + var(--ka-safe-bottom) + var(--ka-sp-8)));z-index:3;align-self:flex-end;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--ka-sp-2) var(--ka-sp-8);box-sizing:border-box;max-width:100%;padding:var(--ka-sp-2) var(--ka-sp-4);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-24);background:var(--ka-card-bg);color:var(--ka-text);box-shadow:0 1mm 4mm var(--ka-border)}
+html[data-theme] #v2ModuleRoot .brf-arac :is([data-brf-durum],[data-brf-kayit],[data-brf-eylemler]):empty{display:none}
+html[data-theme] #v2ModuleRoot .brf-arac :is(.brf-bilgi,[data-brf-kayit]){padding-left:var(--ka-sp-10);font-size:var(--ka-fs-12);color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .brf-zum{display:flex;align-items:center}
+html[data-theme] #v2ModuleRoot .brf-zum .ka-btn{min-width:var(--ka-sp-42);padding-inline:var(--ka-sp-6);border-radius:var(--ka-sp-24);font-variant-numeric:tabular-nums}
 html[data-theme] #v2ModuleRoot .brf-tuval{overflow-x:auto;overscroll-behavior-x:contain}
 html[data-theme] #v2ModuleRoot .brf-kagitlar{display:flex;flex-direction:column;gap:6mm;width:210mm;margin:0 auto;padding:0;background:transparent;box-shadow:none}
 html[data-theme] #v2ModuleRoot .brf-kagit{box-sizing:border-box;width:210mm;height:297mm;padding:10mm;background:var(--ka-report-bg);border:.2mm solid var(--ka-border)}

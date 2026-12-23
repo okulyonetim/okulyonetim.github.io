@@ -360,7 +360,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=5');
       if(!global.BrifingSecenek)await global.AppLoader?.loadScript?.('js/modules/brifing-secenek.js?v=2');
-      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=4');
+      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=5');
       if(!global.BrifingModule?.open)throw new Error('Brifing Dosyası modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Brifing Dosyası');
       if(!global.BrifingModule.open())throw new Error('Brifing Dosyası açılamadı.');

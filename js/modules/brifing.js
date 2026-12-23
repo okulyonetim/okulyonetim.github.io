@@ -148,7 +148,9 @@ function sayfala(kok){
 /* ── ekran ── */
 const kokBul=()=>document.querySelector('[data-brf-page]');
 const DUZ=(()=>{try{const d=document.createElement('div');d.contentEditable='plaintext-only';return d.contentEditable==='plaintext-only'?'plaintext-only':'true'}catch(_){return'true'}})();
-function durumYaz(t){const e=kokBul()?.querySelector('[data-brf-kayit]');if(e)e.textContent=t}
+/* Kayıt durumu kısa süre görünür; son kaydın zamanı sayfanın üstündedir. */
+let durumZaman=0;
+function durumYaz(t){const e=kokBul()?.querySelector('[data-brf-kayit]');if(!e)return;e.textContent=t;clearTimeout(durumZaman);durumZaman=setTimeout(()=>{e.textContent=''},4000)}
 function olcekUygula(){
  const p=kokBul(),t=p?.querySelector('[data-brf-tuval]'),k=p?.querySelector('[data-brf-kagitlar]');if(!k)return;
  const sig=Math.min(1,Math.max(.25,(t.clientWidth-2)/(210*MM)));S.sig=sig;k.style.zoom=S.zoom||sig;
@@ -175,7 +177,7 @@ function render(kok=document.getElementById('v2ModuleRoot')){
  <div class="brf-eylem" data-brf-kapak></div><input type="file" accept="image/*" data-brf-dosya hidden><small class="ka-muted" data-brf-bilgi></small></div></article>
  <div data-brf-eksik>${eksikKarti()}</div>
  <div class="brf-tuval" data-brf-tuval><div class="ka-report brf-kagitlar" data-brf-kagitlar></div></div>
- <div class="brf-arac" data-brf-arac><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-kucult aria-label="Uzaklaştır">−</button><span data-brf-olcek></span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-buyut aria-label="Yakınlaştır">+</button><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-sigdir>Sığdır</button><span data-brf-durum></span><span data-brf-eylemler class="brf-eylem"></span><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-geri>Geri al</button><small class="ka-muted" data-brf-kayit></small></div>
+ <div class="brf-arac" data-brf-arac><span class="brf-bilgi" data-brf-durum></span><span data-brf-eylemler class="brf-eylem"></span><small class="ka-muted" data-brf-kayit role="status"></small><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-geri hidden>Geri al</button><span class="brf-zum" role="group" aria-label="Sayfa boyutu"><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-kucult aria-label="Uzaklaştır" title="Uzaklaştır">−</button><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-sigdir aria-label="Sayfayı ekrana sığdır" title="Ekrana sığdır"><span data-brf-olcek></span></button><button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-brf-buyut aria-label="Yakınlaştır" title="Yakınlaştır">+</button></span></div>
  </section>`;
  baglan(kok.querySelector('[data-brf-page]'));ciz();return true;
 }
@@ -191,7 +193,7 @@ function ciz(odak=''){
  const b=p.querySelector('[data-brf-bolum]');b.innerHTML='<option value="">Seçin…</option>'+S.model.bolumler.map(z=>`<option value="${z.no}">${z.no}. ${esc(z.ad)}</option>`).join('');
  olcekUygula();t.scrollLeft=x;
  if(odak){const e=k.querySelector(`[data-k="${CSS.escape(odak)}"]`);if(e){e.focus({preventScroll:true});sonaGit(e);aracCiz(e);menuAc(e)}}else aracCiz(null);
- S.ciziliyor=false;p.querySelector('[data-brf-geri]').disabled=!S.geri.length;bilgiYaz();otoKaydet();
+ S.ciziliyor=false;p.querySelector('[data-brf-geri]').hidden=!S.geri.length;bilgiYaz();otoKaydet();
 }
 function sonaGit(e){try{const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(_){}}
 const metinOku=e=>String(e.innerText??e.textContent??'').replace(/\u200b/g,'').replace(/\u00a0/g,' ').replace(/\r/g,'').replace(/\n+$/,'');
@@ -203,7 +205,7 @@ function alanDegeri(e){
 }
 function aracCiz(e){
  const p=kokBul();if(!p)return;const d=p.querySelector('[data-brf-durum]'),y=p.querySelector('[data-brf-eylemler]');if(!d||!y)return;
- if(!e){d.textContent='Düzenlemek için bir alana dokunun.';y.innerHTML='';return}
+ if(!e){d.textContent='';y.innerHTML='';return}
  const k=e.dataset.k,a=S.alanlar.get(k),ad=e.closest('.brf-madde')?.querySelector('.brf-ad span')?.textContent||'',t=e.closest('table'),tr=e.closest('tr'),dg=[];
  const elle=S.belge.elle[k]!=null,oto=a?.oto;
  d.textContent=[ad,KAYNAK[elle?'elle':a?.s]||'',elle&&oto!==undefined?`uygulamadaki değer: ${oto===''?'boş':oto}`:''].filter(Boolean).join(' · ');
