@@ -301,6 +301,11 @@ function model(baglam){
  /* öğrenci devamsızlığı: her yıl üç satır */
  const devamsiz=[-2,-1,0].map(Y).flatMap(y=>{const top=al(`devam:${y}:top`,{gecmisYil:true,oto:topOgr(y)});return[['10','10-20 Gün Arası'],['20','20-40 Gün Arası'],['40','40 Günden Fazla']].map(([k,ad],i)=>{const s=al(`devam:${y}:${k}`);return{c:[...(i?[]:[H(y,{o:1,rs:3})]),H(ad,O),{a:s,o:1},...(i?[]:[{a:top,o:1,rs:3}]),{a:al(`devam:${y}:oran${k}`,{gecmisYil:true,hesap:yuzde(s,top)}),o:1}],grup:i>0}})});
  const lgs=[-3,-2,-1].map(Y).map(y=>({c:[H(y,O),...['sube','ogr','tur','mat','fen','dil','din','ink'].map(k=>({a:al(`lgs:${y}:${k}`),o:1}))]}));
+ /* LGS yerleşme: nitelikli (merkezî sınav puanıyla alan) liselere yerleşenler türüne göre; oran = nitelikli liseye yerleşen / sınava giren */
+ const NITELIKLI=[['fen','Fen Lisesi'],['sosyal','Sosyal Bilimler\nLisesi'],['anadolu','Anadolu Lisesi'],['aihl','Anadolu İmam\nHatip Lisesi'],['mtal','Mesleki ve Teknik\nAnadolu Lisesi']];
+ const sinavYillari=[-3,-2,-1].map(Y),lgsYer=sinavYillari.map(y=>{const g=al(`lgsyer:${y}:giren`,{gecmisYil:true,hesap:al(`lgs:${y}:ogr`).v}),n=NITELIKLI.map(x=>al(`lgsyer:${y}:${x[0]}`)),t=hesapla(`lgsyer:${y}:t`,n,{gecmisYil:true});return{c:[H(y,O),...[g,al(`lgsyer:${y}:kazanan`),...n,t,al(`lgsyer:${y}:yerel`),al(`lgsyer:${y}:oran`,{gecmisYil:true,hesap:yuzde(t,g)})].map(a=>({a,o:1}))]}});
+ /* Bursluluk sınavı (İOKBS): sınıf sınıf katılan ve kazanan */
+ const burs=sinavYillari.map(y=>{const s=ORTA.map(n=>['kat','kaz'].map(k=>al(`burs:${y}:${n}:${k}`))),kat=hesapla(`burs:${y}:kat`,s.map(x=>x[0]),{gecmisYil:true}),kaz=hesapla(`burs:${y}:kaz`,s.map(x=>x[1]),{gecmisYil:true});return{c:[H(y,O),...[...s.flat(),kat,kaz,al(`burs:${y}:oran`,{gecmisYil:true,hesap:yuzde(kaz,kat)})].map(a=>({a,o:1}))]}});
  const disiplin=[-3,-2,-1,0].map(Y).map(y=>{const c=['kinama','uzak','degis','disina'].map(k=>al(`disiplin:${y}:${k}`));return{c:[H(y,O),{a:al(`disiplin:${y}:kurul`),o:1},...c.map(a=>({a,o:1})),{a:hesapla(`disiplin:${y}:t`,c,{gecmisYil:true}),o:1},{a:al(`disiplin:${y}:oran`),o:1}]}});
  const odul=[-2,-1,0].map(Y).flatMap(y=>[1,2].map(n=>{const top=al(`odul:${y}:${n}:top`,{gecmisYil:true,oto:topOgr(y)});return{grup:n>1,c:[...(n>1?[]:[H(y,{o:1,rs:2})]),H(`${n}. Dönem`,O),{a:top,o:1},...['tes','tak','onur'].flatMap(k=>{const a=al(`odul:${y}:${n}:${k}`);return[{a,o:1},{a:al(`odul:${y}:${n}:${k}o`,{gecmisYil:true,hesap:yuzde(a,top)}),o:1}]})]}}));
  const yeniSatir=[['ana','Okul Öncesi',g=>C.anlik.d?.[`ana:top:${g}`]],[1,sn(1),g=>C.anlik.d?.[`sinif:1:${g}`]],[5,sn(5),g=>C.anlik.d?.[`sinif:5:${g}`]]].map(([id,ad,f])=>{const k=al(`yeni:${yil}:${id}:k`,{oto:f('k')}),e=al(`yeni:${yil}:${id}:e`,{oto:f('e')});return{k,e,c:[H(ad,O),{a:k,o:1},{a:e,o:1},{a:hesapla(`yeni:${yil}:${id}:t`,[k,e]),o:1}]}});
@@ -349,12 +354,14 @@ function model(baglam){
    madde('Mezun Öğrenci Sayısı',T({gen:[62,18,18,18],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Kız'),H('Erkek'),H('Toplam')]],satir:mezunlar.map(r=>({c:[H(r.y,O),{a:r.k,o:1},{a:r.e,o:1},{a:r.t,o:1}]}))})),
    madde('Mezun Öğrencilerin Devam Ettiği Kurumlar',{t:'alt',m:'Ortaokul'},T({gen:[24,...Array(9).fill(12)],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Mezun Öğrenci\nSayısı',{d:1}),...DEVAM.map(x=>H(x[1],{d:1}))]],satir:mezunlar.map(r=>({c:[H(r.y,O),{a:al(`devamettigi:${r.y}:top`,{gecmisYil:true,hesap:r.t.v}),o:1},...DEVAM.map(x=>({a:al(`devamettigi:${r.y}:${x[0]}`),o:1}))]}))}))]},
   {no:'VI',ad:'Okul/Kurumun Sorunları ve Çözümü',maddeler:[
-   madde('Okul/Kurum Binası ile İlgili Sorunlar',m('s:bina')),madde('Öğretmen ve Yönetici ile İlgili Sorunlar',m('s:ogretmen')),madde('Personel ile İlgili Sorunlar',m('s:personel')),madde('Kontenjan ile İlgili Sorunlar',m('s:kontenjan')),madde('Okul Kapasitesi ile İlgili Sorunlar',m('s:kapasite')),
+   madde('Okul/Kurum Binası ile İlgili Sorunlar',m('s:bina')),madde('Öğretmen ve Yönetici ile İlgili Sorunlar',m('s:ogretmen')),madde('Personel ile İlgili Sorunlar',m('s:personel')),madde('Kontenjan ile İlgili Sorunlar',m('s:kontenjan')),madde('Okul Kapasitesi ile İlgili Sorunlar',m('s:kapasite')),madde('Taşımalı Eğitim ile İlgili Sorunlar',m('s:tasimali')),
    madde('Öğrenci Devam-Devamsızlığı ile İlgili Sorunlar',T({gen:[26,34,24,24,20],bas:[[H('Eğitim ve\nÖğretim Yılı'),H('Devamsız\nGün Sayısı'),H('Devamsız\nÖğrenci Sayısı'),H('Toplam\nÖğrenci Sayısı'),H('Oranı\n(%)')]],satir:devamsiz})),
    madde('Çözülemeyen Diğer Sorunlar',m('s:diger')),madde('Üst Makamlara Öneriler ve Cevapları',m('s:oneri'))]},
   {no:'VII',ad:'Okul/Kurumun Başarıları',maddeler:[
    madde('Spor Alanındaki Başarılar',m('b:spor')),madde('Sanat Alanındaki Başarılar',m('b:sanat')),
    madde('Merkezi Sınav Başarıları',{t:'alt',m:'LGS Sınavı'},T({gen:[28,...Array(8).fill(13)],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('8.Sınıf',{cs:2}),H('Ortalama Net Sayısı',{cs:6})],['Şube Sayısı','Öğrenci Sayısı','Türkçe','Matematik','Fen Bilimleri','Yabancı Dil','Din Kültürü ve\nAhlak Bilgisi','T.C. İnkılâp Tarihi\nve Atatürkçülük'].map(x=>H(x,{d:1}))],satir:lgs})),
+   madde('LGS Nitelikli Liselere Yerleşme Durumu',T({gen:[24,...Array(9).fill(12),14],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('Sınava Giren\nÖğrenci Sayısı',{rs:2,d:1}),H('Nitelikli Lise\nKazanan',{rs:2,d:1}),H('Nitelikli Liseye Yerleşen Öğrenci Sayısı',{cs:6}),H('Yerel Yerleştirme\nile Yerleşen',{rs:2,d:1}),H('Nitelikli Liseye\nYerleşme Oranı',{rs:2,d:1})],[...NITELIKLI.map(x=>H(x[1],{d:1})),H('Toplam',{d:1})]],satir:lgsYer})),
+   madde('Bursluluk Sınavı (İOKBS) Sonuçları',T({sik:1,gen:[24,...Array(10).fill(12),16],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),...ORTA.map(n=>H(sn(n),{cs:2})),H('Toplam',{cs:2}),H('Kazanma\nOranı',{rs:2})],Array.from({length:10},(_,i)=>H(i%2?'Kazanan':'Katılan',{d:1}))],satir:burs})),
    madde('Ulusal Yarışmalardaki Başarılar',m('b:ulusal')),madde('Uluslararası Yarışmalardaki Başarılar',m('b:uluslararasi')),madde('Ulusal Projeler',m('b:proje')),
    madde('Disiplin Durumu',T({gen:[26,22,12,14,14,14,12,18],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('Disiplin Kurulu\nToplantı Sayısı',{rs:2}),H('Disiplin Cezalarının Dağılımı',{cs:5}),H('Ceza Alan\nÖğrenci\nOranı %',{rs:2})],['Kınama','Kısa Süreli\nUzaklaştırma','Okul\nDeğiştirme','Örgün Eğitim\nDışına Çıkarma','Toplam'].map(x=>H(x,{d:1}))],satir:disiplin})),
    madde('Ödüller, Teşekkür ve Takdir Belgeleri',T({gen:[24,20,14,12,14,12,14,12,14],bas:[[H('Eğitim ve\nÖğretim Yılı',{rs:2}),H('Dönemi',{rs:2}),H('Toplam Öğrenci\nSayısı',{rs:2,d:1}),H('Teşekkür\nBelgesi',{cs:2}),H('Takdir\nBelgesi',{cs:2}),H('Onur\nBelgesi',{cs:2})],Array.from({length:6},(_,i)=>H(i%2?'Oranı':'Öğrenci Sayısı',{d:1}))],satir:odul})),
@@ -372,14 +379,20 @@ function model(baglam){
 const nl=s=>esc(s).replace(/\n/g,'<br>');
 /* Düzenlenebilir alan (a.pt: tek satıra sığan yazı boyu); ek: bölünmüş uzun metnin parça bilgisi. */
 const alan=(a,etiket='span',sinif='',ek='')=>`<${etiket} class="brf-a brf-a--${a.s}${sinif?' '+sinif:''}" data-k="${esc(a.k)}"${a.pt?` style="font-size:${a.pt}pt"`:''}${ek}>${nl(a.v)}</${etiket}>`;
-const hucreHtml=(c,et)=>{
- const s=[c.o||et==='th'?'brf-o':'',c.b?'brf-b':'',c.d?'brf-dikey':''].filter(Boolean).join(' ');
+const hucreHtml=(c,et,kenar='')=>{
+ const s=[kenar,c.o||et==='th'?'brf-o':'',c.b?'brf-b':'',c.d?'brf-dikey':''].filter(Boolean).join(' ');
  const ic=c.a?null:c.d?`<span class="brf-dy">${nl(c.m)}</span>`:nl(c.m),oz=`${c.cs>1?` colspan="${c.cs}"`:''}${c.rs>1?` rowspan="${c.rs}"`:''}`;
  return c.a?`<td class="brf-a brf-a--${c.a.s}${s?' '+s:''}" data-k="${esc(c.a.k)}"${oz}>${nl(c.a.v)}</td>`:`<${et}${s?` class="${s}"`:''}${oz}>${ic}</${et}>`;
 };
+/* Tablonun sağ ve alt kenarına değen hücreler (birleşik hücreler dahil): kapanış çizgisini onlar çizer. */
+function kenarSiniflari(satirlar,sutun){
+ const dolu_=[];
+ return satirlar.map((r,y)=>{let x=0;return r.map(c=>{while(dolu_[y]?.[x])x++;const cs=c.cs||1,rs=c.rs||1;for(let j=0;j<rs;j++)for(let i=0;i<cs;i++)(dolu_[y+j]||(dolu_[y+j]=[]))[x+i]=1;x+=cs;return[x>=sutun?'brf-sag':'',y+rs>=satirlar.length?'brf-dip':''].filter(Boolean).join(' ')})});
+}
 function tabloHtml(p,satir=p.satir){
+ const kn=kenarSiniflari([...p.bas,...satir.map(r=>r.c)],p.gen.length),nb=p.bas.length;
  const top=p.gen.reduce((a,b)=>a+b,0);
- return`<table class="brf-t${p.sik?' brf-t--sik':''}"${p.liste?` data-liste="${esc(p.liste)}"`:''}${p.ekle?` data-ekle="${esc(p.ekle)}"`:''}><colgroup>${p.gen.map(g=>`<col style="width:${(g/top*100).toFixed(2)}%">`).join('')}</colgroup><thead>${p.bas.map(r=>`<tr>${r.map(c=>hucreHtml(c,'th')).join('')}</tr>`).join('')}</thead><tbody>${satir.map((r,i)=>`<tr class="${r.top?'brf-top':i%2?'brf-cift':''}"${r.id!==undefined?` data-id="${esc(r.id)}"`:''}${r.ek!==undefined?` data-ek="${r.ek}"`:''}>${r.c.map(c=>hucreHtml(c,'td')).join('')}</tr>`).join('')}</tbody></table>`;
+ return`<table class="brf-t${p.sik?' brf-t--sik':''}"${p.liste?` data-liste="${esc(p.liste)}"`:''}${p.ekle?` data-ekle="${esc(p.ekle)}"`:''}><colgroup>${p.gen.map(g=>`<col style="width:${(g/top*100).toFixed(2)}%">`).join('')}</colgroup><thead>${p.bas.map((r,y)=>`<tr>${r.map((c,i)=>hucreHtml(c,'th',kn[y][i])).join('')}</tr>`).join('')}</thead><tbody>${satir.map((r,i)=>`<tr class="${r.top?'brf-top':i%2?'brf-cift':''}"${r.id!==undefined?` data-id="${esc(r.id)}"`:''}${r.ek!==undefined?` data-ek="${r.ek}"`:''}>${r.c.map((c,j)=>hucreHtml(c,'td',kn[nb+i][j])).join('')}</tr>`).join('')}</tbody></table>`;
 }
 const parcaHtml=p=>p.t==='metin'?alan(p.a,'div',`brf-metin${p.b?' brf-b':''}`,p.dilim?` data-dilim="${p.dilim}" data-bag="${p.bag==='\n'?'satir':p.bag?'bosluk':''}"`:''):p.t==='alt'?`<div class="brf-alt">${esc(p.m)}</div>`:tabloHtml(p);
 /* Bir maddenin bir sayfadaki parçası. birimler: [[parça…]…] */

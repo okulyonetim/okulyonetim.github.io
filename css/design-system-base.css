@@ -16357,10 +16357,13 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
 .ka-report .brf-metin{min-height:1.24em;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .ka-report .brf-alt{margin:0 0 .8mm;padding:0 0 0 2mm;border-left:.9mm solid var(--brf-altin);color:var(--brf-yesil);font-size:10.5pt;font-weight:700;line-height:1.2}
 
-/* tablolar: her çizgi bir kez çizilir (tablo üst ve solu, hücre sağ ve altı verir). Kısa "border" yazılmaz: değişkenli kısa yazım rapora gömülürken (cssText) kaybolur; hepsi aynı renk ve 1 CSS pikseli (.2646mm) kalınlıkta */
-.ka-report:not(#_x):not(#_y) .brf-sayfa table.brf-t{box-sizing:border-box;width:100%!important;margin:0;border-style:solid!important;border-color:var(--brf-tablo)!important;border-width:.2646mm 0 0 .2646mm!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed}
+/* tablolar: her çizgi bir kez çizilir. Hücre kendi üst ve sol çizgisini, kenardaki hücreler (.brf-sag, .brf-dip) ayrıca kapanış çizgisini çizer; böylece hiçbir çizgi sonra boyanan
+   komşu hücrenin zemini altında kalmaz. Hepsi aynı renk ve 1 CSS pikseli (.2646mm). Kısa "border" yazılmaz: değişkenli kısa yazım rapora gömülürken (cssText) kaybolur */
+.ka-report:not(#_x):not(#_y) .brf-sayfa table.brf-t{box-sizing:border-box;width:100%!important;margin:0;border-width:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t thead{display:table-row-group}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td{height:auto;padding:calc(.55mm*var(--brf-s)) 1.4mm!important;border-style:solid!important;border-color:var(--brf-tablo)!important;border-width:0 .2646mm .2646mm 0!important;background:var(--brf-beyaz)!important;color:var(--brf-yazi)!important;font-family:inherit!important;font-size:10pt!important;font-weight:400!important;line-height:1.15!important;text-align:left!important;vertical-align:middle!important;overflow-wrap:anywhere;white-space:pre-wrap}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th,.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td{height:auto;padding:calc(.55mm*var(--brf-s)) 1.4mm!important;border-style:solid!important;border-color:var(--brf-tablo)!important;border-width:.2646mm 0 0 .2646mm!important;background:var(--brf-beyaz)!important;color:var(--brf-yazi)!important;font-family:inherit!important;font-size:10pt!important;font-weight:400!important;line-height:1.15!important;text-align:left!important;vertical-align:middle!important;overflow-wrap:anywhere;white-space:pre-wrap}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr .brf-sag{border-right-width:.2646mm!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr .brf-dip{border-bottom-width:.2646mm!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td::before{content:"\200b"}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th{background:var(--brf-yesil)!important;color:var(--brf-beyaz)!important;font-size:9.5pt!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-cift td{background:var(--brf-zemin)!important}
