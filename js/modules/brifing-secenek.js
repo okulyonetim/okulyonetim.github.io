@@ -48,15 +48,17 @@ const SECMELI=['Ahlak ve Yurttaşlık Eğitimi','Çevre Eğitimi ve İklim Deği
 const tekil=l=>{const g=new Set();return l.map(x=>String(x??'').trim()).filter(x=>{const k=x.toLocaleLowerCase('tr');return x&&!g.has(k)&&g.add(k)})};
 const sirali=l=>tekil(l).sort((a,b)=>a.localeCompare(b,'tr'));
 
+const secmeliler=d=>sirali([...SECMELI,...d('dersler').filter(x=>/se[çc]meli/i.test(x))]);
+
 /* ortam: {yil, bugun, ogretmenler:[{ad,yonetici}], dersler, branslar, gorevler, guzergahlar, gecmis(k)→önceki yıllarda yazılanlar} */
 function al(k,o={}){
  const d=x=>Array.isArray(o[x])?o[x]:[],y=parseInt(o.yil,10)||new Date().getFullYear(),yillar=Array.from({length:40},(_,i)=>String(y+1-i)),ogr=[...d('ogretmenler').filter(t=>t.yonetici),...d('ogretmenler').filter(t=>!t.yonetici)].map(t=>t.ad);
  let s=METIN[k]||null,m;
  if(!s&&(m=/^L:([^:]+):\d+:(.+)$/.exec(k))){const [,ad,kol]=m,l=
-  ad==='mudurler'?(kol==='ad'?ogr:yillar):ad==='bina'||ad==='pbina'?(kol==='yil'?yillar:BINA[kol]):LISTE[ad]?.[kol]||(kol==='ad'?{'brans+':d('branslar'),'personel+':d('gorevler'),'yer+':d('guzergahlar')}[ad]:null);
+  ad==='mudurler'?(kol==='ad'?ogr:yillar):ad==='bina'||ad==='pbina'?(kol==='yil'?yillar:BINA[kol]):ad==='secmeli+'?(kol==='c1'?secmeliler(d):kol==='c2'?ADET.slice(1,11):null):LISTE[ad]?.[kol]||(kol==='ad'?{'brans+':d('branslar'),'personel+':d('gorevler'),'yer+':d('guzergahlar')}[ad]:null);
   s=l?.length?L(l):null}
  else if(k==='hizmet')s=L(yillar);
- else if(/^secmeli:\d:ders$/.test(k))s=L(sirali([...SECMELI,...d('dersler').filter(x=>/se[çc]meli/i.test(x))]),VIRGUL);
+ else if(/^secmeli:\d:ders$/.test(k))s=L(secmeliler(d),VIRGUL);
  else if(/^secmeli:\d:saat$/.test(k))s=L(ADET.slice(1,11));
  else if(k==='imza:ad')s=L(ogr.map(x=>x.toLocaleUpperCase('tr')));
  else if(k==='imza:tarih')s=L([o.bugun]);

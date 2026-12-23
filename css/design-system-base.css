@@ -16440,3 +16440,21 @@ html[data-theme] .brf-menu button:hover,html[data-theme] .brf-menu button:focus-
 html[data-theme] .brf-menu button[aria-selected="true"]{background:var(--ka-primary-soft);font-weight:var(--ka-fw-700)}
 html[data-theme] .brf-menu button[aria-selected="true"]::before{content:"✓ "}
 html[data-theme] .brf-kadraj{display:block;width:100%;height:auto;border-radius:var(--ka-sp-8);touch-action:none;cursor:grab}
+/* bölüm ve içerik penceresi */
+html[data-theme] .brf-ic-pencere{display:flex;flex-direction:column;max-height:90dvh;overflow:hidden}
+html[data-theme] .brf-ic-pencere>[data-ic-govde]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html[data-theme] .brf-ic-pencere input[type="checkbox"]{flex:none;width:var(--ka-ic-20);height:var(--ka-ic-20);min-height:0;margin:0;accent-color:var(--ka-primary)}
+html[data-theme] .brf-ic-pencere .brf-eylem{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8)}
+html[data-theme] .brf-ic-konu{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8) var(--ka-sp-20);margin:0;padding:var(--ka-sp-10) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-8)}
+html[data-theme] .brf-ic-konu legend{padding:0 var(--ka-sp-4);font-size:var(--ka-fs-12);color:var(--ka-text-muted)}
+html[data-theme] :is(.brf-ic-konu,.brf-ic-satir) label{display:flex;align-items:center;gap:var(--ka-sp-10);min-height:var(--ka-sp-32);margin:0;color:var(--ka-text);font-size:var(--ka-fs-14);font-weight:var(--ka-fw-500);cursor:pointer}
+html[data-theme] .brf-ic-bolum{border-bottom:var(--ka-border-w) solid var(--ka-border)}
+html[data-theme] .brf-ic-bolum summary{display:flex;align-items:center;gap:var(--ka-sp-10);padding:var(--ka-sp-10) 0;color:var(--ka-text);font-weight:var(--ka-fw-700);cursor:pointer;list-style:none}
+html[data-theme] .brf-ic-bolum summary::-webkit-details-marker{display:none}
+html[data-theme] .brf-ic-bolum summary::after{content:"▾";color:var(--ka-text-muted)}
+html[data-theme] .brf-ic-bolum[open] summary::after{content:"▴"}
+html[data-theme] .brf-ic-bolum summary>span{flex:1 1 auto;min-width:0}
+html[data-theme] .brf-ic-satir{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--ka-sp-8);padding-left:var(--ka-sp-30)}
+html[data-theme] .brf-ic-satir label{flex:1 1 12rem;min-width:0}
+html[data-theme] .brf-ic-satir--alt{padding-left:calc(var(--ka-sp-30)*2)}
+html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-10) var(--ka-sp-30)}

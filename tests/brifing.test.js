@@ -87,6 +87,26 @@ for(const elle of [{},{tarihce:uzun}]){
  eq(['lgsyer:2024-2025:giren','lgsyer:2024-2025:t','lgsyer:2024-2025:oran','burs:2024-2025:kat','burs:2024-2025:kaz','burs:2024-2025:oran','burs:2025-2026:oran','s:tasimali'].map(v),['14','3','%21','20','5','%25','','Yol sorunu']);
  const ad=C.yerlestir(M,olc,60).icindekiler.map(x=>x.ad);for(const a of ['LGS Nitelikli Liselere Yerleşme Durumu','Bursluluk Sınavı (İOKBS) Sonuçları','Taşımalı Eğitim ile İlgili Sorunlar'])assert(ad.includes(a),`${a} içindekilerde olmalı.`)}
 
+/* içerik seçimi: gizlenen bölüm/madde/alt tablo/satır düşer, numaralar ve toplamlar yenilenir; bölüm ve madde eklenir */
+{const M0=C.model({yil:'2026-2027',simdiki:'2026-2027',kayitlar:[],canli:O}),kim=new Set(M0.tum.flatMap(b=>[b.kod,...b.maddeler.flatMap(m=>[m.id,...m.alt.map(a=>a.id)])]));
+ assert.strictEqual(kim.size,M0.tum.reduce((t,b)=>t+1+b.maddeler.reduce((n,m)=>n+1+m.alt.length,0),0),'Kimlikler tek.');
+ for(const k of C.KONULAR)for(const x of k.icerik)assert(kim.has(x),`${x} belgede bulunmalı.`);
+ const el={};for(const k of C.KONULAR)for(const [ad,l] of C.konuYaz(k,x=>el[x]||[],false))el[ad]=l;
+ assert(C.KONULAR.every(k=>!C.konuAcik(k,x=>el[x]||[])));
+ Object.assign(el,{'bolum+':[{id:'b-1',ad:'Taşımalı Eğitim'}],'madde+':[{id:'m-1',bolum:'b-1',ad:'Taşıma Sorunları',tur:'tablo',kolon:'Güzergâh|Sorun'},{id:'m-2',bolum:'VI',ad:'Servis Sorunları',tur:'metin',sonra:'VI/personel-ile-ilgili-sorunlar'}],'tablo-m-1':[{ad:'Aydınlar',c1:'Yol'}],'ek:m-2':'Gecikme','yon-':['mbas'],'yon+':[{ad:'Müdür Vekili',k:'2',e:''}],'lgs-':['2023-2024'],'lgs+':[{ad:'2022-2023',c1:'1'}]});
+ const ky=[{id:'brifing-2026-2027',elle:el}],M=C.model({yil:'2026-2027',simdiki:'2026-2027',kayitlar:ky,canli:O});
+ eq(M.bolumler.map(b=>[b.no,b.kod]),[['I','I'],['II','II'],['III','III'],['IV','V'],['V','VI'],['VI','VII'],['VII','b-1']],'Pansiyon bölümü kalkınca numaralar yeniden verilir.');
+ assert(!/okul öncesi|pansiyon/i.test(C.yerlestir(M,olc,60).sayfalar.join('')),'Okul öncesi ve pansiyon hiçbir yerde kalmaz.');
+ eq([bul(M,'yon:T:t').v,bul(M,'yon:mbas:k'),bul(M,'ek:m-2').v,bul(M,'L:tablo-m-1:0:c1').v,bul(M,'L:lgs+:0:c1').v,M.bolumler[4].maddeler[3].ad,!!M.bolumler[6].son,!!M.bolumler[5].son],['4',null,'Gecikme','Yol','1','Servis Sorunları',true,false].map((x,i)=>i===1?undefined:x));
+ const Y=C.yerlestir(M,olc,60);Y.sayfalar.forEach((h,i)=>assert(olc(h)<=60,`Sayfa ${i+1} taşmamalı.`));
+ for(let H=40;H<90;H++)C.yerlestir(M,olc,H).sayfalar.forEach(h=>assert(h.lastIndexOf('data-madde=')>=h.lastIndexOf('data-bolum='),'Bölüm başlığı sayfa sonunda yalnız kalmaz.'));
+ eq(Y.icindekiler.filter(x=>!x.bolum).length,M.bolumler.reduce((t,b)=>t+b.maddeler.length,0));
+ /* sonraki yıl aynı seçimle başlar; hepsi kapatılsa da hata olmaz */
+ eq(C.model({yil:'2027-2028',simdiki:'2027-2028',kayitlar:ky,canli:O}).bolumler.length,7);
+ const hic=C.model({yil:'2026-2027',simdiki:'2026-2027',kayitlar:[{id:'brifing-2026-2027',elle:{'icerik-':['I','II','III','IV','V','VI','VII']}}],canli:O});eq([hic.bolumler.length,C.yerlestir(hic,olc,60).sayfalar.length],[0,0]);
+ /* yeniden açmak yalnız o konunun satırlarını getirir */
+ eq(C.konuYaz(C.KONULAR[0],x=>({'brans-':['okuloncesi','fen']})[x]||[],true).find(x=>x[0]==='brans-')[1],['fen'])}
+
 assert(C.icindekilerSayfalari(Array.from({length:87},(_,i)=>i%12?{no:i,ad:'x',sayfa:1}:{bolum:'I',ad:'y',sayfa:1})).length===2);
 /* üst başlık ve kapak yazıları büyük harf (Türkçe i/İ), okul adı tek satır */
 eq([M26.ust.okul.v,M26.ust.ad,M26.kapak.okul.v,M26.kapak.alt.v],['KORUK İLKOKULU / ŞEHİT REMZİ YEMEZ ORTAOKULU MÜDÜRLÜĞÜ','2026-2027 EĞİTİM VE ÖĞRETİM YILI BRİFİNG DOSYASI','KORUK İLKOKULU / ŞEHİT REMZİ YEMEZ ORTAOKULU MÜDÜRLÜĞÜ','ELAZIĞ 2026']);
@@ -101,7 +121,7 @@ assert(!C.tabloHtml({gen:[1],bas:[[{m:'<b>'}]],satir:[{c:[{a:{k:'"x',v:'<img>',s
 /* uygulama bağlantıları */
 assert(/\['brifing','Brifing Dosyası','doc'[^\]]*\{y:1,need:adminOrManager\}\]/.test(nav)&&nav.includes("'brifing:'"),'Yalnız yönetici menüsünde.');
 assert(/if\(name==='brifing'\)\{[\s\S]*?BrifingModule\.open\(\)/.test(shell));
-for(const f of ['js/modules/brifing-core.js?v=5','js/modules/brifing.js?v=5','js/modules/brifing-secenek.js?v=2','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
+for(const f of ['js/modules/brifing-core.js?v=6','js/modules/brifing.js?v=6','js/modules/brifing-secenek.js?v=3','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
 assert(/data-staff-gender/.test(read('js/modules/management.js'))&&(read('js/modules/settings.js').match(/tur!=='brifing'/g)||[]).length===2,'Personel cinsiyeti ve idari bilgi ayrımı.');
 assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm üst / alt boşluk.');
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');
