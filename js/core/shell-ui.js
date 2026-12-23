@@ -352,6 +352,24 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='brifing'){
+    try{
+      const tool=nav().tool('brifing');
+      if(!tool||!nav().toolAllowed(tool)){global.toast?.('Brifing Dosyası yalnızca admin ve yönetici rolündekiler içindir.');return false}
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=1');
+      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=1');
+      if(!global.BrifingModule?.open)throw new Error('Brifing Dosyası modülü yüklenemedi.');
+      setBottomActive(bottom);setTitle('Brifing Dosyası');
+      if(!global.BrifingModule.open())throw new Error('Brifing Dosyası açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Brifing Dosyası'});
+    }catch(e){
+      console.error('[Shell/brifing]',e);global.toast?.('Brifing Dosyası açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='yazili-teslim'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15');
