@@ -405,7 +405,7 @@ function logoPrepare(){
 let kip='sablon';
 const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest tasarım açılamadı: '+(e?.message||e),{tur:'hata'})};
 async function tasarimHazir(){
-  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=1'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=1']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
+  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=2'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=2']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
   await logoReady;return global.FolderSpineTasarim;
 }
 async function kipAc(k){

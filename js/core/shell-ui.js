@@ -73,7 +73,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
   registerPageRoute('pdf-merge',async(ctx)=>{
     const root=ctx?.root||$('#v2ModuleRoot');clearDocumentsRoot(ctx);
     if(!global.ReportEngine?.previewPdfBlob)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
-    if(!global.YerlesimMotoru)await global.AppLoader?.loadScript?.('js/modules/yerlesim-motoru.js?v=1');
+    if(!global.YerlesimMotoru)await global.AppLoader?.loadScript?.('js/modules/yerlesim-motoru.js?v=2');
     if(!global.PdfAraclari?.open)await global.AppLoader?.loadScript?.('js/modules/pdf-araclari.js?v=1');
     if(!global.PdfAraclari?.open)throw new Error('PDF araçları hazır değil.');
     return global.PdfAraclari.open(root);
@@ -83,7 +83,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
     if(!nav().tool('folder-spine')||!nav().toolAllowed(nav().tool('folder-spine'))){global.toast?.('Klasör Sırtlığı yalnızca admin ve yönetici rolündekiler içindir.');return false}
     global.DocumentsModule?.unmount?.();
     if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
-    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=9');
+    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=10');
     if(!global.FolderSpine?.open)throw new Error('folder-spine-load');
     return global.FolderSpine.open(root);
   });

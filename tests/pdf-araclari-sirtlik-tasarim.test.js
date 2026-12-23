@@ -34,3 +34,7 @@ function ortam(){
   for(const f of['pdf.min.js','pdf.worker.min.js','pdf-lib.min.js','fontkit.umd.min.js',...['Sans','Serif','Mono'].flatMap(a=>['Regular','Bold','Italic','BoldItalic'].map(b=>`fonts/${a}-${b}.ttf`))])assert(fs.existsSync('assets/vendor/pdf/'+f),f);
   console.log('PDF Araçları ve sırtlık serbest tasarım testleri geçti.');
 })().catch(e=>{console.error(e);process.exit(1)});
+/* Serbest tasarım: öğeye dokununca özellikleri açılır (telefonda sekmeli sabit panel) */
+{const fs=require('fs'),path=require('path'),oku=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),m=oku('js/modules/yerlesim-motoru.js'),t=oku('js/modules/folder-spine-tasarim.js'),c=oku('css/design-system-base.css');
+for(const x of ["'gorunum','Görünüm'","'yer','Boyut ve yer'","'sira','Sıra ve hiza'",'Çizgi kalınlığı','Saydamlık','data-sr=','elementsFromPoint'])require('assert')(m.includes(x),'Öğe özellikleri eksik: '+x);
+require('assert')(t.includes('data-secili')&&c.includes('.ka-tv-tas[data-secili] .ka-tv-sagk'),'Telefonda seçili öğenin özellikleri tuvalin hemen altında açılmalı.');}
