@@ -33,7 +33,7 @@ function yearHint(){const d=new Date(),y=d.getFullYear(),s=d.getMonth()>=8?y:y-1
 
 /* ───────── durum ───────── */
 const VER=2;   /* kayıtlı tercih sürümü: 2'den önce kaydedilenlerin şablonu yeni varsayılana (Okul şeridi) döner */
-function defaults(){const sw=swatches();return{ver:VER,size:'5',w:7,h:28,title:'',sub:'',year:yearHint(),no:'',code:'',school:true,band:'',logo:true,logoFrame:true,frame:true,logobg:'renk',upper:true,theme:'okul',accent:sw[8]||sw[0]||'',accent2:sw[3]||sw[0]||'',dir:'down',fit:100,mode:'single',copies:4,from:1,count:8,months:'okul',list:'',margin:5,gap:0,cut:'line'}}
+function defaults(){const sw=swatches();return{ver:VER,size:'5',w:7,h:28,title:'',sub:'',year:yearHint(),no:'',code:'',school:true,band:'',logo:true,logoFrame:true,frame:true,logobg:'renk',upper:true,theme:'okul',accent:sw[8]||sw[0]||'',accent2:sw[3]||sw[0]||'',dir:'down',fit:100,mode:'single',copies:4,from:1,count:8,months:'okul',list:'',margin:5,gap:0,cut:'line',yon:'dikey'}}
 let st=defaults(),ui={view:'label',idx:0},touched=false,root=null,pg=null,ro=null,logoSrc='',logoReady=Promise.resolve();
 /* Kişisel ayarlar cihazın yerel-öncelikli deposunda (KorukLocalFirst.meta) tutulur; doğrudan localStorage kullanılmaz. */
 const uid=()=>global.AKTIF_KULLANICI?.uid||'';
@@ -61,13 +61,15 @@ function save(){
 /* ───────── hesap: sayfa dizilimi ───────── */
 const SIZES={'3':3,'5':5,'8':8};   /* hazır genişlikler (cm); 'ozel' ise Genişlik alanı kullanılır */
 function pageLayout(s){
-  const W=clamp(SIZES[s.size]||num(s.w,7),2,20)*10,H=clamp(num(s.h,28),10,29)*10;
+  const W=clamp(SIZES[s.size]||num(s.w,7),2,29)*10,H=clamp(num(s.h,28),3,29)*10,A=s.yon==='yatay'?{w:A4.h,h:A4.w}:A4;
   const m=clamp(num(s.margin,5),3,20),mark=tnum('--ka-spine-mark',3);
   let gap=clamp(num(s.gap,0),0,10);
   if(s.cut==='marks')gap=Math.max(gap,mark*2);   /* köşe işaretleri komşu sırtlığa taşmasın */
-  const uw=A4.w-2*m,uh=A4.h-2*m,w=Math.min(W,uw),h=Math.min(H,uh);
-  const cols=Math.max(1,Math.floor((uw+gap)/(w+gap)+1e-6)),rows=Math.max(1,Math.floor((uh+gap)/(h+gap)+1e-6));
-  return{W:w,H:h,m,gap,cols,rows,per:cols*rows};
+  const uw=A.w-2*m,uh=A.h-2*m,sigan=(a,b)=>Math.min(a,uw)*Math.min(b,uh);
+  /* Sırtlık seçilen sayfa yönüne dik olarak sığmıyorsa ölçüsü bozulmaz, sayfaya yan yatırılarak dizilir */
+  const don=sigan(H,W)>sigan(W,H)+.01,cw=Math.min(don?H:W,uw),ch=Math.min(don?W:H,uh);
+  const cols=Math.max(1,Math.floor((uw+gap)/(cw+gap)+1e-6)),rows=Math.max(1,Math.floor((uh+gap)/(ch+gap)+1e-6));
+  return{W:don?ch:cw,H:don?cw:ch,cw,ch,don,A,m,gap,cols,rows,per:cols*rows};
 }
 /* ───────── hesap: metni alana sığdır ─────────
    along: satırın uzanabileceği uzunluk (mm) · across: tüm satırların üst üste kaplayabileceği kalınlık (mm)
@@ -188,9 +190,10 @@ function labelHtml(item,P,s,cls=''){
   const footHtml=`<div class="ka-spine__foot">${m.yearFit?`<div class="ka-spine__year">${lines(m.yearFit.lines)}</div>`:''}${m.codeFit?`<div class="ka-spine__code">${lines(m.codeFit.lines)}</div>`:''}${m.schoolFit?`<div class="ka-spine__school">${lines(m.schoolFit.lines)}</div>`:''}</div>`;
   return `<div class="ka-spine t-${esc(s.theme)} lb-${s.logobg==='beyaz'?'beyaz':'renk'} lf-${s.logoFrame===false?'off':'on'} fr-${s.frame===false?'off':'on'} d-${s.dir==='up'?'up':s.dir==='flat'?'flat':'down'} ${cls}" style="${st2.join(';')}">${topHtml}${mainHtml}${footHtml}</div>`;
 }
-function sheetHtml(items,P,s,page){
+/* ic: tek sırtlığı çizen işlev (hazır şablon ya da serbest tasarım) */
+function sheetHtml(items,P,s,page,ic=labelHtml){
   const slice=items.slice(page*P.per,(page+1)*P.per);
-  return `<section class="ka-spine-sheet cut-${esc(s.cut)}" style="--sp-m:${f(P.m)}mm;--sp-gap:${f(P.gap)}mm;--sp-cols:${P.cols};--sp-w:${f(P.W)}mm;--sp-h:${f(P.H)}mm">${slice.map(it=>`<div class="ka-spine-cell">${labelHtml(it,P,s)}</div>`).join('')}</section>`;
+  return `<section class="ka-spine-sheet cut-${esc(s.cut)}" style="--sp-m:${f(P.m)}mm;--sp-gap:${f(P.gap)}mm;--sp-cols:${P.cols};--sp-w:${f(P.cw)}mm;--sp-h:${f(P.ch)}mm;width:${P.A.w}mm;height:${P.A.h}mm">${slice.map(it=>`<div class="ka-spine-cell">${P.don?`<div style="position:absolute;left:0;top:0;width:${f(P.W)}mm;height:${f(P.H)}mm;transform-origin:0 0;transform:translateY(${f(P.ch)}mm) rotate(-90deg)">${ic(it,P,s)}</div>`:ic(it,P,s)}</div>`).join('')}</section>`;
 }
 
 /* ───────── seri: sırtlık listesi ───────── */
@@ -214,15 +217,15 @@ function paperCss(){
   const resolve=t=>{for(let i=0;i<8&&/var\(/.test(t);i++)t=t.replace(/var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g,(m,n,fb)=>{if(/^--(?:sp|_)/.test(n))return m;const v=rootStyle.getPropertyValue(n).trim();return v||(fb!=null?fb.trim():'')});return t};
   const walk=rules=>{for(const r of rules){
     if(r.type===3&&r.styleSheet){try{walk(r.styleSheet.cssRules)}catch(_){}}
-    else if(r.type===1&&/\.ka-spine(?:-sheet|-cell|-doc)?(?![\w-])|\.ka-spine__/.test(r.selectorText)&&!/#v2ModuleRoot/.test(r.selectorText))out.push(resolve(r.cssText));
+    else if(r.type===1&&/\.ka-spine(?:-sheet|-cell|-doc)?(?![\w-])|\.ka-spine__|\.ka-spine-serbest/.test(r.selectorText)&&!/#v2ModuleRoot/.test(r.selectorText))out.push(resolve(r.cssText));
   }};
   for(const sh of D.styleSheets){try{walk(sh.cssRules)}catch(_){}}
   cssCache=out.join('\n');return cssCache;
 }
-function docHtml(items,P,s){
+function docHtml(items,P,s,ic,ekCss=''){
   const pages=Math.max(1,Math.ceil(items.length/P.per)),sheets=[];
-  for(let i=0;i<pages;i++)sheets.push(sheetHtml(items,P,s,i));
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Klasör Sırtlığı</title></head><body class="ka-spine-doc"><style>@page{size:A4 portrait;margin:0}${paperCss()}</style>${sheets.join('')}</body></html>`;
+  for(let i=0;i<pages;i++)sheets.push(sheetHtml(items,P,s,i,ic));
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Klasör Sırtlığı</title></head><body class="ka-spine-doc"><style>@page{size:A4 ${P.A.w>P.A.h?'landscape':'portrait'};margin:0}${paperCss()}${ekCss}</style>${sheets.join('')}</body></html>`;
 }
 
 /* ───────── arayüz ───────── */
@@ -234,6 +237,10 @@ function pageHtml(){
   const dots=(attr,key,label)=>`<div class="ka-spine-sw">${sw.map(c=>`<button type="button" class="ka-spine-sw__dot" data-${attr}="${esc(c)}" style="--sw:${esc(c)}" aria-label="${esc(label)} ${esc(c)}"></button>`).join('')}<label class="ka-spine-sw__custom" title="Özel renk"><input type="color" data-k="${key}" aria-label="${esc(label)} (özel)"></label></div>`;
   return `<section class="ka-page ka-stack" data-folder-spine>
 <header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">🗂️</span><div><small>ARAÇLAR</small><h2>Klasör Sırtlığı</h2><p>Ölçüyü seçin, bilgileri yazın; sırtlıklar A4’e kesim çizgisiyle dizilir ve yazdırılır.</p></div></header>
+<div class="ka-spine-seg" role="group" aria-label="Hazırlama biçimi"><button type="button" class="ka-tab active" data-kip="sablon" aria-pressed="true">Hazır şablon</button><button type="button" class="ka-tab" data-kip="serbest" aria-pressed="false">Serbest tasarım</button></div>
+<div data-serbest hidden></div>
+<div class="ka-stack" data-sablon>
+<article class="ka-card" data-sablonlarim hidden></article>
 <div class="ka-spine-layout">
 <article class="ka-card ka-spine-viewbox"><div class="ka-card__body ka-stack">
 <div class="ka-spine-seg" role="group" aria-label="Önizleme"><button type="button" class="ka-tab" data-view="label" aria-pressed="true">Sırtlık</button><button type="button" class="ka-tab" data-view="sheet" aria-pressed="false">A4 dizilim</button></div>
@@ -241,12 +248,12 @@ function pageHtml(){
 <div class="ka-spine-pager" data-pager hidden><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-page="-1" aria-label="Önceki">‹</button><span data-pager-text></span><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-page="1" aria-label="Sonraki">›</button></div>
 <p class="ka-muted ka-spine-info" data-info></p>
 <p class="ka-spine-note ka-spine-stale" data-stale hidden role="alert">Sırtlık görünümü (kutu ve çerçeve) bu cihazda eski sürümde kalmış. Uygulamayı tamamen kapatıp açın; tarayıcıdaysanız sayfayı yenileyin (Ctrl + F5).</p>
-<div class="ka-spine-actions"><button type="button" class="ka-btn" data-print>🖨 Önizle ve yazdır</button></div>
+<div class="ka-spine-actions"><button type="button" class="ka-btn" data-print>🖨 Önizle ve yazdır</button><button type="button" class="ka-btn ka-btn--secondary" data-serbeste>✏️ Serbest tasarımda düzenle</button></div>
 </div></article>
 <div class="ka-stack ka-spine-form">
 <article class="ka-card"><div class="ka-card__body ka-stack"><h3 class="ka-spine-h">1 · Ölçü</h3>
 ${seg('size',[['3','3 cm · İnce'],['5','5 cm · Dar'],['8','8 cm · Geniş'],['ozel','Özel']])}
-<div class="ka-spine-grid">${field('w','Genişlik (cm)','type="number" inputmode="decimal" min="2" max="20" step="0.5"','is-when-size')}${field('h','Uzunluk (cm)','type="number" inputmode="decimal" min="10" max="29" step="0.5"')}</div>
+<div class="ka-spine-grid">${field('w','Genişlik (cm)','type="number" inputmode="decimal" min="2" max="29" step="0.5"','is-when-size')}${field('h','Uzunluk (cm)','type="number" inputmode="decimal" min="3" max="29" step="0.5"')}</div>
 </div></article>
 <article class="ka-card"><div class="ka-card__body ka-stack"><h3 class="ka-spine-h">2 · İçerik</h3>
 <div class="ka-spine-grid">${field('title','Başlık','maxlength="60" placeholder="Örn. Gelen Giden Evrak"','is-wide')}${field('sub','Alt başlık','maxlength="60" placeholder="Örn. Resmî yazışmalar"','is-wide')}${field('year','Dönem (en altta, yatay)','maxlength="20" placeholder="Örn. 2025-2026"')}${field('no','Klasör no','maxlength="4" placeholder="Örn. 1"')}${field('code','Arşiv kodu','maxlength="20" placeholder="Örn. 010.01"','is-wide')}${field('band','Okul adı yazısı','maxlength="60" placeholder="Boşsa okul bilgilerindeki ad kullanılır"','is-wide')}</div>
@@ -270,11 +277,12 @@ ${seg('mode',[['single','Tek'],['numbered','Numaralı'],['monthly','Aylık'],['l
 <p class="ka-muted ka-spine-note">Biçim: <code>Başlık | Alt başlık | No</code> — alt başlık ve no isteğe bağlıdır.</p></div>
 </div></article>
 <article class="ka-card"><div class="ka-card__body ka-stack"><h3 class="ka-spine-h">5 · Sayfa ve kesim</h3>
+<div class="ka-stack ka-spine-tight"><span class="ka-field__label">Sayfa yönü</span>${seg('yon',[['dikey','Dikey'],['yatay','Yatay']])}</div>
 <div class="ka-stack ka-spine-tight"><span class="ka-field__label">Kesim</span>${seg('cut',[['line','Kesik çizgi'],['marks','Köşe işareti'],['none','Yok']])}</div>
 <div class="ka-spine-grid">${field('margin','Sayfa kenarı (mm)','type="number" inputmode="decimal" min="3" max="20" step="1"')}${field('gap','Sırtlık arası (mm)','type="number" inputmode="decimal" min="0" max="10" step="1"')}</div>
 </div></article>
 <div class="ka-spine-actions"><button type="button" class="ka-btn" data-print>🖨 Önizle ve yazdır</button><button type="button" class="ka-btn ka-btn--secondary" data-reset>Sıfırla</button></div>
-</div></div></section>`;
+</div></div></div></section>`;
 }
 function curItems(){return buildItems(st)}
 /* Görünüm dosyası (CSS) sürüm uyuşmazlığı denetimi: Okul şeridi kutusu ve çerçeve kuralları yüklü mü?
@@ -301,7 +309,7 @@ function renderStage(){
   const dim=stageDims(),maxH=clamp((global.innerHeight||800)*.6,280,600);
   let html,pw,ph;
   try{
-    if(ui.view==='sheet'){pw=A4.w*MM;ph=A4.h*MM;html=sheetHtml(show,P,st,ui.idx)}
+    if(ui.view==='sheet'){pw=P.A.w*MM;ph=P.A.h*MM;html=sheetHtml(show,P,st,ui.idx)}
     else{pw=P.W*MM;ph=P.H*MM;html=labelHtml(show[ui.idx],P,st)}
   }catch(err){
     /* Önizleme hesabı bir sebeple hata verirse sayfa boş kalmasın: sade bir sırtlık + hata bilgisi göster. */
@@ -345,7 +353,7 @@ function blankItems(){
   return Array.from({length:n},()=>({title:'',sub:'',no:'',code:'',year:String(st.year||'').trim(),school:school()}));
 }
 async function print(){
-  if(!global.ReportEngine?.previewHtml){try{await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=15')}catch(_){}}
+  if(!global.ReportEngine?.previewHtml){try{await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16')}catch(_){}}
   const RE=global.ReportEngine;
   if(!RE?.previewHtml){global.toast?.('Yazdırma altyapısı yüklenemedi. Uygulamayı yenileyip tekrar deneyin.');return}
   let items=curItems();
@@ -355,9 +363,10 @@ async function print(){
     global.toast?.('Başlık yazılmadığı için boş sırtlıklar hazırlandı; elle yazabilirsiniz.');
   }
   await Promise.race([logoReady,new Promise(r=>setTimeout(r,1500))]);   /* logo gelmezse bekleme */
-  RE.previewHtml(docHtml(items,pageLayout(st),st),{title:'Klasör Sırtlığı',fileName:'Klasor_Sirtligi',yon:'dikey'});
+  RE.previewHtml(docHtml(items,pageLayout(st),st),{title:'Klasör Sırtlığı',fileName:'Klasor_Sirtligi',yon:st.yon==='yatay'?'yatay':'dikey'});
 }
 function onInput(e){
+  if(e.target.closest?.('[data-serbest]'))return;
   const el=e.target.closest?.('[data-k]');if(!el||!pg?.contains(el))return;
   const k=el.dataset.k;touched=true;
   st[k]=el.type==='checkbox'?el.checked:el.type==='range'?num(el.value,100):el.value;
@@ -366,6 +375,9 @@ function onInput(e){
 }
 function onClick(e){
   const t=e.target.closest?.('button');if(!t||!pg?.contains(t))return;
+  if(t.dataset.kip){kipAc(t.dataset.kip).catch(kipHata);return}
+  if(t.hasAttribute('data-serbeste')){serbeste().catch(kipHata);return}
+  if(!t.closest('[data-sablon]')||t.closest('[data-sablonlarim]'))return;   /* serbest tasarım ve şablon kartı kendi düğmelerini yönetir */
   touched=true;
   if(t.dataset.set){st[t.dataset.set]=t.dataset.val;save();ui.idx=0;refresh();return}
   if(t.dataset.view){ui.view=t.dataset.view;ui.idx=0;refresh();return}
@@ -389,6 +401,22 @@ function logoPrepare(){
   if(!url)return Promise.resolve();
   return fetch(url,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('logo');return r.blob()}).then(b=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));fr.onerror=no;fr.readAsDataURL(b)})).then(d=>{if(d){logoSrc=d;renderStage()}}).catch(()=>{});
 }
+/* ───────── hazırlama biçimi: hazır şablon ↔ serbest tasarım ───────── */
+let kip='sablon';
+const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest tasarım açılamadı: '+(e?.message||e),{tur:'hata'})};
+async function tasarimHazir(){
+  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=1'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=1']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
+  await logoReady;return global.FolderSpineTasarim;
+}
+async function kipAc(k){
+  const T=await tasarimHazir();if(!pg||!pg.isConnected)return;
+  kip=k==='serbest'?'serbest':'sablon';
+  pg.querySelectorAll('[data-kip]').forEach(b=>{const on=b.dataset.kip===kip;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  const el=pg.querySelector('[data-serbest]');el.hidden=kip!=='serbest';pg.querySelector('[data-sablon]').hidden=kip==='serbest';
+  if(kip==='serbest')await T.open(el);else{T.close();el.replaceChildren();sablonlariCiz();refresh()}
+}
+async function serbeste(){const T=await tasarimHazir();await T.ekle(T.sablondan(st));await kipAc('serbest');global.toast?.('Şablon serbest tasarıma aktarıldı. Her parçayı taşıyıp değiştirebilirsiniz.')}
+async function sablonlariCiz(){const T=await tasarimHazir(),el=pg?.querySelector('[data-sablonlarim]');if(el)await T.sablonlarim(el,()=>kipAc('serbest').catch(kipHata))}
 async function open(target){
   root=target||D.getElementById('v2ModuleRoot');
   if(!root)return false;
@@ -401,11 +429,13 @@ async function open(target){
   pg.addEventListener('input',onInput);pg.addEventListener('change',onInput);pg.addEventListener('click',onClick);
   refresh();
   pg.querySelector('[data-stale]').hidden=cssOk();
+  kip='sablon';
+  global.KorukLocalFirst?.meta?.(uid(),'folder-spine-sablon')?.then?.(l=>{if(l?.length&&pg?.isConnected)sablonlariCiz().catch(()=>{})});
   loadPrefs().then(saved=>{if(saved&&!touched&&pg&&pg.isConnected){applyPrefs(saved);refresh()}});
   const stage=pg.querySelector('[data-stage]');
   if(global.ResizeObserver){ro=new ResizeObserver(()=>{if(!stage.isConnected){close();return}renderStage()});ro.observe(stage)}
   return true;
 }
-function close(){try{ro?.disconnect()}catch(_){}ro=null;return true}
-global.FolderSpine={open,close,engine:{pageLayout,fitText,buildItems,labelHtml,sheetHtml,model,defaults,lum,onPaper}};
+function close(){try{ro?.disconnect()}catch(_){}ro=null;try{global.FolderSpineTasarim?.close?.()}catch(_){}return true}
+global.FolderSpine={open,close,docHtml,logo:()=>logoSrc,okul:school,durum:()=>({...st}),engine:{pageLayout,fitText,buildItems,labelHtml,sheetHtml,model,defaults,lum,onPaper}};
 })(window);

@@ -14,7 +14,7 @@ let shellWrapped=false;
 const wrappedBackApis=new WeakSet();
 
 function reportOverlay(){
-  return document.querySelector('.ka-report-customizer-backdrop')||document.getElementById('kaReportPreview')||document.getElementById('kaPdfPreview')||document.getElementById('kaPdfTools');
+  return document.querySelector('.ka-report-customizer-backdrop')||document.getElementById('kaReportPreview')||document.getElementById('kaPdfPreview');
 }
 function scrollTopNow(){
   try{global.scrollTo({top:0,left:0,behavior:'auto'});}catch(_){global.scrollTo?.(0,0);}
@@ -50,7 +50,6 @@ function closeReportOverlay(){
   if(document.querySelector('.ka-report-customizer-backdrop')){if(typeof global.ReportCustomizer?.close==='function')global.ReportCustomizer.close();else document.querySelector('.ka-report-customizer-backdrop')?.remove();return true;}
   if(document.getElementById('kaReportPreview')){if(typeof global.ReportEngine?.closePreview==='function')global.ReportEngine.closePreview();else document.getElementById('kaReportPreview')?.remove();return true;}
   if(document.getElementById('kaPdfPreview')){if(typeof global.ReportEngine?.closePdfPreview==='function')global.ReportEngine.closePdfPreview();else document.getElementById('kaPdfPreview')?.remove();return true;}
-  if(document.getElementById('kaPdfTools')){if(typeof global.ReportEngine?.closePdfTools==='function')global.ReportEngine.closePdfTools();else document.getElementById('kaPdfTools')?.remove();return true;}
   return false;
 }
 function ownScheduleReportMeta(){const rows=global.AppStore?.data?.('okulBilgileri'),list=Array.isArray(rows)?rows:[],info=list.find(x=>x.id==='ayarlar')||list[0]||{},school=String(globalThis.SchoolIdentity?.okulAdi?.()||info.okulAdi||info.ad||'Koruk İlkokulu - Ortaokulu').trim(),now=new Date(),year=now.getFullYear(),start=now.getMonth()>=7?year:year-1;return{school,title:'Ders Programı',year:`${start}-${start+1}`,subtitle:'',showSchool:true,showTitle:false,showYear:true,showSubtitle:false};}

@@ -24,12 +24,12 @@ for(const [ad,src] of [['belge-tarayici.js',ui],['belge-tarayici-kamera.js',kame
 assert(nav.includes("['pdf-images','Belge Tarayıcı (Resimden PDF)'"),'Menü adı Belge Tarayıcı olmalı');
 assert(nav.includes("'documents','pdf-images']"),'Araç kimliği/izin eşlemesi (documents:pdf-images) korunmalı');
 assert(/registerPageRoute\('pdf-images',async\(ctx\)=>\{[\s\S]*?BelgeTarayici\.open\(\{onClose:\(\)=>global\.ShellUI\?\.back\?\.\(\)\}\)/.test(shell),'pdf-images rotası Belge Tarayıcı\'yı tam ekran açıp kapanınca geri dönmeli');
-assert(shell.includes("registerPageRoute('pdf-merge'"),'PDF Birleştir rotası korunmalı');
+assert(shell.includes("registerPageRoute('pdf-merge'"),'PDF Araçları rotası (pdf-merge) korunmalı');
 
 /* --- eski kopyalar kaldırıldı: tek Resimden PDF arayüzü --- */
 assert(!documents.includes('DocumentsPdfTools')&&!documents.includes('launchPdfTool'),'Documents içinde eski PDF çalışma alanı kalmamalı');
 assert(!engine.includes('data-pdf-mode="images"')&&!engine.includes('data-pdf-orientation'),'ReportEngine modalında Resimden PDF kalmamalı');
-assert(engine.includes('imagesToPdf')&&engine.includes('mergePdfs'),'ReportEngine imagesToPdf (raporlar) ve mergePdfs korunmalı');
+assert(engine.includes('imagesToPdf')&&!engine.includes('mergePdfs'),'ReportEngine imagesToPdf (raporlar) korunmalı; birleştirme PDF Araçları modülündedir');
 
 /* --- Android: kamera izni var, donanım zorunlu değil --- */
 assert(manifest.includes('android.permission.CAMERA'),'CAMERA izni eksik');

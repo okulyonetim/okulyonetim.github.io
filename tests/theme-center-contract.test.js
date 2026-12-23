@@ -425,7 +425,7 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
   const sp=fs.readFileSync('js/modules/folder-spine.js','utf8'),navSrc=fs.readFileSync('js/core/app-nav.js','utf8');
   for(const [n,t] of [['folder-spine.js',sp]]){
     assert(!/#[0-9a-fA-F]{6}\b|rgba?\(\s*\d/.test(t),`${n}: sabit renk yok; renkler --ka-spine-* belirteçlerinden okunur.`);
-    assert(!/<style\b|position:\s*fixed/.test(t.replace(/<body class="ka-spine-doc"><style>@page\{size:A4 portrait;margin:0\}\$\{paperCss\(\)\}<\/style>/,'')),`${n}: modül içi <style> / position:fixed yok.`);
+    assert(!/<style\b|position:\s*fixed/.test(t.replace(/<body class="ka-spine-doc"><style>@page\{size:A4 \$\{[^}]*\};margin:0\}\$\{paperCss\(\)\}\$\{ekCss\}<\/style>/,'')),`${n}: modül içi <style> / position:fixed yok.`);
   }
   assert(/tnum\('--ka-spine-k-title'/.test(sp)&&/tok\('--ka-spine-sw-'/.test(sp),'folder-spine.js oranları ve renk paletini merkezi belirteçlerden okumalı.');
   // erişim: Klasör Sırtlığı menü kataloğunda yalnız idareci arayüzünde ve yönetici/admin için açılır

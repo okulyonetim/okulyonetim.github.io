@@ -311,8 +311,8 @@ assert(bridge.includes("'tools:form-kulup-kayit':'tools.formKulup'"));
 {const ui=fs.readFileSync('js/modules/kulup.js','utf8'),cz=fs.readFileSync('js/modules/rubric-settings-core.js','utf8');
  assert(ui.includes('data-klp-act="takip">Evrak takibi</button>')&&!ui.includes('Kulüp kayıtları')&&ui.includes('S.takipId=S.kulupId')&&ui.includes('takipKulubu:()=>S.takipId'),'Sekme “Evrak takibi” olur ve seçili kulübü takip sayfasına bildirir.');
  assert(cz.includes('global.KulupModule?.takipKulubu?.()')&&cz.includes("tek?'Evrak Takibi':c.title")&&cz.includes('all.find(x=>String(x.id)===tek)')&&cz.includes('tek?\'\':kind===\'bep\''),'Klasik kulüp çizelgesi kapsam varsa yalnız o kulübü çizer (özet ve araç çubuğu yok).');}
-['kulup-core.js?v=7','kulup.js?v=9','kulup-dosya.js?v=6','word-onizleme.js?v=1','report-engine.js?v=15'].forEach(f=>assert(sw.includes(`./js/modules/${f}`),`${f} önbelleğe alınmalı.`));
-{const ui=fs.readFileSync('js/modules/kulup.js','utf8');assert(ui.includes('kulup-dosya.js?v=6')&&ui.includes('word-onizleme.js?v=1')&&ui.includes('report-engine.js?v=15'),'Kulüp ekranı aynı sürümleri yükler.');}
+['kulup-core.js?v=7','kulup.js?v=9','kulup-dosya.js?v=6','word-onizleme.js?v=1','report-engine.js?v=16'].forEach(f=>assert(sw.includes(`./js/modules/${f}`),`${f} önbelleğe alınmalı.`));
+{const ui=fs.readFileSync('js/modules/kulup.js','utf8');assert(ui.includes('kulup-dosya.js?v=6')&&ui.includes('word-onizleme.js?v=1')&&ui.includes('report-engine.js?v=16'),'Kulüp ekranı aynı sürümleri yükler.');}
 fs.readdirSync('assets/kulup/sablon').forEach(f=>assert(sw.includes(`./assets/kulup/sablon/${f}`),`${f} çevrimdışı için önbelleğe alınmalı.`));
 assert.deepStrictEqual(fs.readdirSync('assets/kulup/sablon').sort(),['denetleme.docx','donem-sonu.docx','tutanak.docx','uye-listesi.docx','yil-sonu.docx'],'Ortak şablonlar: kulübe bağlı olmayan beş evrak.');
 assert(sw.includes('./data/kulup/katalog.json'),'Katalog önbelleğe alınmalı (kulüplerin evrakları seçilince yüklenir).');

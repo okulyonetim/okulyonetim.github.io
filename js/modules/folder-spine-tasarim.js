@@ -1,0 +1,139 @@
+/* Koruk Asistan — Klasör Sırtlığı › Serbest tasarım
+ * Kullanıcı yazı, logo, resim, kutu ve çizgiyi sırtlığın üstüne kendisi yerleştirir; tasarımı kaydeder, şablon yapar, seri basar.
+ * Yerleştirme: yerlesim-motoru.js · Seri, sayfa düzeni ve kâğıt belgesi: folder-spine.js (hazır şablonla aynı).
+ * Tasarımlar ve şablonlar cihazın yerel deposunda (KorukLocalFirst.meta) durur. Görünüm merkezi CSS'tedir (".ka-tv-", ".ka-spine-serbest").
+ */
+(function(global){
+'use strict';
+if(global.FolderSpineTasarim)return;
+const document=global.document,Y=global.YerlesimMotoru;
+const {MM,$,$$,esc,kimlik,klon,yuv,kucuk,gecikmeli,svg,bildir,hataBildir,sor,dosyaSec,resimAl,nesneYap,nesneHtml,NESNE_AD,Tuval,Gecmis,ozellikPaneli}=Y;
+/* ───────── yerel depo ───────── */
+const ANAHTAR={tasarim:'folder-spine-tasarim',sablon:'folder-spine-sablon'},depo={tasarim:null,sablon:null};let depoUid=null;
+const uid=()=>global.AKTIF_KULLANICI?.uid||'';
+async function yukle(){
+  const u=uid();if(depoUid===u&&depo.sablon)return;depoUid=u;depo.tasarim=null;depo.sablon=[];
+  if(!u||!global.KorukLocalFirst?.meta)return;
+  const al=k=>Promise.race([global.KorukLocalFirst.meta(u,k),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null);
+  const [t,s]=await Promise.all([al(ANAHTAR.tasarim),al(ANAHTAR.sablon)]);if(t&&Array.isArray(t.liste))depo.tasarim=t;if(Array.isArray(s))depo.sablon=s;
+}
+async function koy(k,v){depo[k]=v;const u=uid();if(!u||!global.KorukLocalFirst?.meta)return;try{await global.KorukLocalFirst.meta(u,ANAHTAR[k],klon(v))}catch(e){console.warn('[FolderSpineTasarim] kayıt',e);bildir('Tasarım bu cihaza kaydedilemedi. Depolama alanı dolmuş olabilir.',{tur:'hata'})}}
+const okulu=()=>global.FolderSpine.okul()||'';
+Y.logo=()=>global.FolderSpine.logo();
+/* Yazdırılan belge ayrı bir adresten açılabilir (Android): Inter yazı tipi belgeye gömülür, yoksa yazılar farklı genişlikte çıkar */
+let yaziCssSoz=null;
+function yaziCss(){return yaziCssSoz||(yaziCssSoz=(async()=>{const al=async(f,a)=>{const b=await (await fetch('assets/fonts/'+f)).blob();const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});return `@font-face{font-family:Inter;font-weight:100 900;src:url(${d}) format("woff2");unicode-range:${a}}`};
+  try{return await al('inter-latin-wght-normal.woff2','U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212')+await al('inter-latin-ext-wght-normal.woff2','U+0100-0130,U+0132-0151,U+0154-02BA,U+20A0-20AB,U+20AD-20C0')}catch(e){yaziCssSoz=null;return ''}})())}
+
+const ALANLAR=[['{başlık}','Başlık'],['{alt başlık}','Alt başlık'],['{yıl}','Dönem'],['{no}','Klasör no'],['{kod}','Arşiv kodu'],['{okul}','Okul adı']];
+const SERI={mode:'single',title:'Klasör Başlığı',sub:'',year:'',no:'',code:'',copies:4,from:1,count:8,months:'okul',list:'',cut:'line',margin:6,gap:0,yon:'dikey'};
+const yilYaz=()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return`${y}-${y+1}`};
+const tasarimYap=(ad,w,h,nesneler=[],seri={})=>({id:kimlik(),ad,w,h,arka:'#ffffff',nesneler,seri:{...SERI,year:yilYaz(),...seri}});
+const tasarimDepo=()=>({acik:'',liste:[],...depo.tasarim});
+const alanDoldur=v=>m=>String(m).replace(/\{(başlık|alt başlık|yıl|no|kod|okul)\}/gi,(_,a)=>v[{'başlık':'title','alt başlık':'sub','yıl':'year','no':'no','kod':'code','okul':'school'}[kucuk(a)]]||'');
+/* ── Şablonlarım: tasarımdan bağımsız kopyalardır; tasarım sonradan değişse de şablon aynı kalır ── */
+const sablonlar=()=>depo.sablon||[];
+const sablonAc=x=>({...klon(x),id:kimlik(),nesneler:x.nesneler.map(n=>({...klon(n),id:kimlik()}))});
+async function sablonKaydet(t){
+  const ad=await sor('Şablon olarak kaydet','Şablon, “Yeni…” listesinde ve “Hazır şablon” bölümünde görünür.','Kaydet',{alan:t.ad});if(!ad)return false;
+  const v=sablonlar().find(x=>kucuk(x.ad)===kucuk(ad));let l=sablonlar();if(v){const c=await sor(`“${v.ad}” adında bir şablon var`,'','Üzerine yaz',{hayir:'Ayrı kaydet'});if(c===null)return false;if(c)l=l.filter(x=>x!==v)}
+  await koy('sablon',[...l,{...klon({w:t.w,h:t.h,arka:t.arka,nesneler:t.nesneler,seri:t.seri}),id:kimlik(),ad}]);bildir(`“${ad}” şablonlara eklendi.`);return true;
+}
+/* Tasarımın küçük resmi */
+function tasarimKucuk(x,boy=150){const w=x.w*10*MM,h=x.h*10*MM,z=Math.min(boy/h,130/w),it=global.FolderSpine.engine.buildItems(x.seri,okulu())[0]||{};return`<span style="position:relative;display:block;width:${w*z}px;height:${h*z}px;background:${esc(x.arka)};box-shadow:0 1px 5px rgba(0,0,0,.3);overflow:hidden;margin:0 auto"><span style="position:absolute;left:0;top:0;display:block;width:${w}px;height:${h}px;transform:scale(${z});transform-origin:0 0">${x.nesneler.map(n=>nesneHtml(n,alanDoldur(it))).join('')}</span></span>`}
+async function sablonlarim(el,ac){
+  await yukle();
+  const ciz=()=>{const l=sablonlar();el.hidden=!l.length;el.innerHTML=`<div class="ka-card__body ka-stack"><h3 class="ka-spine-h">Şablonlarım</h3><div class="ka-tv-sbl">${l.map(x=>`<div data-s="${esc(x.id)}"><button data-ac title="Bu şablonla yeni tasarım aç">${tasarimKucuk(x)}</button><b title="${esc(x.ad)}">${esc(x.ad)}</b><span class="ka-tv-soluk ka-tv-kucuk">${String(x.w).replace('.',',')} × ${String(x.h).replace('.',',')} cm</span><span class="ka-tv-satir" style="gap:0;justify-content:center"><button class="ka-tv-d ka-tv-ikon" data-ad title="Adını değiştir" aria-label="Adını değiştir">${svg('degis',15)}</button><button class="ka-tv-d ka-tv-ikon ka-tv-tehlike" data-sil title="Şablonu sil" aria-label="Şablonu sil">${svg('sil',15)}</button></span></div>`).join('')}</div></div>`};
+  el.onclick=async e=>{const b=e.target.closest('button'),x=sablonlar().find(s=>s.id===b?.closest('[data-s]').dataset.s);if(!x)return;
+    if('ac' in b.dataset){const t=sablonAc(x),s=tasarimDepo();await koy('tasarim',{acik:t.id,liste:[...s.liste,t]});ac?.()}
+    else if('ad' in b.dataset){const ad=await sor('Şablonun adı','','Kaydet',{alan:x.ad});if(ad){await koy('sablon',sablonlar().map(s=>s===x?{...s,ad}:s));ciz()}}
+    else if(await sor(`“${x.ad}” şablonu silinsin mi?`,'Bu şablonla hazırladığınız tasarımlar kalır.','Sil')){await koy('sablon',sablonlar().filter(s=>s!==x));ciz()}};
+  ciz();
+}
+/* Hazır şablonun çizilmiş hâlini ölçüp nesnelere çevirir */
+function sablondanTasarim(s){
+  const E=global.FolderSpine.engine,P=E.pageLayout(s),o=okulu(),it={title:s.title||'Klasör Başlığı',sub:s.sub||(['list','monthly'].includes(s.mode)?'Alt başlık':''),no:s.no||(['list','numbered'].includes(s.mode)?'1':''),code:s.code||'',year:s.year||'',school:s.school?o:''},kap=document.createElement('div');
+  kap.className='ka-tv-olc';kap.innerHTML=E.labelHtml(it,P,s);document.body.append(kap);
+  try{
+    const kok=kap.firstElementChild,R=kok.getBoundingClientRect(),c=.75,l=[],hex=v=>{const m=v.match(/[\d.]+/g);return!m||m[3]==='0'?'':'#'+m.slice(0,3).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
+    const yer=e=>{const r=e.getBoundingClientRect();return{x:yuv((r.left-R.left)*c),y:yuv((r.top-R.top)*c),w:yuv(r.width*c),h:yuv(r.height*c)}},bs=getComputedStyle(kok),t=tasarimYap(s.title||'Yeni tasarım',yuv(P.W/10),yuv(P.H/10),l,{mode:s.mode,title:s.title||'Klasör Başlığı',sub:s.sub,year:s.year,no:s.no,code:s.code,copies:s.copies,from:s.from,count:s.count,months:s.months,list:s.list,cut:s.cut,margin:Math.max(5,s.margin),gap:s.gap,yon:s.yon||'dikey'});
+    t.arka=hex(bs.backgroundColor)||'#ffffff';
+    for(const a of['box','top','band','foot','no']){const e=$('.ka-spine__'+a,kok);if(!e)continue;const g=getComputedStyle(e),z=hex(g.backgroundColor),y=yer(e);if(z&&y.h>1)l.push(nesneYap('dortgen',{...y,dolgu:z,cizgi:'',kalinlik:0,kose:parseFloat(g.borderTopLeftRadius)*c||0}));const b=parseFloat(g.borderTopWidth)*c;if(b>0)l.push(nesneYap('cizgi',{x:y.x,y:y.y,w:y.w,h:0,cizgi:hex(g.borderTopColor),kalinlik:yuv(b)}))}
+    const lg=$('.ka-spine__logo',kok);if(lg){const g=getComputedStyle(lg),y=yer(lg),b=parseFloat(g.borderTopWidth)*c;if(b>0)l.push(nesneYap('dortgen',{...y,dolgu:'',cizgi:hex(g.borderTopColor),kalinlik:yuv(b),kose:parseFloat(g.borderTopLeftRadius)*c||0}));const p=(parseFloat(g.paddingTop)||0)*c+b;l.push(nesneYap('resim',{x:y.x+p,y:y.y+p,w:y.w-2*p,h:y.h-2*p,kaynak:'logo'}))}
+    const dik=s.dir!=='flat';for(const [a,m] of[['band','{okul}'],['school','{okul}'],['no','{no}'],['title','{başlık}'],['sub','{alt başlık}'],['year','{yıl}'],['code','{kod}']]){const e=$('.ka-spine__'+a,kok);if(!e||!e.textContent.trim())continue;const g=getComputedStyle(e),ana=a==='title'||a==='sub';let y=yer(e);
+      if(ana){const mn=yer($('.ka-spine__main',kok));if(dik){y.y=mn.y+4;y.h=mn.h-8;y.x-=2;y.w+=4}else{y.x=6;y.w=P.W*MM-12}}else if(a!=='no'){y.x=5;y.w=P.W*MM-10}
+      l.push(nesneYap('metin',{...y,metin:m,font:'Inter',boyut:yuv(parseFloat(g.fontSize)*c*(ana?1.25:1.05),10),renk:hex(g.color)||'#000000',kalin:Number(g.fontWeight)>=650,hiza:'center',dikey:'orta',sigdir:true,buyuk:!!s.upper&&a!=='sub'&&a!=='code',yon:ana&&dik?(s.dir==='up'?'yukari':'asagi'):'yatay',aralik:1.16}))}
+    if(s.frame!==false&&s.theme!=='cerceve'){const g=getComputedStyle(kok,'::after');l.push(nesneYap('dortgen',{x:0,y:0,w:yuv(P.W*MM),h:yuv(P.H*MM),dolgu:'',cizgi:hex(g.borderTopColor)||'#000000',kalinlik:yuv(parseFloat(g.borderTopWidth)*c||2.2),kilit:true}))}
+    if(s.theme==='cerceve')for(const [b,a] of[[2,.7],[3.6,.35]])l.push(nesneYap('dortgen',{x:b*MM,y:b*MM,w:(P.W-2*b)*MM,h:(P.H-2*b)*MM,dolgu:'',cizgi:hex(getComputedStyle(kok,'::before').borderTopColor),kalinlik:yuv(a*MM),kilit:true}));
+    return t;
+  }finally{kap.remove()}
+}
+function sirtlikTasarimi(k){
+  const E=global.FolderSpine.engine;let dp=tasarimDepo(),t,g,k0=0,ornek=0,yasiyor=true;
+  if(!dp.liste.length){const y=sablondanTasarim({...global.FolderSpine.durum(),size:'5'});y.ad='İlk tasarımım';dp={acik:y.id,liste:[y]}}
+  const satirlar=()=>{const l=E.buildItems({...t.seri},okulu());return l.length?l:[{title:'',sub:'',no:'',year:t.seri.year,code:'',school:okulu()}]};
+  const veri=()=>satirlar()[ornek]||satirlar()[0];
+  k.innerHTML=`<div class="ka-tv-tas"><div class="ka-tv-cubuk"><select data-tasarim aria-label="Tasarım" style="width:190px;min-height:34px"></select><select data-yeni aria-label="Yeni tasarım" style="width:120px;min-height:34px"><option value="">Yeni…</option><option value="bos">Boş sırtlık</option><option value="sablon">Hazır şablondan</option><option value="kopya">Bu tasarımın kopyası</option></select><button class="ka-tv-d ka-tv-ince" data-is="sablon" style="min-height:34px">Şablon olarak kaydet</button><button class="ka-tv-d ka-tv-ikon" data-is="ad" title="Adını değiştir" aria-label="Adını değiştir">${svg('degis',17)}</button><button class="ka-tv-d ka-tv-ikon ka-tv-tehlike" data-is="tsil" title="Tasarımı sil" aria-label="Tasarımı sil">${svg('sil',17)}</button><span class="ka-tv-ayr"></span><button class="ka-tv-d ka-tv-ikon" data-is="geri" title="Geri al (Ctrl+Z)" aria-label="Geri al">${svg('geri',18)}</button><button class="ka-tv-d ka-tv-ikon" data-is="ileri" title="Yinele (Ctrl+Y)" aria-label="Yinele">${svg('ileri',18)}</button><span class="ka-tv-ayr"></span><button class="ka-tv-d ka-tv-ikon" data-is="kucult" title="Uzaklaştır" aria-label="Uzaklaştır">${svg('eksi',17)}</button><button class="ka-tv-d ka-tv-ince" data-is="sigdir" data-yuzde title="Ekrana sığdır" style="min-width:58px"></button><button class="ka-tv-d ka-tv-ikon" data-is="buyut" title="Yakınlaştır" aria-label="Yakınlaştır">${svg('arti',17)}</button><span style="flex:1"></span><span class="ka-tv-satir" data-orn style="gap:0;flex-wrap:nowrap"></span><button class="ka-tv-d ka-tv-ana" data-is="yazdir">Önizle ve yazdır</button></div>
+   <div class="ka-tv-sol ka-tv-yigin ka-tv-sik"><h2>Ekle</h2><div class="ka-tv-ekl"><button class="ka-tv-d" data-e="metin">${svg('yazi')}Yazı</button><button class="ka-tv-d" data-e="logo">${svg('okul')}Okul logosu</button><button class="ka-tv-d" data-e="resim">${svg('resim')}Resim</button><button class="ka-tv-d" data-e="dortgen">${svg('kutu')}Kutu</button><button class="ka-tv-d" data-e="elips">${svg('elips')}Daire</button><button class="ka-tv-d" data-e="cizgi">${svg('cizgi')}Çizgi</button></div><label class="ka-tv-alan">Değişen alan ekle<select data-alan><option value="">Seçin</option>${ALANLAR.map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></label><h2 style="margin-top:8px">Katmanlar</h2><div class="ka-tv-katman" data-kat></div></div>
+   <div class="ka-tv-sahne"><div class="ka-tv-tkagit"><div data-kag data-metinsiz="1"></div></div></div><div class="ka-tv-sagk" data-sag></div></div>`;
+  const S=$('.ka-tv-sahne',k),kg=$('.ka-tv-tkagit',k),sag=$('[data-sag]',k);let yp;
+  const T=Tuval({doldur:m=>alanDoldur(veri())(m)||m,secildi:()=>panel(),degisti:e=>{t.nesneler=yp.nesneler;g.kaydet(e);kaydet();katman()}});T.bitti=e=>{t.nesneler=yp.nesneler;g.kaydet(e);kaydet();katman()};
+  const kaydet=gecikmeli(()=>{koy('tasarim',{acik:dp.acik,liste:dp.liste})},300);
+  const hal=()=>({w:t.w,h:t.h,arka:t.arka,nesneler:t.nesneler,seri:t.seri});
+  function sec(id){t=dp.liste.find(x=>x.id===id)||dp.liste[0];dp.acik=t.id;ornek=0;k0=0;if(yp)T.yaprakSil(yp);yp=T.yaprakEkle(kg,$('[data-kag]',k),{en:0,boy:0,nesneler:t.nesneler,dizi:l=>(t.nesneler=l)});g=Gecmis(hal,h=>{Object.assign(t,h);T.sec(yp,[]);yerles();panel();kaydet()},dugmeler);yerles();panel();dugmeler();kaydet();
+    $$('[data-yeni] optgroup',k).forEach(x=>x.remove());if(sablonlar().length)$('[data-yeni]',k).insertAdjacentHTML('beforeend',`<optgroup label="Şablonlarım">${sablonlar().map(x=>`<option value="s:${esc(x.id)}">${esc(x.ad)}</option>`).join('')}</optgroup>`);
+    $('[data-tasarim]',k).innerHTML=dp.liste.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${esc(x.ad)}</option>`).join('')}
+  function dugmeler(){if(!g)return;$('[data-is=geri]',k).disabled=!g.geriVar;$('[data-is=ileri]',k).disabled=!g.ileriVar}
+  function yerles(){const w=t.w*10*MM,h=t.h*10*MM,z=k0||Math.max(.2,Math.min((S.clientHeight-62)/h,(S.clientWidth-50)/w,4));yp.en=w;yp.boy=h;yp.nesneler=t.nesneler;kg.style.width=w*z+'px';kg.style.height=h*z+'px';kg.style.background=t.arka;const e=yp.kat;e.style.width=w+'px';e.style.height=h+'px';e.style.transform=`scale(${z})`;yerles.z=z;$('[data-yuzde]',k).textContent='%'+Math.round(z*75);T.ciz(yp);katman();ornekler()}
+  function ornekler(){const n=satirlar().length;ornek=Math.min(ornek,n-1);$('[data-orn]',k).innerHTML=n>1&&t.seri.mode!=='single'?`<button class="ka-tv-d ka-tv-ikon" data-is="orn-" aria-label="Önceki sırtlık" ${ornek?'':'disabled'}>${svg('sol',16)}</button><span class="ka-tv-kucuk ka-tv-soluk">Sırtlık ${ornek+1} / ${n}</span><button class="ka-tv-d ka-tv-ikon" data-is="orn+" aria-label="Sonraki sırtlık" ${ornek<n-1?'':'disabled'}>${svg('sagok',16)}</button>`:''}
+  function katman(){$('[data-kat]',k).innerHTML=[...yp.nesneler].reverse().map(n=>`<button data-kid="${n.id}" ${T.secili.has(n.id)?'data-acik':''}>${svg({metin:'yazi',resim:'resim',dortgen:'kutu',elips:'elips',cizgi:'cizgi'}[n.tur]||'kutu',14)}<span>${esc(n.tur==='metin'?n.metin.split('\n')[0]||'Yazı':n.kaynak==='logo'?'Okul logosu':NESNE_AD[n.tur])}</span>${n.kilit?svg('kilit',12):''}</button>`).join('')||'<span class="ka-tv-soluk ka-tv-kucuk">Henüz nesne yok.</span>'}
+  function panel(){
+    katman();if(T.liste().length){ozellikPaneli(sag,T);if(T.liste().length===1&&T.liste()[0].tur==='metin')$('[data-o=metin]',sag)?.closest('label').insertAdjacentHTML('afterend','<span class="ka-tv-soluk ka-tv-kucuk">{başlık}, {yıl}, {no} gibi alanlar her sırtlıkta kendi bilgisiyle dolar.</span>');return}
+    const s=t.seri,al=(a,b,x='')=>`<label class="ka-tv-alan">${b}<input data-r="${a}" value="${esc(s[a]??'')}" ${x}></label>`,sel=(a,l)=>`<select data-r="${a}">${l.map(([v,b])=>`<option value="${v}" ${String(s[a])===v?'selected':''}>${b}</option>`).join('')}</select>`;
+    sag.onclick=null;sag.innerHTML=`<div class="ka-tv-yigin ka-tv-sik"><h2>Sırtlık ölçüsü</h2><div class="ka-tv-satir" style="gap:4px">${[3,5,8].map(x=>`<button class="ka-tv-d ka-tv-ince" data-gen="${x}" ${t.w===x?'data-acik':''}>${x} cm</button>`).join('')}</div><div class="ka-tv-satir ka-tv-esit"><label class="ka-tv-alan">En (cm)<input type="number" data-m="w" min="2" max="28.5" step="0.1" value="${t.w}"></label><label class="ka-tv-alan">Boy (cm)<input type="number" data-m="h" min="2" max="28.5" step="0.1" value="${t.h}"></label></div><label class="ka-tv-alan">Zemin rengi<input type="color" data-m="arka" value="${esc(t.arka)}"></label>
+    <h2 style="margin-top:8px">Bilgiler</h2>${al('title','Başlık')}${al('sub','Alt başlık')}<div class="ka-tv-satir ka-tv-esit">${al('year','Dönem')}${al('no','No')}</div>${al('code','Arşiv kodu')}
+    <h2 style="margin-top:8px">Kaç sırtlık?</h2>${sel('mode',[['single','Aynısından'],['numbered','Numaralı'],['monthly','Aylık'],['list','Listeden']])}${s.mode==='single'?al('copies','Adet','type="number" min="1" max="60"'):s.mode==='numbered'?`<div class="ka-tv-satir ka-tv-esit">${al('from','İlk no','type="number"')}${al('count','Adet','type="number" min="1" max="120"')}</div>`:s.mode==='monthly'?sel('months',[['okul','Eylül – Haziran'],['takvim','Ocak – Aralık']])+'<span class="ka-tv-soluk ka-tv-kucuk">Ay adı “Alt başlık” alanına yazılır.</span>':`<label class="ka-tv-alan">Her satır bir sırtlık<textarea data-r="list" rows="5" placeholder="5-A&#10;5-B | Sınıf dosyası | 2">${esc(s.list)}</textarea></label><span class="ka-tv-soluk ka-tv-kucuk">Başlık | Alt başlık | No</span>`}
+    <h2 style="margin-top:8px">Kâğıt</h2><label class="ka-tv-alan">Sayfa yönü${sel('yon',[['dikey','Dikey A4'],['yatay','Yatay A4']])}</label><label class="ka-tv-alan">Kesim çizgisi${sel('cut',[['line','Kesik çizgi'],['marks','Köşe işareti'],['none','Yok']])}</label><div class="ka-tv-satir ka-tv-esit">${al('margin','Kenar (mm)','type="number" min="5" max="25"')}${al('gap','Ara (mm)','type="number" min="0" max="15"')}</div><span class="ka-tv-soluk ka-tv-kucuk" data-dizilim></span></div>`;
+    dizilim();
+    sag.oninput=e=>{const x=e.target,d=x.dataset;if(d.r){t.seri[d.r]=x.type==='number'?Number(x.value):x.value;T.ciz(yp);ornekler()}else if(d.m==='arka'){t.arka=x.value;kg.style.background=t.arka}else return;dizilim();g.kaydet('seri-'+(d.r||d.m));kaydet()};
+    sag.onchange=async e=>{const x=e.target,d=x.dataset;if(d.m&&d.m!=='arka'){olcuVer(d.m,Number(x.value))}else if(d.r==='mode'){ornek=0;T.ciz(yp);ornekler();panel()}};
+    sag.onclick=e=>{const b=e.target.closest('[data-gen]');if(b)olcuVer('w',Number(b.dataset.gen))};
+  }
+  const duzen=()=>E.pageLayout({size:'ozel',w:t.w,h:t.h,margin:Math.max(5,t.seri.margin||5),gap:t.seri.gap,cut:t.seri.cut,yon:t.seri.yon});
+  function dizilim(){const P=duzen(),n=satirlar().length,e=$('[data-dizilim]',sag);if(e)e.textContent=`${P.A.w>P.A.h?'Yatay':'Dikey'} A4 sayfasına ${P.per} sırtlık sığar${P.don?' (yan yatırılarak)':''}. ${n} sırtlık, ${Math.ceil(n/P.per)} sayfa.`}
+  /* Ölçü değişince nesneler aynı oranda yeni ölçüye yayılır; logo ve yazı boyu bozulmaz */
+  function olcuVer(a,v){if(!isFinite(v))return;v=Math.min(t[a==='w'?'h':'w']>19.5?19.5:28.5,Math.max(2,v));const o=v/t[a];if(o===1)return;t[a]=v;for(const n of t.nesneler){const x=a==='w'?'x':'y',y=a==='w'?'w':'h';if(n.tur==='resim'&&n.sigma!=='fill'){const m=(n[x]+n[y]/2)*o;if(a==='w'){const q=Math.min(o,Math.max(.2,o)),yh=n.h*q,ym=n.y+n.h/2;n.w*=q;n.h=yh;n.y=yuv(ym-yh/2)}n[x]=yuv(m-n[y]/2)}else{n[x]=yuv(n[x]*o);n[y]=yuv(n[y]*o);if(n.tur==='metin'&&!n.sigdir)T.boyla(n)}}yerles();panel();g.kaydet();kaydet()}
+  async function ekle(a,alan){
+    const W=yp.en,H=yp.boy,orta=(w,h)=>({x:yuv((W-w)/2),y:yuv((H-h)/2),w:yuv(w),h:yuv(h)});let n;
+    if(a==='metin')n=nesneYap('metin',{...orta(W*.8,H*.35),metin:alan||'Yazı',font:'Inter',boyut:36,kalin:true,hiza:'center',sigdir:true,yon:H>W*1.6&&(!alan||/başlık/.test(alan))?'asagi':'yatay'});if(a==='metin'&&n.yon==='yatay')Object.assign(n,orta(W*.86,24),{boyut:20});
+    if(a==='logo')n=nesneYap('resim',{...orta(W*.7,W*.7),kaynak:'logo'});if(a==='dortgen')n=nesneYap('dortgen',orta(W*.7,W*.4));if(a==='elips')n=nesneYap('elips',orta(W*.5,W*.5));if(a==='cizgi')n=nesneYap('cizgi',{...orta(W*.8,0),h:0});
+    if(a==='resim'){const [f]=await dosyaSec('image/*');if(!f)return;const r=await resimAl(f),w=Math.min(W*.8,H*.5*r.en/r.boy);n=nesneYap('resim',{...orta(w,w*r.boy/r.en),kaynak:r.kaynak})}
+    T.ekle(yp,n);if(a==='metin'&&!alan)T.yazdir(yp,n);
+  }
+  /* Kâğıt düzeni hazır şablonla aynı belgeden gelir (docHtml); yalnız sırtlığın içi buradaki nesnelerle çizilir */
+  async function yazdir(){
+    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+    const P=duzen(),l=satirlar();await document.fonts?.ready;
+    const ic=v=>`<div class="ka-spine-serbest"><div class="ka-spine-serbest-ic" style="background:${esc(t.arka)};width:${yp.en}px;height:${yp.boy}px">${t.nesneler.map(n=>nesneHtml(n,alanDoldur(v))).join('')}</div></div>`;
+    global.ReportEngine.previewHtml(global.FolderSpine.docHtml(l,P,{cut:t.seri.cut},ic,await yaziCss()),{title:t.ad,fileName:t.ad,yon:P.A.w>P.A.h?'yatay':'dikey'});
+  }
+  const buyut=o=>{k0=Math.max(.2,Math.min(8,yerles.z*o));yerles()};
+  k.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.e)return ekle(d.e).catch(hataBildir);if(d.kid)return T.sec(yp,e.shiftKey?[...T.secili,d.kid]:[d.kid]);
+    const a=d.is;if(!a)return;if(a==='geri')g.geri();else if(a==='ileri')g.ileri();else if(a==='kucult')buyut(1/1.2);else if(a==='buyut')buyut(1.2);else if(a==='sigdir'){k0=0;yerles()}else if(a==='orn-'||a==='orn+'){ornek+=a==='orn+'?1:-1;T.ciz(yp);ornekler()}else if(a==='yazdir')yazdir();else if(a==='sablon'){if(await sablonKaydet(t))sec(t.id)}
+    else if(a==='ad'){const y=await sor('Tasarımın adı','','Kaydet',{alan:t.ad});if(y){t.ad=y;sec(t.id)}}
+    else if(a==='tsil'){const x=t;if(!await sor(`“${t.ad}” silinsin mi?`,'','Sil',{}))return;dp.liste=dp.liste.filter(y=>y!==x);if(!dp.liste.length)dp.liste=[tasarimYap('Yeni tasarım',5,28)];sec(dp.liste[0].id)}};
+  $('[data-tasarim]',k).onchange=e=>sec(e.target.value);$('[data-alan]',k).onchange=e=>{const v=e.target.value;e.target.value='';if(v)ekle('metin',v)};
+  $('[data-yeni]',k).onchange=e=>{const v=e.target.value;e.target.value='';let y;if(v==='bos')y=tasarimYap('Yeni tasarım',t.w,t.h);else if(v==='sablon')y={...sablondanTasarim(global.FolderSpine.durum()),ad:'Şablondan tasarım'};else if(v.startsWith('s:')){const x=sablonlar().find(z=>z.id===v.slice(2));if(!x)return;y=sablonAc(x)}else y={...klon(t),id:kimlik(),ad:t.ad+' kopyası'};dp.liste.push(y);sec(y.id)};
+  S.addEventListener('pointerdown',e=>{if(e.target===S)T.sec(yp,[])});S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();buyut(e.deltaY<0?1.12:1/1.12)}},{passive:false});
+  const tus=e=>{if($('dialog[open],#kaReportPreview')||T.yazi||e.target.closest?.('input,textarea,select'))return;const c=e.ctrlKey||e.metaKey,a=e.key.toLowerCase();if(c&&a==='z'){e.preventDefault();e.shiftKey?g.ileri():g.geri()}else if(c&&a==='y'){e.preventDefault();g.ileri()}else if(c&&a==='a'){e.preventDefault();T.sec(yp,yp.nesneler.filter(n=>!n.kilit).map(n=>n.id))}else if(T.tus(e))e.preventDefault()};
+  document.addEventListener('keydown',tus);const ro=new ResizeObserver(()=>{if(!k0&&yasiyor)yerles()});sec(dp.acik);ro.observe(S);document.fonts?.load?.('800 20px Inter').then(()=>yasiyor&&T.ciz(yp));
+  return()=>{yasiyor=false;ro.disconnect();document.removeEventListener('keydown',tus);koy('tasarim',{acik:dp.acik,liste:dp.liste})};
+}
+
+let kapan=null;
+const close=()=>{try{kapan?.()}catch(e){console.error(e)}kapan=null};
+global.FolderSpineTasarim={
+  async open(el){close();await yukle();if(!el.isConnected)return;el.replaceChildren();kapan=sirtlikTasarimi(el)},close,
+  sablondan:sablondanTasarim,async ekle(t){await yukle();const s=tasarimDepo();await koy('tasarim',{acik:t.id,liste:[...s.liste,t]})},sablonlarim
+};
+})(window);
