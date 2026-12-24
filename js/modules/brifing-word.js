@@ -61,12 +61,25 @@ function madde(el,olcek){
 }
 const bolumBandi=(el,olcek)=>{const ad=el.querySelector('.brf-bolum-ad'),kucuk=metin(ad.querySelector('small')),buyuk=metin(ad).slice(kucuk.length).trim(),m=60;return tabloBas([tw(18),tw(GENIS-18)],{ust:m})+`<w:tr>${hucre(tw(18),par(kosu(metin(el.querySelector('.brf-bolum-no')),{sz:38,b:true,renk:R.beyaz}),{al:'center',sonraki:true}),{zemin:R.yesil})}${hucre(tw(GENIS-18),par(kosu(kucuk,{sz:18,b:true,renk:R.soluk,aralik:16}),{ind:'<w:ind w:left="227"/>',sonraki:true})+par(kosu(buyuk,{sz:30,b:true,renk:R.yesil}),{ind:'<w:ind w:left="227"/>',sonraki:true}),{zemin:R.zemin})}</w:tr></w:tbl>`+ince({satir:Math.round(tw(1)*olcek*.88)})};
 const sayfaBol=(bas,html)=>{const bol=/<w:p>|<w:tbl>/.exec(html);return bol&&bol[0]==='<w:p>'&&bol.index===0&&bas?html.replace('<w:p><w:pPr>','<w:p><w:pPr>'+'<w:pageBreakBefore/>').replace('<w:pageBreakBefore/><w:keepNext/>','<w:keepNext/><w:pageBreakBefore/>'):bas?ince({sayfa:true})+html:html};
+/* Özet sayfasının parçaları (brifing-ozet.js): sayı kutuları, yan yana sütunlar, ara başlık, tablo, kısa metin. */
+function ozetParca(el,en,olcek){
+ const c=el.classList;
+ if(el.matches('table'))return tablo(el,en-20,olcek)+ince();
+ if(c.contains('brf-kutular')){const k=[...el.children],w=Math.floor(en/k.length);return tabloBas(k.map(()=>w),{ust:80})+`<w:tr>${k.map(x=>hucre(w,par(kosu(metin(x.querySelector('b')),{b:true,sz:44,renk:R.yesil}),{al:'center'})+par(kosu(metin(x.querySelector('span')),{sz:17,b:true,renk:R.soluk}),{al:'center'}),{zemin:R.zemin,renk:R.beyaz})).join('')}</w:tr></w:tbl>`+ince()}
+ if(c.contains('brf-iki')){const k=[...el.children],ara=tw(4),w=Math.floor((en-ara)/2);return tabloBas([w,ara,w])+`<w:tr>${hucre(w,ozetIc(k[0],w,olcek),{va:'top'})}${hucre(ara,ince())}${hucre(w,ozetIc(k[1],w,olcek),{va:'top'})}</w:tr></w:tbl>`+ince()}
+ if(c.contains('brf-oz-bas'))return par(kosu(metin(el),{sz:24,b:true,renk:R.yesil}),{once:Math.round(120*olcek),sonra:50,sonraki:true,ek:`<w:pBdr><w:left w:val="single" w:sz="24" w:space="5" w:color="${R.altin}"/></w:pBdr>`,ind:'<w:ind w:left="150"/>'});
+ if(c.contains('brf-oz-m'))return par(kosu(metin(el.querySelector('b')),{b:true,renk:R.yesil}),{once:Math.round(60*olcek),sonraki:true})+metin(el.querySelector('.brf-metin')).split('\n').map(t=>par(kosu(t,{renk:R.yazi}))).join('');
+ if(c.contains('brf-oz-ara'))return ince({satir:120});
+ return'';
+}
+const ozetIc=(k,en,olcek)=>{const h=[...(k?.children||[])].map(x=>ozetParca(x,en,olcek)).join('');return h||par('')};
 function icerikSayfasi(s,ilk){
  const olcek=parseFloat(s.dataset.olcek)||1;let x='',satir='';
  const kapat=()=>{if(!satir)return;const g=[tw(8),tw(ETIKET-8),tw(GENIS-ETIKET)];x+=tabloBas(g)+satir+'</w:tbl>';satir=''};
  for(const el of s.querySelector('.brf-govde').children){
   if(el.classList.contains('brf-madde')){satir+=madde(el,olcek);continue}
   kapat();
+  if(!el.matches('.brf-bolum,.brf-imza')){x+=ozetParca(el,tw(GENIS),olcek);continue}
   if(el.classList.contains('brf-bolum')){if(x)x+=ince({satir:Math.round(tw(3)*olcek*.88)});x+=bolumBandi(el,olcek)}
   else if(el.classList.contains('brf-imza'))[...el.children].forEach((c,i)=>{x+=par(kosu(metin(c),{sz:23,b:i===0||i===2,renk:R.yazi}),{al:'center',once:i===0?tw(9):i===1?tw(2):i===2?tw(8):0,ek:i?'':`<w:pBdr><w:top w:val="single" w:sz="18" w:space="8" w:color="${R.yesil}"/></w:pBdr>`,ind:`<w:ind w:left="${tw(124)}"/>`})});
  }

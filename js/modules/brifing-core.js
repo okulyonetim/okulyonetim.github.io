@@ -523,5 +523,5 @@ function icindekilerSayfalari(l,satirSay=46){
 }
 
 global.BrifingCore={ILK_YIL,TOHUM,BRANSLAR,PERSONEL,esc,fold,slug,sayi,yillar,yilKaydir,egitimYili,belgeKimligi,otomatik,yasOf,gorevlendirme,birlesikAd,cozucu,sonHal,model,birimler,yerlestir,icindekilerSayfalari,
- kapakHtml,sayfaHtml,maddeHtml,bolumHtml,tabloHtml,kapakSvg,kapakResmi,kapakKimligi,FOTO,ROMA,KONULAR,konuAcik,konuYaz};
+ kapakHtml,sayfaHtml,maddeHtml,imzaHtml,alan,bolumHtml,tabloHtml,kapakSvg,kapakResmi,kapakKimligi,FOTO,ROMA,KONULAR,konuAcik,konuYaz};
 })(window);
