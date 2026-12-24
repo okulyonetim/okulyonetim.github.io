@@ -28,6 +28,15 @@ eq(O.satir.yer,[['aydinlar-balibey','Aydınlar - Balıbey']]);assert(O.eksik.len
 eq([d.kod,d.yenikayit,d['kapak:il'],d['imza:ad']],['719060 - 719089','1.sınıf: 2, 5.sınıf: 1','ELAZIĞ VALİLİĞİ','ALİ VELİ']);
 
 /* belge modeli */
+/* personel formundaki görevler Brifing satırlarına düşer; elle eklenmiş aynı adlı satır iki kez sayılmaz */
+{const ym=require('fs').readFileSync(require('path').join(__dirname,'../js/modules/management.js'),'utf8'),l=eval(ym.match(/const PERSONEL_GOREV_SECENEKLERI=(\[[^\]]*\])/)[1]);
+ const tablo=['Veri Hazırlama ve Kontrol İşletmeni','Memur','Hizmetli','Geçici Personel (Hizmet Alımı)','Geçici Personel (TYP)','Güvenlik Görevlisi','Temizlik Görevlisi','Sürekli İşçi'];
+ eq(l.slice(0,8),tablo,'Personel görev listesi Brifing tablosuyla aynı adları taşır.');
+ const canli=C.otomatik({...veri,personel:tablo.map((gorev,i)=>({id:'g'+i,gorev,cinsiyet:i%2?'Erkek':'Kadın'}))},'2026-2027',G);
+ eq(canli.satir.personel.map(x=>x[1]),tablo,'Her görev kendi satırında, tekrar etmeden sayılır.');
+ const M=C.model({yil:'2026-2027',simdiki:'2026-2027',canli,kayitlar:[{id:'brifing-2026-2027',elle:{'personel+':[{ad:'Sürekli İşçi',k:'',e:'1'},{ad:'Bahçıvan',k:'',e:'1'}]}}]});
+ const satir=M.bolumler.flatMap(b=>b.maddeler).find(m=>m.ad==='Diğer Personel Sayıları').parca[0].satir,ad=satir.map(r=>r.c[0].a?.v||r.c[0].m);
+ eq(ad,[...tablo,'Bahçıvan','TOPLAM']);eq(satir.at(-1).c[3].a.v,'9','Elle satır personel kaydıyla çift sayılmaz.');}
 const bul=(M,k)=>{for(const b of M.bolumler)for(const m of [...b.maddeler,{parca:[b.son||{}]}])for(const p of m.parca){if(p.a?.k===k)return p.a;for(const r of [...(p.satir||[]),{c:p.c||[]}])for(const c of r.c)if(c.a?.k===k)return c.a}};
 const M25=C.model({yil:'2025-2026',simdiki:'2026-2027',kayitlar:[]}),v25=k=>bul(M25,k)?.v;
 eq(M25.bolumler.map(b=>[b.no,b.maddeler.length]),[['I',14],['II',11],['III',15],['IV',5],['V',15],['VI',9],['VII',11]],'Bölüm ve madde yapısı belgedeki gibi.');
@@ -121,7 +130,7 @@ assert(!C.tabloHtml({gen:[1],bas:[[{m:'<b>'}]],satir:[{c:[{a:{k:'"x',v:'<img>',s
 /* uygulama bağlantıları */
 assert(/\['brifing','Brifing Dosyası','doc'[^\]]*\{y:1,need:adminOrManager\}\]/.test(nav)&&nav.includes("'brifing:'"),'Yalnız yönetici menüsünde.');
 assert(/if\(name==='brifing'\)\{[\s\S]*?BrifingModule\.open\(\)/.test(shell));
-for(const f of ['js/modules/brifing-core.js?v=6','js/modules/brifing.js?v=6','js/modules/brifing-secenek.js?v=3','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
+for(const f of ['js/modules/brifing-core.js?v=7','js/modules/brifing.js?v=6','js/modules/brifing-secenek.js?v=3','js/modules/brifing-word.js?v=3','assets/brifing/meb.png','assets/brifing/bayrak.png'])assert(sw.includes(f)&&fs.existsSync(f.split('?')[0]),`${f} önbelleğe alınmalı.`);
 assert(/data-staff-gender/.test(read('js/modules/management.js'))&&(read('js/modules/settings.js').match(/tur!=='brifing'/g)||[]).length===2,'Personel cinsiyeti ve idari bilgi ayrımı.');
 assert(/kenarBosluk:10/.test(uiSrc)&&/akis:false/.test(uiSrc),'Her sayfada 10 mm üst / alt boşluk.');
 assert(/\.brf-sayfa\{[\s\S]{0,900}?width:190mm;height:276mm/.test(css),'Kâğıt yazdırılabilir alana sığar (276 + 2×10 < 297).');

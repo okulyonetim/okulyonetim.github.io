@@ -263,7 +263,9 @@ function model(baglam){
   const adlar={k:bas[0],e:bas[1]},[p,q]=sira,topK=[],topE=[];
   const gz=new Set(C.liste(`${ekle}-`)),hucre=(id,g,f)=>{const a=al(`${on}:${id}:${g}`,{otoVar,oto:f?.(g)});if(bosSifir&&a.v==='0')a.v='';return a};
   const govde=satirlar.filter(x=>!gz.has(String(x[0]))).map(([id,ad,f])=>{const x={k:hucre(id,'k',f),e:hucre(id,'e',f)};topK.push(x.k);topE.push(x.e);const t=hesapla(`${on}:${id}:t`,[x.k,x.e]);return{id,c:[adDuz?{a:al(`${on}:${id}:ad`,{oto:ad}),o:adOrta}:H(ad,{o:adOrta}),{a:x[p],o:1},{a:x[q],o:1},{a:t,o:1}]}});
-  C.liste(`${ekle}+`).forEach((r,i)=>{const f=k=>({k:`L:${ekle}+:${i}:${k}`,v:String(r[k]??''),s:'elle'}),x={k:f('k'),e:f('e')};topK.push(x.k);topE.push(x.e);const t=toplaHucre([x.k,x.e]);govde.push({ek:i,c:[{a:f('ad'),o:adOrta},{a:x[p],o:1},{a:x[q],o:1},H(t??'',{o:1})]})});
+  /* Elle eklenmiş personel satırı, aynı görev personel kayıtlarından da geliyorsa yazılmaz: iki kez sayılırdı */
+  const otoAd=new Set(ekle==='personel'&&C.guncel?satirlar.filter(x=>!gz.has(String(x[0]))&&['k','e'].some(g=>Number(C.anlik.d?.[`${on}:${x[0]}:${g}`])>0)).map(x=>fold(x[1])):[]);
+  C.liste(`${ekle}+`).forEach((r,i)=>{if(otoAd.has(fold(r.ad)))return;const f=k=>({k:`L:${ekle}+:${i}:${k}`,v:String(r[k]??''),s:'elle'}),x={k:f('k'),e:f('e')};topK.push(x.k);topE.push(x.e);const t=toplaHucre([x.k,x.e]);govde.push({ek:i,c:[{a:f('ad'),o:adOrta},{a:x[p],o:1},{a:x[q],o:1},H(t??'',{o:1})]})});
   const s={k:hesapla(`${on}:T:k`,topK),e:hesapla(`${on}:T:e`,topE)};
   if(topla)govde.push({top:1,c:[H(topAd,{o:1,b:1}),{a:s[p],o:1,b:1},{a:s[q],o:1,b:1},{a:hesapla(`${on}:T:t`,[s.k,s.e]),o:1,b:1}]});
   return T({gen,bas:[[H(ilk),H(adlar[p]),H(adlar[q]),H('Toplam')]],satir:govde,ekle,gizli:gz.size});
