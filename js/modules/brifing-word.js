@@ -9,7 +9,7 @@ const JSZIP='assets/vendor/jszip.min.js',BAS='<?xml version="1.0" encoding="UTF-
 const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
 const tw=mm=>Math.round(mm*56.6929),emu=mm=>Math.round(mm*36000);
 const xml=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u200b]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const R={yesil:'0F5A3C',zemin:'EEF5F0',cizgi:'C5D6CB',tablo:'8AA898',altin:'E0B12F',toplam:'FFF3CC',yazi:'1E2A24',soluk:'5B6B62',beyaz:'FFFFFF'},FONT='Calibri',SIK=224; /* SIK: tablo satır aralığı (kâğıttaki 1,15 yazı boyunun Calibri karşılığı) */
+const R={yesil:'0F5A3C',zemin:'EEF5F0',baslik:'DCE8E0',cizgi:'C5D6CB',tablo:'8AA898',altin:'E0B12F',toplam:'FFF3CC',yazi:'1E2A24',soluk:'5B6B62',beyaz:'FFFFFF'},FONT='Calibri',SIK=224; /* SIK: tablo satır aralığı (kâğıttaki 1,15 yazı boyunun Calibri karşılığı) */
 const GENIS=190,ETIKET=49; /* etiket sütunu 47 mm + aralık */
 /* Kapak satır yükseklikleri (mm): design-system-base.css .brf-kapak grid-template-rows ile aynı. */
 const KAPAK=[40,16,62,66,12,26,12,28,14],KAPAK_FOTO=[40,16,26,82,44,24,12,18,14];
@@ -41,9 +41,9 @@ function tablo(t,genislik,olcek){
    if(acik[c]?.kalan>0){const o=acik[c];s+=hucre(o.w,ince(),{vm:'devam',cs:o.cs,zemin:o.zemin,renk:o.renk});o.kalan--;c+=o.cs;continue}
    const el=h.shift();if(!el)break;
    const cs=el.colSpan||1,rs=el.rowSpan||1,w=sutun.slice(c,c+cs).reduce((a,b)=>a+b,0),dikey=el.classList.contains('brf-dikey'),m=metin(el);
-   const zemin=bas?R.yesil:top?R.toplam:cift?R.zemin:'',renk=R.tablo,b=bas||top||el.classList.contains('brf-b');
+   const zemin=bas?R.baslik:top?R.toplam:cift?R.zemin:'',renk=R.tablo,b=bas||top||el.classList.contains('brf-b');
    if(dikey&&rs===1)boy=Math.max(boy,...m.split('\n').map(x=>tw(Math.min(32,x.length*1.72+3))));
-   s+=hucre(w,par(kosu(m,{b,sz:bas?19:20,renk:bas?R.beyaz:R.yazi}),{satir:SIK,al:dikey?'left':bas||el.classList.contains('brf-o')?'center':'left'}),{zemin,renk,cs,vm:rs>1?'bas':'',dikey});
+   s+=hucre(w,par(kosu(m,{b,sz:bas?19:20,renk:bas?R.yesil:R.yazi}),{satir:SIK,al:dikey?'left':bas||el.classList.contains('brf-o')?'center':'left'}),{zemin,renk,cs,vm:rs>1?'bas':'',dikey});
    if(rs>1)acik[c]={kalan:rs-1,w,cs,zemin,renk};c+=cs;
   }
   return`<w:tr><w:trPr><w:cantSplit/>${boy?`<w:trHeight w:val="${boy}" w:hRule="atLeast"/>`:''}</w:trPr>${s}</w:tr>`;

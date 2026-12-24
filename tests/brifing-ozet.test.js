@@ -30,7 +30,7 @@ assert(!/undefined|NaN/.test(oz.join('')+sl.join('')));
 assert(!kur({'s:bina':'<img src=x>'}).V.metin('sorun').length||!O.ozetSayfalari(M,kur({'s:bina':'<img src=x>'}).V,olcer,1e6).join('').includes('<img src=x>'),'Metinler kaçışlanır.');
 /* bağlantılar */
 const ui=oku('js/modules/brifing.js'),mod=oku('js/modules/brifing-ozet.js'),shell=oku('js/core/shell-ui.js'),sw=oku('service-worker.js');
-assert(shell.indexOf('brifing-ozet.js?v=1')<shell.indexOf('brifing.js?v=7')&&shell.includes('brifing-ozet.js?v=1')&&sw.includes('brifing-ozet.js?v=1'),'Modül Brifing sayfasından önce yüklenir ve çevrimdışı çalışır.');
+assert(shell.indexOf('brifing-ozet.js?v=1')<shell.indexOf('brifing.js?v=8')&&shell.includes('brifing-ozet.js?v=1')&&sw.includes('brifing-ozet.js?v=1'),'Modül Brifing sayfasından önce yüklenir ve çevrimdışı çalışır.');
 assert(/S\.ozet\.metinler\.forEach\(x=>topla/.test(ui)&&/yon:gorunum==='sunum'\?'yatay':'dikey'/.test(ui));
 assert(/setAttribute\('role','dialog'\)/.test(mod)&&/data-close/.test(mod),'Sunum Android geri tuşuyla kapanır.');
 console.log('brifing-ozet: OK');

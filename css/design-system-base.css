@@ -1158,6 +1158,7 @@
   --k-brf-0f5a3c:15,90,60;
   --k-brf-8aa898:138,168,152;
   --k-brf-eef5f0:238,245,240;
+  --k-brf-dce8e0:220,232,224;
   --k-brf-c5d6cb:197,214,203;
   --k-brf-e0b12f:224,177,47;
   --k-brf-fff3cc:255,243,204;
@@ -16419,7 +16420,7 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
    js/modules/brifing-core.js çıktısının kâğıt stili. Renkler okul logosundan: koyu yeşil (yapı) ve altın sarısı (toplam satırı, vurgu; üzerinde daima koyu yazı).
    Her .brf-sayfa yazdırılabilir alana (190 × 276 mm) tam oturan ayrı bir A4 sayfadır; sayfa kenarındaki 10 mm boşluğu ekranda .brf-kagit, yazdırmada ReportEngine verir.
    --brf-s: sayfayı dolduran satır aralığı ölçeği (brifing.js hesaplar). Word karşılığı: brifing-word.js. */
-.ka-report .brf-sayfa{--brf-yesil:rgba(var(--k-brf-0f5a3c),1);--brf-zemin:rgba(var(--k-brf-eef5f0),1);--brf-cizgi:rgba(var(--k-brf-c5d6cb),1);--brf-tablo:rgba(var(--k-brf-8aa898),1);--brf-altin:rgba(var(--k-brf-e0b12f),1);--brf-toplam:rgba(var(--k-brf-fff3cc),1);--brf-yazi:rgba(var(--k-brf-1e2a24),1);--brf-soluk:rgba(var(--k-brf-5b6b62),1);--brf-elle:rgba(var(--k-brf-c2570c),1);--brf-beyaz:rgba(var(--k-brf-ffffff),1);
+.ka-report .brf-sayfa{--brf-yesil:rgba(var(--k-brf-0f5a3c),1);--brf-zemin:rgba(var(--k-brf-eef5f0),1);--brf-baslik:rgba(var(--k-brf-dce8e0),1);--brf-cizgi:rgba(var(--k-brf-c5d6cb),1);--brf-tablo:rgba(var(--k-brf-8aa898),1);--brf-altin:rgba(var(--k-brf-e0b12f),1);--brf-toplam:rgba(var(--k-brf-fff3cc),1);--brf-yazi:rgba(var(--k-brf-1e2a24),1);--brf-soluk:rgba(var(--k-brf-5b6b62),1);--brf-elle:rgba(var(--k-brf-c2570c),1);--brf-beyaz:rgba(var(--k-brf-ffffff),1);
  position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:190mm;height:276mm;margin:0;overflow:hidden;background:var(--brf-beyaz);color:var(--brf-yazi);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;font-size:11pt;line-height:1.24;text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .ka-report .brf-sayfa:last-child{break-after:auto;page-break-after:auto}
 .ka-report .brf-g{display:block;width:16mm;height:16mm;margin:auto;background:center/contain no-repeat}
@@ -16460,7 +16461,7 @@ html[data-theme="dark"] #v2ModuleRoot:not(#_x) .ka-duty-grid thead th,html[data-
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr .brf-sag{border-right-width:.2646mm!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr .brf-dip{border-bottom-width:.2646mm!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td::before{content:"\200b"}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th{background:var(--brf-yesil)!important;color:var(--brf-beyaz)!important;font-size:9.5pt!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tr th{background:var(--brf-baslik)!important;color:var(--brf-yesil)!important;font-size:9.5pt!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr.brf-cift td{background:var(--brf-zemin)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td.brf-o{text-align:center!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .brf-t tbody tr td.brf-b{font-weight:700!important}

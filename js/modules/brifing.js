@@ -411,7 +411,7 @@ async function kapakZemini(foto){
 }
 async function wordIndir(kok){
  if(!global.WordBelge?.kaydet)await global.AppLoader?.loadScript?.('js/modules/word-belge.js?v=1');
- if(!global.BrifingWord)await global.AppLoader?.loadScript?.('js/modules/brifing-word.js?v=4');
+ if(!global.BrifingWord)await global.AppLoader?.loadScript?.('js/modules/brifing-word.js?v=5');
  const r={...await resimler()},foto=kok.querySelector('.brf-kapak-foto')?.getAttribute('src');if(foto)r.kapak=await kapakZemini(foto);
  const blob=await global.BrifingWord.paketle(kok,r);await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
 }
