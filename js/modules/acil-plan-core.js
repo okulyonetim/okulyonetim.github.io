@@ -22,13 +22,13 @@ const buyuk=s=>String(s??'').toLocaleUpperCase('tr');
 /* ── form alanları: [anahtar, ad, ipucu] ── */
 const GRUPLAR=[
  {id:'kurum',ad:'Kurum bilgileri',alan:[['okul','Okulun adı','Örnek: Koruk İlk-Ortaokulu'],['il','İl'],['universite','İldeki üniversite','Kriz heyetinde yer alır']]},
- {id:'belge',ad:'Belge bilgileri',alan:[['belgeNo','Doküman No'],['belgeTarih','Doküman tarihi','GG.AA.YYYY'],['revNo','Revizyon No'],['revTarih','Revizyon tarihi','Boşsa noktalı çıkar'],['kapakYil','Kapaktaki yıl'],['kapakTarih','Hazırlanma tarihi','Örnek: Ocak 2026'],['gecerlilik','Geçerlilik tarihi','GG/AA/YYYY']]},
+ {id:'belge',ad:'Belge bilgileri',alan:[['kapakYil','Kapaktaki yıl'],['kapakTarih','Hazırlanma tarihi','Örnek: Ocak 2026'],['gecerlilik','Geçerlilik tarihi','GG/AA/YYYY']]},
  {id:'onay',ad:'Hazırlayanlar ve onay',alan:[['kulupAd','Afete Hazırlık Kulübü öğretmeni',,'kisi'],['kulupUnvan','Görevi'],['vekilAd','İşveren vekili',,'kisi'],['vekilUnvan','Görevi'],['isverenAd','İşveren',,'kisi'],['isverenUnvan','Görevi'],['onayTarih','Onay tarihi']]}
 ];
 const TEL_ALAN=[['dahiliTel','Dahili telefon','Müdahale tablolarında yer alır'],['disTel','Dış telefon'],['sivilTel','Sivil savunma telefonu'],['zehirTel','Ulusal Zehir Danışma hattı']];
 const TATBIKAT=[['tatbikatSaat','Deprem tatbikatının saati'],['tatbikatBuyukluk','Varsayılan deprem büyüklüğü']];
 /* Yeni yıla taşınmayan alanlar */
-const YILLIK=new Set(['kapakYil','kapakTarih','onayTarih','belgeTarih','revTarih']);
+const YILLIK=new Set(['kapakYil','kapakTarih','onayTarih']);
 const EKIPLER=[
  {id:'koordinator',ad:'ACİL DURUM KOORDİNATÖRLERİ',kisa:'Acil durum koordinatörleri',uye:'Acil Durum Koordinatörü Üyesi',en:6},
  {id:'sondurme',ad:'SÖNDÜRME EKİBİ LİSTESİ',kisa:'Söndürme ekibi',uye:'Söndürme Ekibi Üyesi',en:6},
@@ -43,8 +43,8 @@ const HAZIR_EKIP={
  koordinator:['37c214dd','814879a4','7abd96ff','dcda0cb7','840422ba','dcfd5310'],sondurme:['37c214dd','dcfd5310','17b8a312','dcda0cb7'],kurtarma:['814879a4','15160622','05583578'],
  koruma:['7abd96ff','99f51be8','3f591e3b'],ilkyardim:['@mudur','840422ba','58431ede'],enerji:['dcda0cb7','dcfd5310']
 };
-const HAZIR={okul:'Koruk İlk-Ortaokulu',universite:'Fırat Üniversitesi',kulupAd:'7abd96ff'},HAZIR_YIL={'2026-2027':{belgeTarih:'15.08.2026',kapakTarih:'Ocak 2026'}};
-const VARSAYILAN={belgeNo:'1',revNo:'1',gecerlilik:'01/01/2032',tatbikatSaat:'09.45',tatbikatBuyukluk:'7,3',zehirTel:'0800 314 79 00, 0312 433 70 01',kulupUnvan:'Afete Hazırlık Kulübü Danışman Öğretmeni',vekilUnvan:'Müdür Yardımcısı',isverenUnvan:'Okul Müdürü'};
+const HAZIR={okul:'Koruk İlk-Ortaokulu',universite:'Fırat Üniversitesi',kulupAd:'7abd96ff'},HAZIR_YIL={'2026-2027':{kapakTarih:'Ocak 2026'}};
+const VARSAYILAN={gecerlilik:'01/01/2032',tatbikatSaat:'09.45',tatbikatBuyukluk:'7,3',zehirTel:'0800 314 79 00, 0312 433 70 01',kulupUnvan:'Afete Hazırlık Kulübü Danışman Öğretmeni',vekilUnvan:'Müdür Yardımcısı',isverenUnvan:'Okul Müdürü'};
 const TELEFONLAR=[['İtfaiye','112'],['Afet ve Acil Durum Müdürlüğü (AFAD)','112'],['Ambulans','112'],['Devlet Hastanesi – Santral',''],['Devlet Hastanesi – Kriz Masası',''],['Polis','112'],['İl Emniyet Müdürlüğü',''],['Kolluk Görevlisi',''],['Koordinasyon Görevlisi',''],['Jandarma','112'],['UZEM – Ulusal Zehir Danışma Merkezi','114'],['Doğalgaz Acil','187'],['İl/İlçe Millî Eğitim Müdürlüğü',''],['Acil Durum Koordinatörü',''],['Acil Durum Koordinatör Yardımcısı','']];
 
 function kisiIzi(ad){let h=0x811c9dc5;for(const b of new TextEncoder().encode(fold(ad)))h=Math.imul(h^b,0x01000193)>>>0;return h.toString(16).padStart(8,'0')}
@@ -231,8 +231,7 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
 /* ── kâğıt ── */
 const G=ad=>`<i class="brf-g brf-g--${ad}" aria-hidden="true"></i>`;
 function ustHtml(c){
- const d=[['Doküman No',c.alan('belgeNo').v],['Tarih',c.alan('belgeTarih').v],['Revizyon Tarihi',c.alan('revTarih').v||'…../…../……'],['Revizyon No',c.alan('revNo').v]];
- return`<div class="brf-ust adp-ust">${G('meb')}<div><div class="brf-okul">${esc(buyuk(c.alan('okul').v)||NOKTA)} MÜDÜRLÜĞÜ</div><div class="brf-ust-ad">ACİL DURUM PLANI</div></div><div class="adp-dok">${d.map(([a,v])=>`<span>${a}</span><b>${esc(v||'……')}</b>`).join('')}</div></div>`;
+ return`<div class="brf-ust adp-ust">${G('meb')}<div><div class="brf-okul">${esc(buyuk(c.alan('okul').v)||NOKTA)} MÜDÜRLÜĞÜ</div><div class="brf-ust-ad">ACİL DURUM PLANI</div></div>${G('okul')}</div>`;
 }
 /* ust: '' ise sayfa üst başlıksızdır (yalnız içindekilerin ve planın ilk sayfasında başlık bulunur) */
 const sayfaHtml=(ust,govde,no,{olcek=1,sinif=''}={})=>`<section class="brf-sayfa adp-sayfa${sinif?' '+sinif:''}" data-no="${esc(no)}" data-olcek="${olcek}" style="--brf-s:${olcek}">${ust}<div class="brf-govde">${govde}</div><div class="brf-altlik"><span>Sayfa ${esc(no)}</span></div></section>`;

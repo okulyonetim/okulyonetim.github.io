@@ -16639,11 +16639,7 @@ html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-1
    js/modules/acil-plan-core.js çıktısının stili. Word karşılığı: acil-plan-word.js. */
 .ka-report .brf-sayfa{--adp-acil:rgba(var(--k-adp-b42318),1);--adp-acil-z:rgba(var(--k-adp-fff1f2),1)}
 .ka-report .adp-sayfa{font-family:AdpYazi,Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif}
-.ka-report .adp-ust{grid-template-columns:18mm minmax(0,1fr) 47mm}
 .ka-report .adp-ust .brf-okul{font-size:14pt;white-space:normal;line-height:1.15}
-.ka-report .adp-dok{display:grid;grid-template-columns:26mm minmax(0,1fr);text-align:left;font-size:7.5pt;line-height:4mm;border-top:.2mm solid var(--brf-cizgi);border-left:.2mm solid var(--brf-cizgi)}
-.ka-report .adp-dok>*{padding:0 1mm;border-right:.2mm solid var(--brf-cizgi);border-bottom:.2mm solid var(--brf-cizgi);white-space:nowrap;overflow:hidden}
-.ka-report .adp-dok span{color:var(--brf-soluk)}
 .ka-report .adp-sayfa .brf-govde .brf-bolum{margin:0 0 calc(2mm*var(--brf-s));break-after:avoid}
 .ka-report .adp-sayfa .brf-govde>*+.brf-bolum{margin-top:calc(3mm*var(--brf-s))}
 .ka-report .adp-nosuz{grid-template-columns:minmax(0,1fr)}
@@ -16709,7 +16705,6 @@ html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-1
 .ka-report:not(#_x):not(#_y) .brf-sayfa :is(.adp-h>b,.adp-ic small,.adp-ic small span){color:var(--brf-yesil)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-h4>b{color:var(--brf-yazi)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-et{color:var(--adp-acil)!important}
-.ka-report:not(#_x):not(#_y) .brf-sayfa .adp-dok span{color:var(--brf-soluk)!important}
 
 /* ===== ACİL DURUM EYLEM PLANI (adp-*) — ekran: tek sayfalık bilgi formu ===== */
 html[data-theme] #v2ModuleRoot .adp-page :is([data-adp-form],[data-adp-tuval],[data-adp-yalniz])[hidden]{display:none}

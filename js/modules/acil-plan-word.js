@@ -57,11 +57,6 @@ function oge(e,olcek,rid){
  }
  return'';
 }
-function ustBilgi(s){
- const g=[tw(20),tw(122),tw(48)],d=[...s.querySelectorAll('.adp-dok>*')],alt=[tw(26),tw(20)];
- const dok=tabloBas(alt,{yan:tw(.8)})+Array.from({length:d.length/2},(_,i)=>`<w:tr><w:trPr><w:trHeight w:val="${tw(4)}" w:hRule="exact"/></w:trPr>${hucre(alt[0],par(kosu(metin(d[i*2]),{sz:15,renk:R.soluk})),{renk:R.cizgi})}${hucre(alt[1],par(kosu(metin(d[i*2+1]),{b:true,sz:15,renk:R.yazi})),{renk:R.cizgi})}</w:tr>`).join('')+'</w:tbl>'+ince();
- return`${A.BAS}<w:hdr ${A.NS}>${tabloBas(g)}<w:tr><w:trPr><w:trHeight w:val="${tw(18.5)}" w:hRule="exact"/></w:trPr>${hucre(g[0],par(resim('rMeb',16),{al:'center'}))}${hucre(g[1],par(kosu(metin(s.querySelector('.brf-okul')),{b:true,sz:27,renk:R.yesil}),{al:'center'})+par(kosu(metin(s.querySelector('.brf-ust-ad')),{b:true,sz:20,renk:R.soluk,aralik:14}),{al:'center'}))}${hucre(g[2],dok)}</w:tr></w:tbl>${ince()}${tabloBas([tw(65),tw(60),tw(65)])}<w:tr><w:trPr><w:trHeight w:val="45" w:hRule="exact"/></w:trPr>${[R.yesil,R.altin,R.yesil].map((z,i)=>hucre(tw(i===1?60:65),ince(),{zemin:z})).join('')}</w:tr></w:tbl>${ince()}</w:hdr>`;
-}
 /* Kapak satır yükseklikleri (mm): design-system-base.css .adp-kapak ile aynı. */
 const KAPAK={sade:[40,16,62,66,16,60,16],foto:[40,16,26,82,44,14,40,14]};
 function kapak(s,sect){
@@ -80,7 +75,7 @@ async function paketle(kok,resimler){
  return W.paketle(kok,r,{ek,parca:k=>{
   A.sifirla();const s=[...k.querySelectorAll('.brf-sayfa')],kp=s.find(x=>x.classList.contains('brf-kapak')),on=s.filter(x=>x.classList.contains('brf-onsayfa')),ana=s.filter(x=>x!==kp&&!on.includes(x));
   const govde=ana.map((x,i)=>{const olcek=parseFloat(x.dataset.olcek)||1,ic=[...x.querySelector('.brf-govde').children].map(e=>oge(e,olcek,rid)).join('')||ince();return A.sayfaBol(!!i,ic)}).join('');
-  return{document:`${A.BAS}<w:document ${A.NS}><w:body>${kapak(kp,bolumDuzeni('kapak'))}${on.map((x,i)=>A.icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'').replace(/w:line="26[04]"/g,'w:line="226"')).join('')}${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:ustBilgi(ana[0]),footer:A.altBilgi()};
+  return{document:`${A.BAS}<w:document ${A.NS}><w:body>${kapak(kp,bolumDuzeni('kapak'))}${on.map((x,i)=>A.icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'').replace(/w:line="26[04]"/g,'w:line="226"')).join('')}${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:A.ustBilgi(ana[0]),footer:A.altBilgi()};
  }});
 }
 global.AcilPlanWord={paketle,oge};

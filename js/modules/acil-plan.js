@@ -179,7 +179,7 @@ const DUZ=(()=>{try{const d=document.createElement('div');d.contentEditable='pla
 let durumZaman=0;
 function durumYaz(t){const e=kokBul()?.querySelector('[data-adp-kayit]');if(!e)return;e.textContent=t;clearTimeout(durumZaman);durumZaman=setTimeout(()=>{e.textContent=''},4000);const g=kokBul().querySelector('[data-adp-geri]');if(g)g.hidden=!S.geri.length}
 function bilgiYaz(){const e=kokBul()?.querySelector('[data-adp-bilgi]');if(!e)return;const t=new Date(S.belge.kayitZamani||NaN);e.textContent=Number.isFinite(t.getTime())?`${S.yil} planının son kaydı: ${t.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${S.belge.kaydeden?` · ${S.belge.kaydeden}`:''}`:`${S.yil} planı henüz kaydedilmedi.`}
-function olcekUygula(){const p=kokBul(),t=p?.querySelector('[data-adp-tuval]'),k=p?.querySelector('[data-adp-kagitlar]');if(!k||t.hidden)return;S.sig=Math.min(1,Math.max(.25,(t.clientWidth-2)/(210*MM)));const z=S.zoom||S.sig;k.style.transform=`scale(${z})`;k.style.marginRight=`${-k.offsetWidth*(1-z)}px`;k.style.marginBottom=`${-k.offsetHeight*(1-z)}px`;p.querySelector('[data-adp-olcek]').textContent=`%${Math.round((S.zoom||S.sig)*100)}`}
+function olcekUygula(){const p=kokBul(),t=p?.querySelector('[data-adp-tuval]'),k=p?.querySelector('[data-adp-kagitlar]');if(!k||t.hidden)return;S.sig=Math.min(1,Math.max(.25,(t.clientWidth-2)/(210*MM)));const z=S.zoom||S.sig;k.style.transform=`scale(${z})`;k.style.marginLeft=`${Math.max(0,(t.clientWidth-k.offsetWidth*z)/2)}px`;k.style.marginRight=`${-k.offsetWidth*(1-z)}px`;k.style.marginBottom=`${-k.offsetHeight*(1-z)}px`;p.querySelector('[data-adp-olcek]').textContent=`%${Math.round((S.zoom||S.sig)*100)}`}
 const yakin=n=>{S.zoom=Math.max(.3,Math.min(2,Math.round(((S.zoom||S.sig)+n)*10)/10));olcekUygula()};
 function render(kok=document.getElementById('v2ModuleRoot')){
  if(!kok)return false;
@@ -276,7 +276,7 @@ async function kapakZemini(foto){
 }
 const dosyaAdi=()=>`Acil Durum Eylem Planı ${S.yil}`;
 async function wordIndir(kok,r){
- for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=7'],['AcilPlanWord','js/modules/acil-plan-word.js?v=4']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
+ for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=8'],['AcilPlanWord','js/modules/acil-plan-word.js?v=5']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
  const blob=await global.AcilPlanWord.paketle(kok,r);await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
 }
 async function word(){const r=await hazirla(),d=document.createElement('div');d.innerHTML=S.sayfalar.join('');await wordIndir(d,r)}

@@ -15,11 +15,11 @@ for(const o of M.ogeler)if(o.t==='resim')assert(fs.existsSync(`assets/acil-plan/
 const kisi=C.kisiler({ogretmenler:[{id:'1',ad:'Ayşe',soyad:'IŞIK',unvan:'Müdür Yardımcısı'},{id:'2',ad:'Ali',soyad:'VELİ'},{id:'3',ad:'Pasif',soyad:'KİŞİ',aktif:false}],personel:[{ad:'Can DEMİR',gorev:'Hizmetli'}]});
 eq(kisi.map(k=>[k.ad,k.unvan]),[['Ayşe IŞIK','Müdür Yardımcısı'],['Ali VELİ','Öğretmen'],['Can DEMİR','Hizmetli']]);assert(C.kisiIzi('AYŞE  IŞIK')===kisi[0].iz,'Kişi izi yazım biçiminden bağımsızdır.');
 const oto=C.otomatik({okulAdlari:{ortaokul:'Deneme Ortaokulu'},il:'VAN',mudur:'Zeki MÜDÜR',kisi},'2026-2027'),coz=(k,yil='2026-2027')=>C.cozucu({yil,kayitlar:k,oto,kisi});
-let c=coz([]);eq(['okul','il','isverenAd','vekilAd','kapakYil','belgeNo'].map(a=>c.alan(a).v),['Deneme Ortaokulu','Van','Zeki MÜDÜR','Ayşe IŞIK','2026','1']);
+let c=coz([]);eq(['okul','il','isverenAd','vekilAd','kapakYil','gecerlilik'].map(a=>c.alan(a).v),['Deneme Ortaokulu','Van','Zeki MÜDÜR','Ayşe IŞIK','2026','01/01/2032']);
 eq(c.liste('ekip:koordinator')[0],{ad:'Ayşe IŞIK',gorev:'Acil Durum Koordinatörü',unvan:'Müdür Yardımcısı'});
-const K26={id:'acil-plan-2026-2027',elle:{'f:okul':'Yeni Ad','f:belgeTarih':'01.09.2026','ekip:koruma':[{ad:'Ali VELİ',gorev:'x',unvan:'y'}],'m:2/2':''}};
+const K26={id:'acil-plan-2026-2027',elle:{'f:okul':'Yeni Ad','f:kapakTarih':'01.09.2026','ekip:koruma':[{ad:'Ali VELİ',gorev:'x',unvan:'y'}],'m:2/2':''}};
 c=coz([K26,{id:'brifing-2026-2027',yil:'2026-2027',elle:{'f:il':'yanlış'}}]);eq([c.alan('okul').s,c.alan('okul').ilk,c.alan('il').v],['elle','Deneme Ortaokulu','Van']);
-c=coz([K26],'2027-2028');eq([c.alan('okul').v,c.alan('okul').s,c.alan('belgeTarih').v,c.liste('ekip:koruma').length,c.metin('m:2/2')],['Yeni Ad','miras','',1,''],'Yeni yıl önceki yıldan başlar; yıla bağlı tarih taşınmaz.');
+c=coz([K26],'2027-2028');eq([c.alan('okul').v,c.alan('okul').s,c.alan('kapakTarih').v,c.liste('ekip:koruma').length,c.metin('m:2/2')],['Yeni Ad','miras','',1,''],'Yeni yıl önceki yıldan başlar; yıla bağlı tarih taşınmaz.');
 c=coz([{...K26,elle:{'f:okul':null}}]);eq(c.alan('okul').v,'Deneme Ortaokulu','null elle yazılanı kaldırır.');
 
 /* düzenlenen metin alanlara bağlı kalır */

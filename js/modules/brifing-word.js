@@ -131,5 +131,5 @@ async function paketle(kok,resimler,{parca=parcalar,ek=[]}={}){
  for(const [,ad] of img)koy(`word/media/${ad}.${uz(ad)}`,String(resimler[ad]||'').split(',')[1]||'',{base64:true});
  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
 }
-global.BrifingWord={metin,parcalar,paketle,arac:{NS,BAS,R,GENIS,tw,emu,xml,kosu,par,ince,resim,arkaResim,hucre,tabloBas,kapak,altBilgi,bolumDuzeni,sayfaBol,icindekiler,sifirla:()=>{resimNo=0}}};
+global.BrifingWord={metin,parcalar,paketle,arac:{NS,BAS,R,GENIS,tw,emu,xml,kosu,par,ince,resim,arkaResim,hucre,tabloBas,kapak,ustBilgi,altBilgi,bolumDuzeni,sayfaBol,icindekiler,sifirla:()=>{resimNo=0}}};
 })(window);
