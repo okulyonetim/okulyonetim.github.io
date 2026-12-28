@@ -123,29 +123,36 @@ async function teacher(o){
   try{
     await ensureEngine();
     await global.PeopleImportUI?.prepareTeacherNormData?.();
+    await global.ShellUI?.acilHazirla?.().catch(e=>console.warn('[PeopleReports/acil]',e?.message||e));
+    const acil=global.ShellUI?.acilGorevleri?.(o.id);
     const h=H(),id=o.id,name=fullName(o);
     const lessons=arr('dersProgrami').filter(d=>d.ogretmenId===id),tt=timetable(lessons);
-    const duties=arr('nobetAtamalari').filter(n=>n.ogretmenId===id).sort((a,b)=>String(dateKey(a.tarih)).localeCompare(String(dateKey(b.tarih))));
+    const duties=arr('nobetAtamalari').filter(n=>n.ogretmenId===id&&String(dateKey(n.tarih)).startsWith(H().localDateKey().slice(0,7))).sort((a,b)=>String(dateKey(a.tarih)).localeCompare(String(dateKey(b.tarih))));
     const clubs=h.reportRelated('sosyalKulupler',o),guides=h.reportRelated('rehberlik',o),days=h.reportRelated('belirliGunler',o);
     const leaves=[...arr('ogretmenIzinleri'),...arr('personelIzinler')].filter(x=>x.ogretmenId===id||x.personelId===id||norm(x.ogretmen||'')===norm(name));
     const docs=arr('digerEvrak').filter(x=>x.ogretmenId===id||x.personelId===id||norm(x.ogretmen||'')===norm(name));
-    const committees=arr('kurulKomisyonlar').filter(r=>String(r.baskanId||'')===String(id)||[...(r.asilUyeler||[]),...(r.yedekUyeler||[])].some(m=>m?.tur==='ogretmen'&&String(m.id)===String(id)));
+    const uye=l=>(l||[]).some(m=>m?.tur!=='ogrenci'&&String(m?.id)===String(id));
+    const committees=arr('kurulKomisyonlar').map(r=>({r,rol:String(r.baskanId||'')===String(id)?'Başkan':uye(r.asilUyeler)?'Asil üye':uye(r.yedekUyeler)?'Yedek üye':''})).filter(x=>x.rol).sort((a,b)=>String(b.r.egitimOgretimYili||'').localeCompare(String(a.r.egitimOgretimYili||''))||String(a.r.ad||'').localeCompare(String(b.r.ad||''),'tr'));
+    const meetings=[['zumre','Zümre'],['sok','ŞÖK']].flatMap(([t,l])=>(h.reportRelated(t,o)||[]).map(x=>[l,h.docSummary?.(t,x)||dash,x.egitimOgretimYili||'']));
+    const month=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
     const myClass=h.teacherClass(o),cls=myClass==='—'?'':myClass;
     const duty=a=>h.dutyPlace?.(a)||'Nöbet';
     const header=identity(mark(name),name,[o.unvan||'Öğretmen',o.brans,cls&&`${cls} sınıf öğretmeni`].filter(Boolean).join(' · '),[
-      [String(lessons.length),'Haftalık ders saati'],[String(duties.length),'Nöbet kaydı'],[String(clubs.length+guides.length+(cls?1:0)),'Sınıf / kulüp görevi'],[String(leaves.length),'İzin / rapor kaydı']
+      [String(lessons.length),'Haftalık ders saati'],[String(duties.length),'Bu ayki nöbet'],[String(clubs.length+guides.length+(cls?1:0)),'Sınıf / kulüp görevi'],[String(leaves.length),'İzin / rapor kaydı']
     ]);
     const personal=infoTable([
       ['Adı soyadı',name],['Ünvan',o.unvan||'Öğretmen'],['Branş',o.brans],['Kariyer basamağı',o.kariyerBasamagi||o.kariyer],
       ['Derece / kademe',[o.derece,o.kademeNo||o.kademeDerece||o.kademe].filter(Boolean).join(' / ')],['Kadro',o.kadrosu],
       ['Okul',h.teacherSchool(o)],['Sorumlu sınıf',cls],['Telefon',o.telefon||o.telefon1],['E-posta',o.eposta||o.email]
     ]);
-    const duty_=table(['Tarih','Gün','Yer'],duties.map(x=>[dateTR(x.tarih),x.gun||dayName(x.tarih),duty(x)]),'Nöbet ataması yok.');
+    const duty_=table(['Tarih','Gün','Yer'],duties.map(x=>[dateTR(x.tarih),x.gun||dayName(x.tarih),duty(x)]),'Bu ay nöbet ataması yok.');
     const roles=[
       ...(cls?[['Sınıf öğretmenliği',cls,'']]:[]),
       ...clubs.map(x=>['Sosyal kulüp',x.ad||x.kulupAdi||dash,`${arr('veliler').filter(v=>v.kulupId===x.id).length} öğrenci`]),
       ...guides.map(x=>['Rehberlik',x.sinif||x.ad||dash,'']),
-      ...committees.map(x=>['Kurul / komisyon',x.ad||dash,[x.egitimOgretimYili,String(x.baskanId||'')===String(id)?'Başkan':'Üye'].filter(Boolean).join(' · ')])
+      ...(acil?.liste||[]).map(x=>['Acil durum',x.gorev,`${x.ekip} · ${acil.yil}`]),
+      ...committees.map(({r,rol})=>[r.tur||'Kurul / komisyon',r.ad||dash,[r.egitimOgretimYili,rol].filter(Boolean).join(' · ')]),
+      ...meetings
     ];
     const specialDays=table(['Etkinlik','Tarih','Durum'],days.map(x=>[x.ad||x.baslik||'Etkinlik',[dateTR(x.tarihBaslangic||x.tarih),x.tarihBitis?dateTR(x.tarihBitis):''].filter(Boolean).join(' — '),x.tamamlandi===true||x.yapildi===true?'Tamamlandı':x.tamamlandi===false||x.yapildi===false?'Bekliyor':dash]),'Görevli olduğu etkinlik yok.');
     const pairs=lessons.map(x=>({sinif:norm(lessonClass(x)),ders:norm(lessonName(x))})),cl=s=>Array.isArray(s.siniflar)?s.siniflar:String(s.siniflar||s.sinif||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
@@ -154,7 +161,7 @@ async function teacher(o){
     const docStatus=[['sosyalKulupler','Sosyal kulüpler'],['maarifRapor','Maarif model raporları'],['zumre','Zümre'],['sok','ŞÖK'],['rehberlik','Rehberlik'],['bepPlani','Yıllık / BEP planları']].map(([t,l])=>groupChecks(o,t,l)).filter(Boolean).join('')||'<p class="pr-empty">Belge kaydı yok.</p>';
     const leaveHtml=table(['Tür','Tarih aralığı','Gün','Belge no','Açıklama','MEBBİS'],leaves.map(x=>[x.tur||x.izinTuru||'İzin / rapor',`${dateTR(x.baslangicTarihi||x.baslangic)} — ${dateTR(x.bitisTarihi||x.bitis)}`,x.gunSayisi??x.gun??dash,x.belgeNo||dash,x.aciklama||x.notlar||dash,x.mebbisIslendiMi===true?'✓':x.mebbisIslendiMi===false?'⚠':dash]),'İzin / rapor kaydı yok.');
     const otherDocs=table(['Evrak','Sınıf','Tarih'],docs.map(x=>[x.evrakTuru||x.baslik||x.ad||'Evrak',x.sinif||dash,dateTR(x.tarih)]),'Evrak kaydı yok.');
-    const body=`<div class="pr-doc">${header}${section('Kişisel bilgiler',personal)}${section('Haftalık ders programı',timetableHtml(tt),`${lessons.length} ders saati`)}${section('Haftalık norm analizi',normSection(id))}${section('Nöbet çizelgesi',duty_,`${duties.length} kayıt`)}${section('Görevler',table(['Görev','Açıklama','Ayrıntı'],roles,'Sınıf, kulüp, rehberlik veya kurul görevi yok.'))}${section('Belirli gün ve haftalar',specialDays)}${section('Yazılı sınavlar',examHtml)}${section('Belge durumu',docStatus)}${section('İzinler ve raporlar',leaveHtml,`${leaves.length} kayıt`)}${section('Diğer evraklar',otherDocs)}</div>`;
+    const body=`<div class="pr-doc">${header}${section('Kişisel bilgiler',personal)}${section('Haftalık ders programı',timetableHtml(tt),`${lessons.length} ders saati`)}${section('Haftalık norm analizi',normSection(id))}${section('Nöbet çizelgesi',duty_,`${month} · ${duties.length} kayıt`)}${section('Görevler',table(['Görev','Açıklama','Ayrıntı'],roles,'Kayıtlı görev yok.'))}${section('Belirli gün ve haftalar',specialDays)}${section('Yazılı sınavlar',examHtml)}${section('Belge durumu',docStatus)}${section('İzinler ve raporlar',leaveHtml,`${leaves.length} kayıt`)}${section('Diğer evraklar',otherDocs)}</div>`;
     await global.ReportEngine.printReport(`${name} — Öğretmen Profil Raporu`,body,{fileName:`${name}_Ogretmen_Profil_Raporu`,compact:true,fontSize:8.5,kenarBosluk:10,akis:true});
   }catch(e){console.error('[PeopleReports/teacher]',e);global.toast?.('Öğretmen raporu açılamadı.')}
 }

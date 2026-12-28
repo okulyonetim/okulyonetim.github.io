@@ -716,11 +716,16 @@ async function acilPlanYukle(){
   if(!global.AcilPlanModule?.open)throw new Error('Acil Durum Eylem Planı modülü yüklenemedi.');
 }
 /* Profildeki "Acil durum görevim": plan bileşenleri ve kayıtları ilk açılışta yüklenir, sonra profil yeniden çizilir. */
-let profileAcilHazir=false,profileAcilIs=null;
+let profileAcilHazir=false;
 function profileAcilHtml(tid=profileTeacherId()){if(!tid||!profileAcilHazir||!global.AcilPlanModule?.gorevler)return'';const {yil,liste}=global.AcilPlanModule.gorevler(tid);if(!liste.length)return'';
   return`<section class="ka-profile-section" data-profile-acil><div class="ka-profile-section__head"><span>ACİL DURUM</span><h3>Acil durum görevim</h3><p>${esc(yil)} acil durum eylem planındaki göreviniz.</p></div><div class="ka-profile-actions">${liste.map(x=>`<button type="button" class="ka-profile-action" data-profile-acil-ac><span class="ka-profile-action__icon" aria-hidden="true">🚨</span><span class="ka-profile-action__copy"><strong>${esc(x.gorev)}</strong><small>${esc(x.ekip)}</small></span><span class="ka-profile-action__chevron" aria-hidden="true">›</span></button>`).join('')}</div></section>`}
-function profileAcilYukle(root){if(profileAcilHazir||profileAcilIs||!profileTeacherId())return;
-  profileAcilIs=acilPlanYukle().then(()=>global.AcilPlanModule.koleksiyonlar()).then(()=>{profileAcilHazir=true;if(root.isConnected&&root.querySelector('.ka-profile-page [data-profile-view="schedule"]'))renderProfile({remember:false})}).catch(e=>console.warn('[Shell/profil-acil]',e?.message||e)).finally(()=>{profileAcilIs=null})}
+/* Öğretmenin plandaki görevleri profil, öğretmen detayı ve öğretmen raporunda aynı kaynaktan gelir. Kayıtlar yüklenmeden acilGorevleri() null döner. */
+let acilIs=null;
+const acilHazirla=()=>acilIs||(acilIs=acilPlanYukle().then(()=>global.AcilPlanModule.koleksiyonlar()).then(()=>{profileAcilHazir=true}).catch(e=>{acilIs=null;throw e}));
+const acilGorevleri=tid=>profileAcilHazir?global.AcilPlanModule.gorevler(tid):null;
+function profileAcilYukle(root){if(profileAcilHazir||!profileTeacherId())return;
+  acilHazirla().then(()=>{if(root.isConnected&&root.querySelector('.ka-profile-page [data-profile-view="schedule"]'))renderProfile({remember:false})}).catch(e=>console.warn('[Shell/profil-acil]',e?.message||e))}
+
 function profileName(u){return u.adSoyad||[u.ad,u.soyad].filter(Boolean).join(' ')||u.displayName||u.kullaniciAdi||'Kullanıcı'}
 function profileRole(u){return u.unvan||u.rolAdi||u.rol||u.brans||'Koruk Asistan Kullanıcısı'}
 function profileBadge(){const u=user(),r=global.AKTIF_ROL||global.AppStore?.get?.('session.role')||arr('roller').find(x=>x.id===u.rolId)||{};return String(u.unvan||r.ad||r.rolAdi||u.rolAdi||(u.admin===true?'Yönetici':'')||'').replace(/\s+/g,' ').trim()}
@@ -968,6 +973,6 @@ function bindBottom(){document.addEventListener('click',e=>{const btn=e.target.c
 function hydrateHeader(){updateNotificationBadge();syncThemeButton()}
 function onRoleChanged(){renderBottomNav()}
 function init(){installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
-global.ShellUI={init,home,back,openTab,openPage,routeModule,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
+global.ShellUI={acilHazirla,acilGorevleri,init,home,back,openTab,openPage,routeModule,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
