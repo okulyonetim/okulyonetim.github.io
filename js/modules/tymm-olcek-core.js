@@ -161,20 +161,31 @@ function columnAverage(d,f,ogrIds,i){
 /* ── ortaokul (5–8): formlar yıllık plandan ──
  * Temanın süreç bileşenleri (a, b, c…) ölçüt olur, kodu öğrenme çıktısından gelir: SB.5.1.1.a. Bileşen yazılmamışsa çıktının kendisi ölçüttür.
  * Dönem planın hafta tarihinden bulunur; bir formda en çok EN_COK_OLCUT ölçüt olur, fazlası parçalara bölünür. */
-const isScaleClass=c=>{const g=classGrade(c);return g>=1&&g<=8};
+/* TYMM 2024-2025'te 1. ve 5. sınıfta başladı, her yıl bir üst sınıfa geçer: 4 ve 8. sınıflar 2027-2028'de. */
+const isScaleClass=(c,yil)=>{const g=classGrade(c);return g>=1&&g<=8&&Number(String(yil).split('-')[0])>=2024+(g-1)%4};
 const EN_COK_OLCUT=12;
-const KOD=/(?<![A-Za-zÇĞİÖŞÜçğıöşü0-9.])([A-ZÇĞİÖŞÜ]{1,8}(?:\.[A-ZÇĞİÖŞÜ0-9]{1,6})*(?:\.\d+)+)\.?(?=\s|$|[A-ZÇĞİÖŞÜ][a-zçğıöşü])/g;
+const KOD=/(?<![\p{L}\d.])([A-ZÇĞİÖŞÜ]\p{L}{0,7}\d{0,2}(?:(?:\.| (?=\d+\.))[A-ZÇĞİÖŞÜ0-9]{1,6}){2,})\.?(?=\s|$|:|[A-ZÇĞİÖŞÜ][a-zçğıöşü])/gu;
 const duz=v=>String(v??'').replace(/\s+/g,' ').trim();
 /* Plan hücresindeki tırnak, birleşik harf ve satır sonu tiresi ölçüte taşınmaz. */
-const temizMetin=v=>duz(String(v??'').normalize('NFKC').replace(/["“”]/g,'').replace(/(\p{L})- (\p{Ll})/gu,'$1$2')).replace(KOD,'').replace(/\s*(?:SINAV HAFTASI|Sınav Haftası|OKUL TEMELLİ PLANLAMA).*$/,'').trim();
+const temizMetin=v=>duz(String(v??'').normalize('NFKC').replace(/["“”]/g,'').replace(/(\p{L})- (\p{Ll})/gu,'$1$2')).replace(KOD,'').replace(/\s*\p{Lu}[\p{L} ]{2,25}:$/u,'').replace(/\s*(?:SINAV HAFTASI|Sınav Haftası|OKUL TEMELLİ PLANLAMA).*$/,'').trim();
 const temaAdi=v=>duz(String(v??'').replace(/(?:SINAV HAFTASI|Sınav Haftası)(?:\s+[\d\s–-]+[A-ZÇĞİÖŞÜa-zçğıöşü]+)?/g,'').replace(/OKUL TEMELLİ PLANLAMA\*?/g,'').replace(/["“”*]/g,''));
 /* SB.5.2.1 → 2. tema. Koddan tema numarası çıkmayan derslerde plandaki tema yazısı kullanılır. */
 const temaNumarasi=kod=>Number(String(kod).match(/^[^.]+\.\d+\.(\d+)\.\d+/)?.[1])||0;
 const enSik=m=>[...m].sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+/* Koddaki numara ancak plandaki tema yazısıyla tutarlıysa tema numarasıdır (eski programda aynı sıra beceriyi gösterir). */
+function kodTemayiGosteriyor(satirlar,anahtarOf){
+ const m=new Map();let tema='',toplam=0;
+ for(const r of satirlar){
+  const d={};for(const[k,v]of Object.entries(r.degerler||{}))d[anahtarOf(k)]=v;
+  tema=temaAdi(satirTemasi(d))||tema;
+  for(const k of satirCiktisi(d).matchAll(KOD)){const no=temaNumarasi(k[1]);if(!no||!tema)continue;if(!m.has(no))m.set(no,new Map());m.get(no).set(tema,(m.get(no).get(tema)||0)+1);toplam++}
+ }
+ return toplam>0&&[...m.values()].reduce((a,x)=>a+Math.max(...x.values()),0)>=toplam*.6;
+}
 const slug=v=>String(v).toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
 function satirOlcutleri(ciktiMetni,surecMetni){
  const cikti=duz(ciktiMetni),kodlar=[...cikti.matchAll(KOD)];
- const metinler=kodlar.map((m,i)=>duz(cikti.slice(m.index+m[0].length,kodlar[i+1]?.index??cikti.length)));
+ const metinler=kodlar.map((m,i)=>temizMetin(cikti.slice(m.index+m[0].length,kodlar[i+1]?.index??cikti.length)));
  const parcalar=duz(String(surecMetni??'').replace(/["“”]/g,' ')).split(/(?:^|\s)([a-zçğ])\)\s*/);
  const out=[];let sira=0,onceki='';
  for(let i=1;i<parcalar.length;i+=2){
@@ -186,20 +197,30 @@ function satirOlcutleri(ciktiMetni,surecMetni){
  }
  return out.length?out:kodlar.map((m,i)=>({kod:m[1],metin:metinler[i]})).filter(o=>o.metin);
 }
+/* Ayrı çıktı sütunu olmayan planlarda (Türkçe: dinleme, konuşma, okuma, yazma) her kodun bileşenleri kendi başlığının altındadır. */
+function hucreOlcutleri(metin){
+ const t=duz(metin),kodlar=[...t.matchAll(KOD)];
+ return kodlar.flatMap((m,i)=>{const bolum=t.slice(m.index,kodlar[i+1]?.index??t.length);return satirOlcutleri(bolum,/(?:^|\s)a\)/.test(bolum)?bolum:'')});
+}
+const BECERI=/^(dinleme|konusma|okuma|yazma)/;
+function satirCiktisi(d){return duz(d.ogrenme_ciktilari||d.kazanimlar||d.kazanim)}
+const satirTemasi=d=>d.unite_tema||Object.entries(d).find(([k,v])=>/unite|^tema|ogrenme.?alani/.test(k)&&temaAdi(v))?.[1];
 const satirDonemi=(r,i,n)=>{const m=Number(String(r.baslangic||'').split('-')[1]);return m?(m>=2&&m<=8?2:1):(i<n/2?1:2)};
 /* planlar: [{dersAdi,satirlar}] (ders başına tek plan); anahtarOf: okulun sütun kimliğini alan adına çevirir. */
 function planKatalogu(planlar,sinif,yil,anahtarOf=k=>k){
  const cat={sinif,yil,donemler:{1:{dersler:[]},2:{dersler:[]}}};
  for(const plan of planlar){
   const satirlar=plan.satirlar||[],temalar=new Map(),adlar=new Map(),nolar=new Map();let tema='',sonCikti='',temaNo=0;
+  const kodlaTema=kodTemayiGosteriyor(satirlar,anahtarOf);
   satirlar.forEach((r,i)=>{
    const d={};for(const[k,v]of Object.entries(r.degerler||{}))d[anahtarOf(k)]=v;
-   tema=temaAdi(d.unite_tema)||tema;
+   tema=temaAdi(satirTemasi(d))||tema;
    /* Çıktı hücresi boş bırakılan devam haftaları bir önceki çıktıya aittir. */
-   const hucre=duz(d.ogrenme_ciktilari||d.kazanimlar||d.kazanim);if([...hucre.matchAll(KOD)].length)sonCikti=hucre;
+   const hucre=satirCiktisi(d);if([...hucre.matchAll(KOD)].length)sonCikti=hucre;
    const donem=satirDonemi(r,i,satirlar.length);
-   for(const o of satirOlcutleri(sonCikti,d.surec_becerileri||d.surec_bilesenleri)){
-    const no=temaNumarasi(o.kod),anahtar=no?'t'+no:slug(tema);if(!anahtar)continue;
+   const beceriler=sonCikti?[]:Object.entries(d).filter(([k])=>BECERI.test(k)).flatMap(([,v])=>hucreOlcutleri(v));
+   for(const o of sonCikti?satirOlcutleri(sonCikti,d.surec_becerileri||d.surec_bilesenleri):beceriler){
+    const no=kodlaTema?temaNumarasi(o.kod):0,anahtar=no?'t'+no:slug(tema);if(!anahtar)continue;
     if(!nolar.has(anahtar))nolar.set(anahtar,no||++temaNo);
     if(!adlar.has(anahtar))adlar.set(anahtar,new Map());
     if(tema)adlar.get(anahtar).set(tema,(adlar.get(anahtar).get(tema)||0)+1);

@@ -64,7 +64,7 @@ async function prepare(){
 /* ── sınıf, öğrenci, katalog seçimi ── */
 function classes(){
  const tid=teacherId();
- const all=rows('siniflar').filter(c=>C().isScaleClass(c));
+ const all=rows('siniflar').filter(c=>C().isScaleClass(c,C().schoolYear()));
  const mine=isAdmin()?all:(tid?all.filter(c=>c.sinifOgretmeniId===tid||rows('dersProgrami').some(d=>d.ogretmenId===tid&&d.sinif===c.ad)):[]);
  return mine.sort((a,b)=>C().classLabel(a).localeCompare(C().classLabel(b),'tr',{numeric:true}));
 }
@@ -190,7 +190,7 @@ function sayfaBasi(){
 function viewHome(list){
  const head=sayfaBasi();
  if(!list.length){
-  return head+`<div class="ka-tm-empty"><strong>Ölçek kullanılacak sınıf bulunamadı</strong><p>${isAdmin()?'Sınıflar bölümünde 1–8. sınıf şubesi bulunmuyor.':'Hesabınıza bağlı şube yok. Sınıf öğretmeni olarak atanmanız ya da ders programında dersiniz olması gerekir.'}</p></div>`;
+  return head+`<div class="ka-tm-empty"><strong>Ölçek kullanılacak sınıf bulunamadı</strong><p>${isAdmin()?'Sınıflar bölümünde 1–3 veya 5–7. sınıf şubesi bulunmuyor.':'Hesabınıza bağlı şube yok. Sınıf öğretmeni olarak atanmanız ya da ders programında dersiniz olması gerekir.'}</p></div>`;
  }
  const g=curGrade(),cat=curCatalog(),courses=C().coursesOf(cat,S.donem),ids=studentIds();
  const classOpts=list.map(c=>`<option value="${esc(c.id)}" ${c.id===S.sinifId?'selected':''}>${esc(C().classLabel(c))}</option>`).join('');

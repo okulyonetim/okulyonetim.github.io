@@ -217,4 +217,11 @@ for(const d of[1,2]){
  for(const f of l[0].formlar){assert(f.olcutler.length>0&&f.olcutler.length<=12,f.key);assert(f.olcutler.every(o=>o.kod&&o.metin),f.key)}
 }
 assert(C.coursesOf(orta,1)[0].formlar[0].olcutler[0].kod.endsWith('.a'));
-assert(C.isScaleClass({ad:'7/A'}));
+assert(C.isScaleClass({ad:'7/A'},'2026-2027'));
+for(const ad of['4/A','8/A']){assert(!C.isScaleClass({ad},'2026-2027'),ad+' henüz TYMM değil');assert(C.isScaleClass({ad},'2027-2028'))}
+const uret=(dersAdi,...degerler)=>C.coursesOf(C.planKatalogu([{dersAdi,satirlar:degerler.map(d=>({baslangic:'2026-09-14',degerler:d}))}],6,'2026-2027'),1)[0]?.formlar.flatMap(f=>f.olcutler)||[];
+assert.strictEqual(uret('Türkçe',{unite_tema:'DİL',okuma:'T.O.6.1. Seçimi yönetebilme\na) Görüş oluşturur.\nb) Metin seçer.\n\nT.O.6.2. Akıcı okuyabilme\na) Hızını ayarlar.'}).map(o=>o.kod).join(),'T.O.6.1.a,T.O.6.1.b,T.O.6.2.a');
+assert.strictEqual(uret('Türkçe',{okuma:'T.O.6.1. Başlık\na) Bir.\n\nT.O.6.2. İkinci başlık\na) İki.',unite_tema:'DİL'})[0].metin,'Bir.');
+assert.strictEqual(uret('Spor',{unite_tema:'HAREKET',kazanim:'SSFE 1.1.1. Spor dalı hareketlerini yapar.'})[0].kod,'SSFE 1.1.1');
+assert.strictEqual(uret('Müzik',{'unite konu':'1.ÜNİTE',kazanim:'Mü.6.A.1. İstiklal Marşı’nı söyler.'})[0].kod,'Mü.6.A.1');
+assert.strictEqual(uret('İngilizce',{unite_tema:'THEME 1',ogrenme_ciktilari:'Listening: ENG.6.1.L1. Students can listen. Speaking: ENG.6.1.S1. Students can talk.'})[0].metin,'Students can listen.');
