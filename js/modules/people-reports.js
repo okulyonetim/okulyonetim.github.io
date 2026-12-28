@@ -144,7 +144,7 @@ async function teacher(o){
     const roles=[
       ...(cls?[['Sınıf öğretmenliği',cls,'']]:[]),
       ...clubs.map(x=>['Sosyal kulüp',x.ad||x.kulupAdi||dash,`${arr('veliler').filter(v=>v.kulupId===x.id).length} öğrenci`]),
-      ...guides.map(x=>['Rehberlik',x.sinif||x.ad||x.danisman||dash,'']),
+      ...guides.map(x=>['Rehberlik',x.sinif||x.ad||dash,'']),
       ...committees.map(x=>['Kurul / komisyon',x.ad||dash,[x.egitimOgretimYili,String(x.baskanId||'')===String(id)?'Başkan':'Üye'].filter(Boolean).join(' · ')])
     ];
     const specialDays=table(['Etkinlik','Tarih','Durum'],days.map(x=>[x.ad||x.baslik||'Etkinlik',[dateTR(x.tarihBaslangic||x.tarih),x.tarihBitis?dateTR(x.tarihBitis):''].filter(Boolean).join(' — '),x.tamamlandi===true||x.yapildi===true?'Tamamlandı':x.tamamlandi===false||x.yapildi===false?'Bekliyor':dash]),'Görevli olduğu etkinlik yok.');

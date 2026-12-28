@@ -61,6 +61,15 @@ const miyase={id:'o2',ad:'Miyase',soyad:'Gürtürk'};
   assert.deepStrictEqual(names(api.reportRelated('sosyalKulupler',{id:'o3',ad:'Veysel',soyad:'Gül'})),['A','B']);
 }
 
+// Kayıttaki eski danışman ADI hiçbir ekranda / raporda basılmaz: kayıt başka öğretmene geçince önceki öğretmenin adı görünür (alan artık hiçbir formda yazılmıyor)
+{
+  for(const f of ['people','people-classic-ui','people-reports','people-directory','people-import']){
+    const src=fs.readFileSync(`js/modules/${f}.js`,'utf8');
+    assert(!/\.danisman\b/.test(src),f+': eski danışman adı gösterilmemeli.');
+    if(src.includes('\nfunction docSummary('))assert.strictEqual(new Function(line(src,'function docSummary(')+'\nreturn docSummary')()('rehberlik',{sinif:'1-A',ogretmenId:'o2',danisman:'Başka Öğretmen'}),'1-A');
+  }
+}
+
 // 4) Kulüp dışındaki türler de YALNIZ kimlikle eşleşir: eski isim metni (danisman / ogretmen …) başka öğretmene atanmış kaydı getirmez
 {
   const api=run([],{rehberlik:[
