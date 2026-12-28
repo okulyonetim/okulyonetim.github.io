@@ -23,6 +23,7 @@ const okulB=()=>{const l=rows('okulBilgileri');return l.find(r=>r.id==='ayarlar'
 
 /* ── ekran durumu ── */
 const S={sekme:'donem',view:'home',sinifId:'',donem:0,ders:'',form:'',doc:null,saved:false,dirty:false,legend:false};
+const planDosya=new Map();
 let mounted=null,saveTimer=0,remoteAt=0,menu=null,catalogErr='';
 const catCache=new Map(),catLoading=new Map();
 
@@ -31,6 +32,8 @@ async function ensureDeps(){
  const L=global.AppLoader;
  if(!global.TymmCore)await L?.loadScript?.('js/modules/tymm-olcek-core.js');
  if(!global.ReportEngine?.printReport)await L?.loadScript?.('js/modules/report-engine.js');
+ if(!global.SinifBaglam)await L?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+ if(!global.YillikPlanCore)await L?.loadScript?.('js/modules/yillik-plan-core.js?v=7');
  if(!global.TymmCore)throw new Error('TYMM bileşenleri yüklenemedi.');
 }
 function loadCatalog(g){
@@ -54,14 +57,14 @@ async function prepare(){
  try{
   const u=user();
   SE.register(T,col,{query:q=>!u.uid?q:q.where('sahipUid','==',u.uid)});
-  await SE.localHydrate([T]);SE.schedule?.(100);refreshRemote();
+  await SE.localHydrate([T]);await global.SinifBaglam?.hazirla(['dersProgrami','yillikPlanTanimlari','yillikPlanBasliklari']);SE.schedule?.(100);refreshRemote();
  }catch(e){console.warn('[TYMM]',e?.message||e)}
 }
 
 /* ── sınıf, öğrenci, katalog seçimi ── */
 function classes(){
  const tid=teacherId();
- const all=rows('siniflar').filter(c=>C().isPrimary(c));
+ const all=rows('siniflar').filter(c=>C().isScaleClass(c));
  const mine=isAdmin()?all:(tid?all.filter(c=>c.sinifOgretmeniId===tid||rows('dersProgrami').some(d=>d.ogretmenId===tid&&d.sinif===c.ad)):[]);
  return mine.sort((a,b)=>C().classLabel(a).localeCompare(C().classLabel(b),'tr',{numeric:true}));
 }
@@ -76,7 +79,29 @@ function ensureSelection(){
 }
 const curClass=()=>classes().find(c=>c.id===S.sinifId)||null;
 const curGrade=()=>C().classGrade(curClass());
-const curCatalog=()=>catCache.get(curGrade())||null;
+const curCatalog=()=>{const g=curGrade();return g>=5?planKatalogu(g):catCache.get(g)||null};
+/* 5–8: her ders için tek plan (okulun yüklediği, bu yıla ait olan önde; yoksa uygulamadaki hazır plan). Branş öğretmeni bu şubede okuttuğu dersleri görür. */
+function planKatalogu(g){
+ const P=global.YillikPlanCore;if(!P||!planDosya.has(g))return null;
+ const yil=C().schoolYear(),sirala=l=>[...l].sort((a,b)=>Number(b.egitimOgretimYili===yil)-Number(a.egitimOgretimYili===yil));
+ const uygun=p=>p&&Number(p.seviye)===g&&p.dersAdi&&p.satirlar?.length;
+ const secili=new Map();
+ for(const p of[...sirala(rows('yillikPlanTanimlari').filter(uygun)),...sirala((planDosya.get(g)||[]).filter(uygun))]){const k=P.dersAnahtari(p.dersAdi);if(!secili.has(k))secili.set(k,p)}
+ let liste=[...secili.values()];
+ const tid=teacherId(),sinifAd=curClass()?.ad;
+ if(!isAdmin()&&tid){
+  const benim=new Set(rows('dersProgrami').filter(d=>String(d.ogretmenId||'')===tid&&P.key(d.sinif||d.sinifAdi)===P.key(sinifAd)).map(d=>P.dersAnahtari(d.ders||d.dersAdi)));
+  if(benim.size)liste=liste.filter(p=>benim.has(P.dersAnahtari(p.dersAdi)));
+ }
+ const baslik=new Map(rows('yillikPlanBasliklari').map(h=>[String(h.id),P.baslikBilgisi(h.ad).key]));
+ return C().planKatalogu(liste.sort((a,b)=>a.dersAdi.localeCompare(b.dersAdi,'tr')),g,yil,x=>baslik.get(x)||String(x).replace(/^katalog_/,''));
+}
+function loadPlans(g){
+ if(planDosya.has(g)||catLoading.has(g))return null;
+ const p=global.fetch(`./data/yillik-plan/${g}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  .then(j=>{planDosya.set(g,j?.planlar||[])}).finally(()=>catLoading.delete(g));
+ catLoading.set(g,p);return p;
+}
 const curCourse=()=>C().courseOf(curCatalog(),S.donem,S.ders);
 const curForm=()=>C().formOf(curCourse(),S.form);
 const students=()=>C().sortStudents(rows('veliler').filter(v=>v.sinifId===S.sinifId));
@@ -133,29 +158,39 @@ function writePref(o){
  const txt=JSON.stringify(o);
  global.KaPrefs?.set?.(PREF,txt);global.KaPrefs?.remoteSet?.({[PREF]:txt});
 }
+/* İlkokul ve ortaokulun elle yazılan okul / öğretmen adları ayrı saklanır. */
+const prefKey=k=>curGrade()>=5&&k!=='mudur'&&(k==='okul'||k==='ogretmen')?k+'Orta':k;
+function dersOgretmeni(){
+ const P=global.YillikPlanCore,co=curCourse(),sinifAd=curClass()?.ad,tid=teacherId();
+ if(!P)return'';
+ const l=rows('dersProgrami').filter(d=>P.key(d.sinif||d.sinifAdi)===P.key(sinifAd)&&(!co||P.dersAnahtari(d.ders||d.dersAdi)===P.dersAnahtari(co.ad)));
+ const id=l.find(d=>String(d.ogretmenId||'')===tid)?tid:l[0]?.ogretmenId||(isAdmin()?'':tid);
+ return personName(rows('ogretmenler').find(t=>String(t.id)===String(id)));
+}
 function printInfo(){
- const o=okulB(),p=readPref(),cls=curClass();
+ const o=okulB(),p=readPref(),cls=curClass(),orta=curGrade()>=5,kademe=orta?'ortaokul':'ilkokul';
  const tur=p.makamTur==='valilik'||p.makamTur==='kaymakamlik'?p.makamTur:makamOto(o.il,o.ilce);
  const mudur=personName(rows('ogretmenler').find(t=>t.id===(o.mudurId||o.mudirId)))||String(o.mudurAdSoyad||o.mudurAdi||'').trim();
- const ogretmen=personName(rows('ogretmenler').find(t=>t.id===(cls?.sinifOgretmeniId||teacherId())));
+ const ogretmen=orta?dersOgretmeni():personName(rows('ogretmenler').find(t=>t.id===(cls?.sinifOgretmeniId||teacherId())));
  return{
-  okul:p.okul||String(globalThis.SchoolIdentity?.okulAdi?.('ilkokul')||o.ilkokulAdi||o.okulAdi||o.ad||'').trim(),
+  okul:p[prefKey('okul')]||String(globalThis.SchoolIdentity?.okulAdi?.(kademe)||o[kademe+'Adi']||o.okulAdi||o.ad||'').trim(),
   makamTur:tur,
   makamAd:p.makamAd||String((tur==='valilik'?o.il:o.ilce)||'').trim(),
   mudur:p.mudur||mudur,
-  ogretmen:p.ogretmen||ogretmen
+  ogretmen:p[prefKey('ogretmen')]||ogretmen,
+  unvan:orta?'Ders Öğretmeni':'Sınıf Öğretmeni'
  };
 }
 
 /* ── çizim ── */
 function sayfaBasi(){
- const sekmeler=[['donem','Dönem Ölçekleri (1–4)'],['etkinlik','Etkinlik Ölçekleri']].map(([k,l])=>`<button type="button" role="tab" class="ka-tab${S.sekme===k?' active':''}" aria-selected="${S.sekme===k}" data-tm-act="sekme" data-key="${k}">${l}</button>`).join('');
+ const sekmeler=[['donem','Dönem Ölçekleri'],['etkinlik','Etkinlik Ölçekleri']].map(([k,l])=>`<button type="button" role="tab" class="ka-tab${S.sekme===k?' active':''}" aria-selected="${S.sekme===k}" data-tm-act="sekme" data-key="${k}">${l}</button>`).join('');
  return`<header class="vgf-head ka-tm-head"><div><h2>TYMM Ölçekleri</h2><p class="ka-muted">Süreç değerlendirme ölçekleri. Puanlarınız yalnız size görünür.</p></div></header><nav class="ka-tabs ka-sa-sekmeler" role="tablist" aria-label="Ölçek türü">${sekmeler}</nav>`;
 }
 function viewHome(list){
  const head=sayfaBasi();
  if(!list.length){
-  return head+`<div class="ka-tm-empty"><strong>Ölçek kullanılacak sınıf bulunamadı</strong><p>${isAdmin()?'Sınıflar bölümünde 1–4. sınıf şubesi bulunmuyor.':'Hesabınıza bağlı 1–4. sınıf şubesi yok. Sınıf öğretmeni olarak atanmanız gerekir.'}</p></div>`;
+  return head+`<div class="ka-tm-empty"><strong>Ölçek kullanılacak sınıf bulunamadı</strong><p>${isAdmin()?'Sınıflar bölümünde 1–8. sınıf şubesi bulunmuyor.':'Hesabınıza bağlı şube yok. Sınıf öğretmeni olarak atanmanız ya da ders programında dersiniz olması gerekir.'}</p></div>`;
  }
  const g=curGrade(),cat=curCatalog(),courses=C().coursesOf(cat,S.donem),ids=studentIds();
  const classOpts=list.map(c=>`<option value="${esc(c.id)}" ${c.id===S.sinifId?'selected':''}>${esc(C().classLabel(c))}</option>`).join('');
@@ -163,6 +198,7 @@ function viewHome(list){
  const filters=`<div class="ka-tm-filters"><label class="ka-field"><span class="ka-field__label">Sınıf</span><select class="ka-input" data-tm-sel="sinif">${classOpts}</select></label><label class="ka-field"><span class="ka-field__label">Dönem</span><select class="ka-input" data-tm-sel="donem">${termOpts}</select></label></div>`;
  let body;
  if(!cat)body=catalogErr?`<div class="ka-tm-empty"><strong>Katalog alınamadı</strong><p>${esc(catalogErr)}</p><button class="ka-btn" type="button" data-tm-act="retry">Yeniden dene</button></div>`:`<p class="ka-tm-empty">Ölçekler yükleniyor…</p>`;
+ else if(!courses.length&&g>=5)body=`<div class="ka-tm-empty"><strong>${g}. sınıf için yıllık plan bulunamadı</strong><p>Ortaokul formları yıllık plandan üretilir. Dersin planını Yıllık Plan sayfasına ekleyince bu dönemin formları burada görünür.</p></div>`;
  else if(!courses.length)body=`<div class="ka-tm-empty"><strong>${S.donem}. dönem formları henüz eklenmedi</strong><p>${g}. sınıf için bu dönemin gözlem formları yayınlandığında burada görünür.</p></div>`;
  else{
   const cards=courses.map(co=>{
@@ -172,7 +208,7 @@ function viewHome(list){
   body=`<div class="ka-tm-courses">${cards}</div>`;
  }
  const pi=printInfo();
- const info=`<details class="ka-card ka-tm-info"><summary>Yazdırma bilgileri</summary><div class="ka-card__body ka-stack"><p class="ka-muted">Gözlem formunun üst yazısı ve imza bölümü için. Boş bırakılanlar okul ayarlarından alınır.</p><div class="ka-grid"><label class="ka-field"><span class="ka-field__label">Okul adı</span><input class="ka-input" type="text" value="${esc(readPref().okul||'')}" placeholder="${esc(pi.okul)}" data-tm-pref="okul" autocomplete="off"></label><label class="ka-field"><span class="ka-field__label">Üst makam</span><select class="ka-input" data-tm-pref="makamTur"><option value="valilik" ${pi.makamTur==='valilik'?'selected':''}>Valilik</option><option value="kaymakamlik" ${pi.makamTur==='kaymakamlik'?'selected':''}>Kaymakamlık</option></select></label><label class="ka-field"><span class="ka-field__label">Makam adı (il veya ilçe)</span><input class="ka-input" type="text" value="${esc(readPref().makamAd||'')}" placeholder="${esc(pi.makamAd)}" data-tm-pref="makamAd" autocomplete="off"></label>${[['mudur','Okul müdürü'],['ogretmen','Sınıf öğretmeni']].map(([k,l])=>`<label class="ka-field"><span class="ka-field__label">${l}</span><input class="ka-input" type="text" value="${esc(readPref()[k]||'')}" placeholder="${esc(pi[k]||'')}" data-tm-pref="${k}" autocomplete="off"></label>`).join('')}</div></div></details>`;
+ const info=`<details class="ka-card ka-tm-info"><summary>Yazdırma bilgileri</summary><div class="ka-card__body ka-stack"><p class="ka-muted">Gözlem formunun üst yazısı ve imza bölümü için. Boş bırakılanlar okul ayarlarından alınır.</p><div class="ka-grid"><label class="ka-field"><span class="ka-field__label">Okul adı</span><input class="ka-input" type="text" value="${esc(readPref()[prefKey('okul')]||'')}" placeholder="${esc(pi.okul)}" data-tm-pref="okul" autocomplete="off"></label><label class="ka-field"><span class="ka-field__label">Üst makam</span><select class="ka-input" data-tm-pref="makamTur"><option value="valilik" ${pi.makamTur==='valilik'?'selected':''}>Valilik</option><option value="kaymakamlik" ${pi.makamTur==='kaymakamlik'?'selected':''}>Kaymakamlık</option></select></label><label class="ka-field"><span class="ka-field__label">Makam adı (il veya ilçe)</span><input class="ka-input" type="text" value="${esc(readPref().makamAd||'')}" placeholder="${esc(pi.makamAd)}" data-tm-pref="makamAd" autocomplete="off"></label>${[['mudur','Okul müdürü'],['ogretmen',pi.unvan]].map(([k,l])=>`<label class="ka-field"><span class="ka-field__label">${l}</span><input class="ka-input" type="text" value="${esc(readPref()[prefKey(k)]||'')}" placeholder="${esc(pi[k]||'')}" data-tm-pref="${k}" autocomplete="off"></label>`).join('')}</div></div></details>`;
  return head+filters+body+info;
 }
 function formOptions(course){
@@ -218,7 +254,9 @@ function render(){
  mounted=r;closeMenu();
  const list=ensureSelection();
  const g=curGrade();
- if(g&&!catCache.has(g)&&!catLoading.has(g)&&!catalogErr)loadCatalog(g).then(()=>{if(mounted&&document.body.contains(mounted)&&mounted.querySelector('[data-tm-page]'))afterCatalog()});
+ const hazir=()=>{if(mounted&&document.body.contains(mounted)&&mounted.querySelector('[data-tm-page]'))afterCatalog()};
+ if(g>=5)loadPlans(g)?.then(hazir);
+ else if(g&&!catCache.has(g)&&!catLoading.has(g)&&!catalogErr)loadCatalog(g).then(hazir);
  const etkinlik=S.sekme==='etkinlik';
  r.innerHTML=`<section class="vgf-page ka-tm" data-tm-page>${etkinlik?sayfaBasi()+'<div class="ka-stack" data-te-kutu></div>':S.view==='ders'&&S.doc?viewDers():viewHome(list)}</section>`;
  bind(r);
@@ -303,7 +341,7 @@ function onToggle(e){
 }
 function onInput(e){
  const el=e.target?.closest?.('[data-tm-pref]');if(!el)return;
- const p=readPref(),k=el.dataset.tmPref,v=el.value.trim();
+ const p=readPref(),k=prefKey(el.dataset.tmPref),v=el.value.trim();
  if(v)p[k]=v;else delete p[k];
  writePref(p);
  if(k==='makamTur'){const ad=mounted?.querySelector('[data-tm-pref="makamAd"]');if(ad)ad.placeholder=printInfo().makamAd}
@@ -352,7 +390,7 @@ async function printForms(all){
   const info=printInfo(),cls=curClass(),cat=curCatalog();
   global.TymmPrint.print({
    formlar:all?co.formlar:[f],doc:S.doc,ogrenciler:students(),
-   okul:info.okul,makamTur:info.makamTur,makamAd:info.makamAd,mudur:info.mudur,ogretmen:info.ogretmen,
+   okul:info.okul,makamTur:info.makamTur,makamAd:info.makamAd,mudur:info.mudur,ogretmen:info.ogretmen,unvan:info.unvan,
    yil:cat?.yil||C().schoolYear(),donem:S.donem,sinifAd:C().classLabel(cls),sinif:curGrade(),sube:C().branchOf(C().classLabel(cls)),ders:co.ad
   });
  }catch(e){console.warn('[TYMM yazdır]',e);toast('Yazdırma hazırlanamadı: '+(e?.message||e))}

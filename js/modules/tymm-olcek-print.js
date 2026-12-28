@@ -38,7 +38,7 @@ function satir(c,f,o,sira){
  return`<tr><td class="tm-p">${sira}</td><td class="tm-p">${esc(k.studentNo(o))}</td><td class="tm-ad">${esc(k.studentName(o))}</td>${puan}<td class="tm-p">${esc(ozet.ortMetin)}</td><td class="tm-p">${esc(ozet.duzeyAd)}</td></tr>`;
 }
 function altYazi(c){
- return`<footer class="tm-foot"><div class="tm-sign"><b>Sınıf Öğretmeni</b><span>${esc(c.ogretmen||DOT)}</span><span>İmza: ${DOT}</span><span>Tarih: …/…/20…</span></div><div class="tm-sign tm-sign--ok"><b>UYGUNDUR</b><span>…/…/20…</span><span>${esc(c.mudur||DOT)}</span><span>Okul Müdürü</span></div></footer>`;
+ return`<footer class="tm-foot"><div class="tm-sign"><b>${esc(c.unvan||'Sınıf Öğretmeni')}</b><span>${esc(c.ogretmen||DOT)}</span><span>İmza: ${DOT}</span><span>Tarih: …/…/20…</span></div><div class="tm-sign tm-sign--ok"><b>UYGUNDUR</b><span>…/…/20…</span><span>${esc(c.mudur||DOT)}</span><span>Okul Müdürü</span></div></footer>`;
 }
 function sayfa(c,f){
  const govde=c.ogrenciler.map((o,i)=>satir(c,f,o,i+1)).join('');

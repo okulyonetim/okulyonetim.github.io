@@ -207,4 +207,14 @@ assert(/SE\.register\(T,col,\{query:q=>!u\.uid\?q:q\.where\('sahipUid','==',u\.u
 console.log('tymm-olcek core testleri geçti.');
 
 /* Yazdırma üst yazısı: 1–4. sınıf ölçekleri ilkokulun adını taşır (ortaokul öğretmeni açsa da). */
-assert(require('fs').readFileSync('js/modules/tymm-olcek.js','utf8').includes("SchoolIdentity?.okulAdi?.('ilkokul')"),'TYMM üst yazısında ilkokul adı.');
+assert(require('fs').readFileSync('js/modules/tymm-olcek.js','utf8').includes("orta?'ortaokul':'ilkokul'"),'TYMM üst yazısında sınıfın kademesindeki okul adı.');
+
+/* ── ortaokul: formlar yıllık plandan ── */
+const planlar=JSON.parse(fs.readFileSync('data/yillik-plan/5.json','utf8')).planlar;
+const orta=C.planKatalogu(planlar,5,'2026-2027');
+for(const d of[1,2]){
+ const l=C.coursesOf(orta,d);assert.strictEqual(l.length,1,'ders '+d);
+ for(const f of l[0].formlar){assert(f.olcutler.length>0&&f.olcutler.length<=12,f.key);assert(f.olcutler.every(o=>o.kod&&o.metin),f.key)}
+}
+assert(C.coursesOf(orta,1)[0].formlar[0].olcutler[0].kod.endsWith('.a'));
+assert(C.isScaleClass({ad:'7/A'}));
