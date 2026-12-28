@@ -34,7 +34,7 @@ function varsayilanlar(){
  const t=ogretmenBul(s.ogretmenId);
  if(!s.elle.ogretmen&&s.ogretmenId)s.ogretmen=adBicimi(adSoyad(t));
  if(!s.elle.brans&&s.ogretmenId)s.brans=String(t?.brans||'').trim();
- if(!s.elle.okul)s.okul=okulAdi(0);
+ if(!s.elle.okul)s.okul=(s.ogretmenId&&global.SchoolIdentity?.okulAdi?.({ogretmenId:s.ogretmenId}))||okulAdi(0);
  if(!s.duzenlendi)s.satirlar=satirlarHesapla(s.ogretmenId);
  return once!==JSON.stringify([s.ogretmen,s.brans,s.okul,s.duzenlendi?null:s.satirlar]);
 }

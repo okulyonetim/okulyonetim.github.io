@@ -6,7 +6,7 @@
  *     ya da ikisi de işaretliyse sınıf öğretmenliği yaptığı sınıfların kademesi),
  *  3) aksi halde (yönetici, iki kademede de görevli öğretmen) okulun genel adı ve ortak logosu.
  * Okul adları Okul Bilgileri ayarlarındaki "İlkokul adı / Ortaokul adı" alanlarından gelir; boşsa varsayılan ad kullanılır.
- * Bağlam: 'ilkokul' | 'ortaokul' | 5 | '5/A' | { kademe, duzey, sinif, siniflar:['5/A','6/B'] }
+ * Bağlam: { ogretmenId } (öğretmene ait belge) | 'ilkokul' | 'ortaokul' | 5 | '5/A' | { kademe, duzey, sinif, siniflar:['5/A','6/B'] }
  */
 (function(global){
 'use strict';
@@ -34,19 +34,26 @@ function baglamKademesi(ctx){
  if(Array.isArray(ctx.siniflar)&&ctx.siniflar.length){const k=new Set(ctx.siniflar.map(s=>duzeyKademe(duzeyOf(s))));return k.size===1?[...k][0]:''}
  return''
 }
-function kullaniciKademesi(){
- const u=user(),id=String(u.bagliOgretmenId||u.ogretmenId||'');if(!id)return'';
+/* Öğretmenin kademesi: kaydındaki İlkokul/Ortaokul işareti; işaret yoksa ya da ikisi de varsa sınıf öğretmenliği, o da yoksa
+   ders verdiği sınıflar. Sonuç tek kademe değilse '' (genel kimlik). */
+function ogretmenKademesi(ogretmenId){
+ const id=String(ogretmenId||'');if(!id)return'';
  const o=rows('ogretmenler').find(x=>String(x.id)===id);if(!o)return'';
  const il=evet(o.ilkokul),or=evet(o.ortaokul);
  if(il!==or)return il?'ilkokul':'ortaokul';
- const k=new Set(rows('siniflar').filter(c=>String(c.sinifOgretmeniId||c.ogretmenId||'')===id).map(c=>duzeyKademe(duzeyOf(c.ad||c.sinifAdi||c.seviye))).filter(Boolean));
+ const tekKademe=l=>new Set(l.map(c=>duzeyKademe(duzeyOf(c))).filter(Boolean));
+ let k=tekKademe(rows('siniflar').filter(c=>String(c.sinifOgretmeniId||c.ogretmenId||'')===id).map(c=>c.ad||c.sinifAdi||c.seviye));
+ if(!k.size)k=tekKademe(rows('dersProgrami').filter(d=>String(d.ogretmenId||'')===id).map(d=>d.sinif||d.sinifAdi));
  return k.size===1?[...k][0]:''
 }
+function kullaniciKademesi(){const u=user();return ogretmenKademesi(u.bagliOgretmenId||u.ogretmenId)}
 function kademe(ctx){
  if(!ortak())return'';
  const acik=baglamKademesi(ctx);
  /* Bağlam verildi ama iki kademeyi kapsıyorsa (ör. karma gezi) kullanıcının kademesine düşmeyip genel kimlik kullanılır. */
  if(acik)return acik;
+ /* Belge belli bir öğretmene aitse o öğretmenin okulu kullanılır; belgeyi hazırlayanınki değil. */
+ if(ctx&&typeof ctx==='object'&&ctx.ogretmenId)return ogretmenKademesi(ctx.ogretmenId);
  if(ctx&&typeof ctx==='object'&&Array.isArray(ctx.siniflar)&&ctx.siniflar.length)return'';
  return kullaniciKademesi()
 }

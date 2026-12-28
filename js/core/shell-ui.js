@@ -64,7 +64,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
   };
   registerPageRoute('pdf-images',async(ctx)=>{
     clearDocumentsRoot(ctx);
-    if(!global.BelgeTarayici?.open)await global.AppLoader?.loadScript?.('js/modules/belge-tarayici.js?v=1');
+    if(!global.BelgeTarayici?.open)await global.AppLoader?.loadScript?.('js/modules/belge-tarayici.js?v=2');
     if(!global.BelgeTarayici?.open)throw new Error('Belge Tarayıcı hazır değil.');
     /* Tarayıcı tam ekran açılır; kapanınca bir önceki sayfaya (Menü) dönülür. */
     await global.BelgeTarayici.open({onClose:()=>global.ShellUI?.back?.()});
@@ -72,7 +72,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
   });
   registerPageRoute('pdf-merge',async(ctx)=>{
     const root=ctx?.root||$('#v2ModuleRoot');clearDocumentsRoot(ctx);
-    if(!global.ReportEngine?.previewPdfBlob)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+    if(!global.ReportEngine?.previewPdfBlob)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
     if(!global.YerlesimMotoru)await global.AppLoader?.loadScript?.('js/modules/yerlesim-motoru.js?v=3');
     if(!global.PdfAraclari?.open)await global.AppLoader?.loadScript?.('js/modules/pdf-araclari.js?v=1');
     if(!global.PdfAraclari?.open)throw new Error('PDF araçları hazır değil.');
@@ -82,8 +82,8 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
     const root=ctx?.root||$('#v2ModuleRoot');
     if(!nav().tool('folder-spine')||!nav().toolAllowed(nav().tool('folder-spine'))){global.toast?.('Klasör Sırtlığı yalnızca admin ve yönetici rolündekiler içindir.');return false}
     global.DocumentsModule?.unmount?.();
-    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
-    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=11');
+    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
+    if(!global.FolderSpine?.open)await global.AppLoader?.loadScript?.('js/modules/folder-spine.js?v=12');
     if(!global.FolderSpine?.open)throw new Error('folder-spine-load');
     return global.FolderSpine.open(root);
   });
@@ -340,8 +340,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       const tool=nav().tool('kat-plani');
       if(!tool||!nav().toolAllowed(tool)){global.toast?.('Kat Planı yalnızca admin ve yönetici rolündekiler içindir.');return false}
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
-      if(!global.KatPlani?.open)await global.AppLoader?.loadScript?.('js/modules/kat-plani.js?v=5');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
+      if(!global.KatPlani?.open)await global.AppLoader?.loadScript?.('js/modules/kat-plani.js?v=6');
       if(!global.KatPlani?.open)throw new Error('Kat Planı modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Kat Planı');
       /* Editör tam ekran açılır; kapanınca bir önceki sayfaya (Menü) dönülür. */
@@ -357,7 +357,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       const tool=nav().tool('brifing');
       if(!tool||!nav().toolAllowed(tool)){global.toast?.('Brifing Dosyası yalnızca admin ve yönetici rolündekiler içindir.');return false}
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
       if(!global.BrifingSecenek)await global.AppLoader?.loadScript?.('js/modules/brifing-secenek.js?v=3');
@@ -389,10 +389,10 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='yazili-teslim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.YaziliTeslimCore)await global.AppLoader?.loadScript?.('js/modules/yazili-teslim-core.js?v=2');
-      if(!global.YaziliTeslimModule?.open)await global.AppLoader?.loadScript?.('js/modules/yazili-teslim.js?v=2');
+      if(!global.YaziliTeslimModule?.open)await global.AppLoader?.loadScript?.('js/modules/yazili-teslim.js?v=3');
       if(!global.YaziliTeslimModule?.open)throw new Error('Yazılı Kâğıdı Teslim Tutanağı modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Yazılı Kâğıdı Teslim Tutanağı');
       if(!global.YaziliTeslimModule.open())throw new Error('Yazılı Kâğıdı Teslim Tutanağı açılamadı.');
@@ -405,7 +405,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='ortak-sinav'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.OrtakSinavCore)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav-core.js?v=2');
       if(!global.OrtakSinavModule?.open)await global.AppLoader?.loadScript?.('js/modules/ortak-sinav.js?v=1');
@@ -422,7 +422,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='ders-kesim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.DersKesimCore)await global.AppLoader?.loadScript?.('js/modules/ders-kesim-core.js?v=1');
       if(!global.DersKesimModule?.open)await global.AppLoader?.loadScript?.('js/modules/ders-kesim.js?v=1');
@@ -438,7 +438,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='maarif-oyun'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.MaarifOyunVeri)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-veri.js?v=1');
       if(!global.MaarifOyunPlan)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-plan.js?v=1');
@@ -456,7 +456,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='kudus-benim'){
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.WordBelge)await global.AppLoader?.loadScript?.('js/modules/word-belge.js?v=1');
       if(!global.KudusBenimVeri)await global.AppLoader?.loadScript?.('js/modules/kudus-benim-veri.js?v=1');
@@ -560,7 +560,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     setBottomActive(bottom);global.AppLoader?.setActiveModule?.(name);setTitle(title||'Kurul ve Komisyonlar');
     try{
       const root=$('#v2ModuleRoot');
-      if(!global.CommitteesModule)await global.AppLoader?.loadScript?.('js/modules/committees.js?v=7');
+      if(!global.CommitteesModule)await global.AppLoader?.loadScript?.('js/modules/committees.js?v=8');
       if(!global.CommitteesModule?.mount)throw new Error('CommitteesModule hazır değil');
       if(routeToken!==routeEpoch)return false;
       root?.replaceChildren?.();
@@ -577,7 +577,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       const root=$('#v2ModuleRoot');
       if(!global.ReportsModule){
-        await global.AppLoader?.loadScript?.('js/modules/reports.js?v=23');
+        await global.AppLoader?.loadScript?.('js/modules/reports.js?v=24');
       }
       if(!global.ReportsModule){
         await new Promise((resolve,reject)=>{
@@ -610,7 +610,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       global.ToolsModule?.unmount?.();
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=7');
-      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=9');
+      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=10');
       if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;
       if(!global.KulupModule?.open)throw new Error('Sosyal Kulüpler modülü yüklenemedi.');
       if(!global.KulupModule.open({kulupId}))throw new Error('Sosyal Kulüpler açılamadı.');
@@ -708,7 +708,7 @@ function openTab(key){
 function syncVisibilityClasses(){for(const id of ['girisEkrani','onayBekleniyorEkrani','app']){const el=document.getElementById(id);if(el)el.classList.toggle('ka-hidden',el.hidden)}}
 function observeVisibility(){if(visibilityObserver)return;syncVisibilityClasses();visibilityObserver=new MutationObserver(syncVisibilityClasses);for(const id of ['girisEkrani','onayBekleniyorEkrani','app']){const el=document.getElementById(id);if(el)visibilityObserver.observe(el,{attributes:true,attributeFilter:['hidden']})}}
 async function acilPlanYukle(){
-  if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+  if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
   if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
   if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
   if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=7');
@@ -879,7 +879,7 @@ function mountSearch(root){
     if(!rows.length){global.toast?.('Yazdırılacak arama sonucu bulunamadı.');return}
     button.disabled=true;
     try{
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.ReportEngine?.printReport)throw new Error('Rapor motoru hazır değil.');
       const escPrint=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const filterParts=[];

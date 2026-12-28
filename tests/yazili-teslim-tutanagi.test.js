@@ -76,10 +76,10 @@ assert(uiSrc.includes('data-ytt="birim"')&&/birim:s\.birim/.test(uiSrc),'Ekranda
 /* uygulama bağlantıları */
 assert(/\['written','Yazılı Sınavlar'[^\]]*\],\s*\['yazili-teslim','Yazılı Kâğıdı Teslim Tutanağı','doc'[^\]]*'yazili-teslim'\],\s*\['trial'/.test(nav),'Sınav ve Not menüsünde, Yazılı Sınavlar’ın hemen altında yer almalı (Tutanak ve Evrak’ta değil).');
 assert(nav.includes("'yazili-teslim':'📦'")&&nav.includes("'yazili-teslim':'yazılı kağıdı"),'Simge ve arama anahtar sözcükleri.');
-assert(/if\(name==='yazili-teslim'\)\{[\s\S]*?YaziliTeslimModule\.open\(\)/.test(shell)&&shell.includes("yazili-teslim-core.js?v=2")&&shell.includes("yazili-teslim.js?v=2"),'Rota modülü yükleyip açmalı.');
+assert(/if\(name==='yazili-teslim'\)\{[\s\S]*?YaziliTeslimModule\.open\(\)/.test(shell)&&shell.includes("yazili-teslim-core.js?v=2")&&shell.includes("yazili-teslim.js?v=3"),'Rota modülü yükleyip açmalı.');
 assert((katalog.match(/\{f:\["yazili-teslim"\],a:"yazili-teslim"\}/g)||[]).length===3,'Öğretmen Dosyası’ndaki üç yazılı kâğıdı maddesi sayfaya bağlanmalı.');
 assert(academic.includes('data-written-teslim>Teslim Tutanağı</button>')&&/AppNav\?\.tool\?\.\('yazili-teslim'\)/.test(academic),'Yazılı Sınavlar sayfasında Teslim Tutanağı düğmesi.');
-assert(sw.includes('yazili-teslim-core.js?v=2')&&sw.includes('yazili-teslim.js?v=2'),'Önbelleğe alınmalı.');
+assert(sw.includes('yazili-teslim-core.js?v=2')&&sw.includes('yazili-teslim.js?v=3'),'Önbelleğe alınmalı.');
 assert(!/localStorage\.setItem/.test(coreSrc+uiSrc)&&!/<style/i.test(coreSrc+uiSrc)&&!/style="/.test(coreSrc+uiSrc),'Modül depolama yazmaz, stil gömmez.');
 /* yazdırma: her sayfada üst/alt boşluk, özelleştirme penceresi açılmaz (resmî form) */
 const yz=uiSrc.slice(uiSrc.indexOf('function yazdir('),uiSrc.indexOf('function temizle('));

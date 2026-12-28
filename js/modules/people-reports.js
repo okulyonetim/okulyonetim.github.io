@@ -114,7 +114,7 @@ function normSection(id){
 
 async function ensureEngine(){
   if(global.ReportEngine?.printReport)return;
-  await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+  await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
   if(!global.ReportEngine?.printReport)throw new Error('Rapor motoru hazır değil.');
 }
 
@@ -163,7 +163,7 @@ async function teacher(o){
     const leaveHtml=table(['Tür','Tarih aralığı','Gün','Belge no','Açıklama','MEBBİS'],leaves.map(x=>[x.tur||x.izinTuru||'İzin / rapor',`${dateTR(x.baslangicTarihi||x.baslangic)} — ${dateTR(x.bitisTarihi||x.bitis)}`,x.gunSayisi??x.gun??dash,x.belgeNo||dash,x.aciklama||x.notlar||dash,x.mebbisIslendiMi===true?'✓':x.mebbisIslendiMi===false?'⚠':dash]),'İzin / rapor kaydı yok.');
     const otherDocs=table(['Evrak','Sınıf','Tarih'],docs.map(x=>[x.evrakTuru||x.baslik||x.ad||'Evrak',x.sinif||dash,dateTR(x.tarih)]),'Evrak kaydı yok.');
     const body=`<div class="pr-doc">${header}${section('Kişisel bilgiler',personal)}${section('Haftalık ders programı',timetableHtml(tt),`${lessons.length} ders saati`)}${section('Haftalık norm analizi',normSection(id))}${section('Nöbet çizelgesi',duty_,`${month} · ${duties.length} kayıt`)}${section('Görevler',table(['Görev','Açıklama','Ayrıntı'],roles,'Kayıtlı görev yok.'))}${section('Yazılı sınavlar',examHtml)}${section('Belge durumu',docStatus)}${section('İzinler ve raporlar',leaveHtml,`${leaves.length} kayıt`)}${section('Diğer evraklar',otherDocs)}</div>`;
-    await global.ReportEngine.printReport(`${name} — Öğretmen Profil Raporu`,body,{fileName:`${name}_Ogretmen_Profil_Raporu`,compact:true,fontSize:8.5,kenarBosluk:10,akis:true});
+    await global.ReportEngine.printReport(`${name} — Öğretmen Profil Raporu`,body,{ogretmenId:id,fileName:`${name}_Ogretmen_Profil_Raporu`,compact:true,fontSize:8.5,kenarBosluk:10,akis:true});
   }catch(e){console.error('[PeopleReports/teacher]',e);global.toast?.('Öğretmen raporu açılamadı.')}
 }
 
