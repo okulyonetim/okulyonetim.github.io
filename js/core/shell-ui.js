@@ -362,7 +362,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
       if(!global.BrifingSecenek)await global.AppLoader?.loadScript?.('js/modules/brifing-secenek.js?v=3');
       if(!global.BrifingOzet)await global.AppLoader?.loadScript?.('js/modules/brifing-ozet.js?v=1');
-      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=9');
+      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=10');
       if(!global.BrifingModule?.open)throw new Error('Brifing Dosyası modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Brifing Dosyası');
       if(!global.BrifingModule.open())throw new Error('Brifing Dosyası açılamadı.');
@@ -380,8 +380,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
-      if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=3');
-      if(!global.AcilPlanModule?.open)await global.AppLoader?.loadScript?.('js/modules/acil-plan.js?v=3');
+      if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=4');
+      if(!global.AcilPlanModule?.open)await global.AppLoader?.loadScript?.('js/modules/acil-plan.js?v=4');
       if(!global.AcilPlanModule?.open)throw new Error('Acil Durum Eylem Planı modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Acil Durum Eylem Planı');
       if(!global.AcilPlanModule.open())throw new Error('Acil Durum Eylem Planı açılamadı.');

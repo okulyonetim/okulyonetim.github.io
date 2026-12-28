@@ -1,6 +1,5 @@
 {"surum":2,"ogeler":[
 {"id":"b0/1","t":"h","d":1,"no":"","m":"ACİL DURUM EKİPLERİ"},
-{"id":"b0/2","t":"imza","k":"hazirlayan"},
 {"id":"b0/3","t":"p","m":"Bu acil durum planı {{sayfaSayisi}} sayfadan oluşmaktadır. Görülemeyen acil durumlar işverenin sorumluluğundadır. Bu acil durum planının uygulanmasından işveren sorumludur. Bu acil durum planı İşyeri Hekimi görevlendirilmesi yapılıncaya kadar veya {{gecerlilik}} tarihine kadar geçerlidir."},
 {"id":"b0/4","t":"ekip","k":"koordinator"},
 {"id":"b0/5","t":"ekip","k":"sondurme"},

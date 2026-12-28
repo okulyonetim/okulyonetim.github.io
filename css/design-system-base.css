@@ -16689,12 +16689,23 @@ html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-1
 .ka-report .adp-kroki--tam img{width:190mm;height:130.3mm}
 .ka-report .adp-resim img{display:block;max-width:none;margin:0 auto;object-fit:contain}
 .ka-report .adp-kroki-bos{display:grid;place-items:center;height:100mm;padding:0 20mm;border:.3mm dashed var(--brf-tablo);color:var(--brf-soluk);text-align:center}
+/* kapak: satır yükseklikleri acil-plan-word.js KAPAK ile aynıdır */
+.ka-report .adp-kapak{grid-template-rows:40mm 16mm 62mm 66mm 16mm 60mm 16mm}
+.ka-report .adp-kapak.brf-kapak--foto{grid-template-rows:40mm 16mm 26mm 82mm 44mm 14mm 40mm 14mm}
+.ka-report .adp-kapak .brf-kapak-yil,.ka-report .adp-kapak.brf-kapak--foto .brf-kapak-yil{grid-row:5;font-size:26pt;letter-spacing:.4mm}
+.ka-report .adp-kapak .adp-hazirlayan{grid-row:6}
+.ka-report .adp-kapak .brf-kapak-alt{grid-row:7}
+.ka-report .adp-kapak.brf-kapak--foto .brf-kapak-yil{grid-row:6}
+.ka-report .adp-kapak.brf-kapak--foto .adp-hazirlayan{grid-row:7}
+.ka-report .adp-kapak.brf-kapak--foto .brf-kapak-alt{grid-row:8}
+.ka-report .adp-hazirlayan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5mm 4mm;box-sizing:border-box;width:100%;padding:0 4mm;color:var(--brf-beyaz);font-size:10.5pt;font-weight:400;line-height:1.25}
+.ka-report .adp-hazirlayan>strong{grid-column:1/-1;color:var(--brf-toplam);font-size:12.5pt;letter-spacing:.3mm}
+.ka-report .adp-hazirlayan>div>*{display:block}
+.ka-report .adp-hazirlayan b{font-size:12pt}
 .ka-report .adp-imza{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9mm 20mm;padding:8mm 0 4mm;text-align:center}
 .ka-report .adp-imza>div>*{display:block}
 .ka-report .adp-imza>em{grid-column:1/-1;font-style:normal;font-weight:700}
-.ka-report .adp-imza:not(.adp-imza--uc)>em + div{grid-column:1/-1;margin-top:-6mm}
-.ka-report .adp-imza--uc{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm 4mm;padding:1mm 0 4mm}
-.ka-report .adp-imza--uc>strong{grid-column:1/-1;color:var(--brf-yesil);font-size:12pt}
+.ka-report .adp-imza>em + div{grid-column:1/-1;margin-top:-6mm}
 .ka-report:not(#_x):not(#_y) .brf-sayfa :is(.adp-h>b,.adp-ic small,.adp-ic small span){color:var(--brf-yesil)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-h4>b{color:var(--brf-yazi)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-et{color:var(--adp-acil)!important}

@@ -40,6 +40,14 @@ for(const x of b.birim.filter(x=>x.sema))for(const yuk of [6,14]){
  if(r.kutu.length>1)for(const q of r.kutu)assert(q.tur==='not'||bagli(q),'Bağlantısız kutu: '+q.html.slice(0,160));
 }
 
+{const k=C.kapakHtml(coz([{id:'acil-plan-2026-2027',elle:{'f:kapakTarih':'Ocak 2026'}}]),'');assert(k.includes('HAZIRLAYANLAR')&&['kulupAd','vekilAd','isverenAd'].every(a=>k.includes(`data-k="f:${a}"`))&&k.includes('OCAK 2026')&&!h.includes('HAZIRLAYANLAR'),'Hazırlayanlar ve tarih kapaktadır, planın içinde yinelenmez.')}
+
+{const o=M.ogeler.find(x=>x.id==='9.6.4/23'),n=o.satir.length,uygula=(e,l)=>{for(const [k,v] of l)e[k]=v;return coz([{id:'acil-plan-2026-2027',elle:e}])},e={};
+ let c2=coz([{id:'acil-plan-2026-2027',elle:e}]),l=C.tabloSatirlari(o,c2);assert.equal(l.length,n);
+ c2=uygula(e,C.tabloDegistir(o,c2,[l[0],'xa',...l.slice(1)]));assert.equal(c2.metin('m:9.6.4/23:xa:0'),'2. ');assert(c2.metin('m:9.6.4/23:1:0').startsWith('3. '),'Eklenen satırdan sonrakiler yeniden numaralanır.');
+ c2=uygula(e,C.tabloDegistir(o,c2,l.slice(1)));assert(c2.metin('m:9.6.4/23:1:0').startsWith('1. ')&&C.tabloSatirlari(o,c2).length===n-1,'Silinen satırdan sonra numaralar kapanır.');
+ const h2=C.belge(M,c2).birim.map(b=>b.html||'').join('');assert(!h2.includes('data-k="m:9.6.4/23:0:0"')&&h2.includes('data-k="m:9.6.4/23:1:0"'))}
+
 /* sayfalama: konu bölünmez, kısa konular sayfayı paylaşır, uzun konu alt başlığından bölünür; hiçbir birim kaybolmaz */
 const olc=x=>[...x.matchAll(/h(\d+)/g)].reduce((t,m)=>t+Number(m[1]),0),B=(n,o={})=>({html:`<p>h${n}</p>`,...o}),K_=(n,bas,o={})=>B(n,{kal:true,bas,...o}),sayfa=(l,o={})=>C.yerlestir(l,{olc,parca:()=>[],H:()=>100,...o}).map(s=>s.match(/h\d+/g));
 eq(sayfa([K_(5,1),B(30),K_(6,2),B(20),K_(7,2),B(50),K_(8,1),B(20)]),[['h5','h30','h6','h20'],['h7','h50','h8','h20']],'Sığmayan konu bütün olarak sonraki sayfaya geçer.');

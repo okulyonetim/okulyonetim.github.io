@@ -51,9 +51,8 @@ function oge(e,olcek,rid){
  if(c.contains('adp-sema'))return tabAd(e.querySelector('.adp-tab-ad'),olcek)+cizim(e.querySelector('.adp-cizim'))+ince({satir:p(2.4)});
  if(e.matches('figure')){const i=e.querySelector('img'),[w,h]=c.contains('adp-resim')?[parseFloat(i.style.width),parseFloat(i.style.height)]:c.contains('adp-kroki--tam')?[188,129]:[160,109.7];return par(resim(rid(i.getAttribute('src')),w,h),{al:'center',once:p(1),sonra:p(1.5)})}
  if(c.contains('adp-imza')){
-  const k=[...e.children].filter(x=>x.tagName==='DIV'),em=e.querySelector('em'),bas=e.querySelector('strong'),kisi=(x,w)=>hucre(w,[...x.children].map((y,i)=>par(kosu(metin(y),{b:!i,sz:i?20:22,renk:R.yazi}),{al:'center'})).join('')),g=[tw(63),tw(63),tw(63)];
+  const k=[...e.children].filter(x=>x.tagName==='DIV'),em=e.querySelector('em'),kisi=(x,w)=>hucre(w,[...x.children].map((y,i)=>par(kosu(metin(y),{b:!i,sz:i?20:22,renk:R.yazi}),{al:'center'})).join(''));
   const orta=(m,o)=>par(kosu(m,{b:true,renk:R.yazi,...o}),{al:'center',once:120,sonra:60});
-  if(c.contains('adp-imza--uc'))return orta(metin(bas),{sz:24,renk:R.yesil})+tabloBas(g)+`<w:tr>${k.map((x,i)=>kisi(x,g[i])).join('')}</w:tr></w:tbl>`+orta(metin(em),{sz:24});
   return ince({satir:tw(6)})+tabloBas([tw(80),tw(29),tw(80)])+`<w:tr>${kisi(k[0],tw(80))}${hucre(tw(29),ince())}${kisi(k[1],tw(80))}</w:tr></w:tbl>`+ince({satir:tw(8)})+orta(metin(em))+[...k[2].children].map((y,i)=>par(kosu(metin(y),{b:!i,sz:i?20:22,renk:R.yazi}),{al:'center'})).join('');
  }
  return'';
@@ -63,6 +62,16 @@ function ustBilgi(s){
  const dok=tabloBas(alt,{yan:tw(.8)})+Array.from({length:d.length/2},(_,i)=>`<w:tr><w:trPr><w:trHeight w:val="${tw(4)}" w:hRule="exact"/></w:trPr>${hucre(alt[0],par(kosu(metin(d[i*2]),{sz:15,renk:R.soluk})),{renk:R.cizgi})}${hucre(alt[1],par(kosu(metin(d[i*2+1]),{b:true,sz:15,renk:R.yazi})),{renk:R.cizgi})}</w:tr>`).join('')+'</w:tbl>'+ince();
  return`${A.BAS}<w:hdr ${A.NS}>${tabloBas(g)}<w:tr><w:trPr><w:trHeight w:val="${tw(18.5)}" w:hRule="exact"/></w:trPr>${hucre(g[0],par(resim('rMeb',16),{al:'center'}))}${hucre(g[1],par(kosu(metin(s.querySelector('.brf-okul')),{b:true,sz:27,renk:R.yesil}),{al:'center'})+par(kosu(metin(s.querySelector('.brf-ust-ad')),{b:true,sz:20,renk:R.soluk,aralik:14}),{al:'center'}))}${hucre(g[2],dok)}</w:tr></w:tbl>${ince()}${tabloBas([tw(65),tw(60),tw(65)])}<w:tr><w:trPr><w:trHeight w:val="45" w:hRule="exact"/></w:trPr>${[R.yesil,R.altin,R.yesil].map((z,i)=>hucre(tw(i===1?60:65),ince(),{zemin:z})).join('')}</w:tr></w:tbl>${ince()}</w:hdr>`;
 }
+/* Kapak satır yükseklikleri (mm): design-system-base.css .adp-kapak ile aynı. */
+const KAPAK={sade:[40,16,62,66,16,60,16],foto:[40,16,26,82,44,14,40,14]};
+function kapak(s,sect){
+ const foto=s.classList.contains('brf-kapak--foto'),q=x=>s.querySelector(x),o={al:'center'},g=[tw(44),tw(102),tw(44)],okul=q('.brf-okul'),tam=ic=>hucre(tw(190),ic,{cs:3}),yaz=(x,k)=>tam(par(kosu(metin(q(x)),{b:true,...k}),o));
+ const h=q('.adp-hazirlayan'),w=[tw(63),tw(64),tw(63)],kisi=tabloBas(w)+`<w:tr>${[...h.querySelectorAll(':scope>div')].map((k,i)=>hucre(w[i],[...k.children].map((x,j)=>par(kosu(metin(x),{b:!j,sz:j?21:24,renk:R.beyaz}),o)).join(''),{va:'top'})).join('')}</w:tr></w:tbl>`+ince();
+ const l=[hucre(g[0],par(resim('rBayrak',26),o))+hucre(g[1],[...q('.brf-kapak-ust>div').children].map(x=>par(kosu(metin(x),{b:true,sz:34,renk:R.yazi}),o)).join(''))+hucre(g[2],par(resim('rMeb',26),o)),
+  tam(par(kosu(metin(okul),{b:true,sz:Math.floor((parseFloat(okul.style.fontSize)||18)*1.94),renk:R.yesil}),o)),tam(metin(q('.brf-kapak-baslik')).split('\n').map(x=>par(kosu(x,{b:true,sz:foto?80:124,renk:R.yesil}),{...o,satir:foto?840:1220,kural:'exact'})).join('')),
+  ...(foto?[tam(ince()),tam(par(resim('rOkul',42),o))]:[tam(par(resim('rOkul',58),o))]),yaz('.brf-kapak-yil',{sz:52,renk:R.beyaz}),tam(par(kosu('HAZIRLAYANLAR',{b:true,sz:25,renk:R.toplam,aralik:16}),{...o,sonra:100})+kisi),yaz('.brf-kapak-alt',{sz:30,renk:R.toplam,aralik:22})];
+ return ince().replace('</w:p>',A.arkaResim('rKapak',10,10,190,276)+'</w:p>')+tabloBas(g)+l.map((ic,i)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(KAPAK[foto?'foto':'sade'][i])}" w:hRule="exact"/></w:trPr>${ic}</w:tr>`).join('')+'</w:tbl>'+ince({sect});
+}
 /* Üst başlık yalnız bölümün ilk sayfasındadır ("ilk sayfa farklı"); öteki sayfalarda metin üst kenar boşluğundan başlar. */
 const bolumDuzeni=t=>t==='kapak'?A.bolumDuzeni(t):A.bolumDuzeni(t).replace('w:type="default" r:id="rUst"','w:type="first" r:id="rUst"').replace('<w:footerReference','<w:footerReference w:type="first" r:id="rAlt"/><w:footerReference').replace(/w:top="\d+"/,`w:top="${tw(10)}"`).replace('</w:sectPr>','<w:titlePg/></w:sectPr>');
 async function paketle(kok,resimler){
@@ -71,7 +80,7 @@ async function paketle(kok,resimler){
  return W.paketle(kok,r,{ek,parca:k=>{
   A.sifirla();const s=[...k.querySelectorAll('.brf-sayfa')],kp=s.find(x=>x.classList.contains('brf-kapak')),on=s.filter(x=>x.classList.contains('brf-onsayfa')),ana=s.filter(x=>x!==kp&&!on.includes(x));
   const govde=ana.map((x,i)=>{const olcek=parseFloat(x.dataset.olcek)||1,ic=[...x.querySelector('.brf-govde').children].map(e=>oge(e,olcek,rid)).join('')||ince();return A.sayfaBol(!!i,ic)}).join('');
-  return{document:`${A.BAS}<w:document ${A.NS}><w:body>${A.kapak(kp,bolumDuzeni('kapak'))}${on.map((x,i)=>A.icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'').replace(/w:line="26[04]"/g,'w:line="226"')).join('')}${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:ustBilgi(ana[0]),footer:A.altBilgi()};
+  return{document:`${A.BAS}<w:document ${A.NS}><w:body>${kapak(kp,bolumDuzeni('kapak'))}${on.map((x,i)=>A.icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'').replace(/w:line="26[04]"/g,'w:line="226"')).join('')}${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:ustBilgi(ana[0]),footer:A.altBilgi()};
  }});
 }
 global.AcilPlanWord={paketle,oge};

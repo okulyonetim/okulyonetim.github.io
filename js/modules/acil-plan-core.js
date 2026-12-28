@@ -7,7 +7,7 @@
  *  3) oto:   uygulama kayıtları (okul adı, il, müdür, müdür yardımcısı),
  *  4) hazır: okulun gönderdiği belgedeki değer (yalnız kendi okulunda) ya da genel varsayılan.
  * Kayıt: oy_idariBilgiler/acil-plan-<yıl> → { tur:'acil-plan', yil, elle:{anahtar:değer|null}, kaydeden, kayitZamani }. null = elle yazılan değer kaldırıldı.
- * Anahtarlar: f:<alan> (form) · ekip:<ekip> ve telefon (liste) · m:<öğe>[…] (belge üzerinde değiştirilen metin; '' = metin silindi).
+ * Anahtarlar: f:<alan> (form) · ekip:<ekip> ve telefon (liste) · satir:<öğe> (metin tablosunda satır eklenip silindiyse satır sırası) · m:<öğe>[…] (belge üzerinde değiştirilen metin; '' = metin silindi).
  * Yüklenen krokiler: oy_idariBilgiler/acil-plan-gorsel-<kimlik> → { tur:'acil-plan', yer:'kat'|'toplanma'|'kapak', ad, resim }.
  * Ekran: acil-plan.js · Word: acil-plan-word.js · Kâğıt stili: css/design-system-base.css (.adp-*, ortak kâğıt .brf-*).
  */
@@ -166,6 +166,20 @@ function semaHtml(r){
 }
 const y3=n=>Math.round(n*100)/100,kutuSinif=(tur,kucuk)=>`adp-kutu${tur?` adp-kutu--${tur}`:''}${kucuk?' adp-kutu--dal':''}`;
 
+/* Hazırlayanlar ve onaylayanlar: kapakta ve son sayfada aynı bilgiler */
+const imzaAlani=(c,a)=>`<span class="brf-a" data-k="f:${a}">${esc(c.alan(a).v||NOKTA)}</span>`;
+const imzaKisileri=c=>[['kulup',''],['vekil','İşveren Vekili'],['isveren','İşveren']].map(([k,rol])=>`<div><b>${imzaAlani(c,`${k}Ad`)}</b>${imzaAlani(c,`${k}Unvan`)}${rol?`<span>${rol}</span>`:''}</div>`);
+
+/* Metin tablosunun satır anahtarları: belgedeki satır "0","1"…; sonradan eklenen "x…". Hücre: m:<öğe>:<satır>:<sütun> */
+const tabloSatirlari=(o,c)=>{const l=c.liste(`satir:${o.id}`);return l.length?l:o.satir.map((_,i)=>String(i))};
+const SAYI=/^(\**)\d+\.(?=\s|$)/;
+/* Yeni satır sırasını yazar; bütün satırları "1." diye numaralı tabloda numaralar yenilenir. → [[anahtar,değer]] */
+function tabloDegistir(o,c,sira){
+ const k=`m:${o.id}`,oku=a=>c.metin(`${k}:${a}:0`)??o.satir[a]?.[0]??'',cikti=[[`satir:${o.id}`,sira]];
+ if(o.satir.every(x=>SAYI.test(x[0])))sira.forEach((a,i)=>{const v=oku(a),y=v?v.replace(SAYI,`$1${i+1}.`):`${i+1}. `;if(y!==v)cikti.push([`${k}:${a}:0`,y])});
+ return cikti;
+}
+
 /* ── belge modeli ── → [{t, …, birimler}] : her öğe sayfaya yerleşen birimlere çevrilir */
 function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
  const sablon=new Map(),birim=[],ic=[];
@@ -185,7 +199,7 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
   }else if(o.t==='p'){if(al(k,o.m)!=='')birim.push({html:`<div class="adp-p">${alanH(k,o.m,'div')}</div>`})}
   else if(o.t==='l'){if(al(k,o.m)!=='')birim.push({html:`<div class="adp-l${o.sv?' adp-l--alt':''}"><i>${esc(o.i)}</i>${alanH(k,o.m,'div')}</div>`})}
   else if(o.t==='t'){
-   const satir=o.satir.map((r,i)=>[i,r]),capa=`c${ic.length}`;if(o.ad)icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (TABLO)`,3,'',capa);
+   const satir=tabloSatirlari(o,c).map(a=>[a,o.satir[a]||o.bas.map(()=>'')]),capa=`c${ic.length}`;if(o.ad)icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (TABLO)`,3,'',capa);
    const sar=(l,devam)=>`<div class="adp-tab"${o.ad&&!devam?` data-capa="${capa}"`:''}>${devam?'':baslikH(`${k}:ad`,o.ad||'','tablo')}${tablo(o.gen,o.bas,l.map(([i,r])=>(y,n)=>r.map((h,j)=>alanH(`${k}:${i}:${j}`,h,'td',`${o.orta||o.bas.length===3&&j?'brf-o':''}${kenar(y,n,j,r.length)}`)).join('')),{sinif:' adp-t'})}</div>`;
    birim.push({parca:satir,sar,html:sar(satir),sec:'tbody>tr'});
   }else if(o.t==='s'){
@@ -207,9 +221,8 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
    for(const g of l)birim.push({html:`<figure class="adp-kroki${o.k==='toplanma'?' adp-kroki--tam':''}"><img src="${esc(g.resim)}" alt="${esc(g.ad||'Kroki')}"></figure>`});
   }else if(o.t==='resim')birim.push({kal:o.w<60,html:`<figure class="adp-resim"><img src="${esc(kaynak(o.src))}" alt="${esc(o.m)}" style="width:${o.w}mm;height:${o.h}mm"></figure>`});
   else if(o.t==='imza'){
-   const f=a=>`<span class="brf-a" data-k="f:${a}">${esc(c.alan(a).v||NOKTA)}</span>`,kisi=(ad,un,rol)=>`<div><b>${f(ad)}</b>${f(un)}${rol?`<span>${rol}</span>`:''}</div>`;
-   const uc=`${kisi('kulupAd','kulupUnvan','')}${kisi('vekilAd','vekilUnvan','İşveren Vekili')}`,isv=kisi('isverenAd','isverenUnvan','İşveren');
-   birim.push({html:o.k==='hazirlayan'?`<div class="adp-imza adp-imza--uc"><strong>HAZIRLAYANLAR</strong>${uc}${isv}<em>${f('kapakTarih')}</em></div>`:`<div class="adp-imza">${uc}<em>${f('onayTarih')}</em>${isv}</div>`});
+   const [kulup,vekil,isveren]=imzaKisileri(c);
+   birim.push({html:`<div class="adp-imza">${kulup}${vekil}<em>${imzaAlani(c,'onayTarih')}</em>${isveren}</div>`});
   }
  }
  return{birim,ic,sablon};
@@ -223,8 +236,13 @@ function ustHtml(c){
 }
 /* ust: '' ise sayfa üst başlıksızdır (yalnız içindekilerin ve planın ilk sayfasında başlık bulunur) */
 const sayfaHtml=(ust,govde,no,{olcek=1,sinif=''}={})=>`<section class="brf-sayfa adp-sayfa${sinif?' '+sinif:''}" data-no="${esc(no)}" data-olcek="${olcek}" style="--brf-s:${olcek}">${ust}<div class="brf-govde">${govde}</div><div class="brf-altlik"><span>Sayfa ${esc(no)}</span></div></section>`;
-/* Kapak: Brifing Dosyası kapağıyla aynı düzen; bilgiler formdan gelir, kapakta düzenlenmez. */
-const kapakHtml=(c,foto)=>{const a=(k,v)=>({k,v,s:'oto'}),okul=`${buyuk(c.alan('okul').v)||NOKTA} MÜDÜRLÜĞÜ`;return K.kapakHtml({foto,tc:'T.C.',il:a('-il',`${buyuk(c.alan('il').v)||NOKTA} İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜ`),okul:{...a('-okul',okul),pt:Math.min(22,Math.floor(22*46/Math.max(46,okul.length)*10)/10)},baslik:'ACİL DURUM\nPLANI',yil:c.alan('kapakYil').v||'',yazi:'YILI',alt:a('-alt',buyuk(c.alan('kapakTarih').v))})};
+/* Kapak: Brifing Dosyası kapağının zemini ve üst düzeni; altında yıl, hazırlayanlar ve hazırlanma tarihi. Satır yükseklikleri: css .adp-kapak ve acil-plan-word.js KAPAK. */
+const kapakSvg=foto=>K.kapakSvg(foto).replace(/<path d="M75 \d+h40v\.6H75z"[^>]*>/,'');
+function kapakHtml(c,foto){
+ const a=(k,v)=>({k,v,s:'oto'}),okul=`${buyuk(c.alan('okul').v)||NOKTA} MÜDÜRLÜĞÜ`,yil=c.alan('kapakYil').v;
+ return K.kapakHtml({foto,tc:'T.C.',il:a('-il',`${buyuk(c.alan('il').v)||NOKTA} İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜ`),okul:{...a('-okul',okul),pt:Math.min(22,Math.floor(22*40/Math.max(40,okul.length)*10)/10)},baslik:'ACİL DURUM\nPLANI',yil:yil?`${yil} YILI`:'',yazi:'',alt:a('-alt',buyuk(c.alan('kapakTarih').v))})
+  .replace('brf-sayfa brf-kapak','brf-sayfa adp-sayfa adp-kapak brf-kapak').replace(/<svg[\s\S]*?<\/svg>/,kapakSvg(!!foto)).replace('<div class="brf-kapak-yazi"></div>',`<div class="adp-hazirlayan"><strong>HAZIRLAYANLAR</strong>${imzaKisileri(c).join('')}</div>`);
+}
 const icHtml=x=>x.d===1?`<div class="brf-ics brf-ics--bolum"><em>${esc(x.no)}</em><span>${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`:`<div class="brf-ics adp-ics${x.d}"><span>${x.no?esc(x.no)+'. ':''}${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`;
 
 /* Birimleri konu konu sayfalara dizer. o: {olc(html)→yükseklik, parca(html,seçici)→[yükseklik…], H(sayfa sırası)→gövde yüksekliği, sigar(html,H)→satır aralığı daraltılınca sığar mı}.
@@ -259,5 +277,5 @@ function yerlestir(birim,o){
  bolKonu(birim,[1,2]).forEach(g=>konu(g,2));
  return P.map(x=>x.html.join(''));
 }
-global.AcilPlanCore={TUR,NOKTA,SAYFA,GRUPLAR,TEL_ALAN,TATBIKAT,EKIPLER,TELEFONLAR,YILLIK,esc,fold,egitimYili,yillar,belgeKimligi,gorselKimligi,kisiIzi,kisiler,otomatik,cozucu,doldur,bicim,sablonaCevir,belge,ustHtml,sayfaHtml,kapakHtml,icHtml,yerlestir,semaHazirla,semaKur};
+global.AcilPlanCore={TUR,NOKTA,SAYFA,GRUPLAR,TEL_ALAN,TATBIKAT,EKIPLER,TELEFONLAR,YILLIK,esc,fold,egitimYili,yillar,belgeKimligi,gorselKimligi,kisiIzi,kisiler,otomatik,cozucu,doldur,bicim,sablonaCevir,belge,ustHtml,sayfaHtml,kapakHtml,kapakSvg,tabloSatirlari,tabloDegistir,icHtml,yerlestir,semaHazirla,semaKur};
 })(window);
