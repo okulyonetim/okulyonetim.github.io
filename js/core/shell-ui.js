@@ -506,8 +506,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
       if(!global.TymmModule?.open)await global.AppLoader?.loadScript?.('js/modules/tymm-olcek.js');
       if(!global.TymmModule?.open)throw new Error('TYMM modülü yüklenemedi.');
-      setBottomActive(bottom);setTitle('TYMM İlkokul Ölçekleri');
-      global.TymmModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'TYMM İlkokul Ölçekleri'});
+      setBottomActive(bottom);setTitle('TYMM Ölçekleri');
+      global.TymmModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'TYMM Ölçekleri'});
     }catch(e){
       console.error('[Shell/tymm]',e);global.toast?.('TYMM modülü açılamadı.');
       await routeModule('management',{bottom,remember});

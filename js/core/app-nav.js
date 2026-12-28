@@ -177,7 +177,7 @@ const KATALOG=[
   ['homework','Ödev Takip Çizelgesi','check','Ödev teslim takibi','tools','homework'],
   ['rubric','Katılım Puanı Dağıtımı','ruler','Ders etkinliği katılım puanı','tools','rubric'],
   ['project','Proje Değerlendirme Ölçeği','ruler','Proje puanlama ölçeği','tools','project'],
-  ['tymm-olcek','TYMM İlkokul Ölçekleri','ruler','1–4. sınıf süreç değerlendirme gözlem formları','tymm-olcek'],
+  ['tymm-olcek','TYMM Ölçekleri','ruler','Dönem gözlem formları ve ders kitabı etkinlik ölçekleri','tymm-olcek'],
   ['ortak-gorevler','Ortak Sınav Gözetmen Görevleri','check','Gözetmenin iş ve işlemleri, sınav kuralları','ortak-sinav','gorevler',{y:1}],
   ['ortak-tutanak','Ortak Sınav Evrakı Teslim Tutanağı','doc','Ortak sınav evrakı alma ve teslim tutanağı','ortak-sinav','tutanak',{y:1}]
  ]],
@@ -314,7 +314,7 @@ const LEGACY_IDS={'aylik-yonetim':'monthflow','evrak-belge':'tutanak','ogretmend
 const KEYWORDS={
   'student-attendance':'yoklama devamsızlık yok yazma','students':'öğrenci liste kayıt','student-list':'öğrenci sınıf listesi çizelge oluşturucu','classes':'şube sınıf rehber',
   'written':'yazılı sınav ölçme','trial':'deneme sınav sayaç','results':'sonuç sıralama deneme ve test sonuçları','grades':'not karne puan','homework':'ödev takip çizelgesi','rubric':'puan katılım rubrik ders etkinliği dağıtımı','project':'proje performans ölçek',
-  'plans':'yıllık plan ünite kazanım word','form-maarif':'maarif model rapor','form-bep':'bep plan takip teslim çizelge yıllık plan yıllık ve bep plan takibi','idareci-pano':'idareci pano dijital panosu müdür nöbet izin gelmeyen şu an sınıf tv ekran terfi','bep-hazirla':'bep hazırla bireyselleştirilmiş eğitim programı özel eğitim kaynaştırma rapor öğrenci','tymm-olcek':'tymm ölçek gözlem formu ilkokul süreç değerlendirme maarif model puan karne e-okul 1 2 3 4 sınıf',
+  'plans':'yıllık plan ünite kazanım word','form-maarif':'maarif model rapor','form-bep':'bep plan takip teslim çizelge yıllık plan yıllık ve bep plan takibi','idareci-pano':'idareci pano dijital panosu müdür nöbet izin gelmeyen şu an sınıf tv ekran terfi','bep-hazirla':'bep hazırla bireyselleştirilmiş eğitim programı özel eğitim kaynaştırma rapor öğrenci','tymm-olcek':'etkinlik ölçeği kontrol listesi puanlama anahtarı ilkokul tymm ölçek gözlem formu ilkokul süreç değerlendirme maarif model puan karne e-okul 1 2 3 4 sınıf',
   'ogretmen-dosyasi':'öğretmen dosyası kapak evrak form kontrol listesi teslim dosya hazırlık',
   'kudus-benim':'kudüs kudus benim ben’im projesi mescid-i aksa din öğretimi genel müdürlüğü proje ekibi yıllık plan etkinlik havuzu ek-1 ek-2 çalışma kâğıdı ilkokul ortaokul','oyun-nedir':'maarif kalbinde oyun nedir proje geleneksel çocuk oyunları','oyun-aylik':'ayın oyunları 20 oyun geleneksel çocuk oyunları nasıl oynanır tekerleme sayışmaca maarif kalbinde oyun','oyun-ilkokul':'maarif kalbinde oyun ilkokul yıllık çalışma planı word haftalık oyun','oyun-ortaokul':'maarif kalbinde oyun ortaokul yıllık tema ve oyun planı word',
   'tutanak':'tutanak hazırla toplantı olay','dilekce-olustur':'dilekçe oluştur hazır örnek','form-sok':'şök şube öğretmenler kurulu','form-zumre':'zümre toplantı','form-diger':'evrak form',

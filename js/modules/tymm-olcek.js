@@ -1,4 +1,4 @@
-/* Koruk Asistan — TYMM İlkokul Ölçekleri
+/* Koruk Asistan — TYMM Ölçekleri (dönem ölçekleri sekmesi; etkinlik ölçekleri sekmesi tymm-etkinlik.js)
  * 1–4. sınıflar için süreç değerlendirme gözlem formları: sınıf ve ders seç, öğrenci × ölçüt puanla (1–4), ortalama ve düzey otomatik, A4 yatay yazdır.
  * Puanlar oy_tymmOlcekleri koleksiyonunda DeviceData/SyncEngine ile tutulur; her öğretmen yalnız kendi puanlarını görür (yönetici hepsini okuyabilir).
  * Katalog data/tymm/{sinif}.json · mantık tymm-olcek-core.js · çıktı tymm-olcek-print.js
@@ -22,7 +22,7 @@ const personName=p=>p?(`${p.ad||''} ${p.soyad||''}`.trim()||p.adSoyad||''):'';
 const okulB=()=>{const l=rows('okulBilgileri');return l.find(r=>r.id==='ayarlar')||l[0]||global.okulBilgileriAyari||{}};
 
 /* ── ekran durumu ── */
-const S={view:'home',sinifId:'',donem:0,ders:'',form:'',doc:null,saved:false,dirty:false,legend:false};
+const S={sekme:'donem',view:'home',sinifId:'',donem:0,ders:'',form:'',doc:null,saved:false,dirty:false,legend:false};
 let mounted=null,saveTimer=0,remoteAt=0,menu=null,catalogErr='';
 const catCache=new Map(),catLoading=new Map();
 
@@ -148,8 +148,12 @@ function printInfo(){
 }
 
 /* ── çizim ── */
+function sayfaBasi(){
+ const sekmeler=[['donem','Dönem Ölçekleri (1–4)'],['etkinlik','Etkinlik Ölçekleri']].map(([k,l])=>`<button type="button" role="tab" class="ka-tab${S.sekme===k?' active':''}" aria-selected="${S.sekme===k}" data-tm-act="sekme" data-key="${k}">${l}</button>`).join('');
+ return`<header class="vgf-head ka-tm-head"><div><h2>TYMM Ölçekleri</h2><p class="ka-muted">Süreç değerlendirme ölçekleri. Puanlarınız yalnız size görünür.</p></div></header><nav class="ka-tabs ka-sa-sekmeler" role="tablist" aria-label="Ölçek türü">${sekmeler}</nav>`;
+}
 function viewHome(list){
- const head=`<header class="vgf-head ka-tm-head"><div><h2>TYMM İlkokul Ölçekleri</h2><p class="ka-muted">1–4. sınıflar için süreç değerlendirme gözlem formları. Puanlarınız yalnız size görünür.</p></div></header>`;
+ const head=sayfaBasi();
  if(!list.length){
   return head+`<div class="ka-tm-empty"><strong>Ölçek kullanılacak sınıf bulunamadı</strong><p>${isAdmin()?'Sınıflar bölümünde 1–4. sınıf şubesi bulunmuyor.':'Hesabınıza bağlı 1–4. sınıf şubesi yok. Sınıf öğretmeni olarak atanmanız gerekir.'}</p></div>`;
  }
@@ -215,8 +219,10 @@ function render(){
  const list=ensureSelection();
  const g=curGrade();
  if(g&&!catCache.has(g)&&!catLoading.has(g)&&!catalogErr)loadCatalog(g).then(()=>{if(mounted&&document.body.contains(mounted)&&mounted.querySelector('[data-tm-page]'))afterCatalog()});
- r.innerHTML=`<section class="vgf-page ka-tm" data-tm-page>${S.view==='ders'&&S.doc?viewDers():viewHome(list)}</section>`;
+ const etkinlik=S.sekme==='etkinlik';
+ r.innerHTML=`<section class="vgf-page ka-tm" data-tm-page>${etkinlik?sayfaBasi()+'<div class="ka-stack" data-te-kutu></div>':S.view==='ders'&&S.doc?viewDers():viewHome(list)}</section>`;
  bind(r);
+ if(etkinlik)global.TymmEtkinlik?.mount(r.querySelector('[data-te-kutu]'));
  return true;
 }
 function afterCatalog(){
@@ -351,7 +357,22 @@ async function printForms(all){
   });
  }catch(e){console.warn('[TYMM yazdır]',e);toast('Yazdırma hazırlanamadı: '+(e?.message||e))}
 }
+const etkinlikYukle=async()=>{
+ const L=global.AppLoader;
+ if(!global.SinifBaglam)await L?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+ if(!global.TymmEtkinlik)await L?.loadScript?.('js/modules/tymm-etkinlik.js?v=1');
+ if(!global.TymmEtkinlik)throw new Error('Etkinlik ölçekleri yüklenemedi.');
+};
+async function sekmeAc(k){
+ if(k===S.sekme)return;
+ try{
+  if(k==='etkinlik')await etkinlikYukle();
+  else global.TymmEtkinlik?.kaydet();
+  S.sekme=k;render();
+ }catch(e){console.warn('[TYMM etkinlik]',e);toast('Etkinlik ölçekleri açılamadı.')}
+}
 const ACTIONS={
+ sekme:b=>sekmeAc(b.dataset.key),
  retry:async()=>{catalogErr='';const g=curGrade();catCache.delete(g);render()},
  ders:b=>openCourse(b.dataset.key),
  home:()=>backHome(),
@@ -386,7 +407,7 @@ async function open(){
  prepare().then(()=>{if(S.view==='home'&&document.querySelector('[data-tm-page]'))render()});
  return true;
 }
-function unmount(){clearTimeout(saveTimer);if(S.dirty)save({silent:true});closeMenu();mounted=null}
+function unmount(){global.TymmEtkinlik?.kaydet();clearTimeout(saveTimer);if(S.dirty)save({silent:true});closeMenu();mounted=null}
 
 global.TymmModule={open,render,unmount};
 })(window);
