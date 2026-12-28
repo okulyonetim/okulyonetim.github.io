@@ -271,7 +271,7 @@ function raporGovdesi(){
  const graf=l=>`<div class="sa-graf">${l.map(([ad,yuzde,deger,renk])=>`<div><div class="alan"><span>${deger}</span><i class="${renk}" style="height:${Math.round(yuzde*.85)}%"></i></div><span>${ad}</span></div>`).join('')}</div>`;
  const yatay=(ad,yuzde)=>`<div class="sa-yatay sa-blok"><span>${ad}</span><span class="sa-iz"><i class="${ton(yuzde)}" style="width:${Math.max(0,Math.min(100,yuzde))}%"></i></span><b>%${tr(yuzde)}</b></div>`;
  const cevre=2*Math.PI*15,pay=o.giren?o.gecen/o.giren*cevre:0;
- const halka=`<div class="sa-halka"><svg viewBox="0 0 40 40" role="img" aria-label="Başarı oranı"><circle cx="20" cy="20" r="15" fill="none" stroke="#c0392b" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#1e7a46" stroke-width="8" stroke-dasharray="${pay.toFixed(2)} ${cevre.toFixed(2)}" transform="rotate(-90 20 20)"/><text x="20" y="22.5" text-anchor="middle" font-size="7" font-weight="700">%${Math.round(o.basari)}</text></svg><div class="sa-anahtar"><div><i class="cokiyi"></i>Başarılı: ${o.gecen}</div><div><i class="zayif"></i>Başarısız: ${o.kalan}</div><div>Ortalamanın üstünde: ${e.ustunde}</div><div>Ortalamanın altında: ${e.altinda}</div></div></div>`;
+ const halka=`<div class="sa-halka"><svg viewBox="0 0 40 40" width="136" height="136" role="img" aria-label="Başarı oranı"><circle cx="20" cy="20" r="15" fill="none" stroke="#c0392b" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#1e7a46" stroke-width="8" stroke-dasharray="${pay.toFixed(2)} ${cevre.toFixed(2)}" transform="rotate(-90 20 20)"/><text x="20" y="22.5" text-anchor="middle" font-size="7" font-weight="700">%${Math.round(o.basari)}</text></svg><div class="sa-anahtar"><div><i class="cokiyi"></i>Başarılı: ${o.gecen}</div><div><i class="zayif"></i>Başarısız: ${o.kalan}</div><div>Ortalamanın üstünde: ${e.ustunde}</div><div>Ortalamanın altında: ${e.altinda}</div></div></div>`;
  const tarih=S.tarih?S.tarih.split('-').reverse().join('.'):'';
  const oto=a.giren.some(x=>S.kayitlar[x.id]?.oto||S.kayitlar[x.id]?.dagitildi),bec=a.beceri,n2=v=>v===null?'—':tr(v);
  const kart=(v,ad,c)=>`<div class="sa-kart ${c}"><b>${v}</b><span>${ad}</span></div>`;
@@ -279,7 +279,8 @@ function raporGovdesi(){
  const soruListe=l=>tablo(['Soru','Başarı %','Kazanım'],l.map(s=>[td(s.no),td(tr(s.basari),'a-'+ton(s.basari)),sol(kisa(s.kazanim||'—'))]));
  const zorKolay=e.zor.length?`${blok('En çok zorlanılan sorular',soruListe(e.zor))}${blok('En başarılı sorular',soruListe(e.kolay))}`:'';
  const sira=new Map(a.sirali.map((x,i)=>[x.id,i+1]));
- return`<div class="sa-r">
+ /* Stil gövdeyle birlikte gider: açık kalmış eski bir uygulama kabuğu rapor seçeneklerini değiştirse de kaybolmaz. */
+ return`<style>${STIL}</style><div class="sa-r">
  <section class="sa-sayfa">
  ${tablo(['Sınıf','Ders','Sınav','Tarih','Öğretmen'],[[td(esc(sinif()?.ad)),td(esc(S.ders)),td(`${S.donem}. Dönem ${S.yazili}. Yazılı`),td(esc(tarih)),td(esc(ogretmen))]])}
  <div class="sa-kartlar sa-blok">${kart(tr(o.ortalama),'Sınıf ortalaması','k1')}${kart('%'+tr(o.basari),'Başarı oranı','k2')}${kart(tr(e.ortanca),'Ortanca','k3')}${kart(tr(o.sapma),'Standart sapma','k4')}</div>
@@ -315,7 +316,7 @@ function yazdir(){
  if(!global.ReportEngine?.printReport){toast('Rapor motoru hazır değil.');return false}
  kaydet();
  const n=duzey(),baslik=`${S.yil} ${sinif()?.ad||''} ${S.ders} ${tur().beceri?'Yazılı, Dinleme ve Konuşma Sınav Analizi':'Sınav Analizi'}`;
- global.ReportEngine.printReport(baslik,raporGovdesi(),{fileName:`Sinav Analizi ${String(sinif()?.ad||'').replace(/\//g,'-')} ${S.ders} ${S.donem}-${S.yazili}`,yon:S.sorular.length>(tur().beceri?11:15)?'yatay':'dikey',akis:true,kenarBosluk:10,baslikHiza:'orta',tarihGoster:false,okulAdi:B.okulAdi(n),duzey:n,ekStil:`<style>${STIL}</style>`,sablon:false});
+ global.ReportEngine.printReport(baslik,raporGovdesi(),{fileName:`Sinav Analizi ${String(sinif()?.ad||'').replace(/\//g,'-')} ${S.ders} ${S.donem}-${S.yazili}`,yon:S.sorular.length>(tur().beceri?11:15)?'yatay':'dikey',akis:true,kenarBosluk:10,baslikHiza:'orta',tarihGoster:false,okulAdi:B.okulAdi(n),duzey:n,sablon:false});
  return true;
 }
 

@@ -393,7 +393,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.YillikPlanCore)await global.AppLoader?.loadScript?.('js/modules/yillik-plan-core.js?v=7');
       if(!global.SinavAnaliziCore)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi-core.js?v=3');
-      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=3');
+      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=4');
       setBottomActive(bottom);setTitle('Sınav Analizi');
       if(!global.SinavAnaliziModule?.open?.())throw new Error('Sınav Analizi açılamadı.');
       if(remember)rememberView({kind:'route',name,bottom,page,title:'Sınav Analizi'});
