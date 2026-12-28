@@ -205,3 +205,6 @@ assert(!/localStorage\.setItem/.test(mod),'Modül doğrudan localStorage yazmaz 
 assert(/SE\.register\(T,col,\{query:q=>!u\.uid\?q:q\.where\('sahipUid','==',u\.uid\)\}\)/.test(mod),'Eşitleme yalnız kullanıcının kendi belgelerini çeker.');
 
 console.log('tymm-olcek core testleri geçti.');
+
+/* Yazdırma üst yazısı: 1–4. sınıf ölçekleri ilkokulun adını taşır (ortaokul öğretmeni açsa da). */
+assert(require('fs').readFileSync('js/modules/tymm-olcek.js','utf8').includes("SchoolIdentity?.okulAdi?.('ilkokul')"),'TYMM üst yazısında ilkokul adı.');
