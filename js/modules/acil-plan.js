@@ -108,27 +108,29 @@ function olcer(kok){
   toplu(l){const y=[...new Set(l)].filter(h=>!olcuBellek.has(h));if(!y.length)return;g.innerHTML=y.map(h=>`<div style="display:flow-root">${h}</div>`).join('');[...g.children].forEach((e,i)=>olcuBellek.set(y[i],e.getBoundingClientRect().height));g.innerHTML=''},
   olc(h){if(!olcuBellek.has(h))this.toplu([h]);return olcuBellek.get(h)},
   parca(h,sec){g.innerHTML=h;const l=[...(sec.startsWith(':scope')?g.firstChild:g).querySelectorAll(sec)].map(e=>e.getBoundingClientRect().height);g.innerHTML='';return l},
-  olcek(h,H){if(olcekBellek.has(h))return olcekBellek.get(h);g.innerHTML=h;const sigar=x=>{s.style.setProperty('--brf-s',x);return g.getBoundingClientRect().height<=H};let r=1;
+  /* Satır aralığı en çok %30 daraltılınca sığıyor mu (yazı boyu değişmez) */
+  sigar(h,H){const a='s'+Math.round(H)+h;if(!olcekBellek.has(a)){s.style.setProperty('--brf-s',.7);g.innerHTML=h;olcekBellek.set(a,g.getBoundingClientRect().height<=H);s.style.setProperty('--brf-s',1);g.innerHTML=''}return olcekBellek.get(a)},
+  olcek(h,H){const ad=Math.round(H)+h;if(olcekBellek.has(ad))return olcekBellek.get(ad);g.innerHTML=h;const sigar=x=>{s.style.setProperty('--brf-s',x);return g.getBoundingClientRect().height<=H};let r=1;
    if(!sigar(1)){let lo=.6,hi=1;for(let i=0;i<6;i++){const o=(lo+hi)/2;if(sigar(o))lo=o;else hi=o}r=Math.floor(lo*100)/100}
    else if(g.getBoundingClientRect().height>H*.62){let lo=1,hi=OLCEK_ENCOK;if(sigar(hi))r=hi;else{for(let i=0;i<6;i++){const o=(lo+hi)/2;if(sigar(o))lo=o;else hi=o}r=Math.floor(lo*100)/100}}
-   s.style.setProperty('--brf-s',1);g.innerHTML='';olcekBellek.set(h,r);return r}};
+   s.style.setProperty('--brf-s',1);g.innerHTML='';olcekBellek.set(ad,r);return r}};
 }
 function sayfala(kok){
- if(!S.eski&&S.sayfalar.length)return S.sayfalar;if(olcuBellek.size>4000)olcuBellek.clear();if(olcekBellek.size>400)olcekBellek.clear();
+ if(!S.eski&&S.sayfalar.length)return S.sayfalar;if(olcuBellek.size>4000)olcuBellek.clear();if(olcekBellek.size>1500)olcekBellek.clear();
  S.c=cozucu();const c=S.c,M=S.belgeModeli=C.belge(metin,c,{gorseller:gorseller(),kaynak}),o=olcer(kok),ust=C.ustHtml(c);
  try{
-  const k=document.createElement('div');k.innerHTML=C.sayfaHtml(ust,'','1');o.el.appendChild(k);const H=k.querySelector('.brf-govde').getBoundingClientRect().height*BOS_PAY;k.remove();
+  const boy=u=>{const k=document.createElement('div');k.innerHTML=C.sayfaHtml(u,'','1');o.el.appendChild(k);const h=k.querySelector('.brf-govde').getBoundingClientRect().height*BOS_PAY;k.remove();return h},Hust=boy(ust),H=boy(''),Hs=i=>i?H:Hust,yer_={olc:h=>o.olc(h),parca:(h,s)=>o.parca(h,s),H:Hs,sigar:(h,x)=>o.sigar(h,x)};
   /* şemalar: önce bütün kutular topluca ölçülür, sonra kutu ve çizgiler yerleştirilir */
   const kutuH=(h,sinif,w)=>`<div class="${sinif}" style="position:static;width:${Math.round(w*100)/100}mm">${h}</div>`,sema=M.birim.filter(b=>b.kur),liste=[];sema.forEach(b=>b.kur((h,c,w)=>{liste.push(kutuH(h,c,w));return 10}));o.toplu(liste);const olcM=(h,c,w)=>o.olc(kutuH(h,c,w))/MM;sema.forEach(b=>{b.html=b.kur(olcM)});o.toplu(sema.map(b=>b.html));
   for(const b of sema)for(let ara=5;ara>=3.4&&o.olc(b.html)>H;ara-=.4)b.html=b.kur(olcM,ara); /* tek sayfaya sığmayan şemada aralıklar daralır */
   for(const b of sema)b.dar=[4.8,4.1,3.4].map(ara=>b.kur(olcM,ara));o.toplu(sema.flatMap(b=>b.dar));
   o.toplu(M.birim.map(b=>b.html));
-  const govde=C.yerlestir(M.birim,h=>o.olc(h),(h,s)=>o.parca(h,s),H);
+  const govde=C.yerlestir(M.birim,yer_);
   const yer=new Map();govde.forEach((h,i)=>{for(const m of h.matchAll(/data-capa="(c\d+)"/g))if(!yer.has(m[1]))yer.set(m[1],i+1)});
   M.ic.forEach(x=>{x.sayfa=yer.get(x.capa)});
-  const icb=[{html:'<div class="brf-ic-baslik">İÇİNDEKİLER</div>',kal:true},...M.ic.filter(x=>x.ad).map(x=>({html:C.icHtml(x)}))];o.toplu(icb.map(b=>b.html));const icS=C.yerlestir(icb,h=>o.olc(h),()=>[],H*.9);
+  const icb=[{html:'<div class="brf-ic-baslik">İÇİNDEKİLER</div>',kal:true},...M.ic.filter(x=>x.ad).map(x=>({html:C.icHtml(x)}))];o.toplu(icb.map(b=>b.html));const icS=C.yerlestir(icb,{...yer_,H:i=>Hs(i)*.96,sigar:undefined});
   const n=1+icS.length+govde.length,sayi=h=>h.split(C.SAYFA).join(String(n));
-  S.sayfalar=[C.kapakHtml(c,kapakFoto()).replace('class="brf-sayfa','class="brf-sayfa adp-sayfa'),...icS.map((h,i)=>C.sayfaHtml(ust,h,K.ROMA[i+2],{sinif:'brf-onsayfa'})),...govde.map((h,i)=>C.sayfaHtml(ust,sayi(h),i+1,{olcek:o.olcek(h,H)}))];
+  S.sayfalar=[C.kapakHtml(c,kapakFoto()).replace('class="brf-sayfa','class="brf-sayfa adp-sayfa'),...icS.map((h,i)=>C.sayfaHtml(i?'':ust,h,K.ROMA[i+2],{sinif:'brf-onsayfa'})),...govde.map((h,i)=>C.sayfaHtml(i?'':ust,sayi(h),i+1,{olcek:o.olcek(h,Hs(i))}))];
   S.eski=false;return S.sayfalar;
  }finally{o.el.remove()}
 }
@@ -261,7 +263,7 @@ async function kapakZemini(foto){
 }
 const dosyaAdi=()=>`Acil Durum Eylem Planı ${S.yil}`;
 async function wordIndir(kok,r){
- for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=6'],['AcilPlanWord','js/modules/acil-plan-word.js?v=2']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
+ for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=6'],['AcilPlanWord','js/modules/acil-plan-word.js?v=3']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
  const blob=await global.AcilPlanWord.paketle(kok,r);await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
 }
 async function word(){const r=await hazirla(),d=document.createElement('div');d.innerHTML=S.sayfalar.join('');await wordIndir(d,r)}

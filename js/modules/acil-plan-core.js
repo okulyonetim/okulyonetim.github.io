@@ -221,40 +221,43 @@ function ustHtml(c){
  const d=[['Doküman No',c.alan('belgeNo').v],['Tarih',c.alan('belgeTarih').v],['Revizyon Tarihi',c.alan('revTarih').v||'…../…../……'],['Revizyon No',c.alan('revNo').v]];
  return`<div class="brf-ust adp-ust">${G('meb')}<div><div class="brf-okul">${esc(buyuk(c.alan('okul').v)||NOKTA)} MÜDÜRLÜĞÜ</div><div class="brf-ust-ad">ACİL DURUM PLANI</div></div><div class="adp-dok">${d.map(([a,v])=>`<span>${a}</span><b>${esc(v||'……')}</b>`).join('')}</div></div>`;
 }
+/* ust: '' ise sayfa üst başlıksızdır (yalnız içindekilerin ve planın ilk sayfasında başlık bulunur) */
 const sayfaHtml=(ust,govde,no,{olcek=1,sinif=''}={})=>`<section class="brf-sayfa adp-sayfa${sinif?' '+sinif:''}" data-no="${esc(no)}" data-olcek="${olcek}" style="--brf-s:${olcek}">${ust}<div class="brf-govde">${govde}</div><div class="brf-altlik"><span>Sayfa ${esc(no)}</span></div></section>`;
 /* Kapak: Brifing Dosyası kapağıyla aynı düzen; bilgiler formdan gelir, kapakta düzenlenmez. */
 const kapakHtml=(c,foto)=>{const a=(k,v)=>({k,v,s:'oto'}),okul=`${buyuk(c.alan('okul').v)||NOKTA} MÜDÜRLÜĞÜ`;return K.kapakHtml({foto,tc:'T.C.',il:a('-il',`${buyuk(c.alan('il').v)||NOKTA} İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜ`),okul:{...a('-okul',okul),pt:Math.min(22,Math.floor(22*46/Math.max(46,okul.length)*10)/10)},baslik:'ACİL DURUM\nPLANI',yil:c.alan('kapakYil').v||'',yazi:'YILI',alt:a('-alt',buyuk(c.alan('kapakTarih').v))})};
 const icHtml=x=>x.d===1?`<div class="brf-ics brf-ics--bolum"><em>${esc(x.no)}</em><span>${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`:`<div class="brf-ics adp-ics${x.d}"><span>${x.no?esc(x.no)+'. ':''}${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`;
 
-/* Birimleri sayfalara dizer. olc(html)→yükseklik; parcaOlc(html,seçici)→[yükseklik…]; H: gövde yüksekliği.
- * Başlık kendisini izleyen birimle aynı sayfada kalır; tablo satır satır bölünür. Sayfada yer kalmayan şema (yuzer) bölünmez: sonraki sayfanın başına alınır, boşluğu ardından gelen metin doldurur (9.20 gibi bir bölüm bitmeden yerine konur, başka bölümün içine geçmez). Az farkla sığmayan şema, aralıkları daraltılmış hâliyle (dar) yerleşir. */
-function yerlestir(birim,olc,parcaOlc,H){
- const sayfa=[],bekleyen=[];let s=null;
- const koy=(html,h)=>{s.html.push(html);s.h+=h},ac=()=>{s={html:[],h:0};sayfa.push(s)};
- const bosalt=()=>{while(bekleyen.length){const h=olc(bekleyen[0].html);if(s.html.length&&h>H-s.h)return;koy(bekleyen.shift().html,h)}};
- /* Bekleyen şema listeyi bölmesin: sonraki başlığa kadar olan metinle birlikte sayfaya sığıyorsa o başlığın önüne konur. */
- const yeni=i=>{ac();if(!bekleyen.length)return;let h=olc(bekleyen[0].html),j=i;while(birim[j]&&!birim[j].kal&&!birim[j].yuzer&&h<=H){h+=olc(birim[j].html);j++}if(j===i||h>H)bosalt()},hepsi=()=>{while(bekleyen.length){bosalt();if(bekleyen.length)ac()}};
- for(let i=0;i<birim.length;i++){
-  const zincir=[];let j=i;while(birim[j]?.kal&&j<birim.length-1&&!(j>i&&birim[j].yeni)){zincir.push(birim[j]);j++}
-  if(birim[j].yeni&&zincir.length)j--;else zincir.push(birim[j]);
-  const son=zincir[zincir.length-1],bas=zincir.slice(0,-1),hBas=bas.reduce((a,b)=>a+olc(b.html),0),hSon=olc(son.html);
-  if(!s)ac();if(zincir.some(b=>b.bas<3))hepsi();if(zincir[0].yeni&&s.html.length)ac();
-  if(bekleyen.length&&zincir[0].kal&&s.html.length)bosalt();
-  const ilk=i;i=j;const kalan=()=>H-s.h;
-  if(son.dar&&!bekleyen.length&&hBas+hSon>kalan()){const d=son.dar.find(h=>hBas+olc(h)<=kalan());if(d){bas.forEach(b=>koy(b.html,olc(b.html)));koy(d,olc(d));continue}}
-  if(son.yuzer&&!bas.length&&(bekleyen.length||hSon>kalan())){bekleyen.push(son);if(!s.html.length)bosalt();continue}
-  if(hBas+hSon<=kalan()){zincir.forEach(b=>koy(b.html,olc(b.html)));continue}
-  if(!son.parca){while(hBas+hSon>kalan()&&s.html.length)yeni(ilk);zincir.forEach(b=>koy(b.html,olc(b.html)));continue}
-  /* satır satır bölme */
-  const p=parcaOlc(son.html,son.sec),taban=hSon-p.reduce((a,b)=>a+b,0);
-  while(s.html.length&&hBas+taban+p[0]+(p[1]||0)>kalan())yeni(ilk);
-  bas.forEach(b=>koy(b.html,olc(b.html)));
-  let a=0,devam=false;
-  while(a<son.parca.length){let n=0,h=taban;while(a+n<p.length&&h+p[a+n]<=kalan()){h+=p[a+n];n++}if(!n){if(s.html.length){ac();continue}n=1;h+=p[a]}
-   koy(son.sar(son.parca.slice(a,a+n),devam),h);a+=n;devam=true;if(a<son.parca.length)ac()}
+/* Birimleri konu konu sayfalara dizer. o: {olc(html)→yükseklik, parca(html,seçici)→[yükseklik…], H(sayfa sırası)→gövde yüksekliği, sigar(html,H)→satır aralığı daraltılınca sığar mı}.
+ * Konu: başlığı, maddeleri, şeması ve tablosu (1. ve 2. düzey başlıkla başlar). Konu bölünmez: kalan yere sığmıyorsa sonraki sayfaya geçer; kısa konular sayfayı paylaşır.
+ * Tek sayfadan uzun konu, sayfanın yarıya yakını boş değilse yeni sayfada başlar ve alt başlıklarından (3., 4. düzey) bölünür. Alt başlığı da uzunsa maddeleri akar; şema ve tablolar yine bütün kalır, şemanın önündeki boşluğu aynı alt başlığın metni doldurur. */
+function bolKonu(l,duzey){const y=[];let g=null,dolu_=false;for(const b of l){const bas=b.bas&&duzey.includes(b.bas);if(!g||b.yeni||bas&&dolu_){g=[];dolu_=false;y.push(g)}g.push(b);if(!b.bas)dolu_=true}return y}
+function yerlestir(birim,o){
+ const P=[];let s=null;const {olc,H,sigar=()=>false}=o,ac=()=>{s={html:[],h:0};P.push(s)},sinir=()=>H(P.length-1),kalan=()=>sinir()-s.h,boy=g=>g.reduce((a,b)=>a+olc(b.html),0),koy=b=>{const h=typeof b==='string'?b:b.html;s.html.push(h);s.h+=olc(h)};
+ const birlesik=g=>g.map(b=>b.html).join('');
+ /* g bütün olarak s sayfasına (bos: yeni sayfaya) girer mi → yerleşecek hâli */
+ const uyan=(g,on,h0,Hs)=>{for(const k of g.some(b=>b.dar)?[-1,0,1,2]:[-1]){const d=k<0?g:g.map(b=>b.dar?{...b,html:b.dar[k]}:b);if(h0+boy(d)<=Hs||sigar(on+birlesik(d),Hs))return d}return null};
+ function konu(g,duzey){
+  if(!s)ac();if(g[0].yeni&&s.html.length)ac();
+  let d=uyan(g,s.html.join(''),s.h,sinir());if(d){d.forEach(koy);return}
+  if(s.html.length){d=uyan(g,'',0,H(P.length));if(d){ac();d.forEach(koy);return}if(kalan()<sinir()*.45)ac()}
+  for(let k=duzey+1;k<5;k++){const l=bolKonu(g,[k]);if(l.length>1){l.forEach(x=>konu(x,k));return}}
+  akit(g);
  }
- if(s)hepsi();
- return sayfa.map(x=>x.html.join(''));
+ function akit(g){
+  const bekleyen=[];const bosalt=()=>{while(bekleyen.length&&(!s.html.length||olc(bekleyen[0].html)<=kalan()))koy(bekleyen.shift())},yeni=()=>{ac();bosalt()};
+  for(let i=0;i<g.length;i++){
+   let j=i;while(g[j].kal&&j<g.length-1)j++;const z=g.slice(i,j+1),son=g[j];i=j;
+   if(z.length===1&&son.yuzer&&(bekleyen.length||boy(z)>kalan())){const d=!bekleyen.length&&son.dar?.find(h=>olc(h)<=kalan());if(d)koy(d);else{bekleyen.push(son);if(!s.html.length)bosalt()}continue}
+   let n=0;while(boy(z)>kalan()&&s.html.length&&n++<40)yeni();
+   if(boy(z)<=kalan()||!son.parca){z.forEach(koy);continue}
+   /* tek sayfadan uzun tablo satır satır bölünür */
+   z.slice(0,-1).forEach(koy);const p=o.parca(son.html,son.sec),taban=olc(son.html)-p.reduce((a,b)=>a+b,0);let a=0,devam=false;
+   while(a<son.parca.length){let m=0,h=taban;while(a+m<p.length&&h+p[a+m]<=kalan()){h+=p[a+m];m++}if(!m){if(s.html.length){ac();continue}m=1}koy(son.sar(son.parca.slice(a,a+m),devam));a+=m;devam=true;if(a<son.parca.length)ac()}
+  }
+  while(bekleyen.length){bosalt();if(bekleyen.length)ac()}
+ }
+ bolKonu(birim,[1,2]).forEach(g=>konu(g,2));
+ return P.map(x=>x.html.join(''));
 }
 global.AcilPlanCore={TUR,NOKTA,SAYFA,GRUPLAR,TEL_ALAN,TATBIKAT,EKIPLER,TELEFONLAR,YILLIK,esc,fold,egitimYili,yillar,belgeKimligi,gorselKimligi,kisiIzi,kisiler,otomatik,cozucu,doldur,bicim,sablonaCevir,belge,ustHtml,sayfaHtml,kapakHtml,icHtml,yerlestir,semaHazirla,semaKur};
 })(window);

@@ -40,13 +40,15 @@ for(const x of b.birim.filter(x=>x.sema))for(const yuk of [6,14]){
  if(r.kutu.length>1)for(const q of r.kutu)assert(q.tur==='not'||bagli(q),'Bağlantısız kutu: '+q.html.slice(0,160));
 }
 
-/* sayfalama: başlık yalnız kalmaz, tablo satır satır bölünür, hiçbir birim kaybolmaz */
-const olc=x=>Number(/h(\d+)/.exec(x)?.[1]||0),B=(n,o={})=>({html:`<p>h${n}</p>`,...o});
-eq(C.yerlestir([B(60),B(10,{kal:true}),B(40),B(5,{yeni:true})],olc,()=>[],100).map(s=>s.match(/h\d+/g)),[['h60'],['h10','h40'],['h5']]);
-const sat=[1,2,3,4,5],sar=l=>`<t>h${10+l.length*30}:${l.join('')}</t>`;eq(C.yerlestir([{parca:sat,sar,html:sar(sat)}],olc,()=>sat.map(()=>30),100).map(s=>s.match(/:(\d+)/)[1]),['123','45']);
-
-/* sığmayan şema sonraki sayfaya geçer, boşluğu metin doldurur; liste bölünmesin diye başlığın önüne konur */
-eq(C.yerlestir([B(60),B(50,{yuzer:true}),B(30),B(20),B(10,{kal:true}),B(5)],olc,()=>[],100).map(s=>s.match(/h\d+/g)),[['h60','h30'],['h20','h50','h10','h5']]);
+/* sayfalama: konu bölünmez, kısa konular sayfayı paylaşır, uzun konu alt başlığından bölünür; hiçbir birim kaybolmaz */
+const olc=x=>[...x.matchAll(/h(\d+)/g)].reduce((t,m)=>t+Number(m[1]),0),B=(n,o={})=>({html:`<p>h${n}</p>`,...o}),K_=(n,bas,o={})=>B(n,{kal:true,bas,...o}),sayfa=(l,o={})=>C.yerlestir(l,{olc,parca:()=>[],H:()=>100,...o}).map(s=>s.match(/h\d+/g));
+eq(sayfa([K_(5,1),B(30),K_(6,2),B(20),K_(7,2),B(50),K_(8,1),B(20)]),[['h5','h30','h6','h20'],['h7','h50','h8','h20']],'Sığmayan konu bütün olarak sonraki sayfaya geçer.');
+eq(sayfa([K_(5,1),B(60),K_(6,2),B(31),K_(7,3),B(40),K_(8,3),B(70)]),[['h5','h60'],['h6','h31','h7','h40'],['h8','h70']],'Uzun konu yeni sayfada başlar, alt başlığından bölünür.');
+eq(sayfa([K_(5,1),B(50),K_(6,2),B(40)],{H:i=>i?100:60}),[['h5','h50'],['h6','h40']],'Üst başlıklı ilk sayfanın alanı daha kısadır.');
+eq(sayfa([K_(5,1),B(98)],{sigar:(h,H)=>olc(h)*.9<=H}),[['h5','h98']],'Az farkla sığmayan konuda aralıklar daralır.');
+eq(sayfa([K_(5,1),B(60),B(50,{yuzer:true}),B(30),B(20)]),[['h5','h60','h30'],['h50','h20']],'Tek sayfadan uzun alt başlıkta şemanın önündeki boşluğu metin doldurur.');
+const sat=[1,2,3,4,5],sar=l=>`<t>h${10+l.length*30}:${l.join('')}</t>`;eq(C.yerlestir([{parca:sat,sar,html:sar(sat)}],{olc,parca:()=>sat.map(()=>30),H:()=>100}).map(s=>s.match(/:(\d+)/)[1]),['123','45']);
+assert(/C\.sayfaHtml\(i\?'':ust,sayi/.test(ui)&&word.includes('<w:titlePg/>'),'Üst başlık yalnız ilk sayfadadır (ekran, PDF, Word).');
 
 /* uygulama bağlantıları */
 assert(/\['acil-plan','Acil Durum Eylem Planı',[^\]]*need:adminOrManager/.test(nav)&&/TEACHER_HIDDEN=new Set\(\[[^\]]*'acil-plan:'/.test(nav),'Menüde yalnız yönetim görür.');
