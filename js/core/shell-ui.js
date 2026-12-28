@@ -387,17 +387,16 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
-  const saTur={'sinav-analizi':['genel','Sınav Analizi'],'sinav-analizi-dil':['dil','Dil Dersleri Sınav Analizi'],'sinav-analizi-turkce':['turkce','Türkçe Sınav Analizi (70)'],'sinav-analizi-dinleme':['dk','Dil Dinleme-Konuşma Sınav Analizi'],'sinav-analizi-turkce-dinleme':['tdk','Türkçe Dinleme-Konuşma Sınav Analizi']}[name];
-  if(saTur){
+  if(name==='sinav-analizi'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.YillikPlanCore)await global.AppLoader?.loadScript?.('js/modules/yillik-plan-core.js?v=7');
-      if(!global.SinavAnaliziCore)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi-core.js?v=1');
-      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=1');
-      setBottomActive(bottom);setTitle(saTur[1]);
-      if(!global.SinavAnaliziModule?.open?.(saTur[0]))throw new Error('Sınav Analizi açılamadı.');
-      if(remember)rememberView({kind:'route',name,bottom,page,title:saTur[1]});
+      if(!global.SinavAnaliziCore)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi-core.js?v=2');
+      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=2');
+      setBottomActive(bottom);setTitle('Sınav Analizi');
+      if(!global.SinavAnaliziModule?.open?.())throw new Error('Sınav Analizi açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Sınav Analizi'});
     }catch(e){
       console.error('[Shell/sinav-analizi]',e);global.toast?.('Sınav Analizi açılamadı.');
       await routeModule('management',{bottom,remember});

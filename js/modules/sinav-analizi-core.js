@@ -3,14 +3,14 @@
 'use strict';
 if(global.SinavAnaliziCore)return;
 
-/* Sayfa türleri: ders süzgeci, başarı sınırı ve dinleme/konuşma sütunları. Sınav puanı: yazılı %50 + dinleme %25 + konuşma %25. */
+/* Sekme türleri: ders süzgeci, başarı sınırı ve dinleme/konuşma sütunları. Sınav puanı: yazılı %50 + dinleme %25 + konuşma %25. */
 const YABANCI=/ingilizce|almanca|fransizca|arapca|yabanci dil|english/,TURKCE=/turkce/;
 const TURLER={
- genel:{sayfa:'sinav-analizi',ad:'Sınav Analizi',sinir:50,beceri:false,ders:null},
- dil:{sayfa:'sinav-analizi-dil',ad:'Dil Dersleri Sınav Analizi',sinir:50,beceri:false,ders:YABANCI},
- turkce:{sayfa:'sinav-analizi-turkce',ad:'Türkçe Sınav Analizi (70)',sinir:70,beceri:false,ders:TURKCE},
- dk:{sayfa:'sinav-analizi-dinleme',ad:'Dil Dinleme-Konuşma Sınav Analizi',sinir:50,beceri:true,ders:YABANCI},
- tdk:{sayfa:'sinav-analizi-turkce-dinleme',ad:'Türkçe Dinleme-Konuşma Sınav Analizi',sinir:70,beceri:true,ders:TURKCE}
+ genel:{sekme:'Genel',ad:'Sınav Analizi',sinir:50,beceri:false,ders:null},
+ dil:{sekme:'Dil',ad:'Dil Dersleri Sınav Analizi',sinir:50,beceri:false,ders:YABANCI},
+ turkce:{sekme:'Türkçe (70)',ad:'Türkçe Sınav Analizi (70)',sinir:70,beceri:false,ders:TURKCE},
+ dk:{sekme:'Dil Dinleme-Konuşma',ad:'Dil Dinleme-Konuşma Sınav Analizi',sinir:50,beceri:true,ders:YABANCI},
+ tdk:{sekme:'Türkçe Dinleme-Konuşma',ad:'Türkçe Dinleme-Konuşma Sınav Analizi',sinir:70,beceri:true,ders:TURKCE}
 };
 const sinavPuani=(yazili,d,k)=>d===null||k===null?null:yuvarla(yazili*.5+d*.25+k*.25);
 

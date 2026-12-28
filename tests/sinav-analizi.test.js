@@ -33,10 +33,9 @@ eq(C.planKazanimlari({satirlar:[{degerler:{unite_tema:'T1',ogrenme_ciktilari:'MA
  [{tema:'T1',ciktilar:['MAT.5.1.1. Birinci çıktı','MAT.5.1.2. İkinci çıktı']}]);
 
 const rd=f=>fs.readFileSync(f,'utf8'),{N}=require('./helpers/app-nav').loadNav(),shell=rd('js/core/shell-ui.js');
-for(const t of Object.values(C.TURLER)){
- assert(N.catalog().some(x=>x.route===t.sayfa&&x.kat==='sinav'),'menüde: '+t.sayfa);
- assert(shell.includes(`'${t.sayfa}':[`),'yönlendirme: '+t.sayfa);
-}
+assert.strictEqual(N.catalog().filter(x=>String(x.route).startsWith('sinav-analizi')).length,1,'menüde tek Sınav Analizi');
+assert(shell.includes("name==='sinav-analizi'"),'yönlendirme');
+assert(Object.values(C.TURLER).every(t=>t.sekme),'her türün sekme adı var');
 assert(/sinavAnalizleri:'oy_sinavAnalizleri'/.test(rd('js/firebase-init.js')));
 assert(/match \/oy_sinavAnalizleri\/\{id\}[\s\S]{0,200}sahipUid == request\.auth\.uid/.test(rd('firestore.rules')));
 console.log('sinav-analizi testleri geçti.');

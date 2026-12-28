@@ -16761,7 +16761,7 @@ html[data-theme] #v2ModuleRoot .ka-sa-soru b{min-width:2em;align-self:center}
 html[data-theme] #v2ModuleRoot .ka-sa-puan{width:4.5em;flex:0 0 auto}
 html[data-theme] #v2ModuleRoot .ka-sa-kazanim{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--ka-sp-4)}
 html[data-theme] #v2ModuleRoot .ka-sa-kazanim :is(select,input){width:100%}
-html[data-theme] #v2ModuleRoot .ka-sa-mod,html[data-theme] #v2ModuleRoot .ka-sa-eylem{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .ka-sa-sekmeler,html[data-theme] #v2ModuleRoot .ka-sa-eylem{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8)}
 html[data-theme] #v2ModuleRoot .ka-sa-tablo{overflow:auto;max-width:100%}
 html[data-theme] #v2ModuleRoot .ka-sa-hucre{width:3.8em;min-width:0;padding-left:var(--ka-sp-4);padding-right:var(--ka-sp-4);text-align:center}
 html[data-theme] #v2ModuleRoot .ka-sa-not{width:4.8em;min-width:0;padding-left:var(--ka-sp-4);padding-right:var(--ka-sp-4);text-align:center}
