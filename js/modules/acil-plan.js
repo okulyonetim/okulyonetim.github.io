@@ -261,10 +261,10 @@ function baglan(p){
 const YAZI=[['400','assets/fonts/carlito-regular.woff2'],['700','assets/fonts/carlito-bold.woff2']];let yaziIs=null;
 const yaziYukle=()=>yaziIs||(yaziIs=Promise.all(YAZI.map(([w])=>document.fonts?.load?.(`${w} 12pt AdpYazi`,'ağıŞ'))).then(()=>{olcuBellek.clear();olcekBellek.clear();if(S)S.eski=true}).catch(e=>console.warn('[AcilPlan/yazı]',e?.message||e)));
 async function yaziStili(){const oku=async u=>{const b=await(await fetch(u)).blob();return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^;,]*/,'data:font/woff2'));r.onerror=no;r.readAsDataURL(b)})};try{return(await Promise.all(YAZI.map(async([w,u])=>`@font-face{font-family:AdpYazi;font-weight:${w};src:url(${await oku(u)}) format("woff2")}`))).join('')}catch(e){console.warn('[AcilPlan/yazı]',e?.message||e);return''}}
-async function metinYukle(){await yaziYukle();if(metin)return;const r=await fetch('data/acil-plan/metin.json?v=3');if(!r.ok)throw new Error('Plan metni yüklenemedi.');metin=await r.json()}
+async function metinYukle(){await yaziYukle();if(metin)return;const r=await fetch('data/acil-plan/metin.json?v=4');if(!r.ok)throw new Error('Plan metni yüklenemedi.');metin=await r.json()}
 /* Yazdırma belgesi uygulamanın dosyalarına erişemez (Android): resimler belgeye gömülür. */
 async function hazirla(){
- alaniIsle();await metinYukle();await Promise.all(metin.ogeler.filter(o=>o.t==='resim').map(o=>gomulu(`assets/acil-plan/${o.src}`)));await krokiHazirla();S.eski=true;
+ alaniIsle();await metinYukle();await Promise.all(metin.ogeler.filter(o=>o.t==='resim').map(o=>gomulu(`assets/acil-plan/${o.src}`,0,0,/\.jpg$/.test(o.src)?'image/jpeg':'image/png')));await krokiHazirla();S.eski=true;
  const p=kokBul();sayfala(p);if(gorunum==='plan')ciz();if(S.kirli)await kaydet();
  return{meb:await gomulu('assets/brifing/meb.png',325,325),bayrak:await gomulu('assets/brifing/bayrak.png',320,320),okul:await gomulu(global.SchoolIdentity?.LOGO?.genel||'assets/logo.png',320,320)};
 }

@@ -219,7 +219,7 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
    const l=gorseller.filter(g=>g.yer===o.k);
    if(!l.length)birim.push({html:`<div class="adp-kroki-bos"><span class="adp-ekran">Kroki yok. Kat Planı bölümünde çizilen planlar buraya kendiliğinden gelir; formdan resim de ekleyebilirsiniz.</span></div>`});
    for(const g of l)birim.push({html:`<figure class="adp-kroki${o.k==='toplanma'?' adp-kroki--tam':''}"><img src="${esc(g.resim)}" alt="${esc(g.ad||'Kroki')}"></figure>`});
-  }else if(o.t==='resim')birim.push({kal:o.w<60,html:`<figure class="adp-resim"><img src="${esc(kaynak(o.src))}" alt="${esc(o.m)}" style="width:${o.w}mm;height:${o.h}mm"></figure>`});
+  }else if(o.t==='resim')birim.push({html:`<figure class="adp-resim"><img src="${esc(kaynak(o.src))}" alt="${esc(o.m)}" style="width:${o.w}mm;height:${o.h}mm"></figure>`});
   else if(o.t==='imza'){
    const [kulup,vekil,isveren]=imzaKisileri(c);
    birim.push({html:`<div class="adp-imza">${kulup}${vekil}<em>${imzaAlani(c,'onayTarih')}</em>${isveren}</div>`});
