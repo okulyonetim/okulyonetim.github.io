@@ -100,6 +100,72 @@ function sablonaCevir(yeni,sablon,c,sayfa=0){
  return son+s.slice(i);
 }
 
+/* ── şema motoru ──
+ * Satırlar kutulara ve bağlantı çizgilerine çevrilir; bütün ölçüler mm'dir ve kâğıt genişliği (190 mm) içinde hesaplanır. Kutu yükseklikleri ekranda ölçülür, çizgiler kutuların gerçek kenarlarına bağlanır.
+ * Satır türleri: 'metin' ('?' soru, '!' acil, '|' sorumlu) · {k, yan:[etiket, kutu(lar)], yw, et} yan kutu ve aşağı okun etiketi · {dal:[[ad, satırlar, {w,son}]…]} dallanma (son: aşağıya bağlanmaz)
+ *              {iki:[satırlar, satırlar]} iki sütunda süren akış · {not:metin} bağlantısız not. Ekran/PDF: semaHtml · Word: acil-plan-word.js (aynı koordinatlar). */
+const SEMA_EN=190,OK_ET=/^(EVET|HAYIR|YOK|VAR)$/;
+const TURLER={'?':'soru','!':'acil'};
+function semaHazirla(l,kutu){
+ const tek=(m,tur='')=>{const t=TURLER[m[0]]||tur;return{html:kutu(TURLER[m[0]]?m.slice(1):m,t),tur:t}};
+ return l.map(r=>typeof r==='string'?{b:tek(r)}:r.not?{not:tek(r.not,'not')}:r.iki?{iki:r.iki.map(x=>semaHazirla(x,kutu))}:r.dal?{dal:r.dal.map(([ad,x,o])=>({ad:ad&&!OK_ET.test(ad)?tek(ad,'bas'):null,et:OK_ET.test(ad)?ad:'',w:o?.w||1,son:!!o?.son,l:semaHazirla(x,kutu)}))}:{b:tek(r.k),et:r.et||'',yw:r.yw||0,yan:r.yan?{et:r.yan[0],l:[].concat(r.yan[1]).map(m=>tek(m))}:null});
+}
+/* olcu(html,sınıf,genişlik) → mm · ARA: kutular arası boşluk */
+function semaKur(plan,olcu,ARA=5.6){
+ const turu=new Map(),gez=l=>l.forEach(r=>{for(const b of [r.b,r.not,...(r.yan?.l||[]),...(r.dal||[]).map(k=>k.ad)])if(b)turu.set(b.html,b.tur);(r.dal||[]).forEach(k=>gez(k.l));(r.iki||[]).forEach(gez)});gez(plan);
+ const olc=(html,w,kucuk)=>olcu(html,kutuSinif(turu.get(html),kucuk),w);
+ const K=[],C=[],E=[],y2=n=>Math.round(n*100)/100,cizgi=(n,ok=true)=>{const l=n.filter((p,i)=>!i||Math.abs(p[0]-n[i-1][0])>.01||Math.abs(p[1]-n[i-1][1])>.01).map(p=>p.map(y2));if(l.length>1)C.push({n:l,ok})};
+ const koy=(b,x,y,w,h,kucuk)=>K.push({...b,x:y2(x),y:y2(y),w:y2(w),h:y2(h),kucuk});
+ /* önceki satırın çıkışlarını tek eksende toplayıp aşağı indirir */
+ const bagla=(cikis,cx,ust,y)=>{
+  if(!cikis.length)return;if(cikis.length===1&&Math.abs(cikis[0][0]-cx)<.05){cizgi([[cx,cikis[0][1]],[cx,ust]]);return}
+  const yj=y+ARA*.42;cikis.forEach(([x,a])=>cizgi([[x,a],[x,yj]],false));const xs=[cx,...cikis.map(q=>q[0])];cizgi([[Math.min(...xs),yj],[Math.max(...xs),yj]],false);cizgi([[cx,yj],[cx,ust]]);
+ };
+ function yer(l,x0,x1,y,cikis){
+  const W=x1-x0,tam=W>150,yanli=l.some(r=>r.yan),en=yanli?W*(tam?.56:.68):Math.min(W,tam?136:W),sol=yanli?x0:(x0+x1-en)/2,cx=sol+en/2,kucuk=!tam;let et='';
+  for(const r of l){
+   if(r.not){const w=Math.min(W,tam?170:W),h=olc(r.not.html,w,true),u=y+(K.length?ARA*.8:0);koy(r.not,(x0+x1-w)/2,u,w,h,true);y=u+h;if(l.indexOf(r)===0)cikis=[];continue}
+   if(r.dal){
+    const n=r.dal.length,b=n>4||W<70?2:4,top=r.dal.reduce((a,k)=>a+k.w,0),bir=(W-b*(n-1))/top,var_=cikis.length>0,ek=et?1.6:0,yb=y+ARA*.42+ek,etli=r.dal.some(k=>k.et),ust=var_?yb+(etli?5.2:ARA*.62):y;let x=x0;
+    const hizali=yanli&&n===2&&r.dal[0].w===r.dal[1].w; /* yan kutulu şemada ilk dal ana eksende kalır */
+    const m=r.dal.map((k,i)=>{const w=hizali?(i?W-en-b:en):bir*k.w,o={k,x,w,cx:x+w/2};x+=w+b;return o});
+    if(var_){
+     const eks=cikis.length===1?cikis[0][0]:cx;if(cikis.length===1)cizgi([[eks,cikis[0][1]],[eks,yb]],false);else{cikis.forEach(([a,c])=>cizgi([[a,c],[a,yb]],false))}
+     const xs=[...m.map(q=>q.cx),...cikis.map(q=>q[0])];cizgi([[Math.min(...xs),yb],[Math.max(...xs),yb]],false);if(et)E.push({x:eks+1.4,y:y+.6,m:et});
+     m.forEach(q=>{cizgi([[q.cx,yb],[q.cx,ust]]);if(q.k.et)E.push({x:q.cx+1.4,y:yb+.5,m:q.k.et})});
+    }
+    const bh=Math.max(0,...m.filter(q=>q.k.ad).map(q=>olc(q.k.ad.html,q.w,true)));let alt=ust;cikis=[];et='';
+    for(const q of m){
+     let yy=ust,c0=[];if(q.k.ad){koy(q.k.ad,q.x,ust,q.w,bh,true);yy=ust+bh;c0=[[q.cx,yy]]}
+     const z=yer(q.k.l,q.x,q.x+q.w,yy,c0);alt=Math.max(alt,z.y);if(!q.k.son)cikis.push(...z.cikis);
+    }
+    y=alt;continue;
+   }
+   if(r.iki){
+    const w=(W-12)/2,ust=y+(cikis.length?ARA:0),a=yer(r.iki[0],x0,x0+w,ust,[]),xo=x0+W/2,t=ust+4,c2=x1-w,bz=yer(r.iki[1],c2,x1,t,[]),[ax,ay]=a.cikis[0],ilk=K.find(q=>q.y===y2(t)&&q.x>=c2-.1);
+    const cx2=ilk?ilk.x+ilk.w/2:c2+w/2;cizgi([[ax,ay],[ax,ay+2.6],[xo,ay+2.6],[xo,ust+1],[cx2,ust+1],[cx2,t]]);y=Math.max(ay+2.6,bz.y);cikis=bz.cikis;et='';continue;
+   }
+   /* tek kutu ve varsa yanındaki kutular */
+   const h0=olc(r.b.html,en,kucuk),yw=r.yw||(tam?62:W*.22),yh=r.yan?r.yan.l.map(b=>olc(b.html,yw,true)):[],yt=yh.reduce((a,b)=>a+b,0)+Math.max(0,yh.length-1)*ARA*.9,sat=Math.max(h0,yt),ust=y+(cikis.length?ARA+(et?1.4:0):K.length&&y>0&&!cikis.length&&K[K.length-1].tur==='not'?ARA*.8:0);
+   bagla(cikis,cx,ust+(sat-h0)/2,y);if(et&&cikis.length)E.push({x:cx+1.4,y:y+.9+(sat-h0)/4,m:et});
+   koy(r.b,sol,ust+(sat-h0)/2,en,h0,kucuk);
+   if(r.yan){let yy=ust+(sat-yt)/2;const xy=x1-yw,orta=ust+sat/2;r.yan.l.forEach((b,i)=>{koy(b,xy,yy,yw,yh[i],true);if(i)cizgi([[xy+yw/2,yy-ARA*.9],[xy+yw/2,yy]]);if(!i){const g=Math.min(Math.max(orta,yy+2),yy+yh[0]-2);if(Math.abs(g-orta)<.1)cizgi([[sol+en,orta],[xy,orta]]);else{const xm=(sol+en+xy)/2;cizgi([[sol+en,orta],[xm,orta],[xm,g],[xy,g]])}if(r.yan.et)E.push({x:sol+en+1.6,y:orta-4.2,m:r.yan.et})}yy+=yh[i]+ARA*.9})}
+   y=ust+sat;cikis=[[cx,ust+(sat+h0)/2]];et=r.et||'';
+  }
+  return{y,cikis};
+ }
+ const z=yer(plan,0,SEMA_EN,0,[]);return{kutu:K,cizgi:C,etiket:E,h:y2(z.y+.3)};
+}
+const OK_BOY=2.1,OK_EN=1.15;
+/* Ok ucu: son parçanın yönünde küçük üçgen; çizgi üçgenin tabanında biter. */
+function okUcu(n){const [a,b]=n.slice(-2),d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/d,(b[1]-a[1])/d],t=[b[0]-u[0]*OK_BOY,b[1]-u[1]*OK_BOY],f=p=>p.map(v=>v.toFixed(2)).join(' ');return{taban:t,ucgen:`M${f(b)}L${f([t[0]-u[1]*OK_EN,t[1]+u[0]*OK_EN])}L${f([t[0]+u[1]*OK_EN,t[1]-u[0]*OK_EN])}z`}}
+function semaHtml(r){
+ let yol='',uc='';for(const c of r.cizgi){const n=c.n.slice();if(c.ok){const o=okUcu(n);n[n.length-1]=o.taban;uc+=o.ucgen}yol+=`M${n.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L')}`}
+ const st=q=>`left:${q.x}mm;top:${q.y}mm;width:${q.w}mm;height:${q.h}mm`;
+ return`<div class="adp-cizim" style="height:${r.h}mm"><svg viewBox="0 0 ${SEMA_EN} ${r.h}" style="width:${SEMA_EN}mm;height:${r.h}mm" data-cizgi="${esc(JSON.stringify(r.cizgi))}" aria-hidden="true"><path class="adp-yol" d="${yol}"/><path class="adp-uc" d="${uc}"/></svg>${r.kutu.map(q=>`<div class="${kutuSinif(q.tur,q.kucuk)}" style="${st(q)}">${q.html}</div>`).join('')}${r.etiket.map(e=>`<b class="adp-et" style="left:${y3(e.x)}mm;top:${y3(e.y)}mm">${esc(e.m)}</b>`).join('')}</div>`;
+}
+const y3=n=>Math.round(n*100)/100,kutuSinif=(tur,kucuk)=>`adp-kutu${tur?` adp-kutu--${tur}`:''}${kucuk?' adp-kutu--dal':''}`;
+
 /* ── belge modeli ── → [{t, …, birimler}] : her öğe sayfaya yerleşen birimlere çevrilir */
 function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
  const sablon=new Map(),birim=[],ic=[];
@@ -123,19 +189,12 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
    const sar=(l,devam)=>`<div class="adp-tab"${o.ad&&!devam?` data-capa="${capa}"`:''}>${devam?'':baslikH(`${k}:ad`,o.ad||'','tablo')}${tablo(o.gen,o.bas,l.map(([i,r])=>(y,n)=>r.map((h,j)=>alanH(`${k}:${i}:${j}`,h,'td',`${o.orta||o.bas.length===3&&j?'brf-o':''}${kenar(y,n,j,r.length)}`)).join('')),{sinif:' adp-t'})}</div>`;
    birim.push({parca:satir,sar,html:sar(satir),sec:'tbody>tr'});
   }else if(o.t==='s'){
-   const capa=`c${ic.length}`;icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (ŞEMA)`,3,'',capa);let n=0;
-   const kutu=(m,dalda)=>{
-    const no=n++;return m.split('\n').some(x=>x.includes('|'))&&m.split('\n').length>1?m.split('\n').map((x,i)=>tekKutu(x,`${k}:${no}.${i}`,dalda)).join(''):tekKutu(m,`${k}:${no}`,dalda)};
-   const tekKutu=(m,kk,dalda)=>{const tur=m[0]==='?'?'soru':m[0]==='!'?'acil':'',x=tur?m.slice(1):m,[y,sor]=x.split('|');return`<div class="adp-kutu${tur?` adp-kutu--${tur}`:''}${dalda?' adp-kutu--dal':''}">${alanH(kk,y,'div')}${sor?`<small>${alanH(`${kk}s`,sor)}</small>`:''}</div>`};
-   const satir=o.satir.map((r,i)=>{
-    const onceDal=i>0&&o.satir[i-1].dal,onceEt=i>0&&o.satir[i-1].et||'';
-    const ok=i&&!(r.dal&&onceDal)?`<div class="adp-ok">${onceEt?`<b>${esc(onceEt)}</b>`:''}<i>▼</i></div>`:i?'<div class="adp-ok adp-ok--bos"></div>':'';
-    let h;if(r.dal)h=`<div class="adp-dal" style="--adp-n:${r.dal.length}">${r.dal.map(([e,l])=>`<div class="adp-kol">${e?`<div class="adp-kol-ad">${alanH(`${k}:${n++}`,e)}</div>`:''}${l.map((m,j)=>`${j?'<div class="adp-ok"><i>▼</i></div>':''}${kutu(m,true)}`).join('')}</div>`).join('')}</div>`;
-    else{const m=typeof r==='string'?r:r.k,y=r.yan;h=y?`<div class="adp-yan"><div>${kutu(m)}</div><div class="adp-yan-ok">${y[0]?`<b>${esc(y[0])}</b>`:''}<i>►</i></div><div>${kutu(y[1],true)}</div></div>`:`<div class="adp-tek">${kutu(m)}</div>`}
-    return`<div class="adp-sr">${ok}${h}</div>`;
-   });
-   const sar=(l,devam)=>`<div class="adp-sema"${devam?'':` data-capa="${capa}"`}>${devam?'':baslikH(`${k}:ad`,o.ad,'sema')}${l.join('')}</div>`;
-   birim.push({parca:satir,sar,html:sar(satir),sec:':scope>.adp-sr',butun:true});
+   const capa=`c${ic.length}`,sayac=new Map();icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (ŞEMA)`,3,'',capa);
+   /* kutunun anahtarı ilk metninden türer: şemaya kutu eklenip çıkarılınca elle yazılanlar başka kutuya kaymaz */
+   const anahtar=m=>{const h=kisiIzi(m).slice(0,6),n=sayac.get(h)||0;sayac.set(h,n+1);return`${k}:${h}${n?`-${n}`:''}`};
+   const kutu=(m,tur)=>{const [y,sor]=m.split('|'),kk=anahtar(m);return`<div class="adp-ic">${alanH(kk,y,'div')}${sor?`<small>${alanH(`${kk}s`,sor)}</small>`:''}</div>`};
+   const ad=baslikH(`${k}:ad`,o.ad,'sema'),plan=semaHazirla(o.satir,kutu);
+   birim.push({sema:plan,yuzer:true,capa,kur:(olc,ara)=>{const r=semaKur(plan,olc,ara);return`<div class="adp-sema" data-capa="${capa}">${ad}${semaHtml(r)}</div>`}});
   }else if(o.t==='ekip'){
    const e=EKIPLER.find(x=>x.id===o.k),l=c.liste(`ekip:${e.id}`);
    birim.push({html:`<div class="adp-tab"><div class="adp-tab-ad" data-et="tablo"><span>${e.ad}</span></div>${tablo([14,58,66,34,24],['SIRA NO','ADI SOYADI','GÖREVİ','ÜNVANI','İMZA'],l.map((r,i)=>(y,n)=>`<td class="brf-o brf-b${kenar(y,n,0,5)}">${i+1}</td>${listeH(`ekip:${e.id}`,i,'ad',r.ad||'','td',kenar(y,n,1,5).trim())}${listeH(`ekip:${e.id}`,i,'gorev',r.gorev||'','td',kenar(y,n,2,5).trim())}${listeH(`ekip:${e.id}`,i,'unvan',r.unvan||'','td',kenar(y,n,3,5).trim())}<td class="${kenar(y,n,4,5).trim()}"></td>`),{sinif:' adp-t adp-t--ekip'})}</div>`});
@@ -168,26 +227,34 @@ const kapakHtml=(c,foto)=>{const a=(k,v)=>({k,v,s:'oto'}),okul=`${buyuk(c.alan('
 const icHtml=x=>x.d===1?`<div class="brf-ics brf-ics--bolum"><em>${esc(x.no)}</em><span>${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`:`<div class="brf-ics adp-ics${x.d}"><span>${x.no?esc(x.no)+'. ':''}${esc(x.ad)}</span><i></i><b>${x.sayfa??''}</b></div>`;
 
 /* Birimleri sayfalara dizer. olc(html)→yükseklik; parcaOlc(html,seçici)→[yükseklik…]; H: gövde yüksekliği.
- * Başlık kendisini izleyen birimle aynı sayfada kalır; tablo satır satır bölünür, şema yalnız tek sayfaya sığmıyorsa bölünür. */
+ * Başlık kendisini izleyen birimle aynı sayfada kalır; tablo satır satır bölünür. Sayfada yer kalmayan şema (yuzer) bölünmez: sonraki sayfanın başına alınır, boşluğu ardından gelen metin doldurur (9.20 gibi bir bölüm bitmeden yerine konur, başka bölümün içine geçmez). Az farkla sığmayan şema, aralıkları daraltılmış hâliyle (dar) yerleşir. */
 function yerlestir(birim,olc,parcaOlc,H){
- const sayfa=[];let s=null;const yeni=()=>{s={html:[],h:0};sayfa.push(s)},koy=(html,h)=>{s.html.push(html);s.h+=h};
+ const sayfa=[],bekleyen=[];let s=null;
+ const koy=(html,h)=>{s.html.push(html);s.h+=h},ac=()=>{s={html:[],h:0};sayfa.push(s)};
+ const bosalt=()=>{while(bekleyen.length){const h=olc(bekleyen[0].html);if(s.html.length&&h>H-s.h)return;koy(bekleyen.shift().html,h)}};
+ /* Bekleyen şema listeyi bölmesin: sonraki başlığa kadar olan metinle birlikte sayfaya sığıyorsa o başlığın önüne konur. */
+ const yeni=i=>{ac();if(!bekleyen.length)return;let h=olc(bekleyen[0].html),j=i;while(birim[j]&&!birim[j].kal&&!birim[j].yuzer&&h<=H){h+=olc(birim[j].html);j++}if(j===i||h>H)bosalt()},hepsi=()=>{while(bekleyen.length){bosalt();if(bekleyen.length)ac()}};
  for(let i=0;i<birim.length;i++){
   const zincir=[];let j=i;while(birim[j]?.kal&&j<birim.length-1&&!(j>i&&birim[j].yeni)){zincir.push(birim[j]);j++}
   if(birim[j].yeni&&zincir.length)j--;else zincir.push(birim[j]);
   const son=zincir[zincir.length-1],bas=zincir.slice(0,-1),hBas=bas.reduce((a,b)=>a+olc(b.html),0),hSon=olc(son.html);
-  if(!s||zincir[0].yeni&&s.html.length)yeni();
-  i=j;const kalan=()=>H-s.h;
+  if(!s)ac();if(zincir.some(b=>b.bas<3))hepsi();if(zincir[0].yeni&&s.html.length)ac();
+  if(bekleyen.length&&zincir[0].kal&&s.html.length)bosalt();
+  const ilk=i;i=j;const kalan=()=>H-s.h;
+  if(son.dar&&!bekleyen.length&&hBas+hSon>kalan()){const d=son.dar.find(h=>hBas+olc(h)<=kalan());if(d){bas.forEach(b=>koy(b.html,olc(b.html)));koy(d,olc(d));continue}}
+  if(son.yuzer&&!bas.length&&(bekleyen.length||hSon>kalan())){bekleyen.push(son);if(!s.html.length)bosalt();continue}
   if(hBas+hSon<=kalan()){zincir.forEach(b=>koy(b.html,olc(b.html)));continue}
-  if(!son.parca||son.butun&&hSon+hBas<=H){if(s.html.length)yeni();zincir.forEach(b=>koy(b.html,olc(b.html)));continue}
+  if(!son.parca){while(hBas+hSon>kalan()&&s.html.length)yeni(ilk);zincir.forEach(b=>koy(b.html,olc(b.html)));continue}
   /* satır satır bölme */
   const p=parcaOlc(son.html,son.sec),taban=hSon-p.reduce((a,b)=>a+b,0);
-  if(s.html.length&&hBas+taban+p[0]+(p[1]||0)>kalan())yeni();
+  while(s.html.length&&hBas+taban+p[0]+(p[1]||0)>kalan())yeni(ilk);
   bas.forEach(b=>koy(b.html,olc(b.html)));
   let a=0,devam=false;
-  while(a<son.parca.length){let n=0,h=taban;while(a+n<p.length&&h+p[a+n]<=kalan()){h+=p[a+n];n++}if(!n){if(s.html.length){yeni();continue}n=1;h+=p[a]}
-   const html=son.sar(son.parca.slice(a,a+n),devam);koy(html,h);a+=n;devam=true;if(a<son.parca.length)yeni()}
+  while(a<son.parca.length){let n=0,h=taban;while(a+n<p.length&&h+p[a+n]<=kalan()){h+=p[a+n];n++}if(!n){if(s.html.length){ac();continue}n=1;h+=p[a]}
+   koy(son.sar(son.parca.slice(a,a+n),devam),h);a+=n;devam=true;if(a<son.parca.length)ac()}
  }
+ if(s)hepsi();
  return sayfa.map(x=>x.html.join(''));
 }
-global.AcilPlanCore={TUR,NOKTA,SAYFA,GRUPLAR,TEL_ALAN,TATBIKAT,EKIPLER,TELEFONLAR,YILLIK,esc,fold,egitimYili,yillar,belgeKimligi,gorselKimligi,kisiIzi,kisiler,otomatik,cozucu,doldur,bicim,sablonaCevir,belge,ustHtml,sayfaHtml,kapakHtml,icHtml,yerlestir};
+global.AcilPlanCore={TUR,NOKTA,SAYFA,GRUPLAR,TEL_ALAN,TATBIKAT,EKIPLER,TELEFONLAR,YILLIK,esc,fold,egitimYili,yillar,belgeKimligi,gorselKimligi,kisiIzi,kisiler,otomatik,cozucu,doldur,bicim,sablonaCevir,belge,ustHtml,sayfaHtml,kapakHtml,icHtml,yerlestir,semaHazirla,semaKur};
 })(window);

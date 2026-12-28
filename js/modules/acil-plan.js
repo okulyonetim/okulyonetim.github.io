@@ -118,13 +118,17 @@ function sayfala(kok){
  S.c=cozucu();const c=S.c,M=S.belgeModeli=C.belge(metin,c,{gorseller:gorseller(),kaynak}),o=olcer(kok),ust=C.ustHtml(c);
  try{
   const k=document.createElement('div');k.innerHTML=C.sayfaHtml(ust,'','1');o.el.appendChild(k);const H=k.querySelector('.brf-govde').getBoundingClientRect().height*BOS_PAY;k.remove();
+  /* şemalar: önce bütün kutular topluca ölçülür, sonra kutu ve çizgiler yerleştirilir */
+  const kutuH=(h,sinif,w)=>`<div class="${sinif}" style="position:static;width:${Math.round(w*100)/100}mm">${h}</div>`,sema=M.birim.filter(b=>b.kur),liste=[];sema.forEach(b=>b.kur((h,c,w)=>{liste.push(kutuH(h,c,w));return 10}));o.toplu(liste);const olcM=(h,c,w)=>o.olc(kutuH(h,c,w))/MM;sema.forEach(b=>{b.html=b.kur(olcM)});o.toplu(sema.map(b=>b.html));
+  for(const b of sema)for(let ara=5;ara>=3.4&&o.olc(b.html)>H;ara-=.4)b.html=b.kur(olcM,ara); /* tek sayfaya sığmayan şemada aralıklar daralır */
+  for(const b of sema)b.dar=[4.8,4.1,3.4].map(ara=>b.kur(olcM,ara));o.toplu(sema.flatMap(b=>b.dar));
   o.toplu(M.birim.map(b=>b.html));
   const govde=C.yerlestir(M.birim,h=>o.olc(h),(h,s)=>o.parca(h,s),H);
   const yer=new Map();govde.forEach((h,i)=>{for(const m of h.matchAll(/data-capa="(c\d+)"/g))if(!yer.has(m[1]))yer.set(m[1],i+1)});
   M.ic.forEach(x=>{x.sayfa=yer.get(x.capa)});
   const icb=[{html:'<div class="brf-ic-baslik">İÇİNDEKİLER</div>',kal:true},...M.ic.filter(x=>x.ad).map(x=>({html:C.icHtml(x)}))];o.toplu(icb.map(b=>b.html));const icS=C.yerlestir(icb,h=>o.olc(h),()=>[],H*.9);
   const n=1+icS.length+govde.length,sayi=h=>h.split(C.SAYFA).join(String(n));
-  S.sayfalar=[C.kapakHtml(c,kapakFoto()),...icS.map((h,i)=>C.sayfaHtml(ust,h,K.ROMA[i+2],{sinif:'brf-onsayfa'})),...govde.map((h,i)=>C.sayfaHtml(ust,sayi(h),i+1,{olcek:o.olcek(h,H)}))];
+  S.sayfalar=[C.kapakHtml(c,kapakFoto()).replace('class="brf-sayfa','class="brf-sayfa adp-sayfa'),...icS.map((h,i)=>C.sayfaHtml(ust,h,K.ROMA[i+2],{sinif:'brf-onsayfa'})),...govde.map((h,i)=>C.sayfaHtml(ust,sayi(h),i+1,{olcek:o.olcek(h,H)}))];
   S.eski=false;return S.sayfalar;
  }finally{o.el.remove()}
 }
@@ -159,7 +163,7 @@ const DUZ=(()=>{try{const d=document.createElement('div');d.contentEditable='pla
 let durumZaman=0;
 function durumYaz(t){const e=kokBul()?.querySelector('[data-adp-kayit]');if(!e)return;e.textContent=t;clearTimeout(durumZaman);durumZaman=setTimeout(()=>{e.textContent=''},4000);const g=kokBul().querySelector('[data-adp-geri]');if(g)g.hidden=!S.geri.length}
 function bilgiYaz(){const e=kokBul()?.querySelector('[data-adp-bilgi]');if(!e)return;const t=new Date(S.belge.kayitZamani||NaN);e.textContent=Number.isFinite(t.getTime())?`${S.yil} planının son kaydı: ${t.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${S.belge.kaydeden?` · ${S.belge.kaydeden}`:''}`:`${S.yil} planı henüz kaydedilmedi.`}
-function olcekUygula(){const p=kokBul(),t=p?.querySelector('[data-adp-tuval]'),k=p?.querySelector('[data-adp-kagitlar]');if(!k||t.hidden)return;S.sig=Math.min(1,Math.max(.25,(t.clientWidth-2)/(210*MM)));k.style.zoom=S.zoom||S.sig;p.querySelector('[data-adp-olcek]').textContent=`%${Math.round((S.zoom||S.sig)*100)}`}
+function olcekUygula(){const p=kokBul(),t=p?.querySelector('[data-adp-tuval]'),k=p?.querySelector('[data-adp-kagitlar]');if(!k||t.hidden)return;S.sig=Math.min(1,Math.max(.25,(t.clientWidth-2)/(210*MM)));const z=S.zoom||S.sig;k.style.transform=`scale(${z})`;k.style.marginRight=`${-k.offsetWidth*(1-z)}px`;k.style.marginBottom=`${-k.offsetHeight*(1-z)}px`;p.querySelector('[data-adp-olcek]').textContent=`%${Math.round((S.zoom||S.sig)*100)}`}
 const yakin=n=>{S.zoom=Math.max(.3,Math.min(2,Math.round(((S.zoom||S.sig)+n)*10)/10));olcekUygula()};
 function render(kok=document.getElementById('v2ModuleRoot')){
  if(!kok)return false;
@@ -238,7 +242,11 @@ function baglan(p){
 }
 
 /* ── çıktı ── */
-async function metinYukle(){if(metin)return;const r=await fetch('data/acil-plan/metin.json?v=1');if(!r.ok)throw new Error('Plan metni yüklenemedi.');metin=await r.json()}
+/* Kâğıdın yazı tipi uygulamayla gelir (Calibri ölçülerinde): sayfalar her telefonda, PDF'te ve Word'de aynı yerden bölünür. */
+const YAZI=[['400','assets/fonts/carlito-regular.woff2'],['700','assets/fonts/carlito-bold.woff2']];let yaziIs=null;
+const yaziYukle=()=>yaziIs||(yaziIs=Promise.all(YAZI.map(([w])=>document.fonts?.load?.(`${w} 12pt AdpYazi`,'ağıŞ'))).then(()=>{olcuBellek.clear();olcekBellek.clear();if(S)S.eski=true}).catch(e=>console.warn('[AcilPlan/yazı]',e?.message||e)));
+async function yaziStili(){const oku=async u=>{const b=await(await fetch(u)).blob();return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^;,]*/,'data:font/woff2'));r.onerror=no;r.readAsDataURL(b)})};try{return(await Promise.all(YAZI.map(async([w,u])=>`@font-face{font-family:AdpYazi;font-weight:${w};src:url(${await oku(u)}) format("woff2")}`))).join('')}catch(e){console.warn('[AcilPlan/yazı]',e?.message||e);return''}}
+async function metinYukle(){await yaziYukle();if(metin)return;const r=await fetch('data/acil-plan/metin.json?v=2');if(!r.ok)throw new Error('Plan metni yüklenemedi.');metin=await r.json()}
 /* Yazdırma belgesi uygulamanın dosyalarına erişemez (Android): resimler belgeye gömülür. */
 async function hazirla(){
  alaniIsle();await metinYukle();await Promise.all(metin.ogeler.filter(o=>o.t==='resim').map(o=>gomulu(`assets/acil-plan/${o.src}`)));await krokiHazirla();S.eski=true;
@@ -253,13 +261,13 @@ async function kapakZemini(foto){
 }
 const dosyaAdi=()=>`Acil Durum Eylem Planı ${S.yil}`;
 async function wordIndir(kok,r){
- for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=6'],['AcilPlanWord','js/modules/acil-plan-word.js?v=1']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
+ for(const [ad,src] of [['WordBelge','js/modules/word-belge.js?v=1'],['BrifingWord','js/modules/brifing-word.js?v=6'],['AcilPlanWord','js/modules/acil-plan-word.js?v=2']])if(!global[ad])await global.AppLoader?.loadScript?.(src);
  const blob=await global.AcilPlanWord.paketle(kok,r);await global.WordBelge.kaydet(blob,`${dosyaAdi()}.docx`);global.toast?.('Word belgesi hazırlandı.');
 }
 async function word(){const r=await hazirla(),d=document.createElement('div');d.innerHTML=S.sayfalar.join('');await wordIndir(d,r)}
 async function yazdir(){
  if(!global.ReportEngine?.printReport)throw new Error('Rapor motoru hazır değil.');const r=await hazirla();
- const stil=`<style>${['bayrak','meb','okul'].map(a=>`.ka-report .brf-sayfa .brf-g--${a}{background-image:url("${r[a]}")}`).join('')}.adp-ekran{display:none}@media screen{.ka-report .brf-sayfa{margin-bottom:6mm;outline:.3mm solid #ccc}}</style>`;
+ const stil=`<style>${await yaziStili()}${['bayrak','meb','okul'].map(a=>`.ka-report .brf-sayfa .brf-g--${a}{background-image:url("${r[a]}")}`).join('')}.adp-ekran{display:none}@media screen{.ka-report .brf-sayfa{margin-bottom:6mm;outline:.3mm solid #ccc}}</style>`;
  return global.ReportEngine.printReport('Acil Durum Eylem Planı',`<div class="brf-belge">${S.sayfalar.join('')}</div>`,{fileName:dosyaAdi(),yon:'dikey',logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',akis:false,kenarBosluk:10,ozellestirilebilir:false,sablon:false,extraHead:stil,word:({html})=>wordIndir(new DOMParser().parseFromString(html,'text/html'),r)});
 }
 

@@ -16632,10 +16632,13 @@ html[data-theme] .brf-ic-satir label{flex:1 1 12rem;min-width:0}
 html[data-theme] .brf-ic-satir--alt{padding-left:calc(var(--ka-sp-30)*2)}
 html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-10) var(--ka-sp-30)}
 
+@font-face{font-family:AdpYazi;font-weight:400;font-display:block;src:url("../assets/fonts/carlito-regular.woff2") format("woff2")}
+@font-face{font-family:AdpYazi;font-weight:700;font-display:block;src:url("../assets/fonts/carlito-bold.woff2") format("woff2")}
 /* ===== A4 — Acil Durum Eylem Planı (.adp-*) =====
    Kâğıt, üst/alt bilgi, bölüm bandı, tablo ve kapak Brifing Dosyası ile ortaktır (.brf-*); burada yalnız planın kendi öğeleri vardır: başlıklar, maddeler, şemalar, krokiler, imza.
    js/modules/acil-plan-core.js çıktısının stili. Word karşılığı: acil-plan-word.js. */
 .ka-report .brf-sayfa{--adp-acil:rgba(var(--k-adp-b42318),1);--adp-acil-z:rgba(var(--k-adp-fff1f2),1)}
+.ka-report .adp-sayfa{font-family:AdpYazi,Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif}
 .ka-report .adp-ust{grid-template-columns:18mm minmax(0,1fr) 47mm}
 .ka-report .adp-ust .brf-okul{font-size:14pt;white-space:normal;line-height:1.15}
 .ka-report .adp-dok{display:grid;grid-template-columns:26mm minmax(0,1fr);text-align:left;font-size:7.5pt;line-height:4mm;border-top:.2mm solid var(--brf-cizgi);border-left:.2mm solid var(--brf-cizgi)}
@@ -16665,23 +16668,21 @@ html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-1
 .ka-report .adp-ics2{padding-left:18mm}
 .ka-report .adp-ics3{padding-left:25mm;font-size:9.5pt}
 
-/* şema: kutular, oklar, yan kutu ve dallar */
-.ka-report .adp-tek{width:140mm;margin:0 auto}
-.ka-report .adp-kutu{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:calc(1.1mm*var(--brf-s)) 2.5mm;border:.3mm solid var(--brf-tablo);border-radius:1.2mm;background:var(--brf-zemin);color:var(--brf-yazi);text-align:center;font-size:10pt;font-weight:700;line-height:1.2}
-.ka-report .adp-kutu + .adp-kutu{margin-top:1mm}
-.ka-report .adp-kutu>div{white-space:pre-wrap;overflow-wrap:anywhere}
-.ka-report .adp-kutu small{display:block;color:var(--brf-yesil);font-size:8.5pt}
-.ka-report .adp-kutu small::before{content:"("}.ka-report .adp-kutu small::after{content:")"}
+/* şema: kutular ve çizgiler acil-plan-core.js semaKur koordinatlarıyla (mm) yerleşir */
+.ka-report .adp-cizim{position:relative;width:190mm;margin-top:.6mm}
+.ka-report .adp-cizim>svg{position:absolute;left:0;top:0;display:block;max-width:none;overflow:visible}
+.ka-report .adp-yol{fill:none;stroke:var(--brf-yesil);stroke-width:.4;stroke-linejoin:round;stroke-linecap:butt}
+.ka-report .adp-uc{fill:var(--brf-yesil);stroke:none}
+.ka-report .adp-kutu{position:absolute;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:1.3mm 2.4mm;border:.3mm solid var(--brf-tablo);border-radius:1.2mm;background:var(--brf-zemin);color:var(--brf-yazi);text-align:center;font-size:10pt;font-weight:700;line-height:1.2}
+.ka-report .adp-ic div{white-space:pre-wrap;overflow-wrap:break-word}
+.ka-report .adp-ic small{display:block;color:var(--brf-yesil);font-size:8.5pt}
+.ka-report .adp-ic small::before{content:"("}.ka-report .adp-ic small::after{content:")"}
 .ka-report .adp-kutu--soru{border-color:var(--brf-altin);background:var(--brf-toplam)}
 .ka-report .adp-kutu--acil{border-color:var(--adp-acil);background:var(--adp-acil-z);color:var(--adp-acil)}
-.ka-report .adp-kutu--dal{padding-inline:1.4mm;font-size:9pt}
-.ka-report .adp-ok{display:flex;justify-content:center;align-items:center;gap:1.5mm;min-height:calc(3.6mm*var(--brf-s));color:var(--brf-yesil);font-size:7pt;line-height:1}
-.ka-report .adp-ok>i,.ka-report .adp-yan-ok>i{font-style:normal}
-.ka-report .adp-ok b,.ka-report .adp-yan-ok b{color:var(--adp-acil);font-size:9pt}
-.ka-report .adp-yan{display:grid;grid-template-columns:96mm 16mm minmax(0,1fr);align-items:center}
-.ka-report .adp-yan-ok{display:flex;flex-direction:column;align-items:center;color:var(--brf-yesil);font-size:8pt;line-height:1.1}
-.ka-report .adp-dal{display:grid;grid-template-columns:repeat(var(--adp-n),minmax(0,1fr));gap:3mm;align-items:start}
-.ka-report .adp-kol-ad{margin-bottom:1mm;padding:.8mm 1mm;border-radius:1mm;background:var(--brf-yesil);color:var(--brf-beyaz);text-align:center;font-size:9pt;font-weight:700;line-height:1.2}
+.ka-report .adp-kutu--dal{padding:1.1mm 1.4mm;font-size:9pt}
+.ka-report .adp-kutu--bas{border-color:var(--brf-yesil);background:var(--brf-yesil);color:var(--brf-beyaz)}
+.ka-report .adp-kutu--not{border-style:dashed;background:var(--brf-beyaz);font-weight:400}
+.ka-report .adp-et{position:absolute;color:var(--adp-acil);font-size:8.5pt;font-weight:700;line-height:1.1;white-space:nowrap}
 
 .ka-report .adp-kroki,.ka-report .adp-resim{margin:0;padding:1mm 0 2mm;text-align:center}
 .ka-report .adp-kroki img{display:block;width:160mm;height:109.7mm;max-width:none;margin:0 auto;object-fit:contain}
@@ -16694,9 +16695,9 @@ html[data-theme] .brf-ic-bolum>.brf-eylem{padding:var(--ka-sp-4) 0 var(--ka-sp-1
 .ka-report .adp-imza:not(.adp-imza--uc)>em + div{grid-column:1/-1;margin-top:-6mm}
 .ka-report .adp-imza--uc{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm 4mm;padding:1mm 0 4mm}
 .ka-report .adp-imza--uc>strong{grid-column:1/-1;color:var(--brf-yesil);font-size:12pt}
-.ka-report:not(#_x):not(#_y) .brf-sayfa :is(.adp-h>b,.adp-kutu small,.adp-kutu small span){color:var(--brf-yesil)!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa :is(.adp-h>b,.adp-ic small,.adp-ic small span){color:var(--brf-yesil)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-h4>b{color:var(--brf-yazi)!important}
-.ka-report:not(#_x):not(#_y) .brf-sayfa :is(.adp-ok,.adp-yan-ok) b{color:var(--adp-acil)!important}
+.ka-report:not(#_x):not(#_y) .brf-sayfa .adp-et{color:var(--adp-acil)!important}
 .ka-report:not(#_x):not(#_y) .brf-sayfa .adp-dok span{color:var(--brf-soluk)!important}
 
 /* ===== ACİL DURUM EYLEM PLANI (adp-*) — ekran: tek sayfalık bilgi formu ===== */
@@ -16704,6 +16705,8 @@ html[data-theme] #v2ModuleRoot .adp-page :is([data-adp-form],[data-adp-tuval],[d
 html[data-theme] #v2ModuleRoot .adp-page .brf-arac :is([data-adp-durum],[data-adp-kayit],[data-adp-eylemler]):empty{display:none}
 html[data-theme] #v2ModuleRoot .adp-page .brf-arac:not(:has(.brf-zum:not([hidden]),[data-adp-kayit]:not(:empty),[data-adp-geri]:not([hidden]))){display:none}
 html[data-theme] #v2ModuleRoot .adp-page [data-adp-kayit]{padding-left:var(--ka-sp-10);font-size:var(--ka-fs-12)}
+html[data-theme] #v2ModuleRoot .adp-page .brf-tuval{overflow-y:hidden}
+html[data-theme] #v2ModuleRoot .adp-page .brf-kagitlar{margin:0;transform-origin:0 0}
 html[data-theme] #v2ModuleRoot .adp-form{display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
 html[data-theme] #v2ModuleRoot .adp-kart h3{margin:0;font-size:var(--ka-fs-16)}
 html[data-theme] #v2ModuleRoot .adp-kart h3 + p{margin:var(--ka-sp-4) 0 0}

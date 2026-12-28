@@ -25,14 +25,28 @@ c=coz([{...K26,elle:{'f:okul':null}}]);eq(c.alan('okul').v,'Deneme Ortaokulu','n
 /* düzenlenen metin alanlara bağlı kalır */
 c=coz([]);eq(C.sablonaCevir('Bu plan **Deneme Ortaokulu Müdürlüğünde** geçerlidir!','Bu plan **{{okul}} Müdürlüğünde** geçerlidir.',c),'Bu plan **{{okul}} Müdürlüğünde** geçerlidir!');
 eq(C.sablonaCevir('Toplam 55 sayfa.','Toplam {{sayfaSayisi}} sayfa.',c,55),'Toplam {{sayfaSayisi}} sayfa.');
-const b=C.belge(M,c),h=b.birim.map(x=>x.html).join('');assert(!h.includes('{{')&&h.includes('DENEME ORTAOKULU MÜDÜRLÜĞÜ')&&!h.includes('undefined'));
-assert(!C.belge(M,coz([K26])).birim.some(x=>x.html.includes('data-k="m:2/2"')),'Silinen metin plana girmez.');
-assert(C.belge(M,coz([{id:'acil-plan-2026-2027',elle:{'f:okul':'<img src=x>'}}])).birim.every(x=>!x.html.includes('<img src=x>')),'Form bilgisi HTML olarak işlenmez.');
+const b=C.belge(M,c);b.birim.forEach(x=>{if(x.kur)x.html=x.kur(()=>8)});const h=b.birim.map(x=>x.html).join('');assert(!h.includes('{{')&&h.includes('DENEME ORTAOKULU MÜDÜRLÜĞÜ')&&!h.includes('undefined'));
+assert(!C.belge(M,coz([K26])).birim.some(x=>x.html?.includes('data-k="m:2/2"')),'Silinen metin plana girmez.');
+assert(C.belge(M,coz([{id:'acil-plan-2026-2027',elle:{'f:okul':'<img src=x>'}}])).birim.every(x=>!(x.html||x.kur(()=>8)).includes('<img src=x>')),'Form bilgisi HTML olarak işlenmez.');
+
+/* şemalar: kutular kâğıda sığar, birbirine binmez; her ok bir kutunun kenarında biter; sorular dışında bağlantısız kutu kalmaz */
+for(const x of b.birim.filter(x=>x.sema))for(const yuk of [6,14]){
+ const r=C.semaKur(x.sema,(_,__,w)=>yuk+(w<50?6:0)),y=(a,c)=>Math.abs(a-c)<.05;
+ for(const q of r.kutu)assert(q.x>=-.01&&q.x+q.w<=190.01&&q.y+q.h<=r.h+.01,'Kutu kâğıttan taşmaz.');
+ r.kutu.forEach((p,i)=>r.kutu.slice(i+1).forEach(q=>assert(p.x+p.w<=q.x+.01||q.x+q.w<=p.x+.01||p.y+p.h<=q.y+.01||q.y+q.h<=p.y+.01,'Kutular birbirine binmez.')));
+ for(const c of r.cizgi.filter(c=>c.ok)){const [px,py]=c.n.at(-1);assert(r.kutu.some(q=>y(py,q.y)&&px>q.x&&px<q.x+q.w||y(px,q.x)&&py>q.y&&py<q.y+q.h),'Ok bir kutunun kenarında biter.')}
+ for(const c of r.cizgi)for(let i=1;i<c.n.length;i++)assert(y(c.n[i][0],c.n[i-1][0])||y(c.n[i][1],c.n[i-1][1]),'Çizgiler yatay ya da düşeydir.');
+ const bagli=q=>r.cizgi.some(c=>[c.n[0],c.n.at(-1)].some(([a,d])=>(y(d,q.y)||y(d,q.y+q.h))&&a>=q.x-.05&&a<=q.x+q.w+.05||(y(a,q.x)||y(a,q.x+q.w))&&d>=q.y&&d<=q.y+q.h));
+ if(r.kutu.length>1)for(const q of r.kutu)assert(q.tur==='not'||bagli(q),'Bağlantısız kutu: '+q.html.slice(0,160));
+}
 
 /* sayfalama: başlık yalnız kalmaz, tablo satır satır bölünür, hiçbir birim kaybolmaz */
 const olc=x=>Number(/h(\d+)/.exec(x)?.[1]||0),B=(n,o={})=>({html:`<p>h${n}</p>`,...o});
 eq(C.yerlestir([B(60),B(10,{kal:true}),B(40),B(5,{yeni:true})],olc,()=>[],100).map(s=>s.match(/h\d+/g)),[['h60'],['h10','h40'],['h5']]);
 const sat=[1,2,3,4,5],sar=l=>`<t>h${10+l.length*30}:${l.join('')}</t>`;eq(C.yerlestir([{parca:sat,sar,html:sar(sat)}],olc,()=>sat.map(()=>30),100).map(s=>s.match(/:(\d+)/)[1]),['123','45']);
+
+/* sığmayan şema sonraki sayfaya geçer, boşluğu metin doldurur; liste bölünmesin diye başlığın önüne konur */
+eq(C.yerlestir([B(60),B(50,{yuzer:true}),B(30),B(20),B(10,{kal:true}),B(5)],olc,()=>[],100).map(s=>s.match(/h\d+/g)),[['h60','h30'],['h20','h50','h10','h5']]);
 
 /* uygulama bağlantıları */
 assert(/\['acil-plan','Acil Durum Eylem Planı',[^\]]*need:adminOrManager/.test(nav)&&/TEACHER_HIDDEN=new Set\(\[[^\]]*'acil-plan:'/.test(nav),'Menüde yalnız yönetim görür.');
@@ -40,4 +54,6 @@ for(const f of ['acil-plan-core.js','acil-plan.js','acil-plan-word.js']){const v
 assert(sw.includes('./'+ui.match(/data\/acil-plan\/metin\.json\?v=\d+/)[0]),'Plan metni çevrimdışı açılır.');
 assert((read('js/modules/settings.js').match(/tur!=='acil-plan'/g)||[]).length===2,'İdari bilgiler kaydı planla karışmaz.');
 assert(/kenarBosluk:10/.test(ui)&&css.includes('.ka-report .adp-kutu')&&!/style\.background|#[0-9a-f]{6}/i.test(ui),'Kenar boşluğu verilir; renkler tasarım sistemindedir.');
+assert(sw.includes('./assets/fonts/carlito-regular.woff2')&&css.includes('font-family:AdpYazi')&&/yaziStili/.test(ui),'Kâğıdın yazı tipi uygulamayla gelir ve çıktıya gömülür.');
+assert(/kodCacheFirst\(event\)\{const req=event\.request,cached=await caches\.match\(req,\{ignoreSearch:false\}\);/.test(sw),'Yeni kod eski sürüm stille açılmaz.');
 console.log('Acil Durum Eylem Planı testleri tamam.');

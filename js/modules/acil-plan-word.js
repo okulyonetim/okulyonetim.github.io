@@ -13,29 +13,31 @@ function kosular(el,o={}){
  return l.map(([t,b])=>kosu(t.replace(/[\u200b\u2060]/g,''),{...o,b})).join('');
 }
 const inden=(sol,as=0)=>`<w:ind w:left="${tw(sol)}"${as?` w:hanging="${tw(as)}"`:''}/>`;
-const ortala=(t,w)=>t.replace('<w:tblInd w:w="0"',`<w:tblInd w:w="${Math.round((tw(GENIS)-w)/2)}"`);
 function tablo(t,olcek){
  const en=tw(GENIS)-20,oran=[...t.querySelectorAll('col')].map(c=>parseFloat(c.style.width)||1),top=oran.reduce((a,b)=>a+b,0),g=oran.map(o=>Math.round(en*o/top)),buyuk=t.classList.contains('adp-t--tel')||t.classList.contains('adp-t--ekip'),pay=Math.round(tw(buyuk?1.3:.7)*olcek*.86);
  return tabloBas(g,{ust:pay,yan:tw(1.4)})+[...t.rows].map((tr,y)=>{const bas=!!tr.closest('thead');return`<w:tr><w:trPr><w:cantSplit/></w:trPr>${[...tr.cells].map((h,i)=>hucre(g[i],par(kosular(h,{b:bas||h.classList.contains('brf-b'),sz:bas?19:20,renk:bas?R.yesil:R.yazi}),{al:bas||h.classList.contains('brf-o')?'center':'left',satir:228}),{zemin:bas?R.baslik:tr.classList.contains('brf-cift')?R.zemin:'',renk:R.tablo})).join('')}</w:tr>`}).join('')+'</w:tbl>';
 }
-/* şema */
-const KUTU={'':[R.zemin,R.tablo,R.yazi],soru:[SARI,R.altin,R.yazi],acil:[PEMBE,KIRMIZI,KIRMIZI]};
-const kutuIc=(e,dal)=>{const tur=e.classList.contains('adp-kutu--soru')?'soru':e.classList.contains('adp-kutu--acil')?'acil':'',[zemin,renk,yazi]=KUTU[tur],s=e.querySelector('small');return{zemin,renk,ic:par(kosular(e.querySelector('.brf-a'),{b:true,sz:dal?18:20,renk:yazi}),{al:'center',satir:228})+(s?par(kosu(`(${metin(s)})`,{sz:17,b:true,renk:R.yesil}),{al:'center',satir:228}):'')}};
-const kutular=(l,dal)=>{const k=l.map(e=>kutuIc(e,dal));return{...k[0],ic:k.map(x=>x.ic).join('')}};
-const ok=(e,olcek)=>{const b=e?.querySelector('b');return par((b?kosu(`${metin(b)} `,{b:true,sz:18,renk:KIRMIZI}):'')+kosu('▼',{sz:14,renk:R.yesil}),{al:'center',satir:200,once:Math.round(14*olcek),sonra:Math.round(14*olcek),sonraki:true})};
-function semaSatir(sr,olcek){
- let x='';const pay=Math.round(tw(1)*olcek*.8),o=sr.querySelector(':scope>.adp-ok');if(o)x+=o.classList.contains('adp-ok--bos')?ince({satir:Math.round(120*olcek)}):ok(o,olcek);
- const tek=sr.querySelector(':scope>.adp-tek'),yan=sr.querySelector(':scope>.adp-yan'),dal=sr.querySelector(':scope>.adp-dal');
- if(tek){const w=tw(140),k=kutular([...tek.children]);return x+ortala(tabloBas([w],{ust:pay,yan:tw(2)}),w)+`<w:tr><w:trPr><w:cantSplit/></w:trPr>${hucre(w,k.ic,k)}</w:tr></w:tbl>`}
- if(yan){const [a,b,c]=yan.children,g=[tw(96),tw(18),tw(76)],k=kutular([...a.children]),y=kutular([...c.children],true),e=b.querySelector('b');return x+tabloBas(g,{ust:pay,yan:tw(1.4)})+`<w:tr><w:trPr><w:cantSplit/></w:trPr>${hucre(g[0],k.ic,k)}${hucre(g[1],(e?par(kosu(metin(e),{b:true,sz:17,renk:KIRMIZI}),{al:'center'}):'')+par(kosu('►',{sz:14,renk:R.yesil}),{al:'center'}))}${hucre(g[2],y.ic,y)}</w:tr></w:tbl>`}
- if(dal){
-  const kol=[...dal.children],n=kol.length,ara=tw(3),w=Math.floor((tw(GENIS)-ara*(n-1))/n),g=kol.flatMap((_,i)=>i?[ara,w]:[w]),bas=kol.map(k=>k.querySelector('.adp-kol-ad')),kt=kol.map(k=>[...k.querySelectorAll(':scope>.adp-kutu')]),en=Math.max(...kt.map(l=>l.length));
-  const satir=f=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${kol.map((_,i)=>(i?hucre(ara,ince()):'')+f(i)).join('')}</w:tr>`;let t=tabloBas(g,{ust:pay,yan:tw(1)});
-  if(bas.some(Boolean))t+=satir(i=>bas[i]?hucre(w,par(kosular(bas[i],{b:true,sz:18,renk:R.beyaz}),{al:'center'}),{zemin:R.yesil,renk:R.yesil}):hucre(w,ince()));
-  for(let j=0;j<en;j++){if(j)t+=satir(i=>kt[i][j]?hucre(w,par(kosu('▼',{sz:12,renk:R.yesil}),{al:'center',satir:140,kural:'exact'})):hucre(w,ince()));t+=satir(i=>{const e=kt[i][j];if(!e)return hucre(w,ince());const k=kutuIc(e,true);return hucre(w,k.ic,k)})}
-  return x+t+'</w:tbl>';
+/* Şema: ekrandaki koordinatlarla (mm) tek bir çizim grubu. Kutular düzenlenebilir metin kutusu, bağlantılar uçları oklu gerçek çizgidir. */
+const {emu}=A,KUTU={'':[R.zemin,R.tablo,R.yazi],soru:[SARI,R.altin,R.yazi],acil:[PEMBE,KIRMIZI,KIRMIZI],bas:[R.yesil,R.yesil,R.beyaz],not:[R.beyaz,R.tablo,R.yazi]};
+const NSG='xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"';
+let sekilNo=5000;
+const mm=(e,k)=>parseFloat(e.style[k])||0,dolgu=r=>r?`<a:solidFill><a:srgbClr val="${r}"/></a:solidFill>`:'<a:noFill/>';
+const sekil=(x,y,w,h,geo,ic,{zemin='',renk='',kalin=.3,ok=false,kesik=false,metinli=''}={})=>`<wps:wsp><wps:cNvPr id="${++sekilNo}" name="Şema ${sekilNo}"/>${metinli?'<wps:cNvSpPr txBox="1"/>':'<wps:cNvSpPr/>'}<wps:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm>${geo}${dolgu(zemin)}<a:ln${renk?` w="${emu(kalin)}"`:''}>${dolgu(renk)}${kesik?'<a:prstDash val="dash"/>':''}${ok?'<a:tailEnd type="triangle" w="med" len="med"/>':''}</a:ln></wps:spPr>${metinli?`<wps:txbx><w:txbxContent>${metinli}</w:txbxContent></wps:txbx>`:''}<wps:bodyPr rot="0" vert="horz" wrap="${ic==='dar'?'none':'square'}" lIns="${emu(ic==='dar'?0:.5)}" tIns="0" rIns="${emu(ic==='dar'?0:.5)}" bIns="0" anchor="${ic==='dar'?'t':'ctr'}" anchorCtr="0"><a:noAutofit/></wps:bodyPr></wps:wsp>`;
+const HAZIR=(ad,v='')=>`<a:prstGeom prst="${ad}"><a:avLst>${v}</a:avLst></a:prstGeom>`;
+function cizim(e){
+ const svg=e.querySelector('svg'),en=GENIS,boy=mm(e,'height'),l=[];
+ for(const c of JSON.parse(svg.getAttribute('data-cizgi')||'[]')){
+  /* yatay ve düşey parçalar ayrı çizgidir; ok yalnız son parçanın ucundadır */
+  c.n.slice(1).forEach((q,i)=>{const p=c.n[i],x=Math.min(p[0],q[0]),y=Math.min(p[1],q[1]),w=Math.abs(p[0]-q[0]),h=Math.abs(p[1]-q[1]),ters=(q[0]<p[0]?' flipH="1"':'')+(q[1]<p[1]?' flipV="1"':'');l.push(sekil(x,y,w,h,HAZIR('line'),'',{renk:R.yesil,kalin:.4,ok:c.ok&&i===c.n.length-2}).replace('<a:xfrm>',`<a:xfrm${ters}>`))});
  }
- return x;
+ for(const k of e.querySelectorAll('.adp-kutu')){
+  const tur=/adp-kutu--(soru|acil|bas|not)/.exec(k.className)?.[1]||'',[zemin,renk,yazi]=KUTU[tur],kucuk=k.classList.contains('adp-kutu--dal'),s=k.querySelector('small'),h=mm(k,'height'),b=tur!=='not';
+  const m=par(kosular(k.querySelector('.adp-ic .brf-a'),{b,sz:kucuk?18:20,renk:yazi}),{al:'center',satir:228})+(s?par(kosu(`(${metin(s)})`,{sz:17,b:true,renk:R.yesil}),{al:'center',satir:228}):'');
+  l.push(sekil(mm(k,'left'),mm(k,'top'),mm(k,'width'),h,HAZIR('roundRect',`<a:gd name="adj" fmla="val ${Math.round(Math.min(.5,1.2/h)*100000)}"/>`),'',{zemin,renk,kesik:tur==='not',metinli:m}));
+ }
+ for(const t of e.querySelectorAll('.adp-et'))l.push(sekil(mm(t,'left'),mm(t,'top'),12,3.6,HAZIR('rect'),'dar',{metinli:par(kosu(metin(t),{b:true,sz:17,renk:KIRMIZI}))}));
+ const no=++sekilNo;
+ return par(`<w:r><mc:AlternateContent ${NSG}><mc:Choice Requires="wpg"><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emu(en)}" cy="${emu(boy)}"/><wp:docPr id="${no}" name="Şema ${no}"/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(en)}" cy="${emu(boy)}"/><a:chOff x="0" y="0"/><a:chExt cx="${emu(en)}" cy="${emu(boy)}"/></a:xfrm></wpg:grpSpPr>${l.join('')}</wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent></w:r>`);
 }
 const tabAd=(e,olcek)=>e?par(kosular(e,{b:true,sz:23,renk:R.yesil}),{al:'center',once:Math.round(50*olcek),sonra:50,sonraki:true}):'';
 /* resimler: görünen <img> → ilişki kimliği */
@@ -46,7 +48,7 @@ function oge(e,olcek,rid){
  if(c.contains('adp-p'))return par(kosular(e,{renk:R.yazi}),{al:'both',sonra:p(1.5),satir:248});
  if(c.contains('adp-l')){const alt=c.contains('adp-l--alt'),sol=alt?17:metin(e.querySelector('i')).length>4?11:9;return par(kosu(metin(e.querySelector('i')),{b:true,renk:R.yesil})+'<w:r><w:tab/></w:r>'+kosular(e.querySelector('.brf-a'),{renk:R.yazi}),{sonra:p(.8),satir:248,ek:`<w:tabs><w:tab w:val="left" w:pos="${tw(sol)}"/></w:tabs>`,ind:inden(sol,alt?7:sol-1)})}
  if(c.contains('adp-tab'))return tabAd(e.querySelector('.adp-tab-ad'),olcek)+tablo(e.querySelector('table'),olcek)+ince({satir:p(2.4)});
- if(c.contains('adp-sema'))return tabAd(e.querySelector('.adp-tab-ad'),olcek)+[...e.querySelectorAll(':scope>.adp-sr')].map(s=>semaSatir(s,olcek)).join('')+ince({satir:p(2.4)});
+ if(c.contains('adp-sema'))return tabAd(e.querySelector('.adp-tab-ad'),olcek)+cizim(e.querySelector('.adp-cizim'))+ince({satir:p(2.4)});
  if(e.matches('figure')){const i=e.querySelector('img'),[w,h]=c.contains('adp-resim')?[parseFloat(i.style.width),parseFloat(i.style.height)]:c.contains('adp-kroki--tam')?[188,129]:[160,109.7];return par(resim(rid(i.getAttribute('src')),w,h),{al:'center',once:p(1),sonra:p(1.5)})}
  if(c.contains('adp-imza')){
   const k=[...e.children].filter(x=>x.tagName==='DIV'),em=e.querySelector('em'),bas=e.querySelector('strong'),kisi=(x,w)=>hucre(w,[...x.children].map((y,i)=>par(kosu(metin(y),{b:!i,sz:i?20:22,renk:R.yazi}),{al:'center'})).join('')),g=[tw(63),tw(63),tw(63)];
