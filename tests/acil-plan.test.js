@@ -1,0 +1,43 @@
+/* Acil Durum Eylem Planı: bilgi önceliği, ekipler, metin şablonu, sayfalama ve uygulama bağlantıları */
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const read=p=>fs.readFileSync(p,'utf8'),coreSrc=read('js/modules/acil-plan-core.js'),ui=read('js/modules/acil-plan.js'),word=read('js/modules/acil-plan-word.js'),nav=read('js/core/app-nav.js'),shell=read('js/core/shell-ui.js'),sw=read('service-worker.js'),css=read('css/design-system-base.css');
+const ctx={console,TextEncoder};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(read('js/modules/brifing-core.js'),ctx);vm.runInContext(coreSrc,ctx);new Function(ui);new Function(word);
+const C=ctx.AcilPlanCore,M=JSON.parse(read('data/acil-plan/metin.json')),eq=(a,b,m)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(a)),b,m);
+
+/* metin: kimlikler tekil, yer tutucular tanımlı, resimler depoda */
+const id=M.ogeler.map(o=>o.id);assert(id.length>600&&new Set(id).size===id.length,'Her öğenin kalıcı ve tekil kimliği vardır.');
+const alanlar=new Set([...C.GRUPLAR.flatMap(g=>g.alan),...C.TEL_ALAN,...C.TATBIKAT].map(a=>a[0]).concat('OKUL','sayfaSayisi'));
+for(const m of JSON.stringify(M).matchAll(/\{\{(\w+)\}\}/g))assert(alanlar.has(m[1]),`Formda olmayan alan: ${m[1]}`);
+assert(!/Koruk|Çanakkale|ÇANAKKALE/.test(JSON.stringify(M)),'Okula özel ad metinde değil formdadır.');
+for(const o of M.ogeler)if(o.t==='resim')assert(fs.existsSync(`assets/acil-plan/${o.src}`)&&sw.includes(`./assets/acil-plan/${o.src}`),o.src);
+
+/* kişiler ve öncelik */
+const kisi=C.kisiler({ogretmenler:[{id:'1',ad:'Ayşe',soyad:'IŞIK',unvan:'Müdür Yardımcısı'},{id:'2',ad:'Ali',soyad:'VELİ'},{id:'3',ad:'Pasif',soyad:'KİŞİ',aktif:false}],personel:[{ad:'Can DEMİR',gorev:'Hizmetli'}]});
+eq(kisi.map(k=>[k.ad,k.unvan]),[['Ayşe IŞIK','Müdür Yardımcısı'],['Ali VELİ','Öğretmen'],['Can DEMİR','Hizmetli']]);assert(C.kisiIzi('AYŞE  IŞIK')===kisi[0].iz,'Kişi izi yazım biçiminden bağımsızdır.');
+const oto=C.otomatik({okulAdlari:{ortaokul:'Deneme Ortaokulu'},il:'VAN',mudur:'Zeki MÜDÜR',kisi},'2026-2027'),coz=(k,yil='2026-2027')=>C.cozucu({yil,kayitlar:k,oto,kisi});
+let c=coz([]);eq(['okul','il','isverenAd','vekilAd','kapakYil','belgeNo'].map(a=>c.alan(a).v),['Deneme Ortaokulu','Van','Zeki MÜDÜR','Ayşe IŞIK','2026','1']);
+eq(c.liste('ekip:koordinator')[0],{ad:'Ayşe IŞIK',gorev:'Acil Durum Koordinatörü',unvan:'Müdür Yardımcısı'});
+const K26={id:'acil-plan-2026-2027',elle:{'f:okul':'Yeni Ad','f:belgeTarih':'01.09.2026','ekip:koruma':[{ad:'Ali VELİ',gorev:'x',unvan:'y'}],'m:2/2':''}};
+c=coz([K26,{id:'brifing-2026-2027',yil:'2026-2027',elle:{'f:il':'yanlış'}}]);eq([c.alan('okul').s,c.alan('okul').ilk,c.alan('il').v],['elle','Deneme Ortaokulu','Van']);
+c=coz([K26],'2027-2028');eq([c.alan('okul').v,c.alan('okul').s,c.alan('belgeTarih').v,c.liste('ekip:koruma').length,c.metin('m:2/2')],['Yeni Ad','miras','',1,''],'Yeni yıl önceki yıldan başlar; yıla bağlı tarih taşınmaz.');
+c=coz([{...K26,elle:{'f:okul':null}}]);eq(c.alan('okul').v,'Deneme Ortaokulu','null elle yazılanı kaldırır.');
+
+/* düzenlenen metin alanlara bağlı kalır */
+c=coz([]);eq(C.sablonaCevir('Bu plan **Deneme Ortaokulu Müdürlüğünde** geçerlidir!','Bu plan **{{okul}} Müdürlüğünde** geçerlidir.',c),'Bu plan **{{okul}} Müdürlüğünde** geçerlidir!');
+eq(C.sablonaCevir('Toplam 55 sayfa.','Toplam {{sayfaSayisi}} sayfa.',c,55),'Toplam {{sayfaSayisi}} sayfa.');
+const b=C.belge(M,c),h=b.birim.map(x=>x.html).join('');assert(!h.includes('{{')&&h.includes('DENEME ORTAOKULU MÜDÜRLÜĞÜ')&&!h.includes('undefined'));
+assert(!C.belge(M,coz([K26])).birim.some(x=>x.html.includes('data-k="m:2/2"')),'Silinen metin plana girmez.');
+assert(C.belge(M,coz([{id:'acil-plan-2026-2027',elle:{'f:okul':'<img src=x>'}}])).birim.every(x=>!x.html.includes('<img src=x>')),'Form bilgisi HTML olarak işlenmez.');
+
+/* sayfalama: başlık yalnız kalmaz, tablo satır satır bölünür, hiçbir birim kaybolmaz */
+const olc=x=>Number(/h(\d+)/.exec(x)?.[1]||0),B=(n,o={})=>({html:`<p>h${n}</p>`,...o});
+eq(C.yerlestir([B(60),B(10,{kal:true}),B(40),B(5,{yeni:true})],olc,()=>[],100).map(s=>s.match(/h\d+/g)),[['h60'],['h10','h40'],['h5']]);
+const sat=[1,2,3,4,5],sar=l=>`<t>h${10+l.length*30}:${l.join('')}</t>`;eq(C.yerlestir([{parca:sat,sar,html:sar(sat)}],olc,()=>sat.map(()=>30),100).map(s=>s.match(/:(\d+)/)[1]),['123','45']);
+
+/* uygulama bağlantıları */
+assert(/\['acil-plan','Acil Durum Eylem Planı',[^\]]*need:adminOrManager/.test(nav)&&/TEACHER_HIDDEN=new Set\(\[[^\]]*'acil-plan:'/.test(nav),'Menüde yalnız yönetim görür.');
+for(const f of ['acil-plan-core.js','acil-plan.js','acil-plan-word.js']){const v=new RegExp(`js/modules/${f.replace(/\./g,'\\.')}\\?v=\\d+`),k=(shell+ui).match(v)?.[0];assert(k&&sw.includes(`./${k}`),`${f} önbellekte aynı sürümle.`)}
+assert(sw.includes('./'+ui.match(/data\/acil-plan\/metin\.json\?v=\d+/)[0]),'Plan metni çevrimdışı açılır.');
+assert((read('js/modules/settings.js').match(/tur!=='acil-plan'/g)||[]).length===2,'İdari bilgiler kaydı planla karışmaz.');
+assert(/kenarBosluk:10/.test(ui)&&css.includes('.ka-report .adp-kutu')&&!/style\.background|#[0-9a-f]{6}/i.test(ui),'Kenar boşluğu verilir; renkler tasarım sistemindedir.');
+console.log('Acil Durum Eylem Planı testleri tamam.');

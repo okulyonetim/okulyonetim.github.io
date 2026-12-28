@@ -362,13 +362,32 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
       if(!global.BrifingSecenek)await global.AppLoader?.loadScript?.('js/modules/brifing-secenek.js?v=3');
       if(!global.BrifingOzet)await global.AppLoader?.loadScript?.('js/modules/brifing-ozet.js?v=1');
-      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=8');
+      if(!global.BrifingModule?.open)await global.AppLoader?.loadScript?.('js/modules/brifing.js?v=9');
       if(!global.BrifingModule?.open)throw new Error('Brifing Dosyası modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Brifing Dosyası');
       if(!global.BrifingModule.open())throw new Error('Brifing Dosyası açılamadı.');
       if(remember)rememberView({kind:'route',name,bottom,page,title:'Brifing Dosyası'});
     }catch(e){
       console.error('[Shell/brifing]',e);global.toast?.('Brifing Dosyası açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
+  if(name==='acil-plan'){
+    try{
+      const tool=nav().tool('acil-plan');
+      if(!tool||!nav().toolAllowed(tool)){global.toast?.('Acil Durum Eylem Planı yalnızca admin ve yönetici rolündekiler içindir.');return false}
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=16');
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
+      if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=1');
+      if(!global.AcilPlanModule?.open)await global.AppLoader?.loadScript?.('js/modules/acil-plan.js?v=1');
+      if(!global.AcilPlanModule?.open)throw new Error('Acil Durum Eylem Planı modülü yüklenemedi.');
+      setBottomActive(bottom);setTitle('Acil Durum Eylem Planı');
+      if(!global.AcilPlanModule.open())throw new Error('Acil Durum Eylem Planı açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Acil Durum Eylem Planı'});
+    }catch(e){
+      console.error('[Shell/acil-plan]',e);global.toast?.('Acil Durum Eylem Planı açılamadı.');
       await routeModule('management',{bottom,remember});
     }
     return true;

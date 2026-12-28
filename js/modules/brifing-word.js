@@ -116,13 +116,13 @@ function parcalar(kok){
  const govde=(k?kapak(k,bolumDuzeni('kapak')):'')+on.map((x,i)=>icindekiler(x,!i,i===on.length-1?bolumDuzeni('on'):'')).join('')+ana.map((x,i)=>icerikSayfasi(x,!i)).join('');
  return{document:`${BAS}<w:document ${NS}><w:body>${govde}${bolumDuzeni('ana')}</w:body></w:document>`,header:ustBilgi(ana[0]||on[0]),footer:altBilgi()};
 }
-/* resimler: {bayrak,meb,okul} PNG, kapak PNG ya da (okul resmi varsa) JPEG data URL */
-async function paketle(kok,resimler){
+/* resimler: {bayrak,meb,okul} PNG, kapak PNG ya da (okul resmi varsa) JPEG data URL · parca/ek: aynı kâğıdı kullanan öteki belgeler (acil-plan-word.js) kendi gövdesini ve ek resimlerini ([[ilişki,ad]…]) verir */
+async function paketle(kok,resimler,{parca=parcalar,ek=[]}={}){
  if(typeof global.JSZip==='undefined')await global.AppLoader?.loadScript?.(JSZIP);
  if(typeof global.JSZip==='undefined')throw new Error('Word paketleyici yüklenemedi.');
- const p=parcalar(kok),z=new global.JSZip(),koy=(ad,v,o={})=>z.file(ad,v,{createFolders:false,...o}),T='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const p=parca(kok),z=new global.JSZip(),koy=(ad,v,o={})=>z.file(ad,v,{createFolders:false,...o}),T='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  const iliski=l=>`${BAS}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${l.map(([id,t,h])=>`<Relationship Id="${id}" Type="${T}/${t}" Target="${h}"/>`).join('')}</Relationships>`;
- const uz=ad=>/^data:image\/jpeg/.test(resimler[ad]||'')?'jpeg':'png',img=[['rBayrak','bayrak'],['rMeb','meb'],['rOkul','okul'],['rKapak','kapak']];
+ const uz=ad=>/^data:image\/jpeg/.test(resimler[ad]||'')?'jpeg':'png',img=[['rBayrak','bayrak'],['rMeb','meb'],['rOkul','okul'],['rKapak','kapak'],...ek];
  koy('[Content_Types].xml',`${BAS}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>${[['document','document.main'],['styles','styles'],['header1','header'],['footer1','footer']].map(([a,b])=>`<Override PartName="/word/${a}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${b}+xml"/>`).join('')}</Types>`);
  koy('_rels/.rels',iliski([['rId1','officeDocument','word/document.xml']]));koy('word/document.xml',p.document);koy('word/header1.xml',p.header);koy('word/footer1.xml',p.footer);
  koy('word/styles.xml',`${BAS}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/></w:style></w:styles>`);
@@ -131,5 +131,5 @@ async function paketle(kok,resimler){
  for(const [,ad] of img)koy(`word/media/${ad}.${uz(ad)}`,String(resimler[ad]||'').split(',')[1]||'',{base64:true});
  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
 }
-global.BrifingWord={metin,parcalar,paketle};
+global.BrifingWord={metin,parcalar,paketle,arac:{NS,BAS,R,GENIS,tw,emu,xml,kosu,par,ince,resim,hucre,tabloBas,kapak,altBilgi,bolumDuzeni,sayfaBol,icindekiler,sifirla:()=>{resimNo=0}}};
 })(window);
