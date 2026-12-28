@@ -5,7 +5,7 @@
 (function(global){
 'use strict';
 const CORE='js/modules/teacher-list-core.js?v=1067';
-const STUDENT_PAGE='js/modules/student-list-page.js?v=1067';
+const STUDENT_PAGE='js/modules/student-list-page.js?v=1068';
 let corePromise=null,pagePromise=null;
 const GLOBAL='__GENEL__';
 function teacherId(){return global.AKTIF_KULLANICI?.bagliOgretmenId||global.AKTIF_KULLANICI?.ogretmenId||global.OgretmenListeService?.ogretmenId?.()||'';}
