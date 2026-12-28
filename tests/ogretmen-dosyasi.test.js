@@ -95,10 +95,21 @@ const bilinen=new Set([...Object.keys(v),...['AD','GIRIS','CIKIS','SURE'].flatMa
     assert(!/\{\{|\}\}/.test(xml),`${k}: doldurulmuş belgede alan kalmış.`);
     assert(Object.keys(dolu.files).includes('[Content_Types].xml'),`${k}: geçerli paket olmalı.`);
   }
-  /* kapak: tüm alanlar yerine oturur */
-  const kapak=await JSZip.loadAsync(Buffer.from(await (await C.docxDoldur(fs.readFileSync(DIR+K.FORMLAR.kapak.docx),v)).arrayBuffer()));
-  const kx=(await kapak.file('word/document.xml').async('string')).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
-  ['ELAZIĞ VALİLİĞİ','KORUK & OĞUL İLKOKULU MÜDÜRLÜĞÜ','ALİ VELİ','FEN BİLİMLERİ','2026-2027'].forEach(s=>assert(kx.includes(s),`Kapakta "${s}" yok.`));
+  /* kapak ve ayraç seti: seçili bölüm ve alt maddeler sayfalara girer */
+  {
+    const w={};vm.createContext(w);w.window=w;vm.runInContext(fs.readFileSync('js/modules/ogretmen-dosyasi-set.js','utf8'),w);
+    const SET=w.OgretmenDosyasiSet,d=SET.varsayilan();
+    assert.strictEqual(d.bolumler.length,36,'36 varsayılan bölüm olmalı.');
+    d.bolumler[0].maddeler[0].acik=false;d.bolumler[0].maddeler.push({id:'y',ad:'Yeni <madde>',acik:true});
+    const sec=SET.secili(d);
+    assert.strictEqual(sec.length,d.bolumler.filter(x=>x.acik).length);
+    assert(!sec.some(x=>x.ad==='Mevzuat'),'Kapalı bölüm sete girmemeli.');
+    const h=SET.sayfalar({d,k:{ad:'Ali VELİ',okul:'DENEME ORTAOKULU',yil:'2026 – 2027',brans:'',sinif:''},logo:'x.png'}).join('');
+    assert(h.includes('Yeni &lt;madde&gt;')&&!h.includes('Özgeçmiş ve iletişim'),'Alt madde seçimi sayfaya yansımalı.');
+    d.sayfa={kapak:false,icindekiler:false,ayrac:true,sekme:false,liste:false,evrak:false,not:false};
+    assert.strictEqual(SET.sayfalar({d,k:{},logo:''}).length,sec.length,'Her seçili bölüme bir ayraç.');
+    assert.strictEqual(SET.temizle(JSON.parse(JSON.stringify(d))).bolumler[0].maddeler.length,d.bolumler[0].maddeler.length);
+  }
   /* tutanak: tarih ve görev satırı */
   const tutanak=await JSZip.loadAsync(Buffer.from(await (await C.docxDoldur(fs.readFileSync(DIR+K.FORMLAR['yazili-teslim'].docx),v)).arrayBuffer()));
   const tx=(await tutanak.file('word/document.xml').async('string')).replace(/<[^>]+>/g,' ');
@@ -141,7 +152,7 @@ const bilinen=new Set([...Object.keys(v),...['AD','GIRIS','CIKIS','SURE'].flatMa
   assert(/\['evrak','Toplantı ve Evrak'[^\n]*\n\s*\['ogretmen-dosyasi','Öğretmen Dosyası'/.test(nav),'Öğretmen Dosyası, Toplantı ve Evrak menüsünün ilk sayfası olmalı.');
   assert(!nav.includes("'management:ogretmen-dosyasi'")&&![...navWin.AppNav.TEACHER_HIDDEN].some(x=>x.startsWith('ogretmen-dosyasi')),'Sayfa öğretmen hesabına da açık olmalı.');
   assert(shell.includes("name==='ogretmen-dosyasi'")&&shell.includes('OgretmenDosyasi.open'),'Kabukta rota tanımlı olmalı.');
-  ['evrak-katalog.js?v=9','ogretmen-dosyasi-core.js?v=5','ogretmen-dosyasi.js?v=7'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&(shell.includes(f)||fs.readFileSync('js/app-loader.js','utf8').includes(f)||ui.includes(f)),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));
+  ['evrak-katalog.js?v=10','ogretmen-dosyasi-core.js?v=5','ogretmen-dosyasi.js?v=8'].forEach(f=>assert(sw.includes(`./js/modules/${f}`)&&(shell.includes(f)||fs.readFileSync('js/app-loader.js','utf8').includes(f)||ui.includes(f)),`${f} hem yüklenmeli hem önbelleğe alınmalı.`));
   Object.values(K.FORMLAR).filter(f=>f.docx).forEach(f=>assert(sw.includes(`./${DIR}${f.docx}`),`${f.docx} çevrimdışı çalışsın diye önbelleğe alınmalı.`));
   assert(!/localStorage\s*\.\s*setItem/.test(ui)&&ui.includes('KaPrefs'),'Modül tarayıcı depolamasına doğrudan yazmamalı; KaPrefs kullanmalı.');
   assert(ui.includes('remoteListen')&&ui.includes('remoteSet'),'İlerleme hesap tercih belgesine eşitlenmeli.');

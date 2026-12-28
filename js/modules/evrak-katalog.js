@@ -13,7 +13,7 @@ const GRUPLAR={idari:'Genel (İdari) Evraklar',rehberlik:'Rehberlik Dosyası',ku
 /* Her dönemin evrak listesi ayrıdır. Satır: [grup, ad (çizelge sütunu), yazı metni (tebliğ yazısındaki madde), varsayılan kimden, ek]
  * ek: { f: hazır form anahtarları (FORMLAR), a: uygulama içindeki ilgili sayfaların kimliği (AppNav; tek kimlik ya da liste) }; sıra, çıktıdaki sütun sırasıdır. */
 const BASI=[
- ["idari","Öğretmen Dosyası Kapağı",null,null,{f:["kapak"]}],
+ ["idari","Öğretmen Dosyası Kapağı"],
  ["idari","Atatürk Portresi",null,null,{f:["ataturk"]}],
  ["idari","Türk Bayrağı",null,null,{f:["bayrak"]}],
  ["idari","İstiklal Marşı",null,null,{f:["istiklal"]}],
@@ -149,7 +149,6 @@ const KATALOG=[...katalogYap('basi','b',BASI,true),...katalogYap('donem1','d',DO
  * pdf = olduğu gibi indirilen belge, satir = şablondaki tekrarlanan satırların uygulamadaki kaynağı (saatler = Ayarlar › Ders Saatleri), yil = yalnız o eğitim-öğretim yılında geçerli (tarihleri yıla özgü formlar). */
 const DOSYA_KOKU='assets/ogretmen-dosyasi/';
 const FORMLAR={
- kapak:{ad:'Öğretmen Dosyası Kapağı',docx:'ogretmen-dosya-kapagi.docx'},
  ataturk:{ad:'Atatürk Portresi',pdf:'ataturk-portresi.pdf'},
  bayrak:{ad:'Türk Bayrağı',pdf:'turk-bayragi.pdf'},
  istiklal:{ad:'İstiklal Marşı',pdf:'istiklal-marsi.pdf'},

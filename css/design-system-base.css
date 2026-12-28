@@ -16733,3 +16733,23 @@ html[data-theme] #v2ModuleRoot .adp-satir>.ka-field{flex:1 1 7.5rem;min-width:0}
 html[data-theme] #v2ModuleRoot .adp-satir>.ka-field:first-of-type{flex-basis:14rem}
 html[data-theme] #v2ModuleRoot .adp-satir>b{flex:none;width:var(--ka-sp-20);align-self:center;color:var(--ka-text-muted)}
 
+/* ===== ÖĞRETMEN DOSYASI › KAPAK VE AYRAÇ SETİ (.ka-ods-*) — js/modules/ogretmen-dosyasi-set.js ===== */
+html[data-theme] #v2ModuleRoot .ka-ods{display:flex;flex-direction:column;gap:var(--ka-sp-12)}
+html[data-theme] #v2ModuleRoot .ka-ods h3{margin:0 0 var(--ka-sp-8);font-size:var(--ka-fs-14);font-weight:var(--ka-fw-800)}
+html[data-theme] #v2ModuleRoot .ka-ods p{margin:0;font-size:var(--ka-fs-12);color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .ka-ods-form{display:flex;flex-direction:column;gap:var(--ka-sp-10)}
+html[data-theme] #v2ModuleRoot .ka-ods input[type="checkbox"]{flex:none;width:var(--ka-sp-20);height:var(--ka-sp-20);margin:0;accent-color:var(--ka-success)}
+html[data-theme] #v2ModuleRoot .ka-ods-secim{display:flex;align-items:center;gap:var(--ka-sp-10);padding:var(--ka-sp-8) 0;font-size:var(--ka-fs-13)}
+html[data-theme] #v2ModuleRoot .ka-ods ol,html[data-theme] #v2ModuleRoot .ka-ods ul{list-style:none;margin:0;padding:0}
+html[data-theme] #v2ModuleRoot .ka-ods-liste{display:flex;flex-direction:column;gap:var(--ka-sp-8);margin:var(--ka-sp-10) 0}
+html[data-theme] #v2ModuleRoot .ka-ods-bolum{border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-card-radius);padding:0 var(--ka-sp-10)}
+html[data-theme] #v2ModuleRoot .ka-ods-bas{display:flex;align-items:center;gap:var(--ka-sp-10)}
+html[data-theme] #v2ModuleRoot .ka-ods-bas>button{display:flex;flex:1;min-width:0;align-items:center;gap:var(--ka-sp-8);padding:var(--ka-sp-12) 0;border:0;background:transparent;color:var(--ka-text);text-align:left;font:inherit;font-size:var(--ka-fs-13);cursor:pointer}
+html[data-theme] #v2ModuleRoot .ka-ods-bas>button span{flex:1;min-width:0;font-weight:var(--ka-fw-700);overflow-wrap:anywhere}
+html[data-theme] #v2ModuleRoot .ka-ods-bas>button small,html[data-theme] #v2ModuleRoot .ka-ods-bas>button i{font-style:normal;color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .ka-ods-bolum[data-acik="0"] .ka-ods-bas span{color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .ka-ods-ic{display:flex;flex-direction:column;gap:var(--ka-sp-8);padding-bottom:var(--ka-sp-10);border-top:var(--ka-border-w) solid var(--ka-border);padding-top:var(--ka-sp-10)}
+html[data-theme] #v2ModuleRoot .ka-ods-row{display:flex;align-items:center;gap:var(--ka-sp-4)}
+html[data-theme] #v2ModuleRoot .ka-ods-row label{display:flex;flex:1;min-width:0;align-items:center;gap:var(--ka-sp-10);padding:var(--ka-sp-8) 0;font-size:var(--ka-fs-13)}
+html[data-theme] #v2ModuleRoot .ka-ods-row .ka-input,html[data-theme] #v2ModuleRoot .ka-ods-ekle .ka-input{flex:1;min-width:0}
+html[data-theme] #v2ModuleRoot .ka-ods-ekle{display:flex;gap:var(--ka-sp-8);margin-bottom:var(--ka-sp-8)}

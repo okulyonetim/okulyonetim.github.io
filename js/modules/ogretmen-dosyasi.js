@@ -1,4 +1,5 @@
 /* Koruk Asistan — Öğretmen Dosyası
+ * İlk sekme "Kapak ve Ayraç Seti": ogretmen-dosyasi-set.js.
  * Öğretmenin yıl boyunca tamamlaması gereken evrakların numaralı kontrol listesi: Genel · Rehberlik · Sosyal Kulüp · 1. Dönem Sonu · Sene Sonu · Diğer.
  * Her maddede: hazır formu indir (Word'e okul/öğretmen/branş/müdür bilgisi otomatik yazılır, PDF olduğu gibi iner), uygulamadaki ilgili sayfayı aç,
  * kendi dosyanı yükle (Supabase depolama; mevcut Dökümanlar servisiyle), hazır / gerekmez olarak işaretle.
@@ -11,6 +12,7 @@ if(global.OgretmenDosyasi)return;
 
 const K=()=>global.EvrakKatalog,C=()=>global.OgretmenDosyasiCore;
 const SEKMELER=[
+ {k:'set',ad:'Kapak ve Ayraç Seti'},
  {k:'genel',ad:'Genel',donem:'basi',grup:'idari'},
  {k:'rehberlik',ad:'Rehberlik',donem:'basi',grup:'rehberlik'},
  {k:'kulup',ad:'Sosyal Kulüp',donem:'basi',grup:'kulup'},
@@ -27,7 +29,7 @@ const toast=m=>global.toast?.(m);
 const adSoyad=t=>t?(`${t.ad||''} ${t.soyad||''}`.replace(/\s+/g,' ').trim()||String(t.adSoyad||'').trim()):'';
 const boyut=b=>b>=1048576?`${(b/1048576).toFixed(1).replace('.',',')} MB`:`${Math.max(1,Math.round(b/1024))} KB`;
 
-const S={tab:'genel',yil:'',durum:null,mesgul:new Set()};
+const S={tab:'set',yil:'',durum:null,mesgul:new Set()};
 let mounted=false,bagli=false,unsubs=[],offPrefs=null,pushT=0,hazirlandi=false;
 
 /* ── hesap ve okul bilgisi: formlara yazılacak değerler ── */
@@ -48,7 +50,7 @@ function bilgi(){
 
 /* ── liste: sekme → maddeler ── */
 function maddeler(k){
- const s=SEKMELER.find(x=>x.k===k);if(!s)return[];
+ const s=SEKMELER.find(x=>x.k===k);if(!s||k==='set')return[];
  if(k==='diger')return C().ozeller(S.durum).map(o=>({id:o.id,ad:o.ad,ozel:true,formlar:[],araclar:[],grup:'ozel'}));
  return K().KATALOG.filter(e=>e.donem===s.donem&&(!s.grup||e.grup===s.grup));
 }
@@ -70,7 +72,7 @@ function uzakGeldi(x){
  if(!C().durumAyni(m,r))uzagaYaz();           // yerelde daha yeni bilgi var: hesaba da yaz
  if(!C().durumAyni(m,S.durum)){S.durum=m;yerelYaz();render()}
 }
-function temizle(){offPrefs?.();offPrefs=null;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];mounted=false}
+function temizle(){global.OgretmenDosyasiSet?.close?.();offPrefs?.();offPrefs=null;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];mounted=false}
 
 /* ── dosya kaydetme (uygulamada yerel kaydet, tarayıcıda indir) ── */
 async function dosyaKaydet(blob,ad,tur){
@@ -185,9 +187,11 @@ function dosyaChip(d){
 function satirHtml(m,no){
  const s=C().isaret(S.durum,m.id),formlar=m.ozel?[]:K().formlar(m,S.yil);
  const araclar=(m.araclar||[]).map(id=>global.AppNav?.tool?.(id)).filter(t=>t&&global.AppNav?.toolAllowed?.(t)),aracVar=araclar.length>0;
+ const kapak=m.ad==='Öğretmen Dosyası Kapağı';
  const dosyalar=C().dosyalar(S.durum,m.id),yukluyor=S.mesgul.has(`yukle:${m.id}`);
- const yakinda=!m.ozel&&m.donem==='basi'&&!formlar.length&&!aracVar;
+ const yakinda=!m.ozel&&m.donem==='basi'&&!formlar.length&&!aracVar&&!kapak;
  const eylem=[
+  kapak?'<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-od-tab="set">Kapak setini aç ›</button>':'',
   ...araclar.map(t=>`<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-od-act="ac" data-od-arac="${esc(t.id)}">${esc(t.label)} ›</button>`),
   `<button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-od-act="yukle" data-od-madde="${esc(m.id)}" ${yukluyor?'disabled':''}>${yukluyor?`Yükleniyor <span data-od-prog="${esc(m.id)}"></span>`:'Dosya yükle'}</button>`,
   `<button type="button" class="ka-btn ka-btn--ghost ka-btn--sm" data-od-act="gerekmez" data-od-madde="${esc(m.id)}" aria-pressed="${s==='g'}">${s==='g'?'Gerekli say':'Bende gerekmez'}</button>`,
@@ -220,16 +224,19 @@ function bilgiHtml(){
 <dl>${satir('Okul',b.okul)}${satir('Ad soyad',C().imzaAd(b.ad))}${satir('Branş / görev',C().bransMetni(b.unvan,b.brans))}${satir('Okul müdürü',C().imzaAd(b.mudur))}${satir('Ders saatleri',saatOzet)}${satir('Eğitim yılı',v.YIL)}</dl>
 <p>Bilgiler hesabınızdan ve okul ayarlarından alınır; eksik olanlar formda noktalı kalır. T.C. kimlik numarası kişisel veri olduğu için hiçbir forma otomatik yazılmaz.</p></details>`;
 }
+function listeGorunumu(t,genel,bu){
+ return`<article class="ka-card"><div class="ka-card__body ka-od-sum"><div class="ka-od-sum__txt"><strong>${genel.hazir} / ${genel.toplam} madde hazır</strong><span>%${genel.yuzde} tamamlandı${genel.gerekmez?` · ${genel.gerekmez} madde sizde gerekmiyor`:''}</span></div><span class="ka-od-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${genel.yuzde}"><i style="width:${genel.yuzde}%"></i></span></div></article>
+${bilgiHtml()}
+<p class="ka-od-tabhint">${t.k==='diger'?'Kendi eklediğiniz evraklar.':`Bu bölümde ${bu.hazir} / ${bu.toplam} madde hazır.`}</p>
+${listeHtml(t.k)}${t.k==='diger'?ekleHtml():''}`;
+}
 function viewHtml(){
  const t=SEKMELER.find(s=>s.k===S.tab)||SEKMELER[0],genel=C().ilerleme(tumIdler(),S.durum),bu=say(t.k);
- const sekmeler=SEKMELER.map(s=>{const c=say(s.k);return`<button type="button" role="tab" class="${s.k===t.k?'active':''}" aria-selected="${s.k===t.k}" data-od-tab="${s.k}">${esc(s.ad)}<small>${c.hazir}/${c.toplam}</small></button>`}).join('');
+ const sekmeler=SEKMELER.map(s=>{const c=say(s.k);return`<button type="button" role="tab" class="${s.k===t.k?'active':''}" aria-selected="${s.k===t.k}" data-od-tab="${s.k}">${esc(s.ad)}${s.k==='set'?'':`<small>${c.hazir}/${c.toplam}</small>`}</button>`}).join('');
  return`<section class="ka-page ka-stack ka-od" data-od-page>
 <header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">📁</span><div><small>${esc(S.yil)} EĞİTİM ÖĞRETİM YILI</small><h2>Öğretmen Dosyası</h2></div></header>
-<article class="ka-card"><div class="ka-card__body ka-od-sum"><div class="ka-od-sum__txt"><strong>${genel.hazir} / ${genel.toplam} madde hazır</strong><span>%${genel.yuzde} tamamlandı${genel.gerekmez?` · ${genel.gerekmez} madde sizde gerekmiyor`:''}</span></div><span class="ka-od-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${genel.yuzde}"><i style="width:${genel.yuzde}%"></i></span></div></article>
-${bilgiHtml()}
 <nav class="ka-tabs ka-od-tabs" role="tablist" aria-label="Dosya bölümleri">${sekmeler}</nav>
-<p class="ka-od-tabhint">${t.k==='diger'?'Kendi eklediğiniz evraklar.':`Bu bölümde ${bu.hazir} / ${bu.toplam} madde hazır.`}</p>
-${listeHtml(t.k)}${t.k==='diger'?ekleHtml():''}
+${t.k==='set'?global.OgretmenDosyasiSet.html(S.yil):listeGorunumu(t,genel,bu)}
 </section>`;
 }
 function render(){
@@ -286,25 +293,27 @@ function baglan(){
 /* ── hazırlık ve açılış ── */
 async function ensureDeps(){
  const L=global.AppLoader;
- if(!global.EvrakKatalog)await L?.loadScript?.('js/modules/evrak-katalog.js?v=9');
+ if(!global.EvrakKatalog)await L?.loadScript?.('js/modules/evrak-katalog.js?v=10');
  if(!global.OgretmenDosyasiCore)await L?.loadScript?.('js/modules/ogretmen-dosyasi-core.js?v=5');
- if(!K()||!C())throw new Error('Öğretmen Dosyası bileşenleri yüklenemedi.');
+ if(!global.OgretmenDosyasiSet)await L?.loadScript?.('js/modules/ogretmen-dosyasi-set.js?v=1');
+ if(!K()||!C()||!global.OgretmenDosyasiSet)throw new Error('Öğretmen Dosyası bileşenleri yüklenemedi.');
 }
 async function prepare(){
  const SE=global.SyncEngine,col=global.COL;if(!SE||!col||hazirlandi)return;
  hazirlandi=true;
  const tipler=[];
- for(const [t,c] of Object.entries({ogretmenler:col.ogretmenler,okulBilgileri:col.okulBilgileri,dersSaatleri:col.dersSaatleri}))if(c){SE.register(t,c);tipler.push(t)}
+ for(const [t,c] of Object.entries({ogretmenler:col.ogretmenler,okulBilgileri:col.okulBilgileri,dersSaatleri:col.dersSaatleri,siniflar:col.siniflar}))if(c){SE.register(t,c);tipler.push(t)}
  await SE.localHydrate(tipler);SE.schedule?.(100);
 }
 async function open(){
  try{await ensureDeps()}catch(e){console.error('[Öğretmen Dosyası]',e);toast('Öğretmen Dosyası açılamadı.');return false}
- S.yil=K().egitimYili();S.durum=yerelOku();S.tab='genel';
+ S.yil=K().egitimYili();S.durum=yerelOku();S.tab='set';
  temizle();
+ global.OgretmenDosyasiSet.open(()=>{if(S.tab==='set'&&document.querySelector('[data-od-page]'))render()});
  if(!render())return false;
  mounted=true;
  offPrefs=global.KaPrefs?.remoteListen?.(uzakGeldi)||null;
- ['data.okulBilgileri','data.ogretmenler','data.dersSaatleri'].forEach(p=>{const u=global.AppStore?.subscribe?.(p,()=>{if(!document.querySelector('[data-od-page]'))return temizle();render()});if(u)unsubs.push(u)});
+ ['data.okulBilgileri','data.ogretmenler','data.dersSaatleri','data.siniflar'].forEach(p=>{const u=global.AppStore?.subscribe?.(p,()=>{if(!document.querySelector('[data-od-page]'))return temizle();render()});if(u)unsubs.push(u)});
  prepare().catch(e=>console.warn('[Öğretmen Dosyası]',e?.message||e));
  return true;
 }
