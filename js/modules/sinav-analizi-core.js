@@ -141,6 +141,9 @@ function ekAnaliz(a,sorular,sinir=50){
 }
 
 const tr=n=>String(n).replace('.',',');
+/* "FB.5.1.1. Güneş'in…" → "FB.5.1.1"; kodu olmayan kazanım kısaltılır. */
+const BAS_KOD=/^\s*(\p{Lu}\p{L}{0,7}\d{0,2}(?:(?:\.| (?=\d))[\p{Lu}0-9]{1,6}){2,})\.?(?=\s|$|\p{Lu}\p{Ll})/u;
+const kazanimKodu=m=>{const s=String(m||'').trim();return s.match(BAS_KOD)?.[1]||(s.length>40?s.slice(0,38).trim()+'…':s)};
 function degerlendirme(a,sinir=50){
  const o=a.ozet;if(!o.giren)return'';
  const beceriMetni=a.beceri?`Yazılı ortalaması ${tr(a.beceri.yazili)}, dinleme ortalaması ${tr(a.beceri.dinleme)}, konuşma ortalaması ${tr(a.beceri.konusma)} olmuştur.`:'';
@@ -149,7 +152,7 @@ function degerlendirme(a,sinir=50){
  if(o.giren>1)c.push(o.sapma>=20?`Standart sapma ${tr(o.sapma)} olduğundan öğrenciler arasındaki başarı farkı yüksektir; destek gerektiren öğrencilerle ek çalışma yapılacaktır.`:`Standart sapma ${tr(o.sapma)} olup sınıfın başarı düzeyi birbirine yakındır.`);
  if(beceriMetni)c.push(beceriMetni);
  const zayifK=a.kazanimlar.filter(k=>k.basari<50),zayifS=a.soru.filter(s=>s.basari<50);
- if(zayifK.length)c.push(`Başarının %50'nin altında kaldığı kazanımlar tekrar edilecektir: ${zayifK.map(k=>k.kazanim).join('; ')}.`);
+ if(zayifK.length)c.push(`Başarının %50'nin altında kaldığı kazanımlar tekrar edilecektir: ${[...new Set(zayifK.map(k=>kazanimKodu(k.kazanim)))].join(', ')}.`);
  else if(zayifS.length)c.push(`Başarının %50'nin altında kaldığı sorular (${zayifS.map(s=>s.no).join(', ')}) sınıfta yeniden çözülecektir.`);
  else c.push('Bütün sorularda başarı %50 ve üzerindedir.');
  return c.join(' ');
@@ -173,5 +176,5 @@ function planKazanimlari(plan,anahtarOf=k=>k){
  return[...temalar].map(([t,ciktilar])=>({tema:t,ciktilar}));
 }
 
-global.SinavAnaliziCore={TURLER,sinavPuani,sayi,toplam,esitPuanlar,dagit,notlariAyikla,puanliMi,analiz,ekAnaliz,degerlendirme,ayiricilikAdi,planKazanimlari};
+global.SinavAnaliziCore={TURLER,sinavPuani,sayi,toplam,esitPuanlar,dagit,notlariAyikla,puanliMi,analiz,ekAnaliz,kazanimKodu,degerlendirme,ayiricilikAdi,planKazanimlari};
 })(typeof window!=='undefined'?window:globalThis);
