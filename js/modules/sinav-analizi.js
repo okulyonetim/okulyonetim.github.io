@@ -296,7 +296,11 @@ function raporGovdesi(){
  <p class="sa-not">Kırmızı soru hücresi: sorunun yarısından az puan.${oto?' Soru puanları, sınav toplam notundan otomatik dağıtılmıştır.':''}</p>
  ${a.girmeyen.length?`<p class="sa-not"><b>Sınava girmeyenler:</b> ${a.girmeyen.map(x=>`${esc(x.no)} ${esc(x.ad)}`).join(', ')}</p>`:''}
  <div class="sa-imza"><div>${esc(ogretmen)}<br>Ders Öğretmeni</div></div>
- </section></div>`;
+ </section>
+ ${a.kazanimlar.length?`<section class="sa-sayfa">
+ ${baslik('Kazanım listesi')}
+ ${tablo(['Kod','Kazanım','Sorular'],a.kazanimlar.map(k=>{const c=C.kazanimKodu(k.kazanim),tam=k.kazanim.startsWith(c)?k.kazanim.slice(c.length).replace(/^\.?\s*/,''):k.kazanim;return[td(tam===k.kazanim?'—':esc(c)),sol(esc(tam)),td(k.sorular.join(', '))]}))}
+ </section>`:''}</div>`;
 }
 function yazdir(){
  if(!analiz().ozet.giren){
