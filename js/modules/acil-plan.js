@@ -36,7 +36,7 @@ function gorevler(ogretmenId){
  for(const [a,gorev] of [['isverenAd','İşveren'],['vekilAd','İşveren Vekili'],['kulupAd','Afete Hazırlık Kulübü Danışman Öğretmeni']])if(benim(c.alan(a).v))liste.push({ekip:'Planı hazırlayanlar',gorev});
  return{yil,liste};
 }
-const koleksiyonlar=async()=>{await B.hazirla(EK);if(navigator.onLine)await global.SyncEngine?.pull?.([TIP],{force:true})};
+const koleksiyonlar=async()=>{await B.hazirla(EK);/* Çekme başarısız olsa da cihazdaki kayıtlarla devam edilir. */if(navigator.onLine)try{await global.SyncEngine?.pull?.([TIP],{force:true})}catch(e){console.warn('[AcilPlan/cek]',e?.message||e)}};
 /* Eski sürüm planı yalnız yönetimin okuyabildiği idariBilgiler'e yazardı; yönetim hesabı planı açınca kayıtlar taşınır. */
 async function eskiKayitlariTasi(){
  const D=global.DeviceData;if(!B.isManager()||!navigator.onLine||!D?.set||!D.remove)return;
