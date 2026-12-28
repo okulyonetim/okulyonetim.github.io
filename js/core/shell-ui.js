@@ -353,6 +353,25 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='sosyal-etkinlik'){
+    try{
+      const tool=nav().tool('sosyal-etkinlik');
+      if(!tool||!nav().toolAllowed(tool)){global.toast?.('Sosyal Etkinlik yalnızca admin ve yönetici rolündekiler içindir.');return false}
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.BelirliGunlerCatalog)await global.AppLoader?.loadScript?.('js/modules/belirli-gunler-catalog.js?v=6');
+      if(!global.SosyalEtkinlikCore)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik-core.js?v=1');
+      if(!global.SosyalEtkinlikModule)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik.js?v=1');
+      if(!global.SosyalEtkinlikModule?.open)throw new Error('Sosyal Etkinlik modülü yüklenemedi.');
+      setBottomActive(bottom);setTitle('Sosyal Etkinlik');
+      if(!global.SosyalEtkinlikModule.open())throw new Error('Sosyal Etkinlik açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Sosyal Etkinlik'});
+    }catch(e){
+      console.error('[Shell/sosyal-etkinlik]',e);global.toast?.('Sosyal Etkinlik açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='teftis'){
     try{
       const tool=nav().tool('teftis');
@@ -360,7 +379,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.TeftisCore)await global.AppLoader?.loadScript?.('js/modules/teftis-core.js?v=1');
-      if(!global.TeftisModule)await global.AppLoader?.loadScript?.('js/modules/teftis.js?v=1');
+      if(!global.TeftisModule)await global.AppLoader?.loadScript?.('js/modules/teftis.js?v=2');
       if(!global.TeftisModule?.open)throw new Error('Teftişe Hazırlık modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Teftişe Hazırlık');
       if(!global.TeftisModule.open())throw new Error('Teftişe Hazırlık açılamadı.');

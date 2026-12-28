@@ -81,7 +81,7 @@ const GLYPHS={
 GLYPHS['bep-hazirla']='📝';
 GLYPHS['kudus-benim']='🕌';GLYPHS['oyun-nedir']='🏅';GLYPHS['oyun-aylik']='📅';GLYPHS['oyun-ilkokul']='📋';GLYPHS['oyun-ortaokul']='📋';
 GLYPHS['idareci-pano']='🖥️';
-GLYPHS['brifing']='📘';GLYPHS['teftis']='✅';
+GLYPHS['brifing']='📘';GLYPHS['teftis']='✅';GLYPHS['sosyal-etkinlik']='🎭';
 GLYPHS['acil-plan']='🚨';
 GLYPHS['tymm-olcek']='📏';
 GLYPHS['ogretmen-dosyasi']='📁';
@@ -127,7 +127,7 @@ const roleLabel=r=>r==='idareci'?'İdareci':'Öğretmen';
 
 /* ── sayfa kapıları ── */
 /* Öğretmen hesabına (PermissionService.isTeacherAccount) kapalı sayfalar; rol arayüzünden bağımsızdır. */
-const TEACHER_HIDDEN=new Set(['idareci-pano:','brifing:','teftis:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit','ortak-sinav:teblig','ortak-sinav:gorevler','ortak-sinav:tutanak']);
+const TEACHER_HIDDEN=new Set(['idareci-pano:','brifing:','teftis:','sosyal-etkinlik:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit','ortak-sinav:teblig','ortak-sinav:gorevler','ortak-sinav:tutanak']);
 const isTeacherUser=()=>global.PermissionService?.isTeacherAccount?.()===true;
 const pageAllowed=(name,page='')=>!isTeacherUser()||!TEACHER_HIDDEN.has(`${name}:${page||''}`);
 function moduleAllowed(name){
@@ -203,6 +203,7 @@ const KATALOG=[
  ]],
  ['etkinlik','Etkinlik ve Projeler','star','amber',[
   ['gezi','Gezi Planı','bus','Gezi planı ve izin belgeleri','gezi'],
+  ['sosyal-etkinlik','Sosyal Etkinlik','star','Sosyal Etkinlikler Kurulu, yıllık plan, toplum hizmeti ve olur yazıları','sosyal-etkinlik','',{y:1,need:adminOrManager}],
   ['form-kulup','Sosyal Kulüpler','star','Kulüp evrakları: tüzük, planlar, tutanak, üye listesi, raporlar','tools','form-kulup'],
   ['form-belirli','Belirli Gün ve Haftalar','calendar','Belirli gün ve hafta etkinlikleri','tools','form-belirli'],
   ['dilimiz','Dilimizin Zenginlikleri','book','Atasözü ve deyim çalışması','documents','dilimiz'],
@@ -325,6 +326,7 @@ const KEYWORDS={
   'teblig':'tebliğ tebellüğ tebliğ-tebellüğ imza','attendance':'devamsızlık personel çizelge','evrak':'evrak gelen giden takip','evrak-teslim':'evrak teslim imza öğretmenden istenecek teslim imza çizelgesi','evrak-teblig-donem1':'tebliğ yazı dönem sonu','evrak-teblig-sonu':'tebliğ yazı sene sonu',
   'tasks':'aylık iş işler görev periyodik','monthflow':'aylık yönetim akış iş takvim','reports':'rapor liste','food-audit':'yemek denetim','teacher-list-builder':'öğretmen liste oluşturucu',
   'acil-plan':'acil durum eylem planı afet deprem yangın sel tahliye tatbikat ekip söndürme kurtarma koruma ilk yardım toplanma telefon isg pdf word',
+  'sosyal-etkinlik':'sosyal etkinlik kurulu yıllık çalışma planı toplum hizmeti olur onay yazısı tutanak e-okul',
   'teftis':'teftiş teftişe hazırlık denetim kitabı müfettiş kontrol listesi klasör dosya sırtlığı',
   'brifing':'brifing dosyası okul bilgi formu istatistik öğrenci öğretmen sayısı taşımalı mevcut okul tanıtım pdf word',
   'school-info':'okul bilgi kurulum ayar müdür','holiday':'tatil günleri','acad-calendar':'akademik takvim eğitim öğretim yılı','teachers':'öğretmen kadro','staff':'personel kadro','schedule':'ders programı','duty':'nöbet','meeting-schedule':'toplantı kurul çizelge',

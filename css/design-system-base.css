@@ -16785,3 +16785,13 @@ html[data-theme] #v2ModuleRoot .tft-soru input{flex:none;width:var(--ka-sp-16);h
 html[data-theme] #v2ModuleRoot .tft-ayrinti{padding-left:calc(var(--ka-sp-16) + var(--ka-sp-10));font-size:var(--ka-fs-13)}
 html[data-theme] #v2ModuleRoot .tft-ayrinti[open]{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
 html[data-theme] #v2ModuleRoot .tft-ayrinti summary{cursor:pointer;color:var(--ka-text-muted)}
+
+/* Sosyal Etkinlik */
+html[data-theme] #v2ModuleRoot :is(.se-page,.se-govde){display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
+html[data-theme] #v2ModuleRoot .se-page :is(h2,h3,p){margin:0}
+html[data-theme] #v2ModuleRoot .se-sekme{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8);color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .se-ay{display:flex;align-items:center;justify-content:center;gap:var(--ka-sp-16);color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .se-kayit>summary{display:flex;flex-direction:column;gap:var(--ka-sp-2);padding:var(--ka-sp-12) var(--ka-sp-14);cursor:pointer;color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .se-kayit>summary small{color:var(--ka-text-muted)}
+html[data-theme] #v2ModuleRoot .se-kayit>div{padding:0 var(--ka-sp-14) var(--ka-sp-14)}
+html[data-theme] #v2ModuleRoot .se-uyari{padding:var(--ka-sp-10) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-8);background:var(--ka-muted-bg);color:var(--ka-text)}

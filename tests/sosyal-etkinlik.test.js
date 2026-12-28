@@ -1,0 +1,13 @@
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const rd=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const C=require('../js/modules/sosyal-etkinlik-core.js');
+const kat=[{id:'k1',ay:'Ekim',ad:'Cumhuriyet Bayramı',kaynakTarih:'29 Ekim'},{id:'k2',ay:'Eylül',ad:'Gaziler Günü',kaynakTarih:'19 Eylül'}];
+const id=a=>C.kimlik('2026-2027','ortaokul',a);
+const k=C.kayitlar([{id:id('f_k1'),sorumlu:'A'},{id:id('f_k2'),silindi:true},{id:id('f_x'),ay:'Mart',ad:'Sergi',alan:'Sanatsal'},{id:id('t_a'),ay:'Kasım',ad:'Fidan'},{id:C.kimlik('2026-2027','ilkokul','t_b'),ad:'Diğer'},{id:'ayarlar'}],'2026-2027','ortaokul');
+const p=C.plan(kat,k);
+assert.deepStrictEqual(p.map(x=>x.ad),['Cumhuriyet Bayramı','Sergi']);
+assert.strictEqual(p[0].sorumlu,'A');assert.strictEqual(p[0].tarih,'29 Ekim');
+assert.deepStrictEqual(C.toplum(k).map(x=>x.ad),['Fidan']);
+assert(/tur:'sosyal'/.test(rd('js/modules/sosyal-etkinlik.js')));
+assert.strictEqual(rd('js/modules/settings.js').split("x?.tur!=='sosyal'").length-1,2);
+console.log('sosyal etkinlik: tamam');

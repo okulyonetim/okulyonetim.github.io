@@ -654,6 +654,7 @@
 "e": "Kulüp planları, tutanaklar, raporlar",
 "r": "Müdür yardımcısı",
 "u": [
+"sosyal-etkinlik",
 "form-kulup"
 ]
 },
@@ -665,6 +666,7 @@
 "e": "Gezi planları ve izinleri, toplum hizmeti kayıtları",
 "r": "Müdür yardımcısı",
 "u": [
+"sosyal-etkinlik",
 "gezi"
 ]
 },
@@ -676,6 +678,7 @@
 "e": "Görev dağılımı, etkinlik raporları",
 "r": "Müdür yardımcısı",
 "u": [
+"sosyal-etkinlik",
 "form-belirli"
 ]
 },
@@ -685,7 +688,10 @@
 "s": "Etkinlikler e-Okul Sosyal Etkinlik Modülü’ne giriliyor mu?",
 "d": "e-Okul Sosyal Etkinlik Modülü kılavuzu (102306118)",
 "e": "e-Okul kayıtları",
-"r": "Şube rehber öğretmenleri"
+"r": "Şube rehber öğretmenleri",
+"u": [
+"sosyal-etkinlik"
+]
 },
 {
 "id": "sosyal-5",
@@ -693,7 +699,10 @@
 "s": "Aile Yılı ve “Yeşil Vatan” (orman yangınları) temalı çalışmalar yapıldı mı?",
 "d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği; 2025/63 sayılı Genelge",
 "e": "Etkinlik raporu, fotoğraflar",
-"r": "Müdür yardımcısı"
+"r": "Müdür yardımcısı",
+"u": [
+"sosyal-etkinlik"
+]
 },
 {
 "id": "sosyal-6",

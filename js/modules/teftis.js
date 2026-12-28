@@ -10,7 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const buyuk=v=>String(v||'').toLocaleUpperCase('tr');
 let veri=null,S=null,unsubs=[],zaman=new Map();
 
-async function veriYukle(){if(veri)return veri;const r=await fetch('data/teftis/maddeler.json?v=1');if(!r.ok)throw new Error('Denetim maddeleri yüklenemedi.');return veri=await r.json()}
+async function veriYukle(){if(veri)return veri;const r=await fetch('data/teftis/maddeler.json?v=2');if(!r.ok)throw new Error('Denetim maddeleri yüklenemedi.');return veri=await r.json()}
 const kokBul=()=>document.querySelector('#v2ModuleRoot [data-tft-page]');
 const depo=()=>B.rows(TIP);
 /* Okulda bulunan kademeler: sınıf düzeyleri ve kayıtlı okul adları; hiçbiri yoksa ikisi de sunulur. */
