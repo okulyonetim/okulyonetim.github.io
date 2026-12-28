@@ -59,7 +59,9 @@ const sat=[1,2,3,4,5],sar=l=>`<t>h${10+l.length*30}:${l.join('')}</t>`;eq(C.yerl
 assert(/C\.sayfaHtml\(i\?'':ust,sayi/.test(ui)&&word.includes('<w:titlePg/>'),'Üst başlık yalnız ilk sayfadadır (ekran, PDF, Word).');
 
 /* uygulama bağlantıları */
-assert(/\['acil-plan','Acil Durum Eylem Planı',[^\]]*need:adminOrManager/.test(nav)&&/TEACHER_HIDDEN=new Set\(\[[^\]]*'acil-plan:'/.test(nav),'Menüde yalnız yönetim görür.');
+assert(!/\['acil-plan',[^\]]*(need|y:1)/.test(nav)&&!/TEACHER_HIDDEN=new Set\(\[[^\]]*'acil-plan:'/.test(nav),'Öğretmenler de planı görür.');
+assert(/if\(name==='acil-plan'&&user\?\.uid\)return'read';/.test(read('js/app-loader.js')),'Rol kurallarında modül yazmasa da sayfa okunur.');
+assert(/TIP='katPlanlari'/.test(ui)&&/if\(!S\.duzenler\)return;S\.geri/.test(ui),'Plan herkesin okuyabildiği koleksiyondadır; yönetim dışındakiler yazamaz.');
 for(const f of ['acil-plan-core.js','acil-plan.js','acil-plan-word.js']){const v=new RegExp(`js/modules/${f.replace(/\./g,'\\.')}\\?v=\\d+`),k=(shell+ui).match(v)?.[0];assert(k&&sw.includes(`./${k}`),`${f} önbellekte aynı sürümle.`)}
 assert(sw.includes('./'+ui.match(/data\/acil-plan\/metin\.json\?v=\d+/)[0]),'Plan metni çevrimdışı açılır.');
 assert((read('js/modules/settings.js').match(/tur!=='acil-plan'/g)||[]).length===2,'İdari bilgiler kaydı planla karışmaz.');

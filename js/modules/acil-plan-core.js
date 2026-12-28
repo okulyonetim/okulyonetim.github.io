@@ -181,7 +181,7 @@ function tabloDegistir(o,c,sira){
 }
 
 /* ── belge modeli ── → [{t, …, birimler}] : her öğe sayfaya yerleşen birimlere çevrilir */
-function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
+function belge(metin,c,{gorseller=[],kaynak=x=>x,duzenler=true}={}){
  const sablon=new Map(),birim=[],ic=[];
  const al=(k,ilk)=>{const e=c.metin(k),v=e??ilk;sablon.set(k,{sablon:v,ilk,elle:e!==undefined});return v};
  const alanH=(k,ilk,et='span',sinif='')=>{const v=al(k,ilk);return`<${et} class="brf-a${c.metin(k)!==undefined?' brf-a--elle':''}${sinif?' '+sinif:''}" data-k="${esc(k)}">${bicim(doldur(v,c))}</${et}>`};
@@ -217,7 +217,7 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x}={}){
    birim.push({html:`<div class="adp-tab">${tablo([112,78],['ARANACAK YER','TELEFON'],l.map((r,i)=>(y,n)=>`${listeH('telefon',i,'yer',r.yer||'','td',`brf-b${kenar(y,n,0,2)}`)}${listeH('telefon',i,'tel',r.tel||NOKTA,'td',`brf-o brf-b${kenar(y,n,1,2)}`)}`),{sinif:' adp-t adp-t--tel'})}</div>`});
   }else if(o.t==='kroki'){
    const l=gorseller.filter(g=>g.yer===o.k);
-   if(!l.length)birim.push({html:`<div class="adp-kroki-bos"><span class="adp-ekran">Kroki yok. Kat Planı bölümünde çizilen planlar buraya kendiliğinden gelir; formdan resim de ekleyebilirsiniz.</span></div>`});
+   if(!l.length)birim.push({html:`<div class="adp-kroki-bos"><span class="adp-ekran">${duzenler?'Kroki yok. Kat Planı bölümünde çizilen planlar buraya kendiliğinden gelir; formdan resim de ekleyebilirsiniz.':'Kroki henüz eklenmedi.'}</span></div>`});
    for(const g of l)birim.push({html:`<figure class="adp-kroki${o.k==='toplanma'?' adp-kroki--tam':''}"><img src="${esc(g.resim)}" alt="${esc(g.ad||'Kroki')}"></figure>`});
   }else if(o.t==='resim')birim.push({html:`<figure class="adp-resim"><img src="${esc(kaynak(o.src))}" alt="${esc(o.m)}" style="width:${o.w}mm;height:${o.h}mm"></figure>`});
   else if(o.t==='imza'){
