@@ -1,0 +1,1307 @@
+{
+"surum": "2026-12",
+"kaynak": "MEB Teftiş Kurulu Başkanlığı, İlkokullar ve Ortaokullar Denetim Rehberleri (Aralık 2026)",
+"bolumler": [
+[
+"ortam",
+"Eğitim-Öğretim Ortamları"
+],
+[
+"guvenlik",
+"Güvenlik Önlemleri"
+],
+[
+"koruma",
+"Koruyucu ve Önleyici Tedbirler"
+],
+[
+"ogretim",
+"Öğretim Etkinlikleri"
+],
+[
+"rehberlik",
+"Rehberlik ve Özel Eğitim"
+],
+[
+"sosyal",
+"Sosyal Etkinlikler ve Çevre"
+],
+[
+"insan",
+"İnsan Kaynakları"
+],
+[
+"planlama",
+"Planlama, Kurullar ve Eşgüdüm"
+],
+[
+"ogrenci",
+"Öğrenci İşleri"
+],
+[
+"servis",
+"Servis ve Taşıma"
+],
+[
+"denetim",
+"Denetim, İletişim ve Bilişim"
+],
+[
+"mali",
+"Mali İşler"
+],
+[
+"oab",
+"Okul-Aile Birliği"
+],
+[
+"tasinir",
+"Personel Ödemeleri ve Taşınır"
+],
+[
+"izleme",
+"İzleme ve Değerlendirme"
+]
+],
+"maddeler": [
+{
+"id": "ortam-1",
+"b": "ortam",
+"s": "Türk Bayrağı sürekli çekili mi, Atatürk köşesi ve gerekli tablolar yerinde mi?",
+"d": "Türk Bayrağı Kanunu md. 3, 7; Türk Bayrağı Tüzüğü; Kurum Tanıtım Yönetmeliği md. 8-12",
+"e": "Bayrak, Atatürk köşesi (yerinde inceleme)",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ortam-2",
+"b": "ortam",
+"s": "Bahçede Atatürk büstü var mı, bakımı yapılıyor mu?",
+"d": "MEB 14.01.1981 tarihli 282-81 sayılı Genelge",
+"e": "Büst (yerinde inceleme)",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ortam-3",
+"b": "ortam",
+"s": "Bina ve bölümler yeterli, temiz ve bakımlı mı; tabelalar ve yönlendirmeler uygun mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 81/6, 85-91; Kurum Tanıtım Yönetmeliği md. 5-7",
+"e": "Temizlik çizelgeleri, bakım kayıtları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ortam-4",
+"b": "ortam",
+"s": "Eğitim materyalleri yeterli ve kullanılır durumda mı; ders kitapları ve EBA içerikleri kullanılıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 13, 85, 86; Eğitim Kurulları ve Zümreleri Yönergesi md. 9, 12",
+"e": "Materyal listesi, zümre tutanakları",
+"r": "Zümre başkanları",
+"u": [
+"form-zumre"
+]
+},
+{
+"id": "ortam-5",
+"b": "ortam",
+"s": "Bina, bahçe ve tesisler engelli erişimine uygun mu?",
+"d": "MEB 2009/90 sayılı Genelge; Erişilebilirlik Kılavuzu (21.10.2020)",
+"e": "Rampa, asansör, engelli tuvaleti (yerinde inceleme)",
+"r": "Okul müdürü"
+},
+{
+"id": "ortam-6",
+"b": "ortam",
+"s": "Doğal ışık alan uygun bir mescit var mı?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 81/6; MEB 2009/90 sayılı Genelge",
+"e": "Mescit (yerinde inceleme)",
+"r": "Okul müdürü"
+},
+{
+"id": "ortam-7",
+"b": "ortam",
+"s": "Öğrenci sağlığı ve beslenmesiyle ilgili işler yürütülüyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 78",
+"e": "Sağlık ve beslenme kayıtları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ortam-8",
+"b": "ortam",
+"s": "Bilgisayar, etkileşimli tahta, laboratuvar ve atölye araçları yeterli mi, derslerde kullanılıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 85/1, 3; 2018/17 sayılı Genelge",
+"e": "Araç-gereç listesi, arıza bildirim kayıtları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ortam-9",
+"b": "ortam",
+"s": "Lojman varsa tahsisleri mevzuata uygun yapılıyor mu?",
+"d": "Kamu Konutları Yönetmeliği",
+"e": "Lojman tahsis kararları",
+"r": "Okul müdürü"
+},
+{
+"id": "ortam-10",
+"b": "ortam",
+"s": "Anasınıfı ve oyun alanları (kum havuzu, spor sahası, tırmanma-denge araçları) uygun mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 90/2-3",
+"e": "Oyun alanı kontrol kayıtları",
+"r": "Müdür yardımcısı",
+"k": "ilkokul"
+},
+{
+"id": "ortam-11",
+"b": "ortam",
+"s": "Pansiyon bölümleri (yatakhane, etüt, yemekhane, mutfak, çamaşırhane) yeterli ve yerleşim planına uygun mu?",
+"d": "Kurum Açma, Kapatma ve Ad Verme Yönetmeliği md. 12; Pansiyon Talimatnamesi",
+"e": "Yerleşim planı, yatakhane yerleştirme listeleri",
+"r": "Müdür yardımcısı",
+"o": "pansiyon"
+},
+{
+"id": "guvenlik-1",
+"b": "guvenlik",
+"s": "Kuruma özgü risk değerlendirmesi yapıldı ve ekibi oluşturuldu mu; süresi geçmeden yenileniyor mu?",
+"d": "İSG Risk Değerlendirmesi Yönetmeliği md. 2, 6, 8-10, 12; 2014/16 sayılı Genelge",
+"e": "Risk değerlendirme raporu, ekip görevlendirmesi",
+"r": "İSG / sivil savunma sorumlusu",
+"u": [
+"committees"
+]
+},
+{
+"id": "guvenlik-2",
+"b": "guvenlik",
+"s": "Yangın söndürme önlemleri alınmış, algılama ve uyarı sistemi çalışıyor mu?",
+"d": "Binaların Yangından Korunması Hakkında Yönetmelik md. 74, 75, 161",
+"e": "Söndürücü kontrol çizelgesi, alarm test kaydı",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-3",
+"b": "guvenlik",
+"s": "Gereken binalarda yağmurlama sistemi var mı?",
+"d": "Binaların Yangından Korunması Hakkında Yönetmelik md. 96, 165",
+"e": "Sistem bakım raporu",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-4",
+"b": "guvenlik",
+"s": "Kaçış kapıları dışa açılıyor, panik barlı ve kilitsiz mi; kaçış yolları engelsiz mi?",
+"d": "Binaların Yangından Korunması Hakkında Yönetmelik",
+"e": "Kaçış yolu kontrol çizelgesi",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-5",
+"b": "guvenlik",
+"s": "Deprem Haftası’nda tahliye tatbikatı yapıldı ve kaydı tutuldu mu?",
+"d": "MEB 2021/13 sayılı Genelge",
+"e": "Tatbikat raporu, MEBBİS İSGB kaydı",
+"r": "İSG / sivil savunma sorumlusu",
+"u": [
+"acil-plan"
+]
+},
+{
+"id": "guvenlik-6",
+"b": "guvenlik",
+"s": "13 Ekim’de diğer afet türlerine yönelik ikaz-alarm tatbikatı yapıldı ve kaydı tutuldu mu?",
+"d": "MEB 2021/13 sayılı Genelge",
+"e": "Tatbikat raporu",
+"r": "İSG / sivil savunma sorumlusu",
+"u": [
+"acil-plan"
+]
+},
+{
+"id": "guvenlik-7",
+"b": "guvenlik",
+"s": "2019 öncesi binaların depreme dayanıklılığı değerlendirildi mi?",
+"d": "Türkiye Bina Deprem Yönetmeliği",
+"e": "Deprem performans raporu veya başvuru yazısı",
+"r": "Okul müdürü"
+},
+{
+"id": "guvenlik-8",
+"b": "guvenlik",
+"s": "Devrilebilecek ağır ve yüksek eşyalar duvara sabitlendi mi?",
+"d": "MEB 2021/13 sayılı Genelge",
+"e": "Tehlike avı formu",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-9",
+"b": "guvenlik",
+"s": "Elektrik tesisatı ve iş ekipmanlarının periyodik kontrolleri yapılıp raporlandı mı?",
+"d": "6331 sayılı İSG Kanunu; MEB 2019/5 sayılı Genelge",
+"e": "Periyodik kontrol raporları, etiketler",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-10",
+"b": "guvenlik",
+"s": "Sivil savunma planı hazır ve bu yıl güncellendi mi?",
+"d": "7126 sayılı Sivil Savunma Kanunu",
+"e": "Sivil savunma planı",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-11",
+"b": "guvenlik",
+"s": "Sabotajlara karşı koruma planı hazır ve güncel mi?",
+"d": "Sabotajlara Karşı Koruma Yönetmeliği",
+"e": "Sabotaj koruma planı",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-12",
+"b": "guvenlik",
+"s": "Acil durum planı hazır, toplanma alanı belirlenmiş mi?",
+"d": "MEB 2021/13 sayılı Genelge",
+"e": "Acil durum eylem planı, kroki",
+"r": "İSG / sivil savunma sorumlusu",
+"u": [
+"acil-plan"
+]
+},
+{
+"id": "guvenlik-13",
+"b": "guvenlik",
+"s": "İlk yardım dolabı veya çantası hazır mı?",
+"d": "İlk Yardım Yönetmeliği",
+"e": "İlk yardım dolabı kontrol listesi",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "guvenlik-14",
+"b": "guvenlik",
+"s": "Kazan dairesi düzenli mi; yetkili personel, yakma talimatı ve gaz dedektörü var mı?",
+"d": "Binaların Yangından Korunması Hakkında Yönetmelik md. 54, 55",
+"e": "Ateşçi belgesi, yakma talimatı, baca temizlik raporu",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "guvenlik-15",
+"b": "guvenlik",
+"s": "Güvenli okul çalışmaları yürütülüyor, güvenlik görevlisinin kıyafet ve görevleri uygun mu?",
+"d": "MEB 2018/10 sayılı Genelge",
+"e": "Güvenlik dosyası",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "guvenlik-16",
+"b": "guvenlik",
+"s": "Asansörün periyodik bakımı yapılıyor mu?",
+"d": "DHGM 13.03.2023 tarihli 72166922 sayılı yazı",
+"e": "Asansör bakım raporu ve etiketi",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "guvenlik-17",
+"b": "guvenlik",
+"s": "Yakın ve ciddi riskler için MEBBİS/İSGB üzerinden ödenek istendi mi?",
+"d": "06.03.2024 tarihli 98263728 sayılı Makam Oluru",
+"e": "İSGB ödenek talebi",
+"r": "Okul müdürü"
+},
+{
+"id": "guvenlik-18",
+"b": "guvenlik",
+"s": "Pansiyon yılda en az bir kez güvenlik denetiminden geçti mi; belletmenler ilk yardım eğitimi aldı mı?",
+"d": "Pansiyonlu Okul Denetim Kriterleri; 2018/8 ve 2020/3 sayılı Genelgeler",
+"e": "Denetim raporu, ilk yardım belgeleri",
+"r": "Müdür yardımcısı",
+"o": "pansiyon"
+},
+{
+"id": "koruma-1",
+"b": "koruma",
+"s": "Tek kapıdan kontrollü giriş, ziyaretçi kaydı ve bahçeye araç yasağı uygulanıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 8.2.3, 8.2.13, 8.3.2",
+"e": "Ziyaretçi defteri, giriş talimatı",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "koruma-2",
+"b": "koruma",
+"s": "Kolluk görevlisine uygun çalışma yeri ayrıldı mı?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 8.2.12",
+"e": "Yerinde inceleme",
+"r": "Okul müdürü"
+},
+{
+"id": "koruma-3",
+"b": "koruma",
+"s": "Kamera ve alarm sistemi kesintisiz kayıt alıyor, kayıtlar mevzuata uygun saklanıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 8.5.2-8.5.4",
+"e": "Kamera bakım ve kayıt tutanakları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "koruma-4",
+"b": "koruma",
+"s": "Kantin, yemekhane ve temizlik gibi çocukla temas eden personelin belgeleri kontrol edildi mi?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.7.1; 5395 sayılı Kanun",
+"e": "Personel belge dosyası, kimlik bildirimi",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "koruma-5",
+"b": "koruma",
+"s": "Servis şoförü ve rehber personel çocukla çalışma şartlarını taşıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.7.4; Okul Servis Araçları Yönetmeliği",
+"e": "Şoför ve rehber personel dosyaları",
+"r": "Müdür yardımcısı",
+"o": "servis"
+},
+{
+"id": "koruma-6",
+"b": "koruma",
+"s": "Personele güvenli iletişim, istismar ve şiddette bildirim yükümlülüğü eğitimleri verildi mi?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.6.4, 9.6.5",
+"e": "Eğitim katılım listeleri",
+"r": "Okul müdürü"
+},
+{
+"id": "koruma-7",
+"b": "koruma",
+"s": "Zorbalık ve siber zorbalığı önleme programları sosyal etkinlik yıllık planında yer alıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.1.1, 9.1.2, 9.2.11",
+"e": "Sosyal etkinlik yıllık planı, rehberlik programı",
+"r": "Rehber öğretmen",
+"u": [
+"sinif-rehberlik"
+]
+},
+{
+"id": "koruma-8",
+"b": "koruma",
+"s": "Öğrencilere dijital okuryazarlık ve güvenli internet eğitimi veriliyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.5.1",
+"e": "Eğitim tutanakları",
+"r": "Rehber öğretmen"
+},
+{
+"id": "koruma-9",
+"b": "koruma",
+"s": "Velilere bağımlılık, şiddet, ihmal ve istismar konularında eğitim veriliyor mu; yabancı uyruklu öğrenciler için uyum çalışması var mı?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.1.5, 9.3.3",
+"e": "Veli eğitimi listeleri, uyum planı",
+"r": "Rehber öğretmen",
+"u": [
+"veli-toplantisi"
+]
+},
+{
+"id": "koruma-10",
+"b": "koruma",
+"s": "Şiddet riski taşıyan öğrenciler seviyelendirilip gerekli müdahaleler yapılıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 10.4.1-10.4.6, 10.6.2",
+"e": "Rehberlik kayıtları (gizli)",
+"r": "Rehber öğretmen"
+},
+{
+"id": "koruma-11",
+"b": "koruma",
+"s": "Desteğe ihtiyacı olan ve koruyucu tedbir kararı bulunan çocuklar belirlenip izleniyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 9.3.1, 9.3.4, 9.9.2",
+"e": "e-Okul / e-Rehberlik kayıtları",
+"r": "Rehber öğretmen"
+},
+{
+"id": "koruma-12",
+"b": "koruma",
+"s": "Devamsızlık, şiddet ve bağımlılık riskleri erken tespit ediliyor mu (Vaka Takip, Erken Uyarı)?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 10.6.3, 10.12.1, 10.12.5",
+"e": "Vaka takip modülü kayıtları",
+"r": "Rehber öğretmen"
+},
+{
+"id": "koruma-13",
+"b": "koruma",
+"s": "Okul Güvenliği Yönetim Ekibi kuruldu mu, ayda en az bir kez toplanıyor mu?",
+"d": "Çocukların Eğitim Süreçlerinin Güvenliğine İlişkin İş Birliği Protokolü md. 11.3.1",
+"e": "Ekip görevlendirmesi, toplantı tutanakları",
+"r": "Okul müdürü",
+"u": [
+"committees"
+]
+},
+{
+"id": "ogretim-1",
+"b": "ogretim",
+"s": "Yıllık planlar örnek çerçeve planlar esas alınarak okul temelli hazırlandı mı?",
+"d": "Eğitim Kurulları ve Zümreleri Yönergesi md. 11, 12, 14, 15; MEB 2024/54 sayılı Genelge (Maarif Modeli)",
+"e": "Yıllık planlar, zümre tutanakları",
+"r": "Zümre başkanları",
+"u": [
+"plans",
+"form-bep"
+]
+},
+{
+"id": "ogretim-2",
+"b": "ogretim",
+"s": "Öğrenme eksiklerini belirleyecek ölçme araçları ve ortak sınav senaryoları planlandı mı?",
+"d": "MEB 2024/54 sayılı Genelge (Maarif Modeli); Ölçme ve Değerlendirme Yönetmeliği md. 4, 5",
+"e": "Zümre tutanakları, sınav senaryoları",
+"r": "Zümre başkanları",
+"u": [
+"form-zumre"
+]
+},
+{
+"id": "ogretim-3",
+"b": "ogretim",
+"s": "Yazılı sınavlar öğrenme çıktılarına ve senaryolara göre hazırlanıyor, geri bildirim veriliyor mu?",
+"d": "Ölçme ve Değerlendirme Yönetmeliği md. 5, 9; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5",
+"e": "Sınav kâğıtları, senaryolar, sınav analizleri",
+"r": "Ders öğretmenleri",
+"u": [
+"sinav-analizi",
+"written"
+]
+},
+{
+"id": "ogretim-4",
+"b": "ogretim",
+"s": "Proje konuları Maarif Modeli öğretim programlarına uygun belirlendi mi?",
+"d": "Eğitim Kurulları ve Zümreleri Yönergesi md. 13-15; MEB 2024/54 sayılı Genelge (Maarif Modeli)",
+"e": "Proje konu listesi, değerlendirme ölçekleri",
+"r": "Zümre başkanları",
+"u": [
+"project"
+]
+},
+{
+"id": "ogretim-5",
+"b": "ogretim",
+"s": "Türkçe dersinde her dönem okunacak iki eser ve film analizi konusu gerekçesiyle zümre tutanağına yazıldı; formlar e-Okul’a işlendi mi?",
+"d": "MEB 2024/54 sayılı Genelge (Maarif Modeli)",
+"e": "Türkçe zümre tutanağı, okuma/izleme formları",
+"r": "Zümre başkanları",
+"u": [
+"form-zumre"
+]
+},
+{
+"id": "ogretim-6",
+"b": "ogretim",
+"s": "Şube öğretmenler kurulu toplantıları yapılıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 36; Eğitim Kurulları ve Zümreleri Yönergesi md. 10",
+"e": "ŞÖK tutanakları",
+"r": "Şube rehber öğretmenleri",
+"u": [
+"form-sok"
+]
+},
+{
+"id": "ogretim-7",
+"b": "ogretim",
+"s": "5. sınıf öğrencileri için okula uyum ve bilgilendirme çalışması yapıldı mı?",
+"d": "Okul uyum rehberleri (139013124 sayılı yazı)",
+"e": "Uyum programı, katılım listesi",
+"r": "Şube rehber öğretmenleri",
+"k": "ortaokul"
+},
+{
+"id": "ogretim-8",
+"b": "ogretim",
+"s": "1. sınıflar için okula uyum eğitimi yapıldı; şube ve sınıf öğretmeni e-Okul’dan belirlendi mi?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 5/1-c; birinci sınıf şube belirleme yönergesi",
+"e": "Uyum programı, kura / şube listeleri",
+"r": "Müdür yardımcısı",
+"k": "ilkokul"
+},
+{
+"id": "ogretim-9",
+"b": "ogretim",
+"s": "Beden eğitimi, müzik ve oyun dersleri haftanın ilk ve son gününe yerleştirildi mi?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 5/3",
+"e": "Haftalık ders programı",
+"r": "Müdür yardımcısı",
+"k": "ilkokul",
+"u": [
+"schedule"
+]
+},
+{
+"id": "ogretim-10",
+"b": "ogretim",
+"s": "Öğrenme ortamı bireysel farklılıklara uygun materyallerle zenginleştiriliyor; destekleme ve zenginleştirme etkinlikleri uygulanıyor mu?",
+"d": "MEB 2024/54 sayılı Genelge (Maarif Modeli)",
+"e": "Ders planları, etkinlik örnekleri",
+"r": "Ders öğretmenleri"
+},
+{
+"id": "ogretim-11",
+"b": "ogretim",
+"s": "e-Okul gelişim raporları süresinde dolduruldu ve veliler bilgilendirildi mi?",
+"d": "MEB 2026/70 sayılı Genelge",
+"e": "e-Okul gelişim raporları",
+"r": "Şube rehber öğretmenleri",
+"k": "ortaokul"
+},
+{
+"id": "ogretim-12",
+"b": "ogretim",
+"s": "Anasınıfı dönem sonu gelişim raporları hazırlandı mı?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 30/2-a",
+"e": "Gelişim raporları",
+"r": "Ders öğretmenleri",
+"k": "ilkokul"
+},
+{
+"id": "ogretim-13",
+"b": "ogretim",
+"s": "İlkokullarda Yetiştirme Programı (İYEP) uygulanıp izleniyor mu?",
+"d": "İlkokullarda Yetiştirme Programı Yönergesi md. 7, 9-11, 14",
+"e": "İYEP öğrenci listeleri, planlar, değerlendirmeler",
+"r": "Müdür yardımcısı",
+"k": "ilkokul"
+},
+{
+"id": "ogretim-14",
+"b": "ogretim",
+"s": "Ders kaybı yaşayan veya zorlanan öğrenciler için telafi ve yetiştirme çalışması yapılıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 33, Ek md. 1; 2024/52 sayılı Genelge",
+"e": "Telafi planı, yoklama",
+"r": "Müdür yardımcısı",
+"k": "ilkokul"
+},
+{
+"id": "ogretim-15",
+"b": "ogretim",
+"s": "Destekleme ve yetiştirme kursları usulüne uygun açıldı, devamsızlık e-Kurs’a işleniyor ve veliye bildiriliyor mu?",
+"d": "Destekleme ve Yetiştirme Kursları Yönergesi md. 4-12",
+"e": "e-Kurs kayıtları, yoklama defteri",
+"r": "Müdür yardımcısı",
+"k": "ortaokul"
+},
+{
+"id": "ogretim-16",
+"b": "ogretim",
+"s": "Kurslarda rehber öğretmen görevlendirildi, sonuçlar değerlendirilip yıl sonu raporu gönderildi mi?",
+"d": "Destekleme ve Yetiştirme Kursları Yönergesi md. 13/2, 18",
+"e": "Görevlendirme, yıl sonu raporu",
+"r": "Müdür yardımcısı",
+"k": "ortaokul"
+},
+{
+"id": "rehberlik-1",
+"b": "rehberlik",
+"s": "Rehberlik servisi ve rehberlik hizmetleri yürütme komisyonu çalışıyor mu?",
+"d": "Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği md. 15-17",
+"e": "Komisyon görevlendirmesi ve tutanakları",
+"r": "Okul müdürü",
+"u": [
+"committees"
+]
+},
+{
+"id": "rehberlik-2",
+"b": "rehberlik",
+"s": "Okul rehberlik programı ve sınıf rehberlik planları uygulanıyor, yıl boyunca değerlendiriliyor mu?",
+"d": "Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği md. 8-11, 21, 23",
+"e": "Rehberlik yıllık programı, sınıf planları, raporlar",
+"r": "Rehber öğretmen",
+"u": [
+"sinif-rehberlik",
+"form-rehberlik"
+]
+},
+{
+"id": "rehberlik-3",
+"b": "rehberlik",
+"s": "Çalışmalar e-Rehberlik’e işleniyor ve danışan dosyaları tutuluyor mu?",
+"d": "Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği md. 21/4",
+"e": "e-Rehberlik kayıtları, danışan dosyaları",
+"r": "Rehber öğretmen"
+},
+{
+"id": "rehberlik-4",
+"b": "rehberlik",
+"s": "Okul çevresindeki bağımlılık riskleri belirlenip önlem alınıyor mu?",
+"d": "11.11.2024 tarihli 119270329 sayılı yazı; Ulusal Uyuşturucuyla Mücadele Strateji Belgesi",
+"e": "Risk tespit tutanağı",
+"r": "Okul müdürü"
+},
+{
+"id": "rehberlik-5",
+"b": "rehberlik",
+"s": "Kaynaştırma ve özel eğitim öğrencilerine BEP hazırlanıp başarıları BEP’e göre değerlendiriliyor mu?",
+"d": "Özel Eğitim Hizmetleri Yönetmeliği; 2017/28 sayılı Genelge",
+"e": "BEP dosyaları, BEP geliştirme birimi tutanakları",
+"r": "Rehber öğretmen",
+"u": [
+"bep-hazirla"
+]
+},
+{
+"id": "rehberlik-6",
+"b": "rehberlik",
+"s": "Tam zamanlı kaynaştırma öğrencileri için destek eğitim odası açıldı mı?",
+"d": "Özel Eğitim Hizmetleri Yönetmeliği md. 25",
+"e": "Destek eğitim planı ve ders defteri",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "sosyal-1",
+"b": "sosyal",
+"s": "Sosyal etkinlik ve öğrenci kulübü çalışmaları esaslara uygun yürütülüyor mu?",
+"d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği md. 7, 8",
+"e": "Kulüp planları, tutanaklar, raporlar",
+"r": "Müdür yardımcısı",
+"u": [
+"form-kulup"
+]
+},
+{
+"id": "sosyal-2",
+"b": "sosyal",
+"s": "Toplum hizmeti, gezi, yarışma ve yayın çalışmaları usulüne uygun mu?",
+"d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği md. 9-12",
+"e": "Gezi planları ve izinleri, toplum hizmeti kayıtları",
+"r": "Müdür yardımcısı",
+"u": [
+"gezi"
+]
+},
+{
+"id": "sosyal-3",
+"b": "sosyal",
+"s": "Belirli gün ve haftalar ile bayrak törenleri yapılıyor mu?",
+"d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği md. 18, 19; Bayrak Törenleri Yönergesi",
+"e": "Görev dağılımı, etkinlik raporları",
+"r": "Müdür yardımcısı",
+"u": [
+"form-belirli"
+]
+},
+{
+"id": "sosyal-4",
+"b": "sosyal",
+"s": "Etkinlikler e-Okul Sosyal Etkinlik Modülü’ne giriliyor mu?",
+"d": "e-Okul Sosyal Etkinlik Modülü kılavuzu (102306118)",
+"e": "e-Okul kayıtları",
+"r": "Şube rehber öğretmenleri"
+},
+{
+"id": "sosyal-5",
+"b": "sosyal",
+"s": "Aile Yılı ve “Yeşil Vatan” (orman yangınları) temalı çalışmalar yapıldı mı?",
+"d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği; 2025/63 sayılı Genelge",
+"e": "Etkinlik raporu, fotoğraflar",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "sosyal-6",
+"b": "sosyal",
+"s": "İzci faaliyeti varsa sertifikalı izci liderince yürütülüyor mu?",
+"d": "Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği; 20926013 sayılı yazı",
+"e": "İzci lideri belgesi",
+"r": "Okul müdürü"
+},
+{
+"id": "sosyal-7",
+"b": "sosyal",
+"s": "Okul, aile ve çevre iş birliği yürütülüyor; etkinlikler velilerle paylaşılıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 35/4, 38/1; Okul-Aile Birliği Yönetmeliği md. 6",
+"e": "Veli toplantı tutanakları, ziyaret kayıtları",
+"r": "Şube rehber öğretmenleri",
+"u": [
+"veli-toplantisi",
+"parentmeeting"
+]
+},
+{
+"id": "sosyal-8",
+"b": "sosyal",
+"s": "Çocuk kulübü mevzuata uygun kurulmuş; yönetim kurulu, etkinlik saati, öğretmen seçimi ve defterleri uygun mu?",
+"d": "Çocuk Kulüpleri Yönergesi md. 5, 7, 11, 12, 17, 18",
+"e": "Kulüp dosyası ve defterleri",
+"r": "Müdür yardımcısı",
+"o": "cocukkulubu"
+},
+{
+"id": "insan-1",
+"b": "insan",
+"s": "Yönetici ve öğretmen sayısı norm kadroya uygun mu; yöneticiler zorunlu derslerine giriyor mu?",
+"d": "Norm Kadro Yönetmeliği md. 5, 6, 9, 14, 17, 18, 22; Ders ve Ek Ders Kararı md. 5",
+"e": "Norm cetveli, ders programı",
+"r": "Okul müdürü",
+"u": [
+"schedule"
+]
+},
+{
+"id": "insan-2",
+"b": "insan",
+"s": "Hizmet içi eğitim ve aday öğretmen / aday memur işlemleri yürütülüyor mu?",
+"d": "Hizmet İçi Eğitim Yönetmeliği; 657 sayılı Kanun md. 54-57",
+"e": "Seminer kayıtları, adaylık dosyaları",
+"r": "Okul müdürü"
+},
+{
+"id": "insan-3",
+"b": "insan",
+"s": "Kantin ve mutfak çalışanlarının hijyen eğitimi belgesi ve sağlık raporu var mı?",
+"d": "Umumi Hıfzıssıhha Kanunu md. 126, 127; Hijyen Eğitimi Yönetmeliği md. 5, 9, 10",
+"e": "Hijyen belgeleri, raporlar",
+"r": "Müdür yardımcısı",
+"o": "kantin"
+},
+{
+"id": "insan-4",
+"b": "insan",
+"s": "Görevli personele ilk yardım eğitimi aldırıldı mı?",
+"d": "İlk Yardım Yönetmeliği md. 19",
+"e": "İlk yardımcı belgeleri",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "insan-5",
+"b": "insan",
+"s": "İş sağlığı ve güvenliği genelgesindeki işler (görevlendirme, eğitim) yapıldı mı?",
+"d": "6331 sayılı Kanun md. 17, 20, 22; 2014/16 sayılı Genelge",
+"e": "İSG eğitim belgeleri, çalışan temsilcisi görevlendirmesi",
+"r": "İSG / sivil savunma sorumlusu"
+},
+{
+"id": "insan-6",
+"b": "insan",
+"s": "Okul sağlığı yönetim ekibi kurulup çalışıyor mu?",
+"d": "Okul sağlığı hizmetleri mevzuatı",
+"e": "Ekip görevlendirmesi, sağlık planı",
+"r": "Müdür yardımcısı",
+"u": [
+"committees"
+]
+},
+{
+"id": "insan-7",
+"b": "insan",
+"s": "Temizlik, güvenlik, kantin ve servis personelinin işe başlamadan önceki işlemleri tamam mı?",
+"d": "ÖERHGM 11.11.2024 tarihli yazı",
+"e": "Personel dosyaları, adli sicil ve arşiv kayıt belgeleri",
+"r": "Memur"
+},
+{
+"id": "insan-8",
+"b": "insan",
+"s": "Etik kültürünü yaygınlaştıran etkinlik yapıldı mı?",
+"d": "Kamu Görevlileri Etik Kurulu 26.05.2022 tarihli yazı",
+"e": "Etik Haftası kayıtları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "planlama-1",
+"b": "planlama",
+"s": "Stratejik plan ve bütçe önerileri gerekçeli hazırlanıp izleniyor mu?",
+"d": "2018/16 ve 2022/21 sayılı Genelgeler",
+"e": "Stratejik plan, izleme raporu",
+"r": "Okul müdürü"
+},
+{
+"id": "planlama-2",
+"b": "planlama",
+"s": "Personel arasında yazılı iş bölümü yapıldı mı?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 39",
+"e": "İş bölümü çizelgesi, tebliğ",
+"r": "Okul müdürü"
+},
+{
+"id": "planlama-3",
+"b": "planlama",
+"s": "Seçmeli dersler kurul kararlarına ve ders çizelgesine uygun mu?",
+"d": "Talim ve Terbiye Kurulu haftalık ders çizelgesi",
+"e": "Seçmeli ders dilekçeleri, çizelge",
+"r": "Müdür yardımcısı",
+"k": "ortaokul"
+},
+{
+"id": "planlama-4",
+"b": "planlama",
+"s": "Haftalık ders programı ve günlük çalışma saatleri mevzuata uygun düzenlendi mi?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 5, 6/2",
+"e": "Haftalık ders programı",
+"r": "Müdür yardımcısı",
+"u": [
+"schedule"
+]
+},
+{
+"id": "planlama-5",
+"b": "planlama",
+"s": "Müdür yardımcısı ve öğretmenlerin nöbet görevleri düzenlendi mi?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 44",
+"e": "Nöbet çizelgesi, talimatı, nöbet defteri",
+"r": "Müdür yardımcısı",
+"u": [
+"duty"
+]
+},
+{
+"id": "planlama-6",
+"b": "planlama",
+"s": "Öğretmenler kurulu toplantıları yapılıp kararları uygulanıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 34; Eğitim Kurulları ve Zümreleri Yönergesi md. 9",
+"e": "Öğretmenler kurulu tutanakları",
+"r": "Okul müdürü"
+},
+{
+"id": "planlama-7",
+"b": "planlama",
+"s": "Zümreler ve diğer kurul-ekipler eşgüdüm içinde çalışıyor mu?",
+"d": "Eğitim Kurulları ve Zümreleri Yönergesi",
+"e": "Zümre ve ekip tutanakları",
+"r": "Zümre başkanları",
+"u": [
+"form-zumre",
+"committees"
+]
+},
+{
+"id": "planlama-8",
+"b": "planlama",
+"s": "Öğrenci davranışlarını değerlendirme kurulu kurulup çalışıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 57-62",
+"e": "Kurul görevlendirmesi, karar defteri",
+"r": "Müdür yardımcısı",
+"k": "ortaokul",
+"u": [
+"committees"
+]
+},
+{
+"id": "planlama-9",
+"b": "planlama",
+"s": "Diğer kurul ve komisyonlar (muayene-kabul, satın alma, ekipler) kurulup çalışıyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 66, 69",
+"e": "Görevlendirme onayları, tutanaklar",
+"r": "Okul müdürü",
+"u": [
+"committees"
+]
+},
+{
+"id": "planlama-10",
+"b": "planlama",
+"s": "Şiddet ve madde bağımlılığına karşı çalışmalar planlanıp yürütülüyor mu?",
+"d": "2014/20 ve 2024/56 sayılı Genelgeler",
+"e": "Eylem planı, raporlar",
+"r": "Rehber öğretmen"
+},
+{
+"id": "planlama-11",
+"b": "planlama",
+"s": "Sıfır Atık Yönetim Sistemi kuruldu, belge işlemi başlatıldı mı?",
+"d": "2024/4 sayılı Cumhurbaşkanlığı Genelgesi",
+"e": "Sıfır atık belgesi veya başvurusu",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "planlama-12",
+"b": "planlama",
+"s": "Pansiyonda sosyal, kültürel ve sportif etkinlikler planlanıyor mu?",
+"d": "Pansiyon Talimatnamesi",
+"e": "Pansiyon etkinlik planı",
+"r": "Müdür yardımcısı",
+"o": "pansiyon"
+},
+{
+"id": "ogrenci-1",
+"b": "ogrenci",
+"s": "Kayıt, nakil ve şube değişikliği işlemleri mevzuata uygun mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 11, 12",
+"e": "e-Okul kayıtları, nakil dosyaları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ogrenci-2",
+"b": "ogrenci",
+"s": "Öğrenci davranışlarıyla ilgili yaptırımlar e-Okul’a işlendi mi?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 56/13",
+"e": "e-Okul kayıtları, kurul kararları",
+"r": "Müdür yardımcısı",
+"k": "ortaokul"
+},
+{
+"id": "ogrenci-3",
+"b": "ogrenci",
+"s": "Devamsız ve okula kayıtlı olup gelmeyen öğrenciler izleniyor, veliler ve mülki amirlik bilgilendiriliyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 18, 19; 222 sayılı Kanun md. 53",
+"e": "Devamsızlık mektupları, takip çizelgesi",
+"r": "Müdür yardımcısı",
+"u": [
+"student-attendance"
+]
+},
+{
+"id": "ogrenci-4",
+"b": "ogrenci",
+"s": "Mevsimlik tarım işçisi ve göçer ailelerin çocuklarının gittikleri yer bildiriliyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 18",
+"e": "Bildirim yazıları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ogrenci-5",
+"b": "ogrenci",
+"s": "Cep telefonu ve dijital cihaz kullanımına ilişkin tedbir alındı mı?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 39/2",
+"e": "Okul kararı, veli duyurusu",
+"r": "Okul müdürü"
+},
+{
+"id": "ogrenci-6",
+"b": "ogrenci",
+"s": "Bulaşıcı hastalık durumunda öğrencinin devamı sağlık raporuna göre yürütülüyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 18/4",
+"e": "Sağlık raporları",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ogrenci-7",
+"b": "ogrenci",
+"s": "Son üç yılın sınıf tekrarı, okul terki, ödül-yaptırım ve başarı verileri hazır mı?",
+"d": "Denetim rehberi öğrenci sonuçları tabloları",
+"e": "e-Okul dökümleri, karşılaştırma tablosu",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "ogrenci-8",
+"b": "ogrenci",
+"s": "Sınav sonuçları, liselere yerleşme ve proje/yarışma başarıları değerlendirildi mi?",
+"d": "Denetim rehberi öğrenci sonuçları tabloları",
+"e": "Sonuç analizleri, başarı listesi",
+"r": "Müdür yardımcısı",
+"u": [
+"results"
+]
+},
+{
+"id": "ogrenci-9",
+"b": "ogrenci",
+"s": "Bursluluk ve yatılılık işlemleri yürütülüyor mu?",
+"d": "Yatılılık, Bursluluk, Sosyal Yardımlar ve Okul Pansiyonları Yönetmeliği md. 5, 8-10, 17-22",
+"e": "Başvuru ve ödeme listeleri",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "servis-1",
+"b": "servis",
+"s": "Servis taşıyıcısı usulüne uygun belirlendi, araçlar ve sigortalar şartları taşıyor mu?",
+"d": "Okul Servis Araçları Yönetmeliği md. 4, 5, 8, 10-12",
+"e": "Sözleşmeler, araç ve sigorta belgeleri",
+"r": "Müdür yardımcısı",
+"o": "servis",
+"u": [
+"transport"
+]
+},
+{
+"id": "servis-2",
+"b": "servis",
+"s": "Sürücü ve rehber personel şartları taşıyor, okul yönetimi kendi görevlerini yapıyor mu?",
+"d": "Okul Servis Araçları Yönetmeliği md. 6, 9",
+"e": "Personel dosyaları, denetim formları",
+"r": "Müdür yardımcısı",
+"o": "servis",
+"u": [
+"transport"
+]
+},
+{
+"id": "servis-3",
+"b": "servis",
+"s": "Taşınan öğrenciler şubelere dengeli dağıtıldı, isim listesiyle günlük kontrol yapılıyor mu?",
+"d": "Taşıma Yoluyla Eğitime Erişim Yönetmeliği md. 13",
+"e": "Taşıma listeleri, günlük denetim çizelgesi",
+"r": "Müdür yardımcısı",
+"o": "tasima"
+},
+{
+"id": "servis-4",
+"b": "servis",
+"s": "Taşınan öğrencilerin öğle yemeği sağlanıyor ve yüklenici denetleniyor mu?",
+"d": "Taşıma Yoluyla Eğitime Erişim Yönetmeliği md. 13",
+"e": "Yemek teslim ve muayene tutanakları",
+"r": "Müdür yardımcısı",
+"o": "tasima",
+"u": [
+"food-audit"
+]
+},
+{
+"id": "servis-5",
+"b": "servis",
+"s": "Aylık puantajlar ve taşınacak öğrenci sayısı süresinde bildiriliyor mu?",
+"d": "Taşıma Yoluyla Eğitime Erişim Yönetmeliği md. 13, 15",
+"e": "Puantaj cetvelleri, yazılar",
+"r": "Memur",
+"o": "tasima"
+},
+{
+"id": "servis-6",
+"b": "servis",
+"s": "Özel eğitime ihtiyacı olan öğrenciler ücretsiz taşınıyor mu?",
+"d": "ÖERHGM 31.08.2009 tarihli yazı",
+"e": "Taşıma onayı",
+"r": "Müdür yardımcısı",
+"o": "tasima"
+},
+{
+"id": "denetim-1",
+"b": "denetim",
+"s": "Öğretmenlerin mesleki çalışmaları yürütülüp değerlendiriliyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 38",
+"e": "Seminer çalışma programı ve tutanakları",
+"r": "Okul müdürü"
+},
+{
+"id": "denetim-2",
+"b": "denetim",
+"s": "Her öğretmenin dersi yılda en az bir kez izlendi mi?",
+"d": "657 sayılı Kanun md. 10; Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 94/2",
+"e": "Ders izleme formları",
+"r": "Okul müdürü"
+},
+{
+"id": "denetim-3",
+"b": "denetim",
+"s": "Kantin ve yemekhane düzenli denetleniyor mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 26; hijyen mevzuatı",
+"e": "Kantin denetim formları",
+"r": "Müdür yardımcısı",
+"o": "kantin",
+"u": [
+"food-audit"
+]
+},
+{
+"id": "denetim-4",
+"b": "denetim",
+"s": "Ders dışı eğitim çalışmaları (egzersiz) programa uygun yürütülüyor mu?",
+"d": "2010/49 sayılı Genelge; Ders ve Ek Ders Kararı",
+"e": "Egzersiz planı, onay, yoklama",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "denetim-5",
+"b": "denetim",
+"s": "Defter ve dosyalar usulüne uygun tutuluyor, onaylanıyor, saklanıyor ve imha ediliyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 75, Ek-16; Devlet Arşiv Hizmetleri Yönetmeliği",
+"e": "Defter onayları, arşiv ve imha tutanakları",
+"r": "Memur"
+},
+{
+"id": "denetim-6",
+"b": "denetim",
+"s": "Brifing dosyası hazır ve güncel mi?",
+"d": "Talim ve Terbiye Kurulu kararı (22.02.1967)",
+"e": "Brifing dosyası",
+"r": "Müdür yardımcısı",
+"u": [
+"brifing"
+]
+},
+{
+"id": "denetim-7",
+"b": "denetim",
+"s": "Okul internet sitesi yönergeye uygun yönetiliyor ve güncel mi?",
+"d": "Okul İnternet Siteleri Yönergesi (05.06.2018)",
+"e": "Web yayın ekibi görevlendirmesi, site",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "denetim-8",
+"b": "denetim",
+"s": "MEBBİS, e-Okul, KBS, MYS ve ilgili modüllere bilgiler zamanında ve doğru giriliyor mu?",
+"d": "İlgili modül mevzuatı",
+"e": "Modül dökümleri",
+"r": "Memur"
+},
+{
+"id": "mali-1",
+"b": "mali",
+"s": "Gelir ve gider verileri TEFBİS’e giriliyor mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 23/5",
+"e": "TEFBİS kayıtları",
+"r": "Okul-aile birliği"
+},
+{
+"id": "mali-2",
+"b": "mali",
+"s": "Anasınıfı katkı payı gelir-gideri usulüne uygun tutuluyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 67, 68",
+"e": "Katkı payı defteri, makbuzlar",
+"r": "Müdür yardımcısı",
+"k": "ilkokul"
+},
+{
+"id": "mali-3",
+"b": "mali",
+"s": "Çocuk kulübünün ve geliri olan öğrenci kulüplerinin mali işleri uygun yürütülüyor mu?",
+"d": "Çocuk Kulüpleri Yönergesi md. 14-16; Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği md. 5/8",
+"e": "Gelir-gider kayıtları",
+"r": "Okul-aile birliği",
+"o": "cocukkulubu"
+},
+{
+"id": "mali-4",
+"b": "mali",
+"s": "Ek ders ve ders dışı çalışma ödemelerinin dayanak belgeleri tam mı?",
+"d": "Ders ve Ek Ders Kararı md. 11, 17; 2010/49 sayılı Genelge",
+"e": "Onaylar, puantajlar, ek ders çizelgeleri",
+"r": "Müdür yardımcısı"
+},
+{
+"id": "mali-5",
+"b": "mali",
+"s": "Maaş ve ücret kesintileri doğru yapılıyor mu?",
+"d": "657 sayılı Kanun md. 152; Merkezî Yönetim Harcama Belgeleri Yönetmeliği",
+"e": "Bordrolar, KBS kayıtları",
+"r": "Memur"
+},
+{
+"id": "mali-6",
+"b": "mali",
+"s": "Satın alma süreci yetkililerce yürütülüyor, faturalar Ödenek Takip Modülü’ne zamanında giriliyor mu?",
+"d": "Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği md. 69; Belediye Kanunu Ek md. 2",
+"e": "Onay, piyasa araştırması, muayene-kabul tutanağı",
+"r": "Gerçekleştirme yetkilisi"
+},
+{
+"id": "mali-7",
+"b": "mali",
+"s": "İhale ve doğrudan temin işlemleri EKAP üzerinden yapılıyor mu?",
+"d": "4734 sayılı Kamu İhale Kanunu (01.08.2025 sonrası uygulama)",
+"e": "EKAP kayıtları",
+"r": "Gerçekleştirme yetkilisi"
+},
+{
+"id": "mali-8",
+"b": "mali",
+"s": "Pansiyon bütçesi, alım-satım, onarım ve ücret işlemleri mevzuata uygun mu?",
+"d": "Yatılılık ve Pansiyon Yönetmeliği md. 50-58; 2019/4 sayılı Genelge",
+"e": "Pansiyon bütçesi, e-Ambar ve TKYS kayıtları",
+"r": "Müdür yardımcısı",
+"o": "pansiyon"
+},
+{
+"id": "oab-1",
+"b": "oab",
+"s": "Birlik organları usulüne uygun oluşturuldu mu; tahmini bütçe genel kurulda görüşülüp duyuruldu mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 5-13",
+"e": "Genel kurul tutanağı, kurul listeleri, bütçe",
+"r": "Okul-aile birliği"
+},
+{
+"id": "oab-2",
+"b": "oab",
+"s": "Gelirler önceliklere göre harcanıyor; bankadan çekimler başkan ve muhasibin ortak imzasıyla mı?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 18",
+"e": "Banka dekontları, karar defteri",
+"r": "Okul-aile birliği"
+},
+{
+"id": "oab-3",
+"b": "oab",
+"s": "Gelir-gider her dönem en az bir kez ilan ediliyor mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 13",
+"e": "İlan tutanağı",
+"r": "Okul-aile birliği"
+},
+{
+"id": "oab-4",
+"b": "oab",
+"s": "Kantin ve kiralama gelirlerinden hazine, il ve ilçe payları yatırılıyor mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 17",
+"e": "Ödeme makbuzları",
+"r": "Okul-aile birliği",
+"o": "kantin"
+},
+{
+"id": "oab-5",
+"b": "oab",
+"s": "Defter, dosya ve belgeler tam mı; devreden tutar banka hesabıyla uyumlu mu?",
+"d": "Okul-Aile Birliği Yönetmeliği md. 23",
+"e": "Gelir-gider defteri, hesap özeti",
+"r": "Okul-aile birliği"
+},
+{
+"id": "oab-6",
+"b": "oab",
+"s": "Velilerden kayıt parası alınmıyor, bağışa zorlanmıyor mu?",
+"d": "MEB kayıt ve bağış genelgeleri",
+"e": "Bağış makbuzları, veli duyuruları",
+"r": "Okul müdürü"
+},
+{
+"id": "oab-7",
+"b": "oab",
+"s": "Birliğin çalıştırdığı sigortalı personelin işlemleri tam mı?",
+"d": "4857 sayılı Kanun; 5510 sayılı Kanun",
+"e": "Sözleşme, SGK bildirgeleri, bordrolar",
+"r": "Okul-aile birliği"
+},
+{
+"id": "tasinir-1",
+"b": "tasinir",
+"s": "Ücretli öğretmen, İŞKUR ve sürekli işçilerin puantaj, sigorta, izin ve rapor bilgileri bildiriliyor mu?",
+"d": "4857 sayılı Kanun md. 56; 5510 sayılı Kanun",
+"e": "Puantajlar, yazılar",
+"r": "Memur"
+},
+{
+"id": "tasinir-2",
+"b": "tasinir",
+"s": "Taşınır kayıt ve kontrol yetkilileri görevlendirildi, kefalet kesintisi yapılıyor mu?",
+"d": "Taşınır Mal Yönetmeliği md. 6; Kefalet Sandığı mevzuatı",
+"e": "Görevlendirme onayları, bordro",
+"r": "Okul müdürü"
+},
+{
+"id": "tasinir-3",
+"b": "tasinir",
+"s": "Taşınır giriş-çıkışları TKYS’de tutuluyor, taşınırlar numaralandırılmış mı?",
+"d": "Taşınır Mal Yönetmeliği md. 11-29, 36-38",
+"e": "TKYS kayıtları, taşınır işlem fişleri",
+"r": "Taşınır kayıt yetkilisi"
+},
+{
+"id": "tasinir-4",
+"b": "tasinir",
+"s": "Zimmetler ve ortak alan listeleri imzalı mı?",
+"d": "Taşınır Mal Yönetmeliği md. 23",
+"e": "Teslim belgeleri, dayanıklı taşınır listeleri",
+"r": "Taşınır kayıt yetkilisi"
+},
+{
+"id": "tasinir-5",
+"b": "tasinir",
+"s": "Sayım, devir ve yıl sonu işlemleri yapıldı mı?",
+"d": "Taşınır Mal Yönetmeliği",
+"e": "Sayım tutanağı, yıl sonu cetvelleri",
+"r": "Taşınır kayıt yetkilisi"
+},
+{
+"id": "izleme-1",
+"b": "izleme",
+"s": "Önceki denetim raporunun önerileri için gelişim planı hazırlanıp uygulandı mı?",
+"d": "Teftiş Kurulu denetim rehberi",
+"e": "Önceki rapor, gelişim planı, takip yazıları",
+"r": "Okul müdürü"
+},
+{
+"id": "izleme-2",
+"b": "izleme",
+"s": "Yeni rapor geldiğinde bir ay içinde gelişim planı hazırlanıp millî eğitim müdürlüğüne gönderildi mi?",
+"d": "Teftiş Kurulu denetim rehberi",
+"e": "Gelişim planı, üst yazı",
+"r": "Okul müdürü"
+}
+]
+}

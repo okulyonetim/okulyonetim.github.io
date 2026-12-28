@@ -353,6 +353,24 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='teftis'){
+    try{
+      const tool=nav().tool('teftis');
+      if(!tool||!nav().toolAllowed(tool)){global.toast?.('Teftişe Hazırlık yalnızca admin ve yönetici rolündekiler içindir.');return false}
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.TeftisCore)await global.AppLoader?.loadScript?.('js/modules/teftis-core.js?v=1');
+      if(!global.TeftisModule)await global.AppLoader?.loadScript?.('js/modules/teftis.js?v=1');
+      if(!global.TeftisModule?.open)throw new Error('Teftişe Hazırlık modülü yüklenemedi.');
+      setBottomActive(bottom);setTitle('Teftişe Hazırlık');
+      if(!global.TeftisModule.open())throw new Error('Teftişe Hazırlık açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Teftişe Hazırlık'});
+    }catch(e){
+      console.error('[Shell/teftis]',e);global.toast?.('Teftişe Hazırlık açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='brifing'){
     try{
       const tool=nav().tool('brifing');

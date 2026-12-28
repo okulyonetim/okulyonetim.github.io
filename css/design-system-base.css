@@ -16767,3 +16767,21 @@ html[data-theme] #v2ModuleRoot .ka-sa-hucre{width:3.8em;min-width:0;padding-left
 html[data-theme] #v2ModuleRoot .ka-sa-not{width:4.8em;min-width:0;padding-left:var(--ka-sp-4);padding-right:var(--ka-sp-4);text-align:center}
 html[data-theme] #v2ModuleRoot .ka-sa-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:var(--ka-sp-8)}
 html[data-theme] #v2ModuleRoot .ka-sa-ozet div{display:flex;flex-direction:column;align-items:center}
+
+/* Teftişe Hazırlık */
+html[data-theme] #v2ModuleRoot .tft-page{display:flex;flex-direction:column;gap:var(--ka-sp-12);min-width:0}
+html[data-theme] #v2ModuleRoot .tft-page :is(h2,p,ol){margin:0}
+html[data-theme] #v2ModuleRoot .tft-page :is(.tft-kademe,.tft-secimler,.tft-eylem,.tft-bag){display:flex;flex-wrap:wrap;gap:var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .tft-bag:empty{display:none}
+html[data-theme] #v2ModuleRoot .tft-secim{display:flex;align-items:center;gap:var(--ka-sp-6);padding:var(--ka-sp-8) var(--ka-sp-10);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-sp-8);background:var(--ka-card-bg);color:var(--ka-text);font-size:var(--ka-fs-13)}
+html[data-theme] #v2ModuleRoot .tft-ilerleme{display:flex;flex-direction:column;gap:var(--ka-sp-4);color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .tft-ilerleme progress{width:100%;height:var(--ka-sp-10);accent-color:var(--ka-primary)}
+html[data-theme] #v2ModuleRoot .tft-liste{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .tft-bolum>summary{display:flex;justify-content:space-between;gap:var(--ka-sp-8);padding:var(--ka-sp-14);cursor:pointer;font-weight:var(--ka-fw-800);color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .tft-bolum ol{list-style:none;padding:0 var(--ka-sp-12) var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .tft-madde{display:flex;flex-direction:column;gap:var(--ka-sp-6);padding:var(--ka-sp-10) 0;border-top:var(--ka-border-w) solid var(--ka-border)}
+html[data-theme] #v2ModuleRoot .tft-soru{display:flex;gap:var(--ka-sp-10);align-items:flex-start;color:var(--ka-text)}
+html[data-theme] #v2ModuleRoot .tft-soru input{flex:none;width:var(--ka-sp-16);height:var(--ka-sp-16);margin-top:var(--ka-sp-2);accent-color:var(--ka-primary)}
+html[data-theme] #v2ModuleRoot .tft-ayrinti{padding-left:calc(var(--ka-sp-16) + var(--ka-sp-10));font-size:var(--ka-fs-13)}
+html[data-theme] #v2ModuleRoot .tft-ayrinti[open]{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
+html[data-theme] #v2ModuleRoot .tft-ayrinti summary{cursor:pointer;color:var(--ka-text-muted)}
