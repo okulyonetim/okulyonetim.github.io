@@ -39,3 +39,15 @@ assert(Object.values(C.TURLER).every(t=>t.sekme),'her türün sekme adı var');
 assert(/sinavAnalizleri:'oy_sinavAnalizleri'/.test(rd('js/firebase-init.js')));
 assert(/match \/oy_sinavAnalizleri\/\{id\}[\s\S]{0,200}sahipUid == request\.auth\.uid/.test(rd('firestore.rules')));
 console.log('sinav-analizi testleri geçti.');
+
+/* Ek analiz ve rapor stili */
+{
+ const g=globalThis.SinavAnaliziCore||require('../js/modules/sinav-analizi-core.js')&&globalThis.SinavAnaliziCore;
+ const fs2=require('fs'),assert2=require('assert');
+ const sorular=[{puan:50,kazanim:'A'},{puan:50,kazanim:'B'}],ogr=[{id:'1',ad:'Bir'},{id:'2',ad:'İki'}];
+ const e=g.ekAnaliz(g.analiz(sorular,ogr,{1:{p:[50,40]},2:{p:[10,45]}}),sorular);
+ assert2.strictEqual(e.ortanca,72.5);
+ assert2.strictEqual(e.telafi[0].ogrenciler.map(x=>x.id).join(),'2');
+ assert2.strictEqual(e.duzeyler.reduce((t,d)=>t+d.l.length,0),2);
+ assert2(fs2.readFileSync(__dirname+'/../js/core/schedule-report-column-zebra.js','utf8').includes("+(opts.ekStil||'')"),'Raporun kendi stili ortak stille birlikte gitmeli.');
+}

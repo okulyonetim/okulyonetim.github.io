@@ -242,31 +242,72 @@ function baglan(yer){
 }
 
 /* ── rapor ── */
-const STIL=`.sa-r{font-size:9pt;line-height:1.35}.sa-r h3{font-size:10.5pt;margin:4mm 0 1.5mm;break-after:avoid}.sa-r table{width:100%;border-collapse:collapse}.sa-r th,.sa-r td{border:.25mm solid #444;padding:1mm 1.2mm;text-align:center;vertical-align:middle}.sa-r th{background:#eef1f4}.sa-r td.sol{text-align:left}.sa-r .sa-not{font-size:7.5pt;margin-top:1mm}.sa-r .sa-graf{display:flex;align-items:flex-end;gap:2mm;height:34mm;break-inside:avoid}.sa-r .sa-graf div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:7.5pt}.sa-r .sa-graf i{display:block;width:70%;background:#3b5b8c}.sa-r .sa-imza{display:flex;justify-content:space-between;text-align:center;margin-top:9mm;break-inside:avoid;break-before:avoid}.sa-r .sa-imza div{min-width:55mm}`;
+/* Rapor stili: rapor motorunun !important tablo kurallarını geçmek için .ka-report ile başlar. Sayfalar .sa-sayfa ile belli yerde biter. */
+const R='.ka-report .sa-r';
+const STIL=[
+`${R}{font-size:9pt;line-height:1.35}${R} *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`,
+`${R} .sa-sayfa+.sa-sayfa{break-before:page;page-break-before:always}`,
+`${R} .sa-blok,${R} tr{break-inside:avoid;page-break-inside:avoid}${R} h3{font-size:10.5pt;margin:4mm 0 1.5mm;padding:1.2mm 2.5mm;border-radius:1.5mm;background:#1f4e79;color:#fff;break-after:avoid}`,
+`${R} table{width:100%;border-collapse:collapse;margin:0}${R} table th,${R} table td{border:.25mm solid #9aa9b8!important;padding:.9mm 1.1mm!important;text-align:center!important;vertical-align:middle!important}`,
+`${R} table th{background:#dbe8f6!important;color:#12304f!important}${R} table td.sol{text-align:left!important}`,
+`${R} .sa-kartlar{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-top:3mm}${R} .sa-kart{border-radius:2mm;padding:2mm;text-align:center;color:#fff}${R} .sa-kart b{display:block;font-size:15pt;line-height:1.15}${R} .sa-kart span{font-size:7.5pt}`,
+`${R} .k1{background:#1f4e79}${R} .k2{background:#1e7a46}${R} .k3{background:#6b3fa0}${R} .k4{background:#b03a5b}`,
+`${R} .sa-graf{display:flex;align-items:stretch;gap:2mm;height:40mm}${R} .sa-graf>div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:7.5pt;min-width:0}${R} .sa-graf .alan{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:.3mm solid #667}${R} .sa-graf i{display:block;width:68%;border-radius:1mm 1mm 0 0}`,
+`${R} .sa-yatay{display:grid;grid-template-columns:44mm 1fr 14mm;gap:2mm;align-items:center;margin-bottom:1.4mm;font-size:8pt}${R} .sa-iz{background:#e9eef3;border-radius:1mm;height:4.2mm;overflow:hidden}${R} .sa-iz i{display:block;height:100%}`,
+`${R} .cokiyi{background:#1e7a46!important;color:#fff!important}${R} .iyi{background:#2f74b5!important;color:#fff!important}${R} .orta{background:#f2b705!important;color:#1d1d1d!important}${R} .zayif{background:#c0392b!important;color:#fff!important}`,
+`${R} table td.a-cokiyi{background:#cdebd8!important}${R} table td.a-iyi{background:#d6e6f7!important}${R} table td.a-orta{background:#fdeeb3!important}${R} table td.a-zayif{background:#f8d0cb!important}`,
+`${R} .sa-halka{display:flex;align-items:center;gap:6mm}${R} .sa-halka svg{width:36mm;height:36mm}${R} .sa-anahtar div{margin:1mm 0}${R} .sa-anahtar i{display:inline-block;width:3.5mm;height:3.5mm;margin-right:1.5mm;border-radius:.6mm;vertical-align:-.5mm}`,
+`${R} .sa-iki{display:grid;grid-template-columns:1fr 1fr;gap:4mm}${R} .sa-not{font-size:7.5pt;margin-top:1mm}${R} .sa-imza{display:flex;justify-content:space-between;text-align:center;margin-top:9mm;break-inside:avoid;break-before:avoid}${R} .sa-imza div{min-width:55mm}`
+].join('');
+const ton=y=>y>=85?'cokiyi':y>=70?'iyi':y>=50?'orta':'zayif';
+const DILIM_TON=['zayif','orta','orta','iyi','cokiyi'];
 function raporGovdesi(){
- const a=analiz(),o=a.ozet;
+ const a=analiz(),o=a.ozet,e=C.ekAnaliz(a,S.sorular,S.sinir);
  const t=rows('ogretmenler').find(x=>String(x.id)===teacherId()),ogretmen=adBicimi(adSoyad(t)||user().adSoyad||user().ad||''),mudur=B.okulMuduru();
  const tablo=(bas,satirlar)=>`<table><thead><tr>${bas.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${satirlar.map(r=>`<tr>${r.join('')}</tr>`).join('')}</tbody></table>`;
- const td=v=>`<td>${v}</td>`,sol=v=>`<td class="sol">${v}</td>`;
+ const td=(v,c='')=>`<td${c?` class="${c}"`:''}>${v}</td>`,sol=v=>td(v,'sol');
+ const blok=(bas,ic)=>`<div class="sa-blok"><h3>${bas}</h3>${ic}</div>`;
  const enCok=Math.max(1,...a.dagilim.map(d=>d.say));
- const graf=(l)=>`<div class="sa-graf">${l.map(([ad,yuzde,deger])=>`<div><span>${deger}</span><i style="height:${Math.round(yuzde*.8)}%"></i><span>${ad}</span></div>`).join('')}</div>`;
+ const graf=l=>`<div class="sa-graf">${l.map(([ad,yuzde,deger,renk])=>`<div><div class="alan"><span>${deger}</span><i class="${renk}" style="height:${Math.round(yuzde*.85)}%"></i></div><span>${ad}</span></div>`).join('')}</div>`;
+ const yatay=(ad,yuzde)=>`<div class="sa-yatay sa-blok"><span>${ad}</span><span class="sa-iz"><i class="${ton(yuzde)}" style="width:${Math.max(0,Math.min(100,yuzde))}%"></i></span><b>%${tr(yuzde)}</b></div>`;
+ const cevre=2*Math.PI*15,pay=o.giren?o.gecen/o.giren*cevre:0;
+ const halka=`<div class="sa-halka"><svg viewBox="0 0 40 40" role="img" aria-label="Başarı oranı"><circle cx="20" cy="20" r="15" fill="none" stroke="#c0392b" stroke-width="8"/><circle cx="20" cy="20" r="15" fill="none" stroke="#1e7a46" stroke-width="8" stroke-dasharray="${pay.toFixed(2)} ${cevre.toFixed(2)}" transform="rotate(-90 20 20)"/><text x="20" y="22.5" text-anchor="middle" font-size="7" font-weight="700">%${Math.round(o.basari)}</text></svg><div class="sa-anahtar"><div><i class="cokiyi"></i>Başarılı: ${o.gecen}</div><div><i class="zayif"></i>Başarısız: ${o.kalan}</div><div>Ortalamanın üstünde: ${e.ustunde}</div><div>Ortalamanın altında: ${e.altinda}</div></div></div>`;
  const tarih=S.tarih?S.tarih.split('-').reverse().join('.'):'';
  const oto=a.giren.some(x=>S.kayitlar[x.id]?.oto||S.kayitlar[x.id]?.dagitildi),bec=a.beceri,n2=v=>v===null?'—':tr(v);
+ const kart=(v,ad,c)=>`<div class="sa-kart ${c}"><b>${v}</b><span>${ad}</span></div>`;
+ const kisa=m=>esc(m.length>60?m.slice(0,58).trim()+'…':m);
+ const soruListe=l=>tablo(['Soru','Başarı %','Kazanım'],l.map(s=>[td(s.no),td(tr(s.basari),'a-'+ton(s.basari)),sol(kisa(s.kazanim||'—'))]));
+ const zorKolay=e.zor.length?`${blok('En çok zorlanılan sorular',soruListe(e.zor))}${blok('En başarılı sorular',soruListe(e.kolay))}`:'';
+ const sira=new Map(a.sirali.map((x,i)=>[x.id,i+1]));
  return`<div class="sa-r">
+ <section class="sa-sayfa">
  ${tablo(['Sınıf','Ders','Sınav','Tarih','Öğretmen'],[[td(esc(sinif()?.ad)),td(esc(S.ders)),td(`${S.donem}. Dönem ${S.yazili}. Yazılı`),td(esc(tarih)),td(esc(ogretmen))]])}
- <h3>Sınıfın başarı durumu</h3>
- ${tablo(['Mevcut','Giren','Girmeyen','Başarılı','Başarısız','Başarı %','Ortalama','Std. sapma','En yüksek','En düşük'],[[o.mevcut,o.giren,o.girmeyen,o.gecen,o.kalan,tr(o.basari),tr(o.ortalama),tr(o.sapma),tr(o.enYuksek),tr(o.enDusuk)].map(td)])}
- ${bec?`<h3>Beceri ortalamaları</h3>${tablo(['Yazılı (%50)','Dinleme (%25)','Konuşma (%25)','Sınav puanı'],[[td(tr(bec.yazili)),td(tr(bec.dinleme)),td(tr(bec.konusma)),td(tr(o.ortalama))]])}`:''}
- <h3>Genel değerlendirme</h3><p>${esc(S.metin||C.degerlendirme(a,S.sinir))}</p>
- <h3>Puan dağılımı (öğrenci sayısı)</h3>${graf(a.dagilim.map(d=>[d.ad,d.say/enCok*100,d.say]))}
- <h3>Soru başarı oranları (%)</h3>${graf(a.soru.map(s=>['S'+s.no,s.basari,Math.round(s.basari)]))}
+ <div class="sa-kartlar sa-blok">${kart(tr(o.ortalama),'Sınıf ortalaması','k1')}${kart('%'+tr(o.basari),'Başarı oranı','k2')}${kart(tr(e.ortanca),'Ortanca','k3')}${kart(tr(o.sapma),'Standart sapma','k4')}</div>
+ ${blok('Sınıfın başarı durumu',tablo(['Mevcut','Giren','Girmeyen','Başarılı','Başarısız','En yüksek','En düşük'],[[o.mevcut,o.giren,o.girmeyen,o.gecen,o.kalan,tr(o.enYuksek),tr(o.enDusuk)].map(v=>td(v))]))}
+ ${bec?blok('Beceri ortalamaları',tablo(['Yazılı (%50)','Dinleme (%25)','Konuşma (%25)','Sınav puanı'],[[td(tr(bec.yazili)),td(tr(bec.dinleme)),td(tr(bec.konusma)),td(tr(o.ortalama))]])):''}
+ <div class="sa-iki sa-blok"><div><h3>Başarılı / başarısız</h3>${halka}</div><div><h3>Puan dağılımı (öğrenci)</h3>${graf(a.dagilim.map((d,i)=>[d.ad,d.say/enCok*100,d.say,DILIM_TON[i]]))}</div></div>
+ ${blok('Başarı düzeyleri',tablo(['Düzey','Puan','Öğrenci','Öğrenciler'],e.duzeyler.map(d=>[td(d.ad,d.ton),td(d.aralik),td(d.l.length),sol(d.l.map(x=>esc(x.ad)).join(', ')||'—')])))}
+ ${blok('Genel değerlendirme',`<p>${esc(S.metin||C.degerlendirme(a,S.sinir))}</p>`)}
+ </section>
+ <section class="sa-sayfa">
+ ${blok('Soru başarı oranları (%)',graf(a.soru.map(s=>['S'+s.no,s.basari,Math.round(s.basari),ton(s.basari)])))}
  <h3>Soru ve kazanım analizi</h3>
- ${tablo(['Soru','Kazanım','Puan','Ortalama','Başarı %','Tam puan','Sıfır','Ayırıcılık'],a.soru.map(s=>[td(s.no),sol(esc(s.kazanim||'—')),td(tr(s.puan)),td(tr(s.ortalama)),td(tr(s.basari)),td(s.tam),td(s.sifir),td(s.ayiricilik===null?'—':`${tr(s.ayiricilik.toFixed(2))}<br>${C.ayiricilikAdi(s.ayiricilik)}`)]))}
+ ${tablo(['Soru','Kazanım','Puan','Ortalama','Başarı %','Tam puan','Sıfır','Ayırıcılık'],a.soru.map(s=>[td(s.no),sol(esc(s.kazanim||'—')),td(tr(s.puan)),td(tr(s.ortalama)),td(tr(s.basari),'a-'+ton(s.basari)),td(s.tam),td(s.sifir),td(s.ayiricilik===null?'—':`${tr(s.ayiricilik.toFixed(2))}<br>${C.ayiricilikAdi(s.ayiricilik)}`)]))}
+ ${a.kazanimlar.length?'':zorKolay}
+ </section>
+ ${a.kazanimlar.length?`<section class="sa-sayfa">
+ <h3>Kazanım başarısı</h3>${a.kazanimlar.map(k=>yatay(`${kisa(k.kazanim)} (S${k.sorular.join(', S')})`,k.basari)).join('')}
+ ${zorKolay}
+ <h3>Kazanım bazında destek gereken öğrenciler (%50 altı)</h3>
+ ${tablo(['Kazanım','Sorular','Öğrenciler'],e.telafi.map(k=>[sol(esc(k.kazanim)),td(k.sorular.join(', ')),sol(k.ogrenciler.map(x=>esc(x.ad)).join(', ')||'Yok')]))}
+ </section>`:''}
+ <section class="sa-sayfa">
  <h3>Öğrenci puanları</h3>
- ${tablo(['No','Adı Soyadı',...a.soru.map(s=>'S'+s.no),...(bec?['Yazılı','Dinleme','Konuşma','Puan']:['Toplam']),'Sonuç'],a.giren.map(x=>[td(esc(x.no)),sol(esc(x.ad)),...x.p.map(v=>td(tr(v))),...(bec?[td(tr(x.toplam)),td(n2(x.dinleme)),td(n2(x.konusma))]:[]),td(`<b>${n2(x.puan)}</b>`),td(x.puan===null?'—':x.gecti?'Başarılı':'Başarısız')]))}
- ${oto?'<p class="sa-not">Not: Soru puanları, sınav toplam notundan otomatik dağıtılmıştır.</p>':''}
- ${a.girmeyen.length?`<h3>Sınava girmeyen öğrenciler</h3>${tablo(['No','Adı Soyadı'],a.girmeyen.map(x=>[td(esc(x.no)),sol(esc(x.ad))]))}`:''}
- <div class="sa-imza"><div>${esc(ogretmen)}<br>Ders Öğretmeni</div><div>${esc(mudur)}<br>Okul Müdürü</div></div></div>`;
+ ${tablo(['No','Adı Soyadı',...a.soru.map(s=>'S'+s.no),...(bec?['Yazılı','Dinleme','Konuşma','Puan']:['Toplam']),'Sıra','Sonuç'],a.giren.map(x=>[td(esc(x.no)),sol(esc(x.ad)),...x.p.map((v,i)=>td(tr(v),'a-'+ton(a.soru[i].puan?v/a.soru[i].puan*100:0))),...(bec?[td(tr(x.toplam)),td(n2(x.dinleme)),td(n2(x.konusma))]:[]),td(`<b>${n2(x.puan)}</b>`,x.puan===null?'':'a-'+ton(x.puan)),td(sira.get(x.id)||'—'),td(x.puan===null?'—':x.gecti?'Başarılı':'Başarısız',x.puan===null?'':x.gecti?'cokiyi':'zayif')]))}
+ <p class="sa-not">Hücre renkleri: yeşil 85 ve üzeri, mavi 70-84, sarı 50-69, kırmızı 50'nin altı (soru puanına oranla).${oto?' Soru puanları, sınav toplam notundan otomatik dağıtılmıştır.':''}</p>
+ ${a.girmeyen.length?blok('Sınava girmeyen öğrenciler',tablo(['No','Adı Soyadı'],a.girmeyen.map(x=>[td(esc(x.no)),sol(esc(x.ad))]))):''}
+ <div class="sa-imza"><div>${esc(ogretmen)}<br>Ders Öğretmeni</div><div>${esc(mudur)}<br>Okul Müdürü</div></div>
+ </section></div>`;
 }
 function yazdir(){
  if(!analiz().ozet.giren){

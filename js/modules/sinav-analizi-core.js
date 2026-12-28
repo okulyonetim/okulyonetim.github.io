@@ -120,6 +120,26 @@ function analiz(sorular,ogrenciler,kayitlar,sinir=50,beceri=false){
    ortalama:yuvarla(ort),sapma:yuvarla(sapma),enYuksek:n?Math.max(...notlar):0,enDusuk:n?Math.min(...notlar):0}};
 }
 
+/* Rapordaki ek analizler: ortanca, ortalamanın üstü/altı, başarı düzeyleri ve kazanım bazında destek gereken öğrenciler. */
+function ekAnaliz(a,sorular,sinir=50){
+ const hesap=a.giren.filter(x=>x.puan!==null),p=hesap.map(x=>x.puan).sort((x,y)=>x-y),n=p.length;
+ const ortanca=n?yuvarla(n%2?p[(n-1)/2]:(p[n/2-1]+p[n/2])/2):0;
+ const orta=Math.max(sinir,70);
+ const duzeyler=[
+  {ad:'Çok iyi',aralik:'85-100',ton:'cokiyi',l:hesap.filter(x=>x.puan>=85&&x.puan>=sinir)},
+  {ad:'İyi',aralik:`${orta}-84`,ton:'iyi',l:hesap.filter(x=>x.puan>=orta&&x.puan<85)},
+  ...(sinir<70?[{ad:'Orta',aralik:`${sinir}-69`,ton:'orta',l:hesap.filter(x=>x.puan>=sinir&&x.puan<70)}]:[]),
+  {ad:'Desteklenmeli',aralik:`0-${sinir-1}`,ton:'zayif',l:hesap.filter(x=>x.puan<sinir)}
+ ];
+ const telafi=a.kazanimlar.map(k=>{
+  const max=k.sorular.reduce((t,no)=>t+(Number(sorular[no-1]?.puan)||0),0);
+  return{...k,ogrenciler:a.giren.filter(x=>max&&k.sorular.reduce((t,no)=>t+x.p[no-1],0)/max<.5)};
+ });
+ const sirali=a.soru.slice().sort((x,y)=>y.basari-x.basari||x.no-y.no),adet=Math.min(3,Math.floor(sirali.length/2));
+ return{ortanca,ustunde:p.filter(v=>v>=a.ozet.ortalama).length,altinda:p.filter(v=>v<a.ozet.ortalama).length,duzeyler,telafi,
+  kolay:sirali.slice(0,adet),zor:sirali.slice(sirali.length-adet).reverse()};
+}
+
 const tr=n=>String(n).replace('.',',');
 function degerlendirme(a,sinir=50){
  const o=a.ozet;if(!o.giren)return'';
@@ -153,5 +173,5 @@ function planKazanimlari(plan,anahtarOf=k=>k){
  return[...temalar].map(([t,ciktilar])=>({tema:t,ciktilar}));
 }
 
-global.SinavAnaliziCore={TURLER,sinavPuani,sayi,toplam,esitPuanlar,dagit,notlariAyikla,puanliMi,analiz,degerlendirme,ayiricilikAdi,planKazanimlari};
+global.SinavAnaliziCore={TURLER,sinavPuani,sayi,toplam,esitPuanlar,dagit,notlariAyikla,puanliMi,analiz,ekAnaliz,degerlendirme,ayiricilikAdi,planKazanimlari};
 })(typeof window!=='undefined'?window:globalThis);

@@ -39,7 +39,7 @@ assert(otherOpts.ekStil.includes('data-ka-report-soft-fill'),'Diğer raporlara o
 window.ReportEngine.printReport('duz','',{});
 assert(!String(otherOpts.extraHead||'').trim(),'Özel CSS vermeyen rapora extraHead eklenmemeli (akış kipi açık kalmalı).');
 
-assert(init.includes('schedule-report-column-zebra.js?v=940'),'Sütun zebra runtime uygulama başlangıcında yüklenmeli.');
+assert(init.includes('schedule-report-column-zebra.js?v=941'),'Sütun zebra runtime uygulama başlangıcında yüklenmeli.');
 const zebraV=(init.match(/schedule-report-column-zebra\.js\?v=(\d+)/)||[])[1];
 assert(Number(zebraV)>=939&&sw.includes(`'./js/core/schedule-report-column-zebra.js?v=${zebraV}'`),'Sütun zebra runtime offline precache içinde olmalı.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)'/);
