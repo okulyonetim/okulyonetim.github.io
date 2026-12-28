@@ -242,12 +242,11 @@ function baglan(yer){
 }
 
 /* ── rapor ── */
-/* Rapor stili: rapor motorunun !important tablo kurallarını geçmek için .ka-report ile başlar. Sayfalar .sa-sayfa ile belli yerde biter. */
+/* Rapor stili: rapor motorunun !important tablo kurallarını geçmek için .ka-report ile başlar. Zorunlu sayfa sonu yok: bölümler boşluk bırakmadan akar, bir bölüm ortadan bölünmez. */
 const R='.ka-report .sa-r';
 /* Toner dostu: koyu dolgu yok, açık tonlar ve koyu yazı. */
 const STIL=[
 `${R}{font-size:8.5pt;line-height:1.3}${R} *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`,
-`${R} .sa-sayfa+.sa-sayfa{break-before:page;page-break-before:always}`,
 `${R} .sa-blok,${R} tr{break-inside:avoid;page-break-inside:avoid}${R} h3{font-size:9.5pt;margin:2.5mm 0 1mm;padding:.6mm 2mm;border-left:1.2mm solid #7fa3c9;background:#f1f5f9;color:#1f3f63;break-after:avoid}`,
 `${R} table{width:100%;border-collapse:collapse;margin:0}${R} table th,${R} table td{border:.2mm solid #b9c4cf!important;padding:.5mm .9mm!important;text-align:center!important;vertical-align:middle!important;line-height:1.2}`,
 `${R} table th{background:#eef3f8!important;color:#1f3f63!important}${R} table td.sol{text-align:left!important}`,
@@ -277,7 +276,6 @@ function raporGovdesi(){
  const soruOzet=l=>l.map(s=>`S${s.no} (%${tr(s.basari)})`).join(', ');
  const sira=new Map(a.sirali.map((x,i)=>[x.id,i+1]));
  return`<style>${STIL}</style><div class="sa-r">
- <section class="sa-sayfa">
  ${tablo(['Sınıf','Ders','Sınav','Tarih','Öğretmen'],[[td(esc(sinif()?.ad)),td(esc(S.ders)),td(`${S.donem}. Dönem ${S.yazili}. Yazılı`),td(esc(tarih)),td(esc(ogretmen))]])}
  <div class="sa-kartlar sa-blok">${kart(`${o.giren}/${o.mevcut}`,'Giren / mevcut')}${kart(tr(o.ortalama),'Sınıf ortalaması')}${kart('%'+tr(o.basari),'Başarı oranı')}${kart(`${tr(o.enYuksek)} / ${tr(o.enDusuk)}`,'En yüksek / en düşük')}${kart(tr(e.ortanca),'Ortanca')}${kart(tr(o.sapma),'Standart sapma')}</div>
  ${bec?blok('Beceri ortalamaları',tablo(['Yazılı (%50)','Dinleme (%25)','Konuşma (%25)','Sınav puanı'],[[td(tr(bec.yazili)),td(tr(bec.dinleme)),td(tr(bec.konusma)),td(tr(o.ortalama))]])):''}
@@ -285,22 +283,17 @@ function raporGovdesi(){
  ${blok('Başarı düzeyleri',tablo(['Düzey','Puan','Sayı','Öğrenciler'],e.duzeyler.map(d=>[td(d.ad,d.ton),td(d.aralik),td(d.l.length),sol(d.l.map(x=>esc(x.ad)).join(', ')||'—')])))}
  ${blok('Genel değerlendirme',`<p>${esc(S.metin||C.degerlendirme(a,S.sinir))}</p>`)}
  ${blok('Soru başarı oranları (%)',graf(a.soru.map(s=>['S'+s.no,s.basari,Math.round(s.basari),ton(s.basari)])))}
- </section>
- <section class="sa-sayfa">
- ${baslik('Soru analizi')}
+ <div class="sa-blok">${baslik('Soru analizi')}
  ${tablo(['Soru','Kazanım','Puan','Ortalama','Başarı %','Tam','Sıfır','Ayırıcılık'],a.soru.map(s=>[td(s.no),sol(kod(s.kazanim)),td(tr(s.puan)),td(tr(s.ortalama)),td(tr(s.basari),ton(s.basari)),td(s.tam),td(s.sifir),td(s.ayiricilik===null?'—':`${tr(s.ayiricilik.toFixed(2))} · ${C.ayiricilikAdi(s.ayiricilik)}`)]))}
- ${e.zor.length?`<p class="sa-not"><b>En çok zorlanılan:</b> ${soruOzet(e.zor)} &nbsp; <b>En başarılı:</b> ${soruOzet(e.kolay)}</p>`:''}
- ${e.telafi.length?`${baslik('Kazanım analizi')}${tablo(['Kazanım','Sorular','Başarı %','Destek gereken öğrenciler (%50 altı)'],e.telafi.map(k=>[sol(kod(k.kazanim)),td(k.sorular.join(', ')),td(tr(k.basari),ton(k.basari)),sol(k.ogrenciler.map(x=>esc(x.ad)).join(', ')||'Yok')]))}`:''}
- ${baslik('Öğrenci puanları')}
+ ${e.zor.length?`<p class="sa-not"><b>En çok zorlanılan:</b> ${soruOzet(e.zor)} &nbsp; <b>En başarılı:</b> ${soruOzet(e.kolay)}</p>`:''}</div>
+ ${e.telafi.length?`<div class="sa-blok">${baslik('Kazanım analizi')}${tablo(['Kazanım','Sorular','Başarı %','Destek gereken öğrenciler (%50 altı)'],e.telafi.map(k=>[sol(kod(k.kazanim)),td(k.sorular.join(', ')),td(tr(k.basari),ton(k.basari)),sol(k.ogrenciler.map(x=>esc(x.ad)).join(', ')||'Yok')]))}</div>`:''}
+ <div class="sa-blok">${baslik('Öğrenci puanları')}
  ${tablo(['No','Adı Soyadı',...a.soru.map(s=>'S'+s.no),...(bec?['Yazılı','Dinleme','Konuşma','Puan']:['Toplam']),'Sıra','Sonuç'],a.giren.map(x=>[td(esc(x.no)),sol(esc(x.ad)),...x.p.map((v,i)=>td(tr(v),a.soru[i].puan&&v/a.soru[i].puan<.5?'zayif':'')),...(bec?[td(tr(x.toplam)),td(n2(x.dinleme)),td(n2(x.konusma))]:[]),td(`<b>${n2(x.puan)}</b>`,x.puan===null?'':ton(x.puan)),td(sira.get(x.id)||'—'),td(x.puan===null?'—':x.gecti?'Başarılı':'Başarısız',x.puan===null?'':x.gecti?'cokiyi':'zayif')]))}
  <p class="sa-not">Kırmızı soru hücresi: sorunun yarısından az puan.${oto?' Soru puanları, sınav toplam notundan otomatik dağıtılmıştır.':''}</p>
- ${a.girmeyen.length?`<p class="sa-not"><b>Sınava girmeyenler:</b> ${a.girmeyen.map(x=>`${esc(x.no)} ${esc(x.ad)}`).join(', ')}</p>`:''}
- <div class="sa-imza"><div>${esc(ogretmen)}<br>Ders Öğretmeni</div></div>
- </section>
- ${a.kazanimlar.length?`<section class="sa-sayfa">
- ${baslik('Kazanım listesi')}
- ${tablo(['Kod','Kazanım','Sorular'],a.kazanimlar.map(k=>{const c=C.kazanimKodu(k.kazanim),tam=k.kazanim.startsWith(c)?k.kazanim.slice(c.length).replace(/^\.?\s*/,''):k.kazanim;return[td(tam===k.kazanim?'—':esc(c)),sol(esc(tam)),td(k.sorular.join(', '))]}))}
- </section>`:''}</div>`;
+ ${a.girmeyen.length?`<p class="sa-not"><b>Sınava girmeyenler:</b> ${a.girmeyen.map(x=>`${esc(x.no)} ${esc(x.ad)}`).join(', ')}</p>`:''}</div>
+ ${a.kazanimlar.length?`<div class="sa-blok">${baslik('Kazanım listesi')}
+ ${tablo(['Kod','Kazanım','Sorular'],a.kazanimlar.map(k=>{const c=C.kazanimKodu(k.kazanim),tam=k.kazanim.startsWith(c)?k.kazanim.slice(c.length).replace(/^\.?\s*/,''):k.kazanim;return[td(tam===k.kazanim?'—':esc(c)),sol(esc(tam)),td(k.sorular.join(', '))]}))}</div>`:''}
+ <div class="sa-imza"><div>${esc(ogretmen)}<br>Ders Öğretmeni</div></div></div>`;
 }
 function yazdir(){
  if(!analiz().ozet.giren){

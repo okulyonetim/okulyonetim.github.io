@@ -109,7 +109,7 @@ function analiz(sorular,ogrenciler,kayitlar,sinir=50,beceri=false){
   const x=grup.get(s.kazanim)||{kazanim:s.kazanim,sorular:[],max:0,ort:0};
   x.sorular.push(s.no);x.max+=s.puan;x.ort+=s.ortalama;grup.set(s.kazanim,x);
  });
- const kazanimlar=[...grup.values()].map(x=>({kazanim:x.kazanim,sorular:x.sorular,basari:x.max?yuvarla(x.ort/x.max*100,1):0}));
+ const kazanimlar=[...grup.values()].map(x=>({kazanim:x.kazanim,sorular:x.sorular,basari:x.max?yuvarla(x.ort/x.max*100,1):0})).sort((x,y)=>kazanimKodu(x.kazanim).localeCompare(kazanimKodu(y.kazanim),'tr',{numeric:true}));
  const gecen=hesap.filter(x=>x.gecti).length;
  const ortOf=k=>yuvarla(ortalama(giren.map(x=>x[k]).filter(v=>v!==null)));
  const beceriEksik=beceri?giren.filter(x=>x.puan===null):[];
@@ -153,7 +153,7 @@ function degerlendirme(a,sinir=50){
  if(beceriMetni)c.push(beceriMetni);
  const zayifK=a.kazanimlar.filter(k=>k.basari<50),zayifS=a.soru.filter(s=>s.basari<50);
  if(zayifK.length)c.push(`Başarının %50'nin altında kaldığı kazanımlar tekrar edilecektir: ${[...new Set(zayifK.map(k=>kazanimKodu(k.kazanim)))].join(', ')}.`);
- else if(zayifS.length)c.push(`Başarının %50'nin altında kaldığı sorular (${zayifS.map(s=>s.no).join(', ')}) sınıfta yeniden çözülecektir.`);
+ else if(zayifS.length)c.push(`Başarının %50'nin altında kaldığı ${zayifS.map(s=>s.no+'.').join(', ')} ${zayifS.length>1?'sorular':'soru'} sınıfta yeniden çözülecektir.`);
  else c.push('Bütün sorularda başarı %50 ve üzerindedir.');
  return c.join(' ');
 }
