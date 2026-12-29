@@ -13,6 +13,6 @@ assert(dash.includes('data-dash-trial-open')&&dash.includes('AcademicModule?.ope
 assert(academic.includes('<button class=\"ka-btn ka-trial-add\" type=\"button\" data-trial-new>'),'Deneme ekleme butonu sonradan PermissionService DOM filtresiyle gizlenmemeli; servis yetki kontrolü korunmalı.');
 for(const token of ['.kh-trial-live__card','.kh-trial-live__timers','.kh-trial-live__bar','.ka-trial-counter__overview'])assert(css.includes(token),`Açık/koyu deneme tasarım sözleşmesi eksik: ${token}`);
 assert(dash.includes('segmentRemaining')&&dash.includes('segmentProgress')&&dash.includes('data-dash-trial-session-timer')&&dash.includes('data-dash-trial-session-progress'),'Çoklu oturumda mevcut oturum ve toplam sınav sayaçları ayrı ilerleme barlarıyla güncellenmeli.');
-assert(!dash.includes('kh-trial-live__ring'),'Ana sayfa deneme kartında dairesel sayaç geri dönmemeli.');
+assert(dash.includes('kh-trial-live__ring')&&dash.includes('trialBoardHtml'),'Ana sayfa ve Pano deneme kartı halka sayaçlı olmalı.');
 for(const source of [academic,dash])for(const forbidden of ['db.collection','firebase.firestore','localStorage.setItem'])assert(!source.includes(forbidden),`Deneme local-first sınırı ihlal edildi: ${forbidden}`);
 console.log('Deneme otomatik sayaç + ana sayfa canlı kart sözleşmesi başarılı.');

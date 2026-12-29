@@ -317,6 +317,8 @@ function wxHtml(tag){
  return tag==='button'?`<button type="button" ${a} data-ip-act="hava" title="Hava durumu ayrıntıları">${w.html}</button>`:`<div ${a}>${w.html}</div>`;
 }
 function btn(act,ico,label,primary=false){return `<button type="button" class="ka-btn${primary?'':' ka-btn--secondary'}" data-ip-act="${act}">${ICON[ico]}<span>${label}</span></button>`}
+/* Süren deneme sınavının sayacı ana sayfayla aynı karttır. */
+const denemeSayac=tip=>global.DashboardModule?.trialBoardHtml?.(tip)||'';
 function pageHtml(){
  const d=M.now,ids=aktifler();
  return `<section class="vgf-page ka-ip" data-ip-page>
@@ -324,6 +326,7 @@ function pageHtml(){
  <div class="ka-ip-now">${wxHtml('button')}<div class="ka-ip-clock"><div class="ka-ip-clock__t" aria-label="Saat"><b data-ip-hm>${hm(d)}</b><span data-ip-ss>:${pad(d.getSeconds())}</span></div><small>${esc(M.snap.tarih.uzun)}</small></div></div></header>
  <div class="ka-ip-acts">${btn('tv','full','Tam ekran',true)}${btn('tema','moon','Tema')}${btn('duzenle','sliders','Düzenle')}${btn('yenile','refresh','Yenile')}${btn('paylas','share','Paylaş')}<span class="ka-ip-read" data-ip-read>Veriler ${hm(S.readAt||d)}’de okundu</span></div>
  ${strip()}
+ ${denemeSayac('pano')}
  <div class="ka-ip-grid">${ids.map(id=>RENDER[id]()).join('')||empty('Gösterilecek kart seçilmemiş. Düzenle düğmesinden kartları açabilirsiniz.')}</div>
  </section>${S.draft?sheetHtml():''}${S.tv?tvHtml():''}`;
 }
@@ -353,6 +356,7 @@ function tvHtml(){
  const dots=pages.map((_,i)=>`<i class="${i===S.tvPage?'is-on':''}"></i>`).join('');
  return `<div class="ka-ip-tv" data-ip-tv role="dialog" aria-modal="true" aria-label="Tam ekran pano"><header class="ka-ip-tv-top"><div class="ka-ip-brand"><span class="ka-ip-logo" aria-hidden="true">K</span><div><div class="ka-ip-kicker">İDARECİ PANO</div><h1>${esc(M.okul)}</h1></div></div>
  <div class="ka-ip-tv-right">${wxHtml('div')}<div class="ka-ip-clock"><div class="ka-ip-clock__t"><b data-ip-hm>${hm(d)}</b><span data-ip-ss>:${pad(d.getSeconds())}</span></div><small>${esc(M.snap.tarih.uzun)}</small></div><button type="button" class="ka-ip-icon is-lg" data-ip-act="tv-tema" aria-label="Tema">${ICON.moon}</button><button type="button" class="ka-ip-icon is-lg" data-ip-act="tv-kapat" aria-label="Tam ekranı kapat">${ICON.close}</button></div></header>
+ ${denemeSayac('tv')}
  <div class="ka-ip-tv-body">${body}</div>
  <footer class="ka-ip-tv-foot"><span class="ka-ip-tv-tag">DUYURU</span><span class="ka-ip-tv-msg">${esc(M.duyuru||'Güncel duyuru yok.')}</span><span class="ka-ip-tv-dots" aria-label="Sayfa ${S.tvPage+1} / ${pages.length}, ${S.cfg.sure} saniyede bir değişir">${dots}<small>${S.cfg.sure} sn</small></span></footer></div>`;
 }
@@ -404,7 +408,7 @@ function refreshCard(id){
  mounted.querySelectorAll(`[data-ip-card="${id}"]`).forEach(el=>{global.DomPatch.node(el,RENDER[id]())});
 }
 function alive(){return !!mounted&&mounted.isConnected&&!!mounted.querySelector('[data-ip-page]')}
-const liveKey=()=>{const l=global.SchoolLiveStatus?.status?.(new Date())||{};return`${l.mode}|${l.period||''}|${l.nextPeriod||''}|${C().isoOf(new Date())}`};
+const liveKey=()=>{const l=global.SchoolLiveStatus?.status?.(new Date())||{};return`${l.mode}|${l.period||''}|${l.nextPeriod||''}|${C().isoOf(new Date())}|${global.DashboardModule?.trialBoardKey?.()||''}`};
 
 /* her saniye: saat + canlı şerit; ders dilimi değişince tüm pano yenilenir */
 function sozTick(){
@@ -430,6 +434,7 @@ function tick(){
  mounted.querySelectorAll('[data-ip-wx]').forEach(e=>{if(e.dataset.wxSig===w.sig)return;e.dataset.wxSig=w.sig;e.innerHTML=w.html;e.hidden=!w.sig});
  const key=liveKey();
  if(key!==S.liveKey){const f=document.activeElement;if(!(f&&f.matches?.('input,select,textarea')&&mounted.contains(f)))render();return}
+ global.DashboardModule?.refreshTrialTimers?.(mounted);
  const live=global.SchoolLiveStatus?.status?.(now);if(!live)return;
  const v=C().liveView(live);
  if(v.kalanSn==null)return;
@@ -501,6 +506,8 @@ function bind(r){
  r.addEventListener('click',e=>{
   const sheet=e.target.closest?.('[data-ip-sheet]');
   if(sheet&&e.target===sheet){S.draft=null;render();return}
+  const deneme=e.target.closest?.('[data-dash-trial-open]');
+  if(deneme&&r.contains(deneme)){const id=deneme.dataset.dashTrialOpen;Promise.resolve(global.ShellUI?.routeModule?.('academic',{page:'trial',title:'Deneme Sınavları'})).then(ok=>{if(ok!==false)requestAnimationFrame(()=>global.AcademicModule?.openTrialCounter?.(id))});return}
   const b=e.target.closest?.('[data-ip-act]');if(!b||!r.contains(b))return;
   const f=ACT[b.dataset.ipAct];if(f){e.preventDefault();f(b)}
  });
@@ -523,6 +530,7 @@ async function ensureDeps(){
  const L=global.AppLoader;
  if(!global.TerfiCore)await L?.loadScript?.('js/modules/terfi-core.js');
  if(!global.IdareciPanoCore)await L?.loadScript?.('js/modules/idareci-pano-core.js');
+ if(!global.DashboardModule)try{await L?.loadScript?.('js/modules/dashboard.js')}catch(_){}
  if(!global.DilimizModule)try{await L?.loadScript?.('js/modules/dilimiz.js')}catch(_){}
  if(!global.BelirliGunlerCatalog)try{await L?.loadScript?.('js/modules/belirli-gunler-catalog.js')}catch(_){}
  if(!global.IdareciPanoCore||!global.TerfiCore)throw new Error('İdareci Pano bileşenleri yüklenemedi.');
