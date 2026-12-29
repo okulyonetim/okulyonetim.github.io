@@ -310,7 +310,7 @@ const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 /* Saatin yanındaki hava durumu: tek kaynak SchoolLiveStatus.weatherView (ui.weather); veri yoksa görünmez, her saniye tikinde değişince tazelenir. */
 function wxView(){
  const v=global.SchoolLiveStatus?.weatherView?.();
- return v?{sig:`${v.glyph}|${v.temp}|${v.text}`,html:`<span class="ka-ip-wx__t"><i aria-hidden="true">${esc(v.glyph)}</i><b>${v.temp}°</b></span><small>${esc(v.text)}</small>`}:{sig:'',html:''};
+ return v?{sig:`${v.simge}|${v.temp}|${v.text}`,html:`<span class="ka-ip-wx__t"><img src="${v.simge}" alt="" style="width:1.35em;height:1.35em;vertical-align:-.3em"><b>${v.temp}°</b></span><small>${esc(v.text)}</small>`}:{sig:'',html:''};
 }
 function wxHtml(tag){
  const w=wxView(),a=`class="ka-ip-wx" data-ip-wx data-wx-sig="${esc(w.sig)}"${w.sig?'':' hidden'}`;

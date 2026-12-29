@@ -223,75 +223,6 @@
   --ka-btn-primary-bg:linear-gradient(180deg,rgba(var(--k-white),var(--ka-btn-primary-gloss-a)),rgba(var(--k-white),0) 55%),linear-gradient(135deg,rgba(var(--t-gold-hi-rgb),var(--ka-btn-primary-tint-hi-a)),rgba(var(--t-gold-lo-rgb),var(--ka-btn-primary-tint-lo-a))),linear-gradient(rgba(var(--ka-btn-primary-smoke-rgb),var(--ka-btn-primary-smoke-a)),rgba(var(--ka-btn-primary-smoke-rgb),var(--ka-btn-primary-smoke-a)));
   --ka-btn-primary-bg-hover:linear-gradient(180deg,rgba(var(--k-white),var(--ka-btn-primary-gloss-a)),rgba(var(--k-white),0) 55%),linear-gradient(135deg,rgba(var(--t-gold-hover-hi-rgb),calc(var(--ka-btn-primary-tint-hi-a) + var(--ka-btn-primary-hover-boost))),rgba(var(--t-gold-hover-lo-rgb),calc(var(--ka-btn-primary-tint-lo-a) + var(--ka-btn-primary-hover-boost)))),linear-gradient(rgba(var(--ka-btn-primary-smoke-rgb),var(--ka-btn-primary-smoke-a)),rgba(var(--ka-btn-primary-smoke-rgb),var(--ka-btn-primary-smoke-a)));
 
-  /* ── HAVA DURUMU (GÖKYÜZÜ CAMI) — ana sayfa hava kartı + tıklayınca açılan detay penceresi tek gökyüzü motorunu paylaşır.
-        Gökyüzü 7 durum × gündüz/gece: her birinin üst (-1) / alt (-2) rengi, bulut rengi (-cloud) ve bulut yoğunluğu (-co) aşağıda.
-        Yazı her gökyüzünde beyazdır; okunabilirliği "duman" katmanı (--ka-wx-smoke-*) ve cam çipler (--ka-wx-chip*) sağlar.
-        --ka-wx-speed animasyon hızını ölçer (1 = normal, 2 = yarı hız, 0 = durağan); --ka-wx-t-* tek tek süreleri belirler ── */
-  --ka-wx-speed:1;
-  --ka-wx-sun-day-1:#1b5fd1;   --ka-wx-sun-day-2:#4a98e2;   --ka-wx-sun-day-cloud:#ffffff;   --ka-wx-sun-day-co:.5;
-  --ka-wx-sun-night-1:#0b1230; --ka-wx-sun-night-2:#26346e; --ka-wx-sun-night-cloud:#b9c3f0; --ka-wx-sun-night-co:.28;
-  --ka-wx-pc-day-1:#2a64c0;    --ka-wx-pc-day-2:#5f95d6;    --ka-wx-pc-day-cloud:#ffffff;    --ka-wx-pc-day-co:.85;
-  --ka-wx-pc-night-1:#111a3c;  --ka-wx-pc-night-2:#34416f;  --ka-wx-pc-night-cloud:#b9c3f0;  --ka-wx-pc-night-co:.30;
-  --ka-wx-cloud-day-1:#456389; --ka-wx-cloud-day-2:#6f87a6; --ka-wx-cloud-day-cloud:#e6edf6; --ka-wx-cloud-day-co:.6;
-  --ka-wx-cloud-night-1:#161b2e; --ka-wx-cloud-night-2:#323a55; --ka-wx-cloud-night-cloud:#9aa6d4; --ka-wx-cloud-night-co:.32;
-  --ka-wx-rain-day-1:#2f4660;  --ka-wx-rain-day-2:#587390;  --ka-wx-rain-day-cloud:#aebccc;  --ka-wx-rain-day-co:.55;
-  --ka-wx-rain-night-1:#0f1626; --ka-wx-rain-night-2:#26324a; --ka-wx-rain-night-cloud:#7686ac; --ka-wx-rain-night-co:.38;
-  --ka-wx-storm-day-1:#262a45; --ka-wx-storm-day-2:#4a4f78; --ka-wx-storm-day-cloud:#5d6488; --ka-wx-storm-day-co:.75;
-  --ka-wx-storm-night-1:#0a0c1c; --ka-wx-storm-night-2:#241f45; --ka-wx-storm-night-cloud:#565c8a; --ka-wx-storm-night-co:.60;
-  --ka-wx-snow-day-1:#3d5d82;  --ka-wx-snow-day-2:#6384a8;  --ka-wx-snow-day-cloud:#eef4fb;  --ka-wx-snow-day-co:.55;
-  --ka-wx-snow-night-1:#1a2540; --ka-wx-snow-night-2:#3a4d78; --ka-wx-snow-night-cloud:#c8d4f0; --ka-wx-snow-night-co:.35;
-  --ka-wx-fog-day-1:#44525f;   --ka-wx-fog-day-2:#626f7d;
-  --ka-wx-fog-night-1:#1a1f27; --ka-wx-fog-night-2:#38414d;
-  --ka-wx-sky-a:94%;                              /* gökyüzü renginin yoğunluğu (kalanı arkadaki cama geçirgen) */
-  --ka-wx-ink:#ffffff;                            /* yazı ve ikon rengi (her gökyüzünde beyaz) */
-  --ka-wx-ink-2:rgba(255,255,255,.88);            /* ikincil yazı: etiket, "Hissedilen" */
-  --ka-wx-ink-shadow:rgba(0,10,40,.35);           /* yazı gölgesi (gökyüzünde okunabilirlik) */
-  --ka-wx-shine:rgba(255,255,255,.16);            /* camın üstündeki parlaklık */
-  --ka-wx-shine-stop:38%;                         /* parlaklığın bittiği yükseklik */
-  --ka-wx-smoke-1:rgba(8,14,34,.28);              /* yazının altındaki "duman": üst */
-  --ka-wx-smoke-2:rgba(8,14,34,.36);              /* alt */
-  --ka-wx-edge:rgba(255,255,255,.24);             /* kart / pencere çizgisi */
-  --ka-wx-edge-hi:rgba(255,255,255,.28);          /* üst iç parlak çizgi */
-  --ka-wx-chip:rgba(10,16,40,.42);                /* cam çip zemini: konum, ölçüm kutuları, saatlik kutular */
-  --ka-wx-chip-hi:rgba(10,16,40,.58);             /* vurgulu çip (şimdi, bugün) */
-  --ka-wx-chip-edge:rgba(255,255,255,.20);        /* çip çizgisi */
-  --ka-wx-chip-edge-hi:rgba(255,255,255,.46);     /* vurgulu çip çizgisi */
-  --ka-wx-panel:rgba(10,16,40,.62);               /* detay penceresindeki kutular: içerik bulutların üstünden kaydığı için kartın çipinden daha koyu */
-  --ka-wx-panel-hi:rgba(10,16,40,.74);            /* vurgulu kutu (şimdi, bugün) */
-  --ka-wx-modal-cloud:.6;                         /* detay penceresinde bulut yoğunluğu çarpanı (yazı okunabilirliği için kartınkinden seyrek) */
-  --ka-wx-modal-sky-h:260px;                      /* detay penceresinde bulutların bulunduğu üst bölgenin yüksekliği */
-  --ka-wx-chip-blur:10px;                         /* çip bulanıklığı (--ka-blur-k ile ölçeklenir; 0 = bulanıksız) */
-  --ka-wx-track:rgba(255,255,255,.22);            /* 7 günlük sıcaklık çubuğunun yolu */
-  --ka-wx-range-1:#7cc4ff;                        /* sıcaklık aralığı: soğuk uç */
-  --ka-wx-range-2:#ffd54a;                        /* sıcaklık aralığı: sıcak uç */
-  /* ana sayfadaki kompakt hava kartı: zemin temanın kart yüzeyidir, gökyüzü rengi yalnız ince bir ton olarak karışır (açık/koyu temaya uyar) */
-  --ka-wxc-ink:var(--ka-text);                    /* kart yazısı: temanın yazı rengi */
-  --ka-wxc-ink-2:color-mix(in srgb,var(--ka-text) 76%,transparent);   /* kart ikincil yazısı: hissedilen, konum (renkli zeminde de okunur) */
-  --ka-wx-sun-core:#fffbe0; --ka-wx-sun-mid:#ffd54a; --ka-wx-sun-edge:#ffb800;
-  --ka-wx-sun-glow:rgba(255,214,102,.5); --ka-wx-sun-glow-hi:rgba(255,214,102,.62);
-  --ka-wx-ray:rgba(255,236,160,.42);
-  --ka-wx-moon:#fff1bd; --ka-wx-moon-glow:rgba(255,238,176,.30);
-  --ka-wx-star:#ffffff; --ka-wx-star-glow:rgba(255,255,255,.7);
-  --ka-wx-rain-0:rgba(210,228,255,0); --ka-wx-rain-1:rgba(210,228,255,.75);
-  --ka-wx-flake:#ffffff; --ka-wx-flake-glow:rgba(255,255,255,.7);
-  --ka-wx-mist-1:rgba(236,241,247,.36); --ka-wx-mist-0:rgba(236,241,247,0);
-  --ka-wx-bolt-1:rgba(236,242,255,.95); --ka-wx-bolt-2:rgba(150,170,255,.30); --ka-wx-bolt-3:rgba(150,170,255,0);
-  --ka-wx-t-sun:calc(5s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-ray:calc(50s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-moon:calc(9s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-star:calc(3.2s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-cloud-1:calc(44s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-cloud-2:calc(58s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-cloud-3:calc(36s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-rain:calc(.8s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-rain-fast:calc(.64s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-rain-slow:calc(.9s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-storm:calc(.5s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-snow:calc(8s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-snow-slow:calc(10s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-mist-1:calc(14s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-mist-2:calc(19s * var(--ka-wx-speed) * var(--ka-motion-k));
-  --ka-wx-t-bolt:calc(6s * var(--ka-wx-speed) * var(--ka-motion-k));
 
   /* ── KLASÖR SIRTLIĞI (kâğıt) — Araçlar > Klasör Sırtlığı Oluşturucu (js/modules/folder-spine.js) ──
         Kâğıt temadan BAĞIMSIZDIR (koyu temada da beyaz kâğıt). Ölçüler gerçek birimdedir (mm / pt); "-k-" ile başlayanlar birimsiz
@@ -794,7 +725,6 @@
   --k-gray-14:20,20,20;  /*  ×1 */
   --k-gray-15:21,21,21;  /* ka-meeting-page ×1 */
   --k-gray-17:23,23,23;  /* ka-cizelge-action ×18, ka-cizelge-check ×8, js:report-customizer ×3 */
-  --k-gray-1a:26,26,26;  /* ka-profile-popover__menu ×1 */
   --k-gray-20:32,32,32;  /* js:report-customizer ×1 */
   --k-gray-24:36,36,36;  /* ka-teacher-directory ×1 */
   --k-gray-25:37,37,37;  /* ka-profile-page ×4 */
@@ -824,14 +754,11 @@
   /* red */
   --k-red-3a211f:58,33,31;  /* ka-reminder-item ×1 */
   --k-red-3d2025:61,32,37;  /* ogm-tag ×1 */
-  --k-red-7b2d22:123,45,34;  /* html .sk ×1 */
   --k-red-7c373b:124,55,59;  /* ka-att-day ×1 */
   --k-red-b42318:180,35,24;  /* ka-gradebook-mini ×2 */
-  --k-red-b4412f:180,65,47;  /* .sk ×1 */
   --k-red-be3232:190,50,50;  /* sbe-tool ×1 */
   --k-red-bf3845:191,56,69;  /* ogm-tag ×1, badge-rose ×1 */
   --k-red-e11d48:225,29,72;  /* ka-app-header ×2 */
-  --k-red-ff0000:255,0,0;  /* ka-menu-editor ×2 */
   --k-red-c93636:201,54,54;  /* ka-bus-tool ×1 */
   --k-red-dc2626:185,28,28;  /* ka-profile-popover__logout ×1, ka-btn- ×1, ka-badge- ×1 */
   --k-red-e72b2f:231,43,47;  /* ka-bus-template ×3 */
@@ -854,7 +781,6 @@
   --k-orange-3a290f:58,41,15;  /* ka-teacher-directory ×1 */
   --k-orange-392a13:57,42,19;  /* ogm-tag ×1 */
   --k-orange-7a4800:122,72,0;  /* ka-teacher-directory ×1 */
-  --k-orange-5a4332:90,67,50;  /* html .sk ×1 */
   --k-orange-92400e:146,64,14;  /* kh-bell-modern ×2 */
   --k-orange-9a6509:154,101,9;  /* ka-search-result ×1 */
   --k-orange-a85b00:168,91,0;  /* ogm-tag ×1, badge-amber ×1 */
@@ -868,37 +794,30 @@
   --k-orange-9a5a31:154,90,49;  /* ka-bus-classic ×1 */
   --k-orange-c88310:200,131,16;  /* ka-attendance-summary ×2, ka-attendance-class ×1, ka-gradebook-cell ×1 */
   --k-orange-d88100:216,129,0;  /* ka-bus-classic ×2 */
-  --k-orange-8c6b55:140,107,85;  /* html .sk ×1 */
   --k-orange-d88713:216,135,19;  /* bso-seat ×2, bso-legend ×2 */
   --k-orange-e77918:231,121,24;  /* ka-note-card ×1 */
   --k-orange-ef9715:239,151,21;  /* ka-bus-classic ×1 */
   --k-orange-dc8d2c:220,141,44;  /* kh-bell-holiday ×1 */
   --k-orange-f2a21d:242,162,29;  /* ka-bus-classic ×1 */
   --k-orange-e6a52d:230,165,45;  /* kh-bell-holiday ×3 */
-  --k-orange-b98b5a:185,139,90;  /* .sk ×1 */
   --k-orange-e99a2c:233,154,44;  /* kh-bell-break ×1 */
   --k-orange-f2a93b:242,169,59;  /* ka-quick-note ×1 */
   --k-orange-ffbd3f:255,189,63;  /* ka-bus-classic ×1 */
   --k-orange-e8bd68:232,189,104;  /* ka-search-result ×1, ka-reminder-item ×1 */
   --k-orange-ffc657:255,198,87;  /* ka-bus-classic ×1 */
-  --k-orange-cdb28c:205,178,140;  /* .sk ×1 */
-  --k-orange-d6ad88:214,173,136;  /* .sk ×1 */
   --k-orange-ffc56b:255,197,107;  /* ka-teacher-directory ×1 */
   --k-orange-ffd17a:255,209,122;  /* ogm-tag ×1 */
-  --k-orange-dcc6a6:220,198,166;  /* .sk ×1 */
   --k-orange-ead3ae:234,211,174;  /* kh-bell-holiday ×1, kh-bell-break ×1 */
   --k-orange-ffedd5:255,237,213;  /* ka-note-card ×1 */
   --k-orange-fff1d9:255,241,217;  /* ka-search-result ×1 */
   --k-orange-fff3df:255,243,223;  /* ogm-tag ×1, badge-amber ×1, kh-bell-holiday ×1 */
   /* amber */
-  --k-amber-16140f:22,20,15;  /* .sk ×1 */
   --k-amber-231a05:35,26,5;  /* ka-pt-holiday ×1 */
   --k-amber-211d0c:33,29,12;  /* ka-schedule-page ×2, ka-payroll-section ×2, ka-transport-page ×1 */
   --k-amber-211b0d:33,27,13;  /* ka-pt-holidays ×1 */
   --k-amber-24200f:36,32,15;  /* kh-bell-modern ×1 */
   --k-amber-251f10:37,31,16;  /* ka-pt-info ×1 */
   --k-amber-2b210d:43,33,13;  /* ka-bus-classic ×1 */
-  --k-amber-211f17:33,31,23;  /* html .sk ×1 */
   --k-amber-3a300c:58,48,12;  /* ka-teacher-directory ×1 */
   --k-amber-362b15:54,43,21;  /* ka-search-result ×1, ka-reminder-item ×1 */
   --k-amber-5a4b13:90,75,19;  /* ka-teacher-directory ×1 */
@@ -907,10 +826,8 @@
   --k-amber-8e6d00:142,109,0;  /* ka-management-intro ×1 */
   --k-amber-75661d:117,102,29;  /* ka-att-day ×1 */
   --k-amber-b48700:180,135,0;  /* ka-management-intro ×1 */
-  --k-amber-6b665a:107,102,90;  /* .sk ×1 */
   --k-amber-756f5b:117,111,91;  /* kh-bell-modern ×1 */
   --k-amber-d3a800:211,168,0;  /* ka-note-card ×1, ka-note-color ×1 */
-  --k-amber-d49a00:212,154,0;  /* .sk ×2 */
   --k-amber-e0b400:224,180,0;  /* ka-note-card ×1 */
   --k-amber-ffc400:255,196,0;  /* js:report-customizer ×2 */
   --k-amber-f0af13:240,175,19;  /* ka-map-favorite ×1 */
@@ -918,31 +835,21 @@
   --k-amber-d5ad4f:213,173,79;  /* ka-bus-classic ×1 */
   --k-amber-ffd93d:255,217,61;  /* ka-att-day ×1 */
   --k-amber-f3c64d:243,198,77;  /* sbe-seat ×1 */
-  --k-amber-ffd54a:255,213,74;  /* .sk ×2 */
   --k-amber-ffd572:255,213,114;  /* ka-bus-classic ×1 */
   --k-amber-f5d180:245,209,128;  /* ka-bus-classic ×1 */
-  --k-amber-c9c2b0:201,194,176;  /* .sk ×1 */
   --k-amber-fde68a:253,230,138;
   --k-amber-eadba0:234,219,160;  /* kh-bell-modern ×1 */
-  --k-amber-ddd5c4:221,213,196;  /* .sk ×1 */
   --k-amber-e8e0bf:232,224,191;  /* kh-bell-modern ×1 */
   --k-amber-fff3b8:255,243,184;  /* ka-cizelge-action ×3, ka-cizelge-check ×1 */
-  --k-amber-f1ead0:241,234,208;  /* html .sk ×1 */
-  --k-amber-f2e8d2:242,232,210;  /* .sk ×1 */
   --k-amber-fef3c7:254,243,199;  /* kh-bell-modern ×1 */
   --k-amber-fff0c7:255,240,199;  /* ka-teacher-directory ×1 */
-  --k-amber-fdf0d0:253,240,208;  /* .sk ×1 */
-  --k-amber-efeadf:239,234,223;  /* .sk ×1 */
   --k-amber-fff7d6:255,247,214;  /* kh-bell-modern ×1 */
   --k-amber-f8f4e4:248,244,228;  /* kh-bell-modern ×1 */
-  --k-amber-f4f1ea:244,241,234;  /* .sk ×1 */
   --k-amber-fffbeb:255,251,235;  /* kh-bell-modern ×1 */
   --k-amber-fffcf0:255,252,240;  /* kh-bell-modern ×1 */
   /* yellow */
-  --k-yellow-2b2a1f:43,42,31;  /* html .sk ×1 */
   --k-yellow-33301f:51,48,31;  /* ka-bus-classic ×1 */
   --k-yellow-6c692a:108,105,42;  /* ka-att-day ×1 */
-  --k-yellow-ffff00:255,255,0;  /* ka-menu-editor ×1 */
   --k-yellow-fde047:253,224,71;  /* kh-bell-modern ×2 */
   --k-yellow-ffff99:255,255,153;  /* ka-att-day ×1 */
   --k-yellow-fef9c3:254,249,195;  /* ka-note-card ×1, ka-note-color ×1 */
@@ -958,12 +865,8 @@
   --k-lime-f5ffe9:245,255,233;  /* ka-att-day ×1 */
   --k-lime-f4f5f3:244,245,243;  /* ka-home ×1 */
   /* green */
-  --k-green-000403:0,4,3;  /* ka-home-announcement ×2 */
   --k-green-020806:2,8,6;  /* ka-announcement-lightbox ×1 */
-  --k-green-020a07:2,10,7;  /* ka-announcement-zoom ×2 */
-  --k-green-030d09:3,13,9;  /* ka-home ×2 */
   --k-green-030e0a:3,14,10;  /* ka-bus-seat ×1 */
-  --k-green-040d0a:4,13,10;  /* ka-home-announcement ×2 */
   --k-green-04110c:4,17,12;  /* ka-bus-editor ×1 */
   --k-green-05120d:5,18,13;  /* ka-announcement-gallery__item ×1, ka-announcement-detail__hero ×1 */
   --k-green-0a0e0c:10,14,12;  /* detay-overlay ×1, classic-modal-backdrop ×1 */
@@ -997,7 +900,6 @@
   --k-green-0b4937:11,73,55;  /* ogm-add ×1 */
   --k-green-124534:18,69,52;  /* ka-reminder-item ×1, ka-attendance-personnel ×1 */
   --k-green-0b4d2d:11,77,45;  /* ka-rubric-workspace__header ×1 */
-  --k-green-1f3d2e:31,61,46;  /* html .sk ×1 */
   --k-green-07583c:7,88,60;  /* ka-payroll-header ×1 */
   --k-green-065f46:6,95,70;  /* kh-bell-modern ×2 */
   --k-green-075f40:7,95,64;  /* ka-payroll-total ×2, ka-payroll-header ×1, ka-teacher-profile ×1 */
@@ -1010,73 +912,61 @@
   --k-green-046946:4,105,70;  /* ka-payroll-total ×1 */
   --k-green-165741:22,87,65;  /* ka-duty-grid ×1 */
   --k-green-0d6a4c:13,106,76;  /* ka-bus-classic ×1 */
-  --k-green-1d5a2a:29,90,42;  /* html .sk ×1 */
   --k-green-047857:4,120,87;  /* kh-bell-modern ×1 */
   --k-green-116d4a:17,109,74;  /* ka-attendance-auto ×1 */
-  --k-green-2c5237:44,82,55;  /* html .sk ×1 */
   --k-green-17684f:23,104,79;  /* classic-btn ×2, is-armed ×2 */
   --k-green-087a4f:8,122,79;  /* ka-teacher-directory ×1 */
   --k-green-0b7a50:11,122,80;  /* ka-payroll-header ×1, ka-payroll-total ×1 */
   --k-green-355047:53,80,71;  /* sbe-top ×2, sbe-students ×2, sbe-modal ×1 */
-  --k-green-2c5a43:44,90,67;  /* .sk ×1 */
   --k-green-414846:65,72,70;  /* ka-att-day ×1 */
-  --k-green-2f5a38:47,90,56;  /* html .sk ×1 */
   --k-green-147a61:20,122,97;  /* sl-column-resizer ×2 */
   --k-green-315f43:49,95,67;  /* ka-att-day ×1 */
   --k-green-237052:35,112,82;  /* ka-search-result ×1 */
   --k-green-167e62:22,126,98;  /* sbe-seat ×1 */
   --k-green-168052:22,128,82;  /* badge-sage ×1 */
-  --k-green-37603f:55,96,63;  /* html .sk ×1 */
   --k-green-1d7b5c:29,123,92;  /* ka-duty-grid ×1 */
   --k-green-16835a:22,131,90;  /* ka-attendance-auto ×1 */
   --k-green-009b50:0,155,80;  /* ka-bus-classic ×1 */
   --k-green-059669:4,120,87;  /* ka-notification-empty ×1, ka-badge- ×1 */
-  --k-green-2a7238:42,114,56;  /* html .sk ×1 */
   --k-green-0c9252:12,146,82;  /* ka-bus-tool ×1 */
   --k-green-20866c:32,134,108;  /* ka-bus-classic ×1 */
   --k-green-0e9855:14,152,85;  /* ka-bus-classic ×2 */
   --k-green-4d5b57:77,91,87;  /* sbe-door ×1 */
-  --k-green-2e7d32:46,125,50;  /* .sk ×1 */
   --k-green-0e9f5b:14,159,91;  /* ka-bus-template ×1, ka-bus-student ×1 */
   --k-green-49645a:73,100,90;  /* sbe-canvas ×1 */
   --k-green-0f9f74:15,159,116;  /* ka-bus-classic ×1 */
   --k-green-12a653:18,166,83;  /* ka-bus-classic ×2 */
   --k-green-11aa63:17,170,99;  /* ka-bus-template ×1 */
   --k-green-0daf5b:13,175,91;  /* ka-bus-classic ×1 */
-  --k-green-3f7d4b:63,125,75;  /* html .sk ×1 */
   --k-green-13ad63:19,173,99;  /* ka-bus-tool ×1 */
   --k-green-10b95a:16,185,90;  /* ka-bus-classic ×1 */
   --k-green-22a866:34,168,102;  /* ka-note-card ×1 */
   --k-green-2ea06e:46,160,110;  /* sbe-avatar ×1 */
-  --k-green-3f8f4c:63,143,76;  /* html .sk ×1 */
   --k-green-16b966:22,185,102;  /* ka-bus-classic ×1 */
   --k-green-18b86a:24,184,106;  /* ka-bus-template ×1 */
   --k-green-537e5b:83,126,91;  /* sbe-seat ×1 */
   --k-green-18c96a:24,201,106;  /* ka-bus-classic ×1 */
   --k-green-19c96b:25,201,107;  /* ka-bus-classic ×1 */
-  --k-green-58994a:88,153,74;  /* .sk ×1 */
-  --k-green-43a047:67,160,71;  /* .sk ×1 */
   --k-green-1cc976:28,201,118;  /* ka-bus-tool ×1 */
   --k-green-20c666:32,198,102;  /* ka-bus-classic ×2 */
   --k-green-20c878:32,200,120;  /* ka-bus-student ×1 */
-  --k-green-5c9a50:92,154,80;  /* .sk ×1 */
   --k-green-22cb75:34,203,117;  /* ka-bus-classic ×1 */
   --k-green-32be91:50,190,145;  /* sbe-object ×1 */
   --k-green-27d47f:39,212,127;  /* ka-bus-template ×1 */
   --k-green-42b998:66,185,152;  /* sbe-seat ×1 */
-  --k-green-5e9e5e:94,158,94;  /* .sk ×1 */
-  --k-green-00ff00:0,255,0;  /* ka-menu-editor ×1 */
   --k-green-28d879:40,216,121;  /* ka-bus-classic ×1 */
   --k-green-7d8c86:125,140,134;  /* sbe-object ×1 */
-  --k-green-78ae66:120,174,102;  /* .sk ×1 */
   --k-green-42d3a1:66,211,161;  /* ka-checklist-mini ×1 */
   --k-green-53d6a4:83,214,164;  /* ka-announcement-lightbox__thumbs ×1 */
   --k-green-55d9a2:85,217,162;  /* ka-teacher-directory ×1 */
   --k-green-67d2aa:103,210,170;  /* ka-search-result ×1, ka-reminder-item ×1 */
-  --k-green-7bc77f:123,199,127;  /* .sk ×1 */
-  --k-green-72dfb2:114,223,178;  /* ka-home-announcement ×2 */
   --k-green-83e5bd:131,229,189;  /* ka-announcement-lightbox__header ×1 */
   --k-green-c9d1cd:201,209,205;  /* ka-att-day ×1 */
+  --k-green-030d09:3,13,9;
+  --k-green-000403:0,4,3;
+  --k-green-040d0a:4,13,10;
+  --k-green-72dfb2:114,223,178;
+  --k-green-020a07:2,10,7;
   --k-green-bbf5e0:187,245,224;
   --k-green-c6efce:198,239,206;  /* ka-att-day ×1 */
   --k-green-d7e5de:215,229,222;  /* #kaPullRefreshIndicator ×1 */
@@ -1096,7 +986,6 @@
   --k-teal-092522:9,37,34;  /* kh-bell-modern ×1 */
   --k-teal-0d2e2e:13,46,46;  /* kh-bell-modern ×1 */
   --k-teal-16343b:22,52,59;  /* ka-reminder-item ×1 */
-  --k-teal-00ffff:0,255,255;  /* ka-menu-editor ×1 */
   --k-teal-76c6d8:118,198,216;  /* ka-reminder-item ×1 */
   /* cyan */
   --k-cyan-182126:24,33,38;  /* ka-bus-classic ×1 */
@@ -1108,7 +997,6 @@
   --k-cyan-24343b:36,52,59;  /* ka-bus-classic ×1 */
   --k-cyan-293137:41,49,55;  /* ka-search-result ×1 */
   --k-cyan-25353b:37,53,59;  /* ka-bus-classic ×1 */
-  --k-cyan-2b3944:43,57,68;  /* ka-menu-editor ×1 */
   --k-cyan-2d3f45:45,63,69;  /* ka-bus-classic ×1 */
   --k-cyan-193c5c:25,60,92;  /* ka-bus-classic ×1 */
   --k-cyan-31434a:49,67,74;  /* ka-bus-classic ×1 */
@@ -1121,16 +1009,13 @@
   --k-cyan-4580b7:69,128,183;
   --k-cyan-74818c:116,129,140;  /* ka-bus-classic ×1 */
   --k-cyan-7698ae:118,152,174;  /* kh-bell-weekend ×1 */
-  --k-cyan-6d96b8:109,150,184;  /* html .sk ×1 */
   --k-cyan-8a99a3:138,153,163;  /* ka-bus-classic ×1 */
   --k-cyan-6da9c8:109,169,200;  /* kh-bell-weekend ×3 */
-  --k-cyan-6fb9ee:111,185,238;  /* .sk ×1 */
   --k-cyan-78b8eb:120,184,235;  /* ka-reminder-item ×1 */
   --k-cyan-7abbea:122,187,234;  /* ka-search-result ×1 */
   --k-cyan-bbc4cb:187,196,203;  /* ka-search-result ×1 */
   --k-cyan-c6d0d4:198,208,212;  /* ka-bus-classic ×1 */
   --k-cyan-d7e1e7:215,225,231;  /* kh-bell-weekend ×1 */
-  --k-cyan-bfe3ff:191,227,255;  /* .sk ×1 */
   --k-cyan-e9eef2:233,238,242;  /* ka-bus-classic ×1 */
   --k-cyan-edf0f2:237,240,242;  /* ka-search-result ×1 */
   --k-cyan-e7f2fb:231,242,251;  /* ka-search-result ×1 */
@@ -1152,24 +1037,16 @@
   --k-adp-b42318:180,35,24;
   --k-adp-fff1f2:255,241,242;
   --k-blue-06060c:6,6,12;  /* html ×2 */
-  --k-blue-0d0d10:13,13,16;  /* ka-app-nav ×1 */
-  --k-blue-101014:16,16,20;  /* ka-app-nav ×1 */
-  --k-blue-0c0f1e:12,15,30;  /* ka-home ×1 */
   --k-blue-15171a:21,23,26;  /* ka-home ×1 */
   --k-blue-1b1b24:27,27,36;  /* html ×1 */
-  --k-blue-141b34:20,27,52;  /* html .sk ×1 */
   --k-blue-1e202c:30,32,44;  /* html ×1 */
   --k-blue-151538:21,21,56;  /* kh-bell-modern ×1 */
   --k-blue-1a1a3e:26,26,62;  /* kh-bell-modern ×1 */
   --k-blue-1e1e3c:30,30,60;  /* ka-app-header ×2 */
   --k-blue-13234b:19,35,75;  /* kh-bell-modern ×1 */
-  --k-blue-2c3038:44,48,56;  /* html .sk ×1 */
   --k-blue-26394d:38,57,77;  /* ka-pt-info ×1 */
-  --k-blue-333344:51,51,68;  /* .sk ×1 */
   --k-blue-1a2a5e:26,42,94;  /* kh-bell-modern ×1 */
-  --k-blue-3a3d42:58,61,66;  /* html .sk ×1 */
   --k-blue-193f69:25,63,105;  /* ka-attendance-print ×1 */
-  --k-blue-3c3b47:60,59,71;  /* html .sk ×1 */
   --k-blue-242466:36,36,102;  /* kh-bell-modern ×1 */
   --k-blue-394453:57,68,83;  /* ka-bus-classic ×1 */
   --k-blue-3c4658:60,70,88;  /* ka-bus-classic ×2 */
@@ -1178,36 +1055,29 @@
   --k-blue-1e3a8a:30,58,138;  /* kh-bell-modern ×2 */
   --k-blue-465263:70,82,99;  /* ka-bus-classic ×2 */
   --k-blue-1b5c9f:27,92,159;  /* ka-bus-classic ×1 */
-  --k-blue-4b4f78:75,79,120;  /* html .sk ×1 */
   --k-blue-536072:83,96,114;  /* ka-bus-classic ×2 */
   --k-blue-285d9e:40,93,158;  /* ka-att-day ×1 */
   --k-blue-546274:84,98,116;  /* ka-bus-cabin ×1, ka-bus-classic ×1 */
   --k-blue-586575:88,101,117;  /* ka-bus-classic ×1 */
-  --k-blue-5e656f:94,101,111;  /* .sk ×1 */
   --k-blue-5e6872:94,104,114;  /* ka-search-result ×1 */
   --k-blue-3730a3:55,48,163;  /* kh-bell-modern ×2 */
   --k-blue-1d65bc:29,101,188;  /* ka-bus-tool ×1 */
   --k-blue-697077:91,97,105;  /* ka-home ×1 */
   --k-blue-2367c1:35,103,193;  /* ka-bus-classic ×2 */
   --k-blue-236ecb:35,110,203;  /* ka-bus-classic ×1 */
-  --k-blue-0000ff:0,0,255;  /* ka-menu-editor ×1 */
   --k-blue-4338ca:67,56,202;  /* kh-bell-modern ×1 */
-  --k-blue-7c848c:124,132,140;  /* .sk ×1 */
   --k-blue-327fd9:50,127,217;  /* bso-chip ×2, ka-bus-tool ×1 */
   --k-blue-2f7fe0:47,127,224;  /* ka-bus-classic ×1 */
   --k-blue-2563eb:37,99,235;  /* badge-blue ×1 */
   --k-blue-327de2:50,125,226;  /* ka-bus-classic ×2 */
   --k-blue-377ee0:55,126,224;  /* bso-seat ×2, bso-legend ×2 */
   --k-blue-2f80ed:47,128,237;  /* ka-quick-note ×1 */
-  --k-blue-8c939b:140,147,155;  /* html .sk ×1 */
   --k-blue-418fe8:65,143,232;  /* ka-bus-tool ×1 */
-  --k-blue-7d82af:125,130,175;  /* html .sk ×1 */
   --k-blue-3e94f0:62,148,240;  /* ka-bus-classic ×1 */
   --k-blue-4d96ff:77,150,255;  /* ka-att-day ×1 */
   --k-blue-4da1ff:77,161,255;  /* ka-bus-classic ×1 */
   --k-blue-55a9ff:85,169,255;  /* ka-pt-info ×1 */
   --k-blue-a5b4fc:165,180,252;  /* kh-bell-modern ×1 */
-  --k-blue-ccccdd:204,204,221;  /* html .sk ×1 */
   --k-blue-c7d9ff:199,217,255;
   --k-blue-dbe4ee:219,228,238;  /* ka-bus-classic ×1 */
   --k-blue-dbeafe:219,234,254;  /* ka-note-card ×1, kh-bell-modern ×1 */
@@ -1217,7 +1087,6 @@
   --k-blue-eef2ff:238,242,255;  /* kh-bell-modern ×1 */
   --k-blue-eff6ff:239,246,255;  /* kh-bell-modern ×1 */
   --k-blue-f8fafc:248,250,252;  /* ka-bus-classic ×1 */
-  --k-blue-fafafc:250,250,252;  /* ka-app-nav ×1 */
   --k-blue-f8fbff:248,251,255;  /* kh-bell-modern ×1 */
   --k-blue-f8f9ff:248,249,255;  /* kh-bell-modern ×1 */
   /* indigo */
@@ -1246,7 +1115,6 @@
   --k-indigo-fbfaff:251,250,255;  /* kh-bell-modern ×1 */
   /* purple */
   --k-purple-8e44ad:142,68,173;  /* ka-quick-note ×1 */
-  --k-purple-ff00ff:255,0,255;  /* ka-menu-editor ×1 */
   /* pink */
   --k-pink-c15b84:193,91,132;
   --k-pink-db4d89:219,77,137;  /* ka-note-card ×1 */
@@ -1337,10 +1205,6 @@
   --ka-btn-primary-edge:rgba(201,143,0,.40);
   --ka-btn-primary-shadow:0 var(--ka-sh-10) var(--ka-sh-24) rgba(201,143,0,calc(.28 * var(--ka-shadow-a))),0 1px 0 rgba(var(--k-white),.70) inset;
   --ka-btn-primary-ring:#8a6200;
-  --ka-wx-shadow:0 var(--ka-sh-12) var(--ka-sh-26) rgba(30,50,110,calc(.30 * var(--ka-shadow-a))),0 1px 0 var(--ka-wx-edge-hi) inset;
-  --ka-wx-shadow-modal:0 var(--ka-sh-20) var(--ka-sh-56) rgba(30,50,110,calc(.38 * var(--ka-shadow-a)));
-  --ka-wxc-tint:20%;                              /* kart zeminine karışan gökyüzü renginin payı (açık tema: hafif) */
-  --ka-wxc-sky-o:.6;                              /* kartta güneş / bulut / yağmur dokusunun yoğunluğu (0 = yok) */
   --ka-shadow-md:0 var(--ka-sh-8) var(--ka-sh-22) rgba(15,16,16,calc(.08 * var(--ka-shadow-a)));
   --ka-shadow-modal:0 var(--ka-sh-20) var(--ka-sh-56) rgba(7,10,9,calc(.18 * var(--ka-shadow-a)));
   --hd-bg:rgba(255,255,255,.78);
@@ -1468,10 +1332,6 @@ html[data-theme="dark"]{
   --ka-btn-primary-edge:rgba(255,238,170,.55);
   --ka-btn-primary-shadow:0 var(--ka-sh-10) var(--ka-sh-28) rgba(var(--t-gold-lo-rgb),calc(.26 * var(--ka-shadow-a))),0 1px 0 rgba(var(--k-white),.38) inset;
   --ka-btn-primary-ring:#ffd54a;
-  --ka-wx-shadow:0 var(--ka-sh-14) var(--ka-sh-32) rgba(4,10,30,calc(.42 * var(--ka-shadow-a))),0 1px 0 var(--ka-wx-edge-hi) inset;
-  --ka-wx-shadow-modal:0 var(--ka-sh-22) var(--ka-sh-64) rgba(4,10,30,calc(.62 * var(--ka-shadow-a)));
-  --ka-wxc-tint:30%;                              /* kart zeminine karışan gökyüzü renginin payı (koyu tema) */
-  --ka-wxc-sky-o:.38;                             /* kartta güneş / bulut / yağmur dokusunun yoğunluğu (koyu temada daha seyrek) */
   --ka-shadow-md:0 var(--ka-sh-10) var(--ka-sh-28) rgba(var(--ka-shadow-rgb),calc(.36 * var(--ka-shadow-a)));
   --ka-shadow-modal:0 var(--ka-sh-22) var(--ka-sh-64) rgba(var(--ka-shadow-rgb),calc(.58 * var(--ka-shadow-a)));
   --hd-bg:rgba(12,12,16,.72);
@@ -1953,7 +1813,6 @@ html #v2ModuleRoot .ka-yp-search>input.ka-field-bare{flex:1;min-width:0;min-heig
 @keyframes khHolidayGlow{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(8deg) scale(1.06)}}
 @keyframes khWeatherFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes khWeatherShimmer{0%{transform:translateX(-120%)}60%,100%{transform:translateX(140%)}}
-@keyframes khWave{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(16deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(8deg)}}
 .kh-icon-bell svg{transform-origin:50% 10%;animation:khBellSwing var(--ka-dur-1250) ease-in-out infinite}.kh-icon-book svg,.kh-icon-coffee svg,.kh-icon-utensils svg,.kh-icon-home svg{animation:khIconFloat var(--ka-dur-1450) ease-in-out infinite}.kh-icon-sun svg{animation:khHolidayGlow var(--ka-dur-1800) ease-in-out infinite}.kh-bell-orb.is-live{animation:khIconOrb var(--ka-dur-1700) ease-in-out infinite}.kh-bell-special-icon,.kh-bell-special-icon svg{animation:none!important;transition:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){.kh-bell-orb.is-live:after,
 .kh-bell-orb.is-live,
@@ -10668,7 +10527,7 @@ html #v2ModuleRoot .ka-home .kh-brand::before{
 html #v2ModuleRoot .ka-home .kh-greeting{
   margin:var(--ka-sp-12) 0 var(--ka-sp-9)!important;font-size:var(--ka-fs-27);font-weight:var(--ka-fw-900);line-height:var(--ka-lh-1-12);letter-spacing:var(--ka-ls-n02);color:var(--hr-fg)!important;
 }
-html #v2ModuleRoot .ka-home .kh-wave{display:inline-block;transform-origin:70% 70%;animation:khWave var(--ka-dur-1350) ease-in-out 1 both}
+html #v2ModuleRoot .ka-home .kh-vakit{display:inline-block;width:1.5em;height:1.5em;margin:-.3em 0;vertical-align:middle;object-fit:contain}
 html #v2ModuleRoot .ka-home .kh-date{
   display:inline-flex;align-items:center;padding:var(--ka-sp-5) var(--ka-sp-12);border-radius:var(--ka-radius-pill);
   background:var(--hr-chip);border:var(--ka-border-w) solid var(--hr-chip-edge)!important;
@@ -10678,41 +10537,30 @@ html #v2ModuleRoot .ka-home .kh-date{
 /* — canlı yığın: zil kartı + hava — */
 html #v2ModuleRoot .ka-home .kh-live-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ka-sp-10);margin-top:var(--ka-sp-16)}
 html #v2ModuleRoot .ka-home .kh-live-stack>#khBell{grid-column:1;order:1}
-html #v2ModuleRoot .ka-home .kh-live-stack>#khWeather{grid-column:1;order:2}
+
 @media(min-width:760px){
   html #v2ModuleRoot .ka-home .kh-live-stack{grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);align-items:stretch}
-  html #v2ModuleRoot .ka-home .kh-live-stack>#khWeather{grid-column:2;align-self:start}
+  
 }
 
 /* — hava durumu kartı — */
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx){
-  position:relative;overflow:hidden;display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:var(--ka-sp-12);
-  width:100%;min-height:80px;padding:var(--ka-sp-12) var(--ka-sp-14)!important;border-radius:var(--ka-r-7)!important;text-align:left;cursor:pointer;
-  background:var(--hr-tile)!important;border:var(--ka-border-w) solid var(--hr-tile-edge)!important;box-shadow:none!important;color:var(--hr-fg)!important;
-  transition:transform var(--ka-dur-220) var(--ka-ease-1);
-}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx)::after{content:none!important;display:none!important}
-@media(hover:hover){html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx):hover{transform:translateY(-2px)}}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx):active{transform:scale(.995)}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-live-icon{
-  width:var(--ka-ic-52);height:var(--ka-ic-52);display:grid;place-items:center;flex:none;border-radius:var(--ka-r-6);
-  background:color-mix(in srgb,var(--ka-primary,var(--t-accent)) 15%,transparent)!important;
-  border:var(--ka-border-w) solid color-mix(in srgb,var(--ka-primary,var(--t-accent)) 30%,transparent)!important;box-shadow:none!important;
-}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-weather-emoji{display:inline-block;font-size:var(--ka-fs-27);line-height:1;animation:none;transform:none}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-live-main{min-width:0}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-live-main b{display:block;font-size:var(--ka-fs-20);font-weight:var(--ka-fw-900);line-height:var(--ka-lh-1-1);letter-spacing:var(--ka-ls-n01);color:var(--hr-fg)!important}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-live-main small{
-  display:block;margin-top:var(--ka-sp-4);overflow:hidden;font-size:var(--ka-fs-10-5);font-weight:var(--ka-fw-700);color:var(--hr-sub)!important;white-space:nowrap;text-overflow:ellipsis;
-}
-html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-weather-arrow{font-size:var(--ka-fs-24);font-weight:var(--ka-fw-700);line-height:1;color:var(--hr-fg)!important;opacity:.85;text-shadow:var(--hr-arrow-shadow,none)}
+
+
+
+
+
+
+
+
+
+
 
 /* — kompakt telefon / geniş ekran — */
 @media(max-width:370px){
   html #v2ModuleRoot .ka-home .kh-hero{padding:var(--ka-sp-16) var(--ka-sp-13) var(--ka-sp-13)!important;border-radius:var(--ka-cover-radius)!important}
   html #v2ModuleRoot .ka-home .kh-greeting{margin:var(--ka-sp-10) 0 var(--ka-sp-8)!important;font-size:var(--ka-fs-22)}
-  html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx){grid-template-columns:44px minmax(0,1fr) auto;gap:var(--ka-sp-10);min-height:70px;padding:var(--ka-sp-10) var(--ka-sp-12)!important}
-  html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-live-icon{width:var(--ka-ic-44);height:var(--ka-ic-44);border-radius:var(--ka-r-4)}
+  
+  
 }
 @media(min-width:700px){
   html #v2ModuleRoot .ka-home .kh-hero{padding:var(--ka-sp-24) var(--ka-sp-22) var(--ka-sp-22)!important}
@@ -10720,231 +10568,91 @@ html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx) .kh-weather-arrow{font-size:v
 }
 @media(prefers-reduced-motion:reduce){
   html #v2ModuleRoot .ka-home .kh-hero::before{animation:none}
-  html #v2ModuleRoot .ka-home .kh-wave{animation:none}
-  html #v2ModuleRoot .ka-home #khWeather:not(.ka-wx):hover{transform:none}
+  
 }
 
-/* ===== HAVA DURUMU — GÖKYÜZÜ CAMI (v1269) =====
-   Ana sayfa hava kartı (#khWeather) ve tıklayınca açılan detay penceresi (.ka-wxm) TEK gökyüzü motorunu paylaşır.
-   Durum sınıfları: k-sun | k-pc | k-cloud | k-rain | k-storm | k-snow | k-fog  +  is-day | is-night
-   (SchoolLiveStatus.weatherView() hava koduyla + gün doğumu/batımıyla belirler; kart yapısını js/v3/hava-durumu-skin.js kurar).
-   Renk, süre, yoğunluk ve gölge değerlerinin hepsi TEMA MERKEZİ'ndeki --ka-wx-* belirteçlerinden gelir; burada yalnızca yerleşim ve hareket vardır.
-   Skin kapalıysa (localStorage['ka-skin']='off') .ka-wx sınıfı eklenmez ve yukarıdaki sade eski kart görünür. */
-
-/* — durum → gökyüzü renkleri (varsayılan: parçalı bulutlu gündüz) — */
-.ka-wx{--wx-1:var(--ka-wx-pc-day-1);--wx-2:var(--ka-wx-pc-day-2);--wx-cloud:var(--ka-wx-pc-day-cloud);--wx-co:var(--ka-wx-pc-day-co)}
-.ka-wx.k-sun.is-day{--wx-1:var(--ka-wx-sun-day-1);--wx-2:var(--ka-wx-sun-day-2);--wx-cloud:var(--ka-wx-sun-day-cloud);--wx-co:var(--ka-wx-sun-day-co)}
-.ka-wx.k-sun.is-night{--wx-1:var(--ka-wx-sun-night-1);--wx-2:var(--ka-wx-sun-night-2);--wx-cloud:var(--ka-wx-sun-night-cloud);--wx-co:var(--ka-wx-sun-night-co)}
-.ka-wx.k-pc.is-night{--wx-1:var(--ka-wx-pc-night-1);--wx-2:var(--ka-wx-pc-night-2);--wx-cloud:var(--ka-wx-pc-night-cloud);--wx-co:var(--ka-wx-pc-night-co)}
-.ka-wx.k-cloud.is-day{--wx-1:var(--ka-wx-cloud-day-1);--wx-2:var(--ka-wx-cloud-day-2);--wx-cloud:var(--ka-wx-cloud-day-cloud);--wx-co:var(--ka-wx-cloud-day-co)}
-.ka-wx.k-cloud.is-night{--wx-1:var(--ka-wx-cloud-night-1);--wx-2:var(--ka-wx-cloud-night-2);--wx-cloud:var(--ka-wx-cloud-night-cloud);--wx-co:var(--ka-wx-cloud-night-co)}
-.ka-wx.k-rain.is-day{--wx-1:var(--ka-wx-rain-day-1);--wx-2:var(--ka-wx-rain-day-2);--wx-cloud:var(--ka-wx-rain-day-cloud);--wx-co:var(--ka-wx-rain-day-co)}
-.ka-wx.k-rain.is-night{--wx-1:var(--ka-wx-rain-night-1);--wx-2:var(--ka-wx-rain-night-2);--wx-cloud:var(--ka-wx-rain-night-cloud);--wx-co:var(--ka-wx-rain-night-co)}
-.ka-wx.k-storm.is-day{--wx-1:var(--ka-wx-storm-day-1);--wx-2:var(--ka-wx-storm-day-2);--wx-cloud:var(--ka-wx-storm-day-cloud);--wx-co:var(--ka-wx-storm-day-co)}
-.ka-wx.k-storm.is-night{--wx-1:var(--ka-wx-storm-night-1);--wx-2:var(--ka-wx-storm-night-2);--wx-cloud:var(--ka-wx-storm-night-cloud);--wx-co:var(--ka-wx-storm-night-co)}
-.ka-wx.k-snow.is-day{--wx-1:var(--ka-wx-snow-day-1);--wx-2:var(--ka-wx-snow-day-2);--wx-cloud:var(--ka-wx-snow-day-cloud);--wx-co:var(--ka-wx-snow-day-co)}
-.ka-wx.k-snow.is-night{--wx-1:var(--ka-wx-snow-night-1);--wx-2:var(--ka-wx-snow-night-2);--wx-cloud:var(--ka-wx-snow-night-cloud);--wx-co:var(--ka-wx-snow-night-co)}
-.ka-wx.k-fog.is-day{--wx-1:var(--ka-wx-fog-day-1);--wx-2:var(--ka-wx-fog-day-2)}
-.ka-wx.k-fog.is-night{--wx-1:var(--ka-wx-fog-night-1);--wx-2:var(--ka-wx-fog-night-2)}
-.ka-wx{position:relative;overflow:hidden;isolation:isolate;--wx-bg:linear-gradient(180deg,var(--ka-wx-shine),transparent var(--ka-wx-shine-stop)),linear-gradient(var(--ka-wx-smoke-1),var(--ka-wx-smoke-2)),linear-gradient(165deg,color-mix(in srgb,var(--wx-1) var(--ka-wx-sky-a),transparent),color-mix(in srgb,var(--wx-2) var(--ka-wx-sky-a),transparent))}
-
-/* — gökyüzü katmanı: güneş · ay · yıldız · bulut · yağmur · kar · sis · şimşek (yalnızca durumun öğeleri görünür) — */
+/* ===== HAVA DURUMU — ana sayfa kartı (#khWeather) ve ayrıntı penceresi (.ka-wxm) =====
+   Gökyüzü gerçekçi görsellerdir: assets/tema/hava/gok-<durum>-<day|night>.webp (durum: sun|pc|cloud|rain|storm|snow|fog).
+   Yağmur, kar, cama düşen damla ve şimşek js/modules/school-live-status.js içindeki tuvalde çizilir. Yazı her gökyüzünde beyazdır; okunurluğu koyu perde (.ka-wx-perde) sağlar. */
+.ka-wx{position:relative;overflow:hidden;isolation:isolate;color:rgb(var(--k-white));background:rgb(var(--c-slate))}
 .ka-wx-sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}
-.ka-wx-sky>*{position:absolute;display:none}
-.ka-wx-sun{right:34px;top:40px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,var(--ka-wx-sun-core) 0 28%,var(--ka-wx-sun-mid) 62%,var(--ka-wx-sun-edge) 100%);box-shadow:0 0 var(--ka-sh-35) var(--ka-sh-12) var(--ka-wx-sun-glow);animation:ka-wx-sunpulse var(--ka-wx-t-sun) ease-in-out infinite;--ka-module-text:var(--ka-on-accent);--ka-module-muted:var(--ka-on-accent-muted);--gl-fg:var(--ka-on-accent);--gl-sub:var(--ka-on-accent-muted)}
-.ka-wx-sun::before{content:"";position:absolute;inset:-28px;border-radius:50%;background:repeating-conic-gradient(var(--ka-wx-ray) 0 4deg,transparent 4deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 40%,rgb(var(--k-black)) 46% 60%,transparent 70%);mask:radial-gradient(circle,transparent 0 40%,rgb(var(--k-black)) 46% 60%,transparent 70%);animation:ka-wx-spin var(--ka-wx-t-ray) linear infinite}
-.ka-wx.k-pc.is-day .ka-wx-sun{right:52px;top:36px;scale:.78}
-.ka-wx-moon{right:44px;top:42px;width:46px;height:46px;border-radius:50%;box-shadow:inset -14px 4px 0 0 var(--ka-wx-moon),0 0 var(--ka-sh-34) var(--ka-sh-4) var(--ka-wx-moon-glow);transform:rotate(-10deg);animation:ka-wx-moonfloat var(--ka-wx-t-moon) ease-in-out infinite}
-.ka-wx-stars{inset:0}
-.ka-wx-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--ka-wx-star);box-shadow:0 0 var(--ka-sh-5) var(--ka-sh-1) var(--ka-wx-star-glow);animation:ka-wx-twinkle var(--ka-wx-t-star) ease-in-out infinite;animation-delay:calc(var(--ka-wx-t-star) * var(--d,0) * -1)}
-.ka-wx-stars i:nth-child(1){left:52%;top:12%}
-.ka-wx-stars i:nth-child(2){left:64%;top:26%;--d:.31}
-.ka-wx-stars i:nth-child(3){left:78%;top:10%;--d:.62}
-.ka-wx-stars i:nth-child(4){left:90%;top:30%;--d:.16}
-.ka-wx-stars i:nth-child(5){left:58%;top:62%;--d:.5}
-.ka-wx-stars i:nth-child(6){left:84%;top:58%;--d:.75}
-.ka-wx-stars i:nth-child(7){left:70%;top:76%;--d:.25}
-.ka-wx-clouds{top:0;right:0;bottom:0;width:64%;overflow:hidden;container-type:inline-size;-webkit-mask:linear-gradient(90deg,transparent,rgb(var(--k-black)) 24%);mask:linear-gradient(90deg,transparent,rgb(var(--k-black)) 24%)}
-.ka-wx-cld{position:absolute;left:0;display:none;width:92px;height:28px;border-radius:var(--ka-radius-pill);background:var(--wx-cloud);opacity:var(--wx-co);animation:ka-wx-drift var(--ka-wx-t-cloud-1) linear infinite;animation-delay:calc(var(--ka-wx-t-cloud-1) * var(--d,0) * -1)}
-.ka-wx-cld::before,.ka-wx-cld::after{content:"";position:absolute;border-radius:50%;background:var(--wx-cloud)}
-.ka-wx-cld::before{width:42px;height:42px;left:12px;top:-19px}
-.ka-wx-cld::after{width:32px;height:32px;left:44px;top:-12px}
-.ka-wx-c1{top:62px;--d:.32}
-.ka-wx-c2{top:104px;scale:1.25;animation-duration:var(--ka-wx-t-cloud-2);--d:.69}
-.ka-wx-c3{top:144px;scale:.85;animation-duration:var(--ka-wx-t-cloud-3);--d:.14}
-.ka-wx-rain,.ka-wx-snow,.ka-wx-fog{inset:0;overflow:hidden;container-type:size}
-.ka-wx-rain i{position:absolute;top:-24px;width:1.5px;height:18px;border-radius:var(--ka-radius-pill);background:linear-gradient(180deg,var(--ka-wx-rain-0),var(--ka-wx-rain-1));animation:ka-wx-drop var(--ka-wx-t-rain) linear infinite;animation-delay:calc(var(--ka-wx-t-rain) * var(--d,0) * -1)}
-.ka-wx-rain i:nth-child(3n){animation-duration:var(--ka-wx-t-rain-fast);height:22px}
-.ka-wx-rain i:nth-child(3n+1){animation-duration:var(--ka-wx-t-rain-slow);opacity:.6}
-.ka-wx.k-storm .ka-wx-rain i{animation-duration:var(--ka-wx-t-storm)}
-.ka-wx-rain i:nth-child(1){left:3%;--d:.125}
-.ka-wx-rain i:nth-child(2){left:10%;--d:.625}
-.ka-wx-rain i:nth-child(3){left:17%;--d:.375}
-.ka-wx-rain i:nth-child(4){left:25%;--d:.875}
-.ka-wx-rain i:nth-child(5){left:33%;--d:.25}
-.ka-wx-rain i:nth-child(6){left:41%;--d:.75}
-.ka-wx-rain i:nth-child(7){left:49%;--d:.5}
-.ka-wx-rain i:nth-child(8){left:57%;--d:1}
-.ka-wx-rain i:nth-child(9){left:65%;--d:.19}
-.ka-wx-rain i:nth-child(10){left:73%;--d:.69}
-.ka-wx-rain i:nth-child(11){left:81%;--d:.44}
-.ka-wx-rain i:nth-child(12){left:89%;--d:.94}
-.ka-wx-rain i:nth-child(13){left:95%;--d:.31}
-.ka-wx-rain i:nth-child(14){left:46%;--d:.81}
-.ka-wx-snow i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:var(--ka-wx-flake);opacity:.9;box-shadow:0 0 var(--ka-sh-4) var(--ka-wx-flake-glow);animation:ka-wx-flake var(--ka-wx-t-snow) linear infinite;animation-delay:calc(var(--ka-wx-t-snow) * var(--d,0) * -1)}
-.ka-wx-snow i:nth-child(odd){width:3px;height:3px;opacity:.7;animation-duration:var(--ka-wx-t-snow-slow)}
-.ka-wx-snow i:nth-child(1){left:5%;--d:.12}
-.ka-wx-snow i:nth-child(2){left:13%;--d:.5}
-.ka-wx-snow i:nth-child(3){left:22%;--d:.88}
-.ka-wx-snow i:nth-child(4){left:31%;--d:.25}
-.ka-wx-snow i:nth-child(5){left:40%;--d:.62}
-.ka-wx-snow i:nth-child(6){left:49%;--d:1}
-.ka-wx-snow i:nth-child(7){left:58%;--d:.38}
-.ka-wx-snow i:nth-child(8){left:67%;--d:.75}
-.ka-wx-snow i:nth-child(9){left:76%;--d:.06}
-.ka-wx-snow i:nth-child(10){left:85%;--d:.56}
-.ka-wx-snow i:nth-child(11){left:93%;--d:.94}
-.ka-wx-snow i:nth-child(12){left:37%;--d:1.12}
-.ka-wx-fog i{position:absolute;left:-30%;width:160%;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,var(--ka-wx-mist-1),var(--ka-wx-mist-0) 70%);animation:ka-wx-mist var(--ka-wx-t-mist-1) ease-in-out infinite alternate}
-.ka-wx-fog i:nth-child(1){top:22%}
-.ka-wx-fog i:nth-child(2){top:60%;animation-duration:var(--ka-wx-t-mist-2);animation-direction:alternate-reverse}
-.ka-wx-fog i:nth-child(3){top:84%}
-.ka-wx-bolt{inset:0;opacity:0;background:radial-gradient(170px 120px at 78% 22%,var(--ka-wx-bolt-1),var(--ka-wx-bolt-2) 55%,var(--ka-wx-bolt-3) 80%);animation:ka-wx-flash var(--ka-wx-t-bolt) linear infinite}
-/* hangi durumda hangi öğe görünür */
-.ka-wx.k-sun.is-day .ka-wx-sun,.ka-wx.k-pc.is-day .ka-wx-sun{display:block}
-.ka-wx.k-sun.is-night .ka-wx-moon,.ka-wx.k-pc.is-night .ka-wx-moon,.ka-wx.k-cloud.is-night .ka-wx-moon{display:block}
-.ka-wx.k-cloud.is-night .ka-wx-moon{opacity:.45}
-.ka-wx.k-sun.is-night .ka-wx-stars,.ka-wx.k-pc.is-night .ka-wx-stars,.ka-wx.k-cloud.is-night .ka-wx-stars{display:block}
-.ka-wx.k-cloud.is-night .ka-wx-stars{opacity:.5}
-.ka-wx.k-sun .ka-wx-clouds,.ka-wx.k-pc .ka-wx-clouds,.ka-wx.k-cloud .ka-wx-clouds,.ka-wx.k-rain .ka-wx-clouds,.ka-wx.k-storm .ka-wx-clouds,.ka-wx.k-snow .ka-wx-clouds{display:block}
-.ka-wx.k-sun .ka-wx-c1,.ka-wx.k-pc .ka-wx-c1,.ka-wx.k-pc .ka-wx-c2,.ka-wx.k-cloud .ka-wx-cld,.ka-wx.k-rain .ka-wx-cld,.ka-wx.k-storm .ka-wx-cld,.ka-wx.k-snow .ka-wx-c1,.ka-wx.k-snow .ka-wx-c2{display:block}
-.ka-wx.k-rain .ka-wx-rain,.ka-wx.k-storm .ka-wx-rain,.ka-wx.k-snow .ka-wx-snow,.ka-wx.k-fog .ka-wx-fog,.ka-wx.k-storm .ka-wx-bolt{display:block}
-@keyframes ka-wx-sunpulse{50%{box-shadow:0 0 var(--ka-sh-50) var(--ka-sh-18) var(--ka-wx-sun-glow-hi)}}
-@keyframes ka-wx-spin{to{transform:rotate(360deg)}}
-@keyframes ka-wx-moonfloat{50%{transform:rotate(-10deg) translateY(-3px)}}
-@keyframes ka-wx-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes ka-wx-drift{from{transform:translateX(-130px)}to{transform:translateX(100cqw)}}
-@keyframes ka-wx-drop{from{transform:translate(0,-24px) rotate(13deg)}to{transform:translate(-75px,calc(100cqh + 24px)) rotate(13deg)}}
-@keyframes ka-wx-flake{0%{transform:translate(0,-10px)}33%{transform:translate(9px,33cqh)}66%{transform:translate(-7px,66cqh)}100%{transform:translate(4px,calc(100cqh + 10px))}}
-@keyframes ka-wx-mist{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
-@keyframes ka-wx-flash{0%,88%,100%{opacity:0}89%{opacity:.9}90.5%{opacity:.08}92%{opacity:.7}95%{opacity:0}}
-@keyframes ka-wx-rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
-.ka-wx.is-paused .ka-wx-sky *,.ka-wx.is-paused .ka-wx-sky *::before{animation-play-state:paused!important}
-
-/* — cam çipler: konum, ölçüm kutuları, saatlik kutular, kapat düğmesi — */
-.ka-wx-loc,.ka-wx-go,.ka-wx-s,.ka-wx-pill,.ka-wx-hr,.ka-wx-day{background:var(--ka-wx-chip);border:var(--ka-border-w) solid var(--ka-wx-chip-edge);-webkit-backdrop-filter:blur(calc(var(--ka-wx-chip-blur) * var(--ka-blur-k)));backdrop-filter:blur(calc(var(--ka-wx-chip-blur) * var(--ka-blur-k)))}
-.ka-wx-loc{display:inline-flex;align-items:center;gap:var(--ka-sp-6);min-width:0;max-width:calc(100% - 44px);height:28px;padding:0 var(--ka-sp-11) 0 var(--ka-sp-9);border-radius:var(--ka-radius-pill);font-size:var(--ka-fs-11);font-weight:var(--ka-fw-700);line-height:1}
-.ka-wx-loc svg{flex:none}
-.ka-wx-loc>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ka-wx-go{appearance:none;flex:none;width:34px;height:34px;padding:0;border-radius:var(--ka-r-3);display:grid;place-items:center;color:inherit;font:inherit;cursor:pointer}
-.ka-wx-pill{display:inline-flex;align-items:center;gap:var(--ka-sp-5);height:26px;padding:0 var(--ka-sp-10);border-radius:var(--ka-radius-pill);font-size:var(--ka-fs-11-5);font-weight:var(--ka-fw-700);line-height:1;white-space:nowrap}
-.ka-wx-s{box-sizing:border-box;display:flex;align-items:center;gap:var(--ka-sp-8);min-width:0;padding:var(--ka-sp-8) var(--ka-sp-10);border-radius:var(--ka-r-4)}
-.ka-wx-s>svg{flex:none;opacity:.92}
-.ka-wx-s>span{min-width:0}
-.ka-wx-s small{display:block;font-size:var(--ka-fs-9-5);font-weight:var(--ka-fw-700);letter-spacing:var(--ka-ls-06);line-height:var(--ka-lh-1-2);color:var(--ka-wx-ink-2);text-transform:uppercase}
-.ka-wx-s b{display:block;margin-top:var(--ka-sp-1);font-size:var(--ka-fs-14);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2);white-space:nowrap}
-.ka-wx-s b em{margin-left:var(--ka-sp-3);font-style:normal;font-size:var(--ka-fs-9-5);font-weight:var(--ka-fw-700);opacity:.9}
-
-/* — ana sayfa hava kartı: tek satırlık, temaya uyumlu şerit (sıcaklık · durum · konum · ok). Nem/rüzgâr/basınç yalnız detay penceresindedir. — */
-html #v2ModuleRoot .ka-home #khWeather.ka-wx{
-  --ka-wx-ink:var(--ka-wxc-ink);--ka-wx-ink-2:var(--ka-wxc-ink-2);--ka-wx-ink-shadow:transparent;--ka-wx-edge:var(--ka-border);
-  --ka-wx-chip:var(--ka-muted-bg);--ka-wx-chip-edge:var(--ka-border);
-  --wx-cloud:color-mix(in srgb,var(--wx-2) 50%,transparent);
-  --ka-wx-rain-0:transparent;--ka-wx-rain-1:color-mix(in srgb,var(--ka-wxc-ink) 40%,transparent);
-  --ka-wx-flake:color-mix(in srgb,var(--ka-wxc-ink) 45%,transparent);--ka-wx-flake-glow:transparent;
-  --ka-wx-mist-1:color-mix(in srgb,var(--ka-wxc-ink) 12%,transparent);--ka-wx-mist-0:transparent;
-  --ka-wx-moon:color-mix(in srgb,var(--wx-2) 55%,var(--ka-wxc-ink));--ka-wx-moon-glow:transparent;
-  --ka-wx-star:var(--ka-wxc-ink);--ka-wx-star-glow:transparent;
-  display:block;width:100%;min-height:0;padding:var(--ka-sp-10) var(--ka-sp-12) var(--ka-sp-10) var(--ka-sp-14);border-radius:var(--ka-r-6);text-align:left;cursor:pointer;font:inherit;
-  background:linear-gradient(165deg,color-mix(in srgb,var(--wx-2) var(--ka-wxc-tint),transparent),color-mix(in srgb,var(--wx-1) var(--ka-wxc-tint),transparent)),var(--ka-card-bg);
-  border:var(--ka-border-w) solid var(--ka-wx-edge);box-shadow:var(--ka-shadow-md);color:var(--ka-wx-ink);
-  text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
-  transition:transform var(--ka-dur-220) var(--ka-ease-1);
+.ka-wx-sky>*{position:absolute;inset:0;display:block;width:100%;height:100%}
+.ka-wx-foto{background:80% 30%/cover no-repeat;transform:scale(1.12);animation:ka-wx-sur var(--ka-dur-14000) ease-in-out infinite alternate;animation-duration:calc(var(--ka-dur-14000)*3)}
+@keyframes ka-wx-sur{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.18) translateX(3%)}}
+.ka-wx.k-sun.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-sun-day.webp")}
+.ka-wx.k-sun.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-sun-night.webp")}
+.ka-wx.k-pc.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-pc-day.webp")}
+.ka-wx.k-pc.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-pc-night.webp")}
+.ka-wx.k-cloud.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-cloud-day.webp")}
+.ka-wx.k-cloud.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-cloud-night.webp")}
+.ka-wx.k-rain.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-rain-day.webp")}
+.ka-wx.k-rain.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-rain-night.webp")}
+.ka-wx.k-storm.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-storm-day.webp")}
+.ka-wx.k-storm.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-storm-night.webp")}
+.ka-wx.k-snow.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-snow-day.webp")}
+.ka-wx.k-snow.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-snow-night.webp")}
+.ka-wx.k-fog.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/gok-fog-day.webp")}
+.ka-wx.k-fog.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/gok-fog-night.webp")}
+.ka-wx-perde{background:linear-gradient(90deg,rgba(var(--k-black),.42),rgba(var(--k-black),.12) 60%,transparent)}
+.ka-wx.is-day:is(.k-sun,.k-pc) .ka-wx-perde{background:linear-gradient(90deg,rgba(var(--k-blue-1e3a8a),.62),rgba(var(--k-blue-1e3a8a),.14) 65%,transparent)}
+.ka-wx-simge{display:block;width:100%;height:100%;object-fit:contain}
+.ka-wx.is-paused .ka-wx-sky *{animation-play-state:paused!important}
+/* karşılama sahnesi yalnız yeni görünümlü temalarda (css/tema-*.css) */
+.kh-sahne{display:none}
+/* ana sayfa kartı */
+html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x){display:block!important;box-sizing:border-box;width:100%;min-height:0;padding:var(--ka-sp-14) var(--ka-sp-16)!important;border:0!important;border-radius:var(--ka-r-7)!important;color:rgb(var(--k-white))!important;background:rgb(var(--c-slate))!important;box-shadow:0 var(--ka-sh-6) var(--ka-sh-20) rgba(var(--k-black),.28)!important;font:inherit;text-align:start;text-shadow:0 var(--ka-sh-1) var(--ka-sh-6) rgba(var(--k-black),.55);cursor:pointer}
+html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x) :is(.ka-wx-body,.ka-wx-body *){color:inherit!important}
+html #v2ModuleRoot .ka-home #khWeather.ka-wx:focus-visible{outline:var(--ka-ring-w) solid var(--ka-focus);outline-offset:var(--ka-sp-2)}
+.ka-wx-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ka-sp-14)}
+.ka-wx-t{font-size:var(--ka-fs-44);font-weight:var(--ka-fw-900);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ka-wx-t sup{font-size:.45em;line-height:1;vertical-align:.95em}
+.ka-wx-mid{display:grid;gap:var(--ka-sp-3);min-width:0}
+.ka-wx-c{font-size:var(--ka-fs-16);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2)}
+.ka-wx-f,.ka-wx-loc{font-size:var(--ka-fs-13);font-weight:var(--ka-fw-600);line-height:var(--ka-lh-1-25)}
+.ka-wx-loc{display:flex;align-items:center;gap:var(--ka-sp-4);min-width:0}.ka-wx-loc svg{flex:none}.ka-wx-loc>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ka-wx-body>.ka-wx-simge{width:var(--ka-ic-60);height:var(--ka-ic-60);filter:drop-shadow(0 var(--ka-sh-3) var(--ka-sh-6) rgba(var(--k-black),.35))}
+/* ayrıntı penceresi */
+.ka-wxm{display:flex;flex-direction:column;width:min(940px,100%);max-height:min(94dvh,920px);border:0;border-radius:var(--ka-sheet-radius-lg);box-shadow:0 var(--ka-sh-24) var(--ka-sh-60) rgba(var(--k-black),.45);animation:ka-wx-ac var(--ka-dur-350) var(--ka-ease-1) both}
+@keyframes ka-wx-ac{from{opacity:0;transform:translateY(16px)}}
+.ka-wxm .ka-wx-perde{background:linear-gradient(180deg,rgba(var(--k-black),.22),rgba(var(--k-black),.12) 34%,rgba(var(--k-black),.5))}
+.ka-wxm.is-day:is(.k-sun,.k-pc) .ka-wx-perde{background:linear-gradient(180deg,rgba(var(--k-blue-1e3a8a),.28),rgba(var(--k-blue-1e3a8a),.08) 40%,rgba(var(--k-blue-1e3a8a),.38))}
+.ka-wxm.is-day:is(.k-sun,.k-pc) .ka-wxm__sec{background:rgba(var(--k-blue-1e3a8a),.6)}
+.ka-wxm__head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--ka-sp-10);padding:var(--ka-sp-16) var(--ka-sp-18) 0;text-shadow:0 var(--ka-sh-1) var(--ka-sh-6) rgba(var(--k-black),.55)}
+.ka-wxm__head .ka-wx-loc{font-size:var(--ka-fs-17);font-weight:var(--ka-fw-800)}
+.ka-wxm__kapat{appearance:none;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:rgb(var(--k-white));background:rgba(var(--k-black),.42);cursor:pointer}
+.ka-wxm__kapat:focus-visible{outline:var(--ka-ring-w) solid rgb(var(--k-white));outline-offset:var(--ka-sp-2)}
+.ka-wxm__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:var(--ka-sp-12);padding:var(--ka-sp-6) var(--ka-sp-18) var(--ka-sp-18)}
+.ka-wxm__hero{display:grid;align-content:start;gap:var(--ka-sp-4);min-height:190px;text-shadow:0 var(--ka-sh-2) var(--ka-sh-12) rgba(var(--k-black),.5)}
+.ka-wxm__t{font-size:var(--ka-fs-70);font-weight:var(--ka-fw-900);line-height:1;letter-spacing:var(--ka-ls-n035);font-variant-numeric:tabular-nums}
+.ka-wxm__t sup{font-size:.42em;vertical-align:1em;line-height:1}
+.ka-wxm__c{font-size:var(--ka-fs-24);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2)}
+.ka-wxm__a{font-size:var(--ka-fs-15);font-weight:var(--ka-fw-600)}
+.ka-wxm__sec{display:grid;gap:var(--ka-sp-10);min-width:0;padding:var(--ka-sp-14);border-radius:var(--ka-r-7);background:rgba(var(--k-black),.46);-webkit-backdrop-filter:blur(calc(14px*var(--ka-blur-k)));backdrop-filter:blur(calc(14px*var(--ka-blur-k)))}
+.ka-wxm .ka-wxm__h{margin:0;color:rgb(var(--k-white))!important;font-size:var(--ka-fs-15);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2)}
+.ka-wxm__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-14)}
+.ka-wx-s{display:flex;align-items:center;gap:var(--ka-sp-10);min-width:0}.ka-wx-s svg{flex:none}
+.ka-wx-s small{display:block;font-size:var(--ka-fs-12);font-weight:var(--ka-fw-600)}.ka-wx-s b{display:block;font-size:var(--ka-fs-18);font-weight:var(--ka-fw-900);line-height:var(--ka-lh-1-2);white-space:nowrap}.ka-wx-s em{margin-left:var(--ka-sp-3);font-size:var(--ka-fs-12);font-style:normal;font-weight:var(--ka-fw-600)}
+.ka-wxm__hours{display:flex;gap:var(--ka-sp-4);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:var(--ka-sp-4)}
+.ka-wx-hr{flex:1 0 62px;display:grid;justify-items:center;align-content:start;gap:var(--ka-sp-6);padding:var(--ka-sp-8) var(--ka-sp-4);border-radius:var(--ka-r-5)}
+.ka-wx-hr.is-now{background:rgba(var(--k-white),.18)}
+.ka-wx-hr>small,.ka-wx-yag{font-size:var(--ka-fs-12);font-weight:var(--ka-fw-700);line-height:1}.ka-wx-hr>b{font-size:var(--ka-fs-17);font-weight:var(--ka-fw-900);line-height:1}
+.ka-wx-hr>i{width:var(--ka-ic-40);height:var(--ka-ic-40)}
+.ka-wx-yag{color:rgb(var(--k-blue-dbeafe));min-height:1em}
+.ka-wx-day{display:grid;grid-template-columns:62px 40px 40px 34px minmax(40px,1fr) 34px;align-items:center;gap:var(--ka-sp-8);min-height:46px;font-size:var(--ka-fs-15)}
+.ka-wx-day+.ka-wx-day{border-top:var(--ka-border-w) solid rgba(var(--k-white),.16)}
+.ka-wx-day>strong{font-weight:var(--ka-fw-800)}.ka-wx-day>i{width:var(--ka-ic-38);height:var(--ka-ic-38)}.ka-wx-day>b{font-weight:var(--ka-fw-800);text-align:end;font-variant-numeric:tabular-nums}
+.ka-wx-bar{position:relative;height:var(--ka-sp-6);border-radius:var(--ka-radius-pill);background:rgba(var(--k-white),.22)}
+.ka-wx-bar u{position:absolute;top:0;bottom:0;left:var(--lo,0%);right:calc(100% - var(--hi,100%));border-radius:inherit;background:linear-gradient(90deg,rgb(var(--c-blue)),rgb(var(--c-amber)))}
+.ka-wx-yol{display:block;width:100%;height:auto;overflow:visible}
+.ka-wx-yol text{fill:currentColor;font-size:var(--ka-fs-13);font-weight:var(--ka-fw-700)}
+.ka-wxm__foot{margin:0;text-align:center;font-size:var(--ka-fs-12);font-weight:var(--ka-fw-600)}
+@media(min-width:860px){
+.ka-wxm__scroll{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.ka-wxm__hero{min-height:205px}.ka-wxm__t{font-size:calc(var(--ka-fs-56)*2)}
+.ka-wxm__scroll>:is(.is-saat,.ka-wxm__foot){grid-column:1/-1}.ka-wxm__scroll>.is-gun{grid-column:2;grid-row:1/span 3}.ka-wxm__scroll>.is-saat{grid-row:4}
 }
-html #v2ModuleRoot .ka-home #khWeather.ka-wx::after{content:none;display:none}
-@media(hover:hover){html #v2ModuleRoot .ka-home #khWeather.ka-wx:hover{transform:translateY(-1px)}}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx:active{transform:scale(.995)}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx>:is(.kh-live-icon,.kh-live-main,.kh-weather-arrow){display:none}
-/* modül tema köprüsü ([class*="card"], span, small, b … !important) kart yazılarını soluklaştırmasın: yazı rengi yalnız --ka-wx-ink / --ka-wx-ink-2 */
-html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x){color:var(--ka-wx-ink)!important;border-color:var(--ka-wx-edge)!important}
-html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x) :is(.ka-wx-body,.ka-wx-body :is(span,small,b,em,sup,i)){color:inherit!important}
-html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x) .ka-wx-body :is(.ka-wx-f,.ka-wx-loc,.ka-wx-s small){color:var(--ka-wx-ink-2)!important}
-.ka-wx-body{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--ka-sp-12)}
-.ka-wx-t{font-size:var(--ka-fs-34);font-weight:var(--ka-fw-800);letter-spacing:var(--ka-ls-n035);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ka-wx-t sup{margin-left:var(--ka-sp-2);position:relative;top:3px;vertical-align:top;font-size:var(--ka-fs-14);font-weight:var(--ka-fw-700);letter-spacing:0;line-height:1;opacity:.8}
-.ka-wx-mid{display:flex;flex-direction:column;gap:var(--ka-sp-2);min-width:0}
-.ka-wx-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--ka-sp-8);min-width:0;max-height:calc(var(--ka-fs-15) * var(--ka-lh-1-2));overflow:hidden}   /* hissedilen sığmazsa ikinci satıra düşer ve gizlenir */
-.ka-wx-c{flex:none;font-size:var(--ka-fs-15);font-weight:var(--ka-fw-800);letter-spacing:var(--ka-ls-n01);line-height:var(--ka-lh-1-2);white-space:nowrap}
-.ka-wx-f{flex:none;white-space:nowrap;font-size:var(--ka-fs-12);font-weight:var(--ka-fw-600);color:var(--ka-wx-ink-2)}
-.ka-wx-f:empty{display:none}
-html #v2ModuleRoot .ka-home #khWeather .ka-wx-loc{height:auto;max-width:100%;padding:0;gap:var(--ka-sp-4);border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:var(--ka-fs-11-5);font-weight:var(--ka-fw-600)}
-html #v2ModuleRoot .ka-home #khWeather .ka-wx-go{width:28px;height:28px;-webkit-backdrop-filter:none;backdrop-filter:none}
-/* kompakt kartta gökyüzü yalnız hafif bir doku: küçük güneş / ay, seyrek bulut, ince yağmur */
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-sky{opacity:var(--ka-wxc-sky-o)}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-sun{right:6px;top:calc(50% - 22px);width:44px;height:44px;scale:.52}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx.k-pc.is-day .ka-wx-sun{right:34px;scale:.45}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-moon{right:12px;top:calc(50% - 23px);scale:.7}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-c1{top:34px;scale:.8}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-c2{top:46px;scale:.6}
-html #v2ModuleRoot .ka-home #khWeather.ka-wx .ka-wx-c3{top:28px;scale:.5}
-@media(max-width:370px){
-  html #v2ModuleRoot .ka-home #khWeather.ka-wx{padding:var(--ka-sp-8) var(--ka-sp-10) var(--ka-sp-8) var(--ka-sp-12)}
-  .ka-wx-t{font-size:var(--ka-fs-30)}
-  .ka-wx-body{column-gap:var(--ka-sp-10)}
-}
-
-/* — detay penceresi — */
-.ka-wxm{position:relative;display:flex;flex-direction:column;width:min(480px,100%);max-height:min(88dvh,820px);overflow:hidden;isolation:isolate;
-  border-radius:var(--ka-sheet-radius-lg);background:var(--wx-bg);border:var(--ka-border-w) solid var(--ka-wx-edge);box-shadow:var(--ka-wx-shadow-modal);
-  color:var(--ka-wx-ink);text-shadow:0 var(--ka-sh-1) var(--ka-sh-8) var(--ka-wx-ink-shadow);animation:ka-wx-rise var(--ka-dur-350) var(--ka-ease-1) both}
-.ka-wxm__head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--ka-sp-10);padding:var(--ka-sp-14) var(--ka-sp-14) 0}
-.ka-wxm__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:var(--ka-sp-16);padding:var(--ka-sp-10) var(--ka-sp-14) var(--ka-sp-16)}
-.ka-wxm__hero{display:flex;flex-direction:column;align-items:flex-start;min-height:150px;padding:var(--ka-sp-6) 0 var(--ka-sp-4)}
-.ka-wxm__hero>*{display:block}
-.ka-wxm__t{font-size:var(--ka-fs-70);font-weight:var(--ka-fw-800);letter-spacing:var(--ka-ls-n035);line-height:1;font-variant-numeric:tabular-nums}
-.ka-wxm__t sup{margin-left:var(--ka-sp-3);position:relative;top:10px;vertical-align:top;font-size:var(--ka-fs-28);font-weight:var(--ka-fw-700);letter-spacing:0;line-height:1;opacity:.85}
-.ka-wxm__c{margin-top:var(--ka-sp-8);font-size:var(--ka-fs-20);font-weight:var(--ka-fw-800);letter-spacing:var(--ka-ls-n01);line-height:var(--ka-lh-1-2)}
-.ka-wxm__pills{display:flex;flex-wrap:wrap;gap:var(--ka-sp-6);margin-top:var(--ka-sp-10)}
-.ka-wxm__sec{display:flex;flex-direction:column;gap:var(--ka-sp-8)}
-.ka-wxm__h{margin:0;font-size:var(--ka-fs-11);font-weight:var(--ka-fw-800);letter-spacing:var(--ka-ls-14);line-height:var(--ka-lh-1-2);color:var(--ka-wx-ink-2);text-transform:uppercase}
-.ka-wxm__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-8)}
-.ka-wxm .ka-wx-s{padding:var(--ka-sp-10) var(--ka-sp-12);gap:var(--ka-sp-10)}
-.ka-wxm .ka-wx-s b{font-size:var(--ka-fs-16)}
-.ka-wxm__hours{display:flex;gap:var(--ka-sp-8);overflow-x:auto;padding-bottom:var(--ka-sp-4);scrollbar-width:none;overscroll-behavior-x:contain}
-.ka-wxm__hours::-webkit-scrollbar{display:none}
-.ka-wx-hr{flex:none;box-sizing:border-box;width:62px;display:flex;flex-direction:column;align-items:center;gap:var(--ka-sp-4);padding:var(--ka-sp-10) var(--ka-sp-4);border-radius:var(--ka-r-4)}
-.ka-wx-hr small{font-size:var(--ka-fs-11);font-weight:var(--ka-fw-700);line-height:1;color:var(--ka-wx-ink-2)}
-.ka-wx-hr i{font-style:normal;font-size:var(--ka-fs-22);line-height:var(--ka-lh-1-2)}
-.ka-wx-hr b{font-size:var(--ka-fs-14);font-weight:var(--ka-fw-800);line-height:1}
-.ka-wx-hr.is-now,.ka-wx-day.is-today{background:var(--ka-wx-chip-hi);border-color:var(--ka-wx-chip-edge-hi)}
-.ka-wxm :is(.ka-wx-loc,.ka-wx-go,.ka-wx-s,.ka-wx-pill,.ka-wx-hr,.ka-wx-day){background:var(--ka-wx-panel)}
-.ka-wxm :is(.ka-wx-hr.is-now,.ka-wx-day.is-today){background:var(--ka-wx-panel-hi)}
-.ka-wxm .ka-wx-clouds{bottom:auto;height:var(--ka-wx-modal-sky-h)}
-.ka-wxm .ka-wx-cld{opacity:calc(var(--wx-co) * var(--ka-wx-modal-cloud))}
-.ka-wxm__days{display:flex;flex-direction:column;gap:var(--ka-sp-6)}
-.ka-wx-day{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 28px 34px 76px 34px;align-items:center;gap:var(--ka-sp-8);padding:var(--ka-sp-8) var(--ka-sp-12);border-radius:var(--ka-r-4)}
-.ka-wx-day>span:first-child{min-width:0}
-.ka-wx-day strong{display:block;font-size:var(--ka-fs-14);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2)}
-.ka-wx-day small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--ka-fs-10-5);font-weight:var(--ka-fw-600);line-height:var(--ka-lh-1-3);color:var(--ka-wx-ink-2)}
-.ka-wx-day i{font-style:normal;font-size:var(--ka-fs-22);line-height:1;text-align:center}
-.ka-wx-day b{font-size:var(--ka-fs-14);font-weight:var(--ka-fw-800);line-height:1;text-align:right;font-variant-numeric:tabular-nums}
-.ka-wx-day b.is-lo{font-weight:var(--ka-fw-600);color:var(--ka-wx-ink-2);text-align:left}
-.ka-wx-bar{position:relative;height:6px;border-radius:var(--ka-radius-pill);background:var(--ka-wx-track)}
-.ka-wx-bar u{position:absolute;top:0;bottom:0;left:var(--lo,0%);right:calc(100% - var(--hi,100%));border-radius:inherit;background:linear-gradient(90deg,var(--ka-wx-range-1),var(--ka-wx-range-2))}
-.ka-wxm__foot{margin:0;text-align:center;font-size:var(--ka-fs-10-5);font-weight:var(--ka-fw-600);color:var(--ka-wx-ink-2)}
-@media(max-width:767px){
-  .ka-wxm{width:100%;max-height:min(92dvh,820px);border-radius:var(--ka-sheet-radius-lg) var(--ka-sheet-radius-lg) 0 0;border-bottom:0}
-}
-@media(max-width:370px){
-  .ka-wxm__head{padding:var(--ka-sp-12) var(--ka-sp-12) 0}
-  .ka-wxm__scroll{padding:var(--ka-sp-8) var(--ka-sp-12) var(--ka-sp-14)}
-  .ka-wx-day{grid-template-columns:minmax(0,1fr) 24px 30px 52px 30px;gap:var(--ka-sp-6);padding:var(--ka-sp-8) var(--ka-sp-10)}
-}
-@media(prefers-reduced-motion:reduce){
-  .ka-wx-sky *,.ka-wx-sky *::before{animation:none!important}
-  .ka-wxm{animation:none}
-  html #v2ModuleRoot .ka-home #khWeather.ka-wx:hover{transform:none}
-}
+@media(max-width:767px){.ka-wxm{width:100%;max-height:94dvh;border-radius:var(--ka-sheet-radius-lg) var(--ka-sheet-radius-lg) 0 0}}
+@media(prefers-reduced-motion:reduce){.ka-wx-sky *{animation:none!important}.ka-wxm{animation:none}}
 
 /* ===== KLASÖR SIRTLIĞI OLUŞTURUCU =====
    Sırtlık sayfası ve kâğıdı: js/modules/folder-spine.js.
@@ -14888,7 +14596,7 @@ html #v2ModuleRoot .ka-home>.kh-hero{
 }
 html #v2ModuleRoot .ka-home>.kh-hero>:is(.kh-brand,.kh-greeting,.kh-clock,.kh-date,.ka-web-brief){grid-column:1;justify-self:start;min-width:0}
 html #v2ModuleRoot .ka-home>.kh-hero>.kh-live-stack{grid-column:2;grid-row:1/span 5;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;margin:0!important}
-html #v2ModuleRoot .ka-home>.kh-hero .kh-weather-card{display:none!important}
+
 html #v2ModuleRoot .ka-home>.kh-hero .kh-greeting{font-size:var(--ka-fs-30);line-height:var(--ka-lh-1-1);letter-spacing:var(--ka-ls-n03)}
 html #v2ModuleRoot .ka-home>[data-home-section="quick"][data-col="sag"] .kh-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
 html #v2ModuleRoot .ka-home .ka-web-brief{margin:var(--ka-sp-14) 0 0;max-width:46ch;font-size:var(--ka-fs-15);line-height:var(--ka-lh-1-55);font-weight:var(--ka-fw-500);color:var(--ka-text-muted)}

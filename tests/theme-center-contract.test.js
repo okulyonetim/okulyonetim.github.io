@@ -359,44 +359,23 @@ for(const t of ['--ka-btn-primary-blur','--ka-btn-primary-sat','--ka-btn-primary
   assert(!solid.length,`Opak sarı düğme gradyanı geri geldi: ${solid.map(r=>r.sel.trim().split('\n')[0].slice(0,90)).join(' | ')} (birincil düğme grup kuralına ekleyin).`);
 }
 
-// --- 15) Hava durumu (Gökyüzü Camı): ana sayfa kartı + detay penceresi tek gökyüzü motorunu paylaşır; renk / süre / yoğunluk / gölge --ka-wx-* ailesinden gelir
+// --- 15) Hava durumu: ana sayfa kartı + ayrıntı penceresi gerçekçi gökyüzü görsellerini paylaşır (assets/tema/hava)
 {
-  const KINDS=['sun','pc','cloud','rain','storm','snow','fog'];
-  const tokens15=['--ka-wx-speed','--ka-wx-sky-a','--ka-wx-ink','--ka-wx-ink-2','--ka-wx-ink-shadow','--ka-wx-shine','--ka-wx-smoke-1','--ka-wx-smoke-2','--ka-wx-edge','--ka-wx-edge-hi',
-    '--ka-wx-chip','--ka-wx-chip-hi','--ka-wx-chip-edge','--ka-wx-chip-edge-hi','--ka-wx-chip-blur','--ka-wx-panel','--ka-wx-panel-hi','--ka-wx-modal-cloud','--ka-wx-modal-sky-h','--ka-wx-track','--ka-wx-range-1','--ka-wx-range-2',
-    '--ka-wx-sun-core','--ka-wx-sun-mid','--ka-wx-sun-edge','--ka-wx-sun-glow','--ka-wx-ray','--ka-wx-moon','--ka-wx-moon-glow','--ka-wx-star','--ka-wx-rain-1','--ka-wx-flake','--ka-wx-mist-1','--ka-wx-bolt-1',
-    '--ka-wx-t-sun','--ka-wx-t-ray','--ka-wx-t-moon','--ka-wx-t-star','--ka-wx-t-cloud-1','--ka-wx-t-cloud-2','--ka-wx-t-cloud-3','--ka-wx-t-rain','--ka-wx-t-storm','--ka-wx-t-snow','--ka-wx-t-mist-1','--ka-wx-t-bolt',
-    '--ka-fs-56'];
-  for(const t of tokens15)assert(core.includes(t+':'),`TEMA MERKEZİ'nde hava durumu değişkeni eksik: ${t}`);
-  // her durum × gündüz/gece için gökyüzü renkleri merkezde; sis dışında bulut rengi ve yoğunluğu da
-  for(const k of KINDS)for(const d of ['day','night']){
-    for(const p of ['1','2'])assert(core.includes(`--ka-wx-${k}-${d}-${p}:`),`Gökyüzü rengi eksik: --ka-wx-${k}-${d}-${p}`);
-    if(k!=='fog')for(const p of ['cloud','co'])assert(core.includes(`--ka-wx-${k}-${d}-${p}:`),`Gökyüzü bulut değeri eksik: --ka-wx-${k}-${d}-${p}`);
+  const KINDS=['sun','pc','cloud','rain','storm','snow','fog'],live=fs.readFileSync('js/modules/school-live-status.js','utf8'),skin=fs.readFileSync('js/modules/dashboard.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
+  for(const k of KINDS){
+    assert(new RegExp(`return'${k}'`).test(live),`SchoolLiveStatus hava kodu → '${k}' durumunu üretmeli.`);
+    for(const d of ['day','night']){
+      const g=`assets/tema/hava/gok-${k}-${d}.webp`;
+      assert(fs.existsSync(g)&&sw.includes('./'+g),`Gökyüzü görseli eksik ya da çevrimdışı listesinde yok: ${g}`);
+      assert(rules.some(r=>r.sel.includes(`.ka-wx.k-${k}.is-${d} .ka-wx-foto`)&&r.body.includes(`gok-${k}-${d}.webp`)),`Gökyüzü durum kuralı eksik: ${k}/${d}`);
+    }
   }
-  // koyu/açık palette kart ve pencere gölgesi (eşitlik testi 4. bölümde)
-  assert(names(inCore[1].body).has('--ka-wx-shadow')&&names(inCore[1].body).has('--ka-wx-shadow-modal'),'Açık palette --ka-wx-shadow / --ka-wx-shadow-modal tanımlı olmalı.');
-  // CSS her durumun gökyüzü kuralını içerir (pc-gündüz varsayılan); JS'in üretebildiği her durum çizilebilmeli
-  for(const k of KINDS)for(const d of ['day','night']){
-    if(k==='pc'&&d==='day')continue;
-    assert(rules.some(r=>r.sel.includes(`.ka-wx.k-${k}.is-${d}`)&&/--wx-1\s*:/.test(r.body)),`Gökyüzü durum kuralı eksik: .ka-wx.k-${k}.is-${d}`);
-  }
-  const live=fs.readFileSync('js/modules/school-live-status.js','utf8'),skin=fs.readFileSync('js/modules/dashboard.js','utf8');/* hava kartını ana sayfa kendisi kurar (weatherCardModel → SchoolLiveStatus.weatherCard) */
-  for(const k of KINDS)assert(new RegExp(`return'${k}'`).test(live),`SchoolLiveStatus hava kodu → '${k}' durumunu üretmeli.`);
-  assert(/weatherCard/.test(live)&&/SchoolLiveStatus\?\.weatherCard\?\.\(\)/.test(skin),'Kart yapısı SchoolLiveStatus.weatherCard() ile kurulmalı (skin yalnızca yerleştirir).');
-  assert(!/\.sk-wx|wxSvg|<svg[^>]*viewBox="0 0 200 100"/.test(skin),'Eski SVG hava sahnesi geri gelmesin; gökyüzü CSS motorundadır.');
-  assert(!/hava-durumu-skin\.css/.test(index),'Eski css/v3/hava-durumu-skin.css geri yüklenmesin (kart tamamen merkezi CSS\'te).');
-  // dashboard.js dokunulmaz: kartı kendi yazar, yeni yapı skin tarafından üstüne eklenir; eski çocuklar yalnız .ka-wx kartında gizlenir
-  assert(rules.some(r=>/#khWeather\.ka-wx>:is\(\.kh-live-icon,\.kh-live-main,\.kh-weather-arrow\)/.test(r.sel)&&/display\s*:\s*none/.test(r.body)),'.ka-wx kartında dashboard.js’in eski çocukları (.kh-live-icon/.kh-live-main/.kh-weather-arrow) gizlenmeli.');
-  // ana sayfa kartı kompakt ve temaya uyumlu: zemin temanın kart yüzeyi + ince gökyüzü tonu; nem / rüzgâr / basınç yalnız detay penceresinde
-  for(const t of ['--ka-wxc-ink','--ka-wxc-ink-2'])assert(core.includes(t+':'),`TEMA MERKEZİ'nde kompakt hava kartı değişkeni eksik: ${t}`);
-  for(const t of ['--ka-wxc-tint','--ka-wxc-sky-o'])for(const i of [1,2])assert(names(inCore[i].body).has(t),`${t} hem açık hem koyu palette tanımlı olmalı.`);
-  const wcard=rules.find(r=>/#khWeather\.ka-wx$/.test(r.sel.trim())&&/\bbackground\s*:/.test(r.body));
-  assert(wcard&&/--ka-wxc-tint/.test(wcard.body)&&/--ka-card-bg/.test(wcard.body)&&/--ka-wx-ink\s*:\s*var\(--ka-wxc-ink\)/.test(wcard.body),'Ana sayfa hava kartı zemini temanın kart yüzeyi (--ka-card-bg) + --ka-wxc-tint olmalı; yazı --ka-wxc-ink.');
-  assert(!/\.ka-wx-row|\.ka-wx-top/.test(masked),'Kartın eski alt ölçüm satırı (.ka-wx-row / .ka-wx-top) CSS’te kalmamalı.');
+  for(const m of live.match(/const SIMGE=\{[^}]*\}/)[0].matchAll(/:'([\w-]+)'/g))assert(fs.existsSync(`assets/tema/hava/${m[1]}.webp`)&&sw.includes(`hava/${m[1]}.webp`),`Hava simgesi eksik: ${m[1]}`);
+  assert(/weatherCard/.test(live)&&/SchoolLiveStatus\?\.weatherCard\?\.\(\)/.test(skin),'Kart yapısı SchoolLiveStatus.weatherCard() ile kurulmalı.');
   const wfn=live.slice(live.indexOf('function weatherCard()'),live.indexOf('function openWeather()'));
-  assert(wfn.length>100&&!/stat\(|ka-wx-row|humidity|pressure/.test(wfn),'Ana sayfa kartında nem / rüzgâr / basınç satırı olmamalı (ayrıntı penceresinde).');
-  // hareket: ekran dışında duraklar, hareket azaltma tercihinde durur
-  assert(/\.ka-wx\.is-paused \.ka-wx-sky \*/.test(masked)&&/prefers-reduced-motion[^{]*\{[^]*?\.ka-wx-sky \*/.test(masked),'Gökyüzü animasyonları ekran dışında ve hareket azaltma tercihinde durmalı.');
+  assert(wfn.length>100&&!/stat\(|humidity|pressure/.test(wfn.slice(0,wfn.indexOf('function gunesYolu'))),'Ana sayfa kartında nem / rüzgâr / basınç olmamalı (ayrıntı penceresinde).');
+  assert(!/--ka-wxc?-/.test(core),'Eski gökyüzü belirteçleri kalmamalı.');
+  assert(/prefers-reduced-motion[^{]*\{\.ka-wx-sky \*/.test(masked)&&/if\(hareket&&!az\(\)\)/.test(live),'Gökyüzü hareketi, hareket azaltma tercihinde durmalı.');
 }
 
 // --- 16) Klasör Sırtlığı Oluşturucu: kâğıt rengi / ölçü / oranlar --ka-spine-* ailesinden gelir (Araçlar artık menü kataloğundadır: js/core/app-nav.js)

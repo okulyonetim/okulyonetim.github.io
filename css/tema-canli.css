@@ -55,8 +55,6 @@ html[data-tema="canli"] .ka-app-shell>.ka-web-side{
 }
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-ico{background:transparent;border-color:transparent;color:#e3eaff}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-link{font-size:var(--ka-fs-15)}
-html[data-tema="canli"] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active{color:#fff;border-color:transparent;background:linear-gradient(180deg,#259a50,#12763b);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 6px 16px rgba(4,14,40,.35)}
-html[data-tema="canli"] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active .ka-web-ico{color:#fff}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-sub{border-left-color:rgba(255,255,255,.22)}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-count{background:rgba(255,255,255,.16);color:#fff}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-brand__logo{width:54px;height:54px}
@@ -74,8 +72,7 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero{
   --hr-fg:#fff;--hr-sub:#fff;--hr-ink:#fff;--hr-ring:transparent;--hr-glow:transparent;--hr-chip:transparent;--hr-chip-edge:transparent;
   display:block;padding:var(--ka-sp-14) var(--ka-sp-18) 208px!important;border:0!important;background:var(--cn-gok)!important;box-shadow:none!important;border-radius:0 0 30px 30px!important;
 }
-html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero::before{content:"";inset:auto 0 0;width:auto;height:230px;border-radius:0;animation:none;background:linear-gradient(180deg,var(--cn-gok),rgba(var(--cn-gok-2),var(--cn-golge)) 24%,rgba(var(--cn-gok-2),0) 60%),url("../assets/tema/canli-okul.webp") 47% 100%/auto 100%}
-html[data-tema="canli"][data-theme="dark"] #v2ModuleRoot .ka-home .kh-hero::before{background:linear-gradient(180deg,var(--cn-gok),rgba(10,24,64,.55) 40%,rgba(10,24,64,.5)),url("../assets/tema/canli-okul.webp") 47% 100%/auto 100%}
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero::before{content:"";inset:0;width:auto;height:auto;border-radius:0;animation:none;background:linear-gradient(180deg,rgba(var(--cn-gok-2),1),rgba(var(--cn-gok-2),.55) 38%,rgba(var(--cn-gok-2),0) 66%)}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero::after{display:none}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero .kh-brand{display:none}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero .kh-greeting{margin:0!important;font-size:var(--ka-fs-26);line-height:var(--ka-lh-1-12);text-shadow:0 2px 8px rgba(8,30,84,.5)}
@@ -103,7 +100,7 @@ html[data-tema="canli"][data-theme] #khBell.kh-bell-modern .kh-bell-progress-v2>
 html[data-tema="canli"][data-theme] #khBell.kh-bell-modern .kh-bell-progress-v2>i>b{--bc:#55d987;background:#55d987!important}
 html[data-tema="canli"][data-theme] #khBell.kh-bell-modern .kh-bell-progress-v2>i>b::after{display:none!important}
 @media(max-width:1099.98px){
-html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero #khWeather{display:none!important}
+
 html[data-tema="canli"] #v2ModuleRoot .ka-home{margin-top:-10px;padding-top:0!important}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero{margin-inline:calc(13px * -1);width:calc(100% + 2 * 13px)!important}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero+.kh-moduller{margin-top:-62px!important;position:relative;z-index:2}
@@ -164,8 +161,7 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-duty"]{
 html[data-tema="canli"] #v2ModuleRoot .ka-home :is(.kh-quick,.kh-social) button{border:0!important;background:var(--gl-field)!important;box-shadow:none!important}
 @media(min-width:1100px){
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero{display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:minmax(0,1fr) 280px;align-items:start;min-height:372px;padding:var(--ka-sp-32) var(--ka-sp-28) 92px!important;border-radius:30px!important}
-html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero::before{height:100%;background:linear-gradient(90deg,rgba(var(--cn-gok-2),.97),rgba(var(--cn-gok-2),.72) 26%,rgba(var(--cn-gok-2),0) 48%),url("../assets/tema/canli-okul.webp") 50% 100%/cover}
-html[data-tema="canli"][data-theme="dark"] #v2ModuleRoot .ka-home>.kh-hero::before{background:linear-gradient(90deg,rgba(10,24,64,.97),rgba(10,24,64,.62) 40%,rgba(10,24,64,.45)),url("../assets/tema/canli-okul.webp") 50% 100%/cover}
+html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero::before{background:linear-gradient(90deg,rgba(var(--cn-gok-2),1),rgba(var(--cn-gok-2),.74) 24%,rgba(var(--cn-gok-2),0) 47%),linear-gradient(180deg,var(--cn-gok),transparent 20%)}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero .kh-greeting{font-size:calc(var(--ka-fs-30) * 1.25);max-width:15em}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero .ka-web-brief{max-width:34ch;margin-top:var(--ka-sp-10);color:#fff;font-weight:var(--ka-fw-700);text-shadow:0 1px 5px rgba(8,30,84,.7)}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero .ka-web-brief b{color:#fff}
@@ -247,10 +243,10 @@ html[data-tema="canli"] .ka-kapak__ust::before{width:420px;height:420px;right:-6
 html[data-tema="canli"] .ka-kapak__kardes{gap:var(--ka-sp-14);margin-top:-62px;padding:var(--ka-sp-8) 48px var(--ka-sp-22)}
 html[data-tema="canli"] .ka-kapak .ka-kapak__kardes button{flex:1 1 104px;max-width:150px;min-width:96px;height:106px;font-size:var(--ka-fs-13)}
 /* yan menü: ortada amblem, tek sütun; seçili satır sol kenara yapışır */
-html[data-tema="canli"] .ka-app-shell>.ka-web-side{padding-inline:0 14px}
+html[data-tema="canli"] .ka-app-shell>.ka-web-side{padding-inline:0}html[data-tema="canli"] .ka-web-side .ka-web-nav{padding-right:14px!important}html[data-tema="canli"] .ka-web-side :is(.ka-web-me,.ka-web-recent){margin-right:14px}
 html[data-tema="canli"] .ka-web-side .ka-web-brand{flex-direction:column;align-items:center;text-align:center;gap:var(--ka-sp-8);padding:var(--ka-sp-12) var(--ka-sp-6) var(--ka-sp-10) var(--ka-sp-20);background:none;border:0}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-brand__logo{width:84px;height:84px}
-html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-link{min-height:50px;padding-inline:var(--ka-sp-22) var(--ka-sp-12);border-radius:0 20px 20px 0;font-size:var(--ka-fs-16);font-weight:var(--ka-fw-700)}
+html[data-tema="canli"] .ka-app-shell>.ka-web-side .ka-web-link{min-height:50px;padding-inline:var(--ka-sp-10) var(--ka-sp-12);border-radius:22px;font-size:var(--ka-fs-16);font-weight:var(--ka-fw-700)}
 html[data-tema="canli"] .ka-web-side .ka-web-me{padding-inline-start:14px}html[data-tema="canli"] .ka-web-side .ka-web-recent{padding-inline-start:14px}
 }
 /* ── içerik: işlem düğmeleri parlak kutu, kayıtlar simgeli kart ── */
@@ -611,12 +607,11 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y):not(#_z):not
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y):not(#_z):not(#_w) .ka-guidance-card__tracking>*{background:none!important}
 /* ── 14) AÇIK GÖRÜNÜMDE YAN MENÜ: beyaz zemin, renkli simgeler ── */
 @media(min-width:1100px){
-html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side{--gl-fg:#13204a;--ka-text:#13204a;--ka-text-muted:#4b5a86;--gl-sub:#4b5a86;--gl-field:#edf3fe;--gl-edge:#dfe8f7;color:#13204a;background:linear-gradient(180deg,#fff,#f4f8ff 70%,#e6f5ec);box-shadow:6px 0 24px rgba(42,84,160,.12)}
+html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side{--gl-fg:#13204a;--ka-text:#13204a;--ka-text-muted:#4b5a86;--gl-sub:#4b5a86;--gl-field:#edf3fe;--gl-edge:#dfe8f7;color:#13204a;background:linear-gradient(180deg,#fff,#f8fbff 70%,#eef8f2);box-shadow:none}
 html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-link:not(.is-active){color:#13204a}
 html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-link .ka-web-ico{width:36px;height:36px;border-radius:12px;color:rgb(var(--ys,24,98,206));background:rgba(var(--ys,24,98,206),.13)}
 html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+2){--ys:176,66,4}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+3){--ys:92,40,196}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+4){--ys:14,112,50}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+5){--ys:180,32,132}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+6){--ys:146,78,2}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+7){--ys:4,96,112}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-group:nth-child(8n+8){--ys:44,54,172}
 html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-link:not(.is-active):hover{background:#edf3fe}
-html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-link.is-active{box-shadow:0 6px 16px rgba(18,128,63,.3),0 1px 0 rgba(255,255,255,.4) inset}html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-link.is-active .ka-web-ico{color:#fff;background:rgba(255,255,255,.2)}
 html[data-tema="canli"][data-theme="light"] .ka-app-shell>.ka-web-side .ka-web-sublink:not(.is-active) :is(.ka-web-ico,.ka-glyph){color:#4b5a86;--mc-ink:#4b5a86}
 html[data-tema="canli"] .ka-app-shell .ka-web-side .ka-web-link{min-height:46px}
 html[data-tema="canli"]:is([data-ana-sahne],[data-kapak-ton]):not(#_x):not(#_y) .ka-app-header .ka-web-wx,html[data-tema="canli"]:is([data-ana-sahne],[data-kapak-ton]):not(#_x):not(#_y) .ka-app-header .ka-web-wx *{color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -630,3 +625,49 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-attendan
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-attendance-savebar>span{font-size:var(--ka-fs-14)}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-attendance-savebar .ka-btn{min-height:52px;padding-inline:var(--ka-sp-22);border-radius:20px}
 @media(min-width:1100px){html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-attendance-savebar{bottom:0}}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-section-title>span:last-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2}
+
+/* ── SOL MENÜ: seçili öğe sağdaki içerikle birleşen bir sekmedir (renkleri js/core/web-shell.js birlestir() verir) ── */
+@media(min-width:1100px){
+html[data-tema="canli"] .ka-web-side .ka-web-groups{padding:22px 0 22px 12px}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side{box-shadow:inset -12px 0 14px -12px rgba(30,64,140,.34)}
+html[data-tema="canli"][data-theme="dark"] .ka-app-shell>.ka-web-side{background:linear-gradient(180deg,#1d2a66,#1a2558 60%,#173a4c);box-shadow:inset -12px 0 14px -12px rgba(0,0,0,.6)}
+html[data-tema="canli"] .ka-web-side .is-gecis{color:transparent!important;-webkit-text-fill-color:transparent!important;background:var(--bir-yazi);-webkit-background-clip:text;background-clip:text}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active{position:relative;overflow:visible;margin-right:-14px;width:calc(100% + 14px);max-width:none;border:0;border-radius:24px 0 0 24px;box-shadow:none;color:#13204a;background:var(--bir-zemin,var(--ka-bg,#e8f1fd))}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active[data-bir-koyu="true"]{color:#fff}
+html[data-tema="canli"] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::before,html[data-tema="canli"] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::after{content:"";display:block;position:absolute;inset:auto 0 100% auto;width:22px;height:22px;border:0;border-radius:0;opacity:1;transform:none;background:radial-gradient(circle at 0 0,transparent 21.5px,var(--bir-ust,transparent) 22px);pointer-events:none}
+html[data-tema="canli"] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::after{inset:100% 0 auto auto;background:radial-gradient(circle at 0 100%,transparent 21.5px,var(--bir-alt,transparent) 22px)}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side .is-active>.ka-web-ico{color:#fff!important;background:linear-gradient(180deg,#259a50,#12763b)!important;border-color:transparent}
+html[data-tema="canli"] .ka-web-side .ka-web-link.is-active .ka-web-link__label{font-weight:var(--ka-fw-900)}
+/* sahne sol menüye düz kenarla dayanır; birleşme çizgisi kesilmez */
+html[data-tema="canli"]:not(#_x):not(#_y) #v2ModuleRoot .ka-home>.kh-hero,html[data-tema="canli"]:not(#_x):not(#_y) .ka-kapak__ust{border-bottom-left-radius:0!important}
+}
+
+/* ── KARŞILAMA SAHNESİ: okulun arkasında o anki gerçek gökyüzü (js/modules/school-live-status.js weatherScene) ── */
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero .kh-sahne{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;border-radius:inherit;pointer-events:none;background:none}
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero::before{z-index:1}html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero>:not(.kh-sahne){position:relative;z-index:2}
+html[data-tema="canli"] .kh-sahne>*{position:absolute;inset:0;display:block;width:100%;height:100%}
+html[data-tema="canli"] .kh-sahne .ka-wx-foto{background-position:50% 0;transform-origin:50% 0}
+html[data-tema="canli"] .kh-sahne.k-sun.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-sun-day.webp")}html[data-tema="canli"] .kh-sahne.k-sun.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-sun-night.webp")}
+html[data-tema="canli"] .kh-sahne.k-pc.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-pc-day.webp")}html[data-tema="canli"] .kh-sahne.k-pc.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-pc-night.webp")}
+html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar){top:auto!important;height:230px!important;background:47% 100%/auto 100% no-repeat}
+html[data-tema="canli"] .kh-sahne__okul{background-image:url("../assets/tema/okul-sahne.webp");transition:filter .6s}
+html[data-tema="canli"] .kh-sahne .kh-sahne__isik{display:none;background-image:url("../assets/tema/okul-isik.webp")}
+html[data-tema="canli"] .kh-sahne.is-day:is(.k-cloud,.k-snow,.k-fog) .kh-sahne__okul{filter:saturate(.72) brightness(.9)}
+html[data-tema="canli"] .kh-sahne.is-day.k-rain .kh-sahne__okul{filter:saturate(.62) brightness(.76)}html[data-tema="canli"] .kh-sahne.is-day.k-storm .kh-sahne__okul{filter:saturate(.5) brightness(.56)}
+html[data-tema="canli"] .kh-sahne.is-night .kh-sahne__okul{filter:saturate(.62) brightness(.4) hue-rotate(-8deg)}
+html[data-tema="canli"] .kh-sahne .kh-sahne__kar{display:none;background-image:url("../assets/tema/okul-kar.webp")}html[data-tema="canli"] .kh-sahne.k-snow .kh-sahne__kar{display:block}html[data-tema="canli"] .kh-sahne.k-snow.is-night .kh-sahne__kar{filter:brightness(.5) hue-rotate(-6deg) saturate(1.6)}
+html[data-tema="canli"] .kh-sahne:is(.is-night,.k-storm) .kh-sahne__isik{display:block}
+@media(min-width:700px){html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar){height:100%!important;background-position:50% 100%;background-size:cover}}
+/* üst çubuk ve sahnenin kenarı havayla aynı tonda */
+html[data-tema="canli"][data-ana-sahne][data-hava="cloud-day"]:not(#_x){--cn-gok:#3f5874;--cn-gok-2:78,104,132}
+html[data-tema="canli"][data-ana-sahne][data-hava="rain-day"]:not(#_x){--cn-gok:#34475c;--cn-gok-2:66,87,108}
+html[data-tema="canli"][data-ana-sahne][data-hava="storm-day"]:not(#_x){--cn-gok:#263444;--cn-gok-2:50,66,84}
+html[data-tema="canli"][data-ana-sahne][data-hava="snow-day"]:not(#_x){--cn-gok:#4d6278;--cn-gok-2:90,113,136}
+html[data-tema="canli"][data-ana-sahne][data-hava="fog-day"]:not(#_x){--cn-gok:#506072;--cn-gok-2:90,106,122}
+html[data-tema="canli"][data-ana-sahne][data-hava="sun-night"]:not(#_x){--cn-gok:#0b1a45;--cn-gok-2:18,38,92}
+html[data-tema="canli"][data-ana-sahne][data-hava="pc-night"]:not(#_x){--cn-gok:#0b1a45;--cn-gok-2:20,38,88}
+html[data-tema="canli"][data-ana-sahne][data-hava="cloud-night"]:not(#_x){--cn-gok:#1a2536;--cn-gok-2:36,48,68}
+html[data-tema="canli"][data-ana-sahne][data-hava="rain-night"]:not(#_x){--cn-gok:#1a2536;--cn-gok-2:34,46,66}
+html[data-tema="canli"][data-ana-sahne][data-hava="storm-night"]:not(#_x){--cn-gok:#131b2a;--cn-gok-2:25,34,52}
+html[data-tema="canli"][data-ana-sahne][data-hava="snow-night"]:not(#_x){--cn-gok:#222e41;--cn-gok-2:46,59,80}
+html[data-tema="canli"][data-ana-sahne][data-hava="fog-night"]:not(#_x){--cn-gok:#222e41;--cn-gok-2:50,62,82}

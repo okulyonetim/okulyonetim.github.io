@@ -24,8 +24,8 @@ html.ka-skin3 .ka-home .kh-hero .kh-brand{margin-top:2px!important}
 .sk-stage.sk-ring .bell{animation:sk-ring .14s ease-in-out infinite alternate}.sk-stage.sk-ring .clp{animation:sk-ring .14s ease-in-out infinite}.sk-stage.sk-ring .wv{animation:sk-wave .7s ease-out infinite}.sk-stage.sk-ring .wv.w2{animation-delay:.25s}
 /* canlı kartlar */
 html.ka-skin3 .ka-home .kh-live-card{border-radius:18px!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-html.ka-skin3 #khWeather{position:relative;overflow:hidden;min-height:84px}
-html.ka-skin3 #khWeather>*:not(.sk-wx){position:relative;z-index:1}
+
+
 .sk-wx{position:absolute;inset:0;z-index:0}.sk-wx svg{position:absolute;inset:0;width:100%;height:100%}
 .sk-wx::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ka-card-bg) 0%,color-mix(in srgb,var(--ka-card-bg) 92%,transparent) 36%,transparent 74%)}
 /* bölüm bannerları */

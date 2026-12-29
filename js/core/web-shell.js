@@ -145,7 +145,7 @@ function renderWeather(){
   let v=null;try{v=global.SchoolLiveStatus?.weatherView?.()}catch(_){}
   const chip=$('[data-ka-weather]');
   if(v&&v.temp!==undefined&&v.temp!=='—'&&v.temp!==''){
-    $('[data-ka-web-wx-icon]',btn).textContent=v.emoji||'';
+    {const i=$('[data-ka-web-wx-icon]',btn),h=`<img src="${v.simge}" alt="" width="30" height="30">`;if(i.innerHTML!==h)i.innerHTML=h}
     $('[data-ka-web-wx-temp]',btn).textContent=`${v.temp}°`;
     $('[data-ka-web-wx-text]',btn).textContent=[v.text,String(v.location||'').split(/[,·]/)[0].trim()].filter(Boolean).join(' · ');
     btn.hidden=false;return;
@@ -336,8 +336,54 @@ function wire(){
   if(mq?.addEventListener)mq.addEventListener('change',onMq);else mq?.addListener?.(onMq);
   setInterval(()=>{if(isWeb())renderWeather()},15000);
 }
+/* ── Seçili menü öğesi sağdaki içerikle birleşir ──
+   Öğenin sağında o an ne görünüyorsa (sayfa sahnesi ya da sayfa zemini) sekmeye aynı renk verilir; sayfa kayınca renk de izler.
+   Yalnız yeni görünümlü temalarda çalışır (css/tema-*.css: --bir-*). */
+const rgbOku=v=>{const m=String(v||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[\s,\/]+/).map(Number);return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
+const ustune=(u,z)=>({r:u.r*u.a+z.r*(1-u.a),g:u.g*u.a+z.g*(1-u.a),b:u.b*u.a+z.b*(1-u.a),a:1});
+function zeminRengi(x,y){
+  let renk=null;const ust=[];
+  for(const el of doc.elementsFromPoint(x,y)){
+    if(el.closest('.ka-web-side,.ka-modal-backdrop'))continue;
+    const cs=getComputedStyle(el),r=el.getBoundingClientRect(),on=getComputedStyle(el,'::before');
+    const g=(cs.backgroundImage.match(/^linear-gradient\((rgba?\([^)]+\))(?: 0%)?, (rgba?\([^)]+\))(?: 100%)?\)$/)||[]).slice(1).map(rgbOku);
+    if(on.content!=='none'&&on.backgroundImage.includes('linear-gradient(90deg')){const o=rgbOku(on.backgroundImage);if(o)ust.push(o)}
+    if(g.length===2){const t=Math.max(0,Math.min(1,(y-r.top)/(r.height||1)));renk={r:g[0].r+(g[1].r-g[0].r)*t,g:g[0].g+(g[1].g-g[0].g)*t,b:g[0].b+(g[1].b-g[0].b)*t,a:1,alt:r.bottom}}
+    else{const d=rgbOku(cs.backgroundColor);if(d&&d.a>.98)renk={...d,alt:r.bottom}}
+    if(renk)break;
+  }
+  if(!renk)return null;
+  const alt=renk.alt;for(const o of ust.reverse())renk=ustune(o,renk);
+  return{css:`rgb(${renk.r.toFixed(1)} ${renk.g.toFixed(1)} ${renk.b.toFixed(1)})`,koyu:renk.r*.299+renk.g*.587+renk.b*.114<140,alt};
+}
+let birKare=0;
+function birlestir(){
+  birKare=0;const yan=$('.ka-web-side');if(!yan||!isWeb()||doc.documentElement.dataset.tema==='klasik'||doc.querySelector('.ka-modal-backdrop'))return;
+  const sinir=yan.getBoundingClientRect().right,liste=$('.ka-web-nav',yan).getBoundingClientRect();
+  $$('.ka-web-link.is-active,.ka-web-sublink.is-active',yan).forEach(el=>{
+    const r=el.getBoundingClientRect();if(r.bottom<liste.top||r.top>liste.bottom)return;
+    const y=v=>Math.max(1,Math.min(global.innerHeight-1,v)),x=sinir+2,ust=zeminRengi(x,y(r.top+1)),alt=zeminRengi(x,y(r.bottom-1));if(!ust||!alt)return;
+    const pay=Math.round(Math.max(0,Math.min(r.height,ust.alt-r.top))),orta=zeminRengi(x,y(r.top+r.height/2))||ust;
+    const gecis=pay>0&&pay<r.height?`linear-gradient(180deg,${ust.css} ${pay}px,${alt.css} ${pay}px)`:`linear-gradient(180deg,${ust.css},${alt.css})`;
+    const yaz=(k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
+    yaz('--bir-zemin',gecis);yaz('--bir-ust',(zeminRengi(x,y(r.top-10))||ust).css);yaz('--bir-alt',(zeminRengi(x,y(r.bottom+10))||alt).css);
+    const ad=$('.ka-web-link__label,.ka-web-sublink__label',el),k=ad&&pay>0&&pay<r.height&&ust.koyu!==alt.koyu?Math.round(pay-(ad.getBoundingClientRect().top-r.top)):null,yr=z=>z.koyu?'#fff':'#13204a';
+    if(ad){ad.classList.toggle('is-gecis',k!==null);if(k!==null)ad.style.setProperty('--bir-yazi',`linear-gradient(180deg,${yr(ust)} ${k}px,${yr(alt)} ${k}px)`)}
+    if(el.dataset.birKoyu!==String(orta.koyu))el.dataset.birKoyu=String(orta.koyu);
+  });
+}
+function birlestirSirala(){if(!birKare)birKare=requestAnimationFrame(birlestir)}
+function birlesmeyiIzle(){
+  const yan=$('.ka-web-side'),kok=doc.getElementById('v2ModuleRoot');
+  global.addEventListener('scroll',birlestirSirala,{passive:true});global.addEventListener('resize',birlestirSirala,{passive:true});
+  $('.ka-web-nav',yan)?.addEventListener('scroll',birlestirSirala,{passive:true});
+  new MutationObserver(birlestirSirala).observe(yan,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-expanded']});
+  if(kok)new MutationObserver(birlestirSirala).observe(kok.parentElement,{childList:true,subtree:true});
+  new MutationObserver(birlestirSirala).observe(doc.documentElement,{attributes:true,attributeFilter:['data-theme','data-tema','data-kapak-ton','data-ana-sahne','data-kapakli','data-hava']});
+  birlestirSirala();
+}
 function init(){
-  build();wire();watchHome();
+  build();wire();watchHome();birlesmeyiIzle();
   if(isWeb()){queueRender();renderWeather()}
 }
 global.KorukWebShell={init,renderMenu:queueRender,renderWeather};
