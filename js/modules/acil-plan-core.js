@@ -193,14 +193,14 @@ function belge(metin,c,{gorseller=[],kaynak=x=>x,duzenler=true}={}){
  for(const o of metin.ogeler){
   const k=`m:${o.id}`;
   if(o.t==='h'){
-   if(al(k,o.m)==='')continue;const capa=`c${ic.length}`,gor=doldur(al(k,o.m),c).replace(/\*\*/g,'');
-   if(o.d<4)icKoy(gor,o.d,o.no,capa);
+   if(al(k,o.m)==='')continue;const capa=o.gizli?'':`c${ic.length}`,gor=doldur(al(k,o.m),c).replace(/\*\*/g,'');
+   if(o.d<4&&!o.gizli)icKoy(o.ic||gor,o.d,o.no,capa);
    birim.push({capa,yeni:!!o.yeni,kal:true,bas:o.d,html:o.d===1?`<div class="brf-bolum${o.no?'':' adp-nosuz'}" data-capa="${capa}">${o.no?`<div class="brf-bolum-no">${o.no}</div>`:''}<div class="brf-bolum-ad">${alanH(k,o.m)}</div></div>`:`<div class="adp-h adp-h${o.d}${o.orta?' adp-orta':''}" data-capa="${capa}">${o.no?`<b>${o.no}.</b>`:''}${alanH(k,o.m)}</div>`});
   }else if(o.t==='p'){if(al(k,o.m)!=='')birim.push({html:`<div class="adp-p">${alanH(k,o.m,'div')}</div>`})}
   else if(o.t==='l'){if(al(k,o.m)!=='')birim.push({html:`<div class="adp-l${o.sv?' adp-l--alt':''}"><i>${esc(o.i)}</i>${alanH(k,o.m,'div')}</div>`})}
   else if(o.t==='t'){
-   const satir=tabloSatirlari(o,c).map(a=>[a,o.satir[a]||o.bas.map(()=>'')]),capa=`c${ic.length}`;if(o.ad)icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (TABLO)`,3,'',capa);
-   const sar=(l,devam)=>`<div class="adp-tab"${o.ad&&!devam?` data-capa="${capa}"`:''}>${devam?'':baslikH(`${k}:ad`,o.ad||'','tablo')}${tablo(o.gen,o.bas,l.map(([i,r])=>(y,n)=>r.map((h,j)=>alanH(`${k}:${i}:${j}`,h,'td',`${o.orta||o.bas.length===3&&j?'brf-o':''}${kenar(y,n,j,r.length)}`)).join('')),{sinif:' adp-t'})}</div>`;
+   const satir=tabloSatirlari(o,c).map(a=>[a,o.satir[a]||o.bas.map(()=>'')]),capa=o.gizli?'':`c${ic.length}`;if(o.ad&&!o.gizli)icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (TABLO)`,3,'',capa);
+   const sar=(l,devam)=>`<div class="adp-tab"${o.ad&&capa&&!devam?` data-capa="${capa}"`:''}>${devam?'':baslikH(`${k}:ad`,o.ad||'','tablo')}${tablo(o.gen,o.bas,l.map(([i,r])=>(y,n)=>r.map((h,j)=>alanH(`${k}:${i}:${j}`,h,'td',`${o.orta||o.bas.length===3&&j?'brf-o':''}${kenar(y,n,j,r.length)}`)).join('')),{sinif:' adp-t'})}</div>`;
    birim.push({parca:satir,sar,html:sar(satir),sec:'tbody>tr'});
   }else if(o.t==='s'){
    const capa=`c${ic.length}`,sayac=new Map();icKoy(`${doldur(al(`${k}:ad`,o.ad),c)} (ŞEMA)`,3,'',capa);

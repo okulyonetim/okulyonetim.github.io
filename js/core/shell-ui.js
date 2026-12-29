@@ -372,6 +372,23 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='isg'){
+    try{
+      const tool=nav().tool('isg');
+      if(!tool||!nav().toolAllowed(tool)){global.toast?.('İSG Dosyası yalnızca admin ve yönetici rolündekiler içindir.');return false}
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.IsgModule)await global.AppLoader?.loadScript?.('js/modules/isg.js?v=1');
+      if(!global.IsgModule?.open)throw new Error('İSG Dosyası modülü yüklenemedi.');
+      setBottomActive(bottom);setTitle('İSG Dosyası');
+      if(!global.IsgModule.open())throw new Error('İSG Dosyası açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'İSG Dosyası'});
+    }catch(e){
+      console.error('[Shell/isg]',e);global.toast?.('İSG Dosyası açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='teftis'){
     try{
       const tool=nav().tool('teftis');
@@ -764,8 +781,8 @@ async function acilPlanYukle(){
   if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
   if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
   if(!global.BrifingCore)await global.AppLoader?.loadScript?.('js/modules/brifing-core.js?v=8');
-  if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=7');
-  if(!global.AcilPlanModule?.open)await global.AppLoader?.loadScript?.('js/modules/acil-plan.js?v=8');
+  if(!global.AcilPlanCore)await global.AppLoader?.loadScript?.('js/modules/acil-plan-core.js?v=8');
+  if(!global.AcilPlanModule?.open)await global.AppLoader?.loadScript?.('js/modules/acil-plan.js?v=10');
   if(!global.AcilPlanModule?.open)throw new Error('Acil Durum Eylem Planı modülü yüklenemedi.');
 }
 /* Profildeki "Acil durum görevim": plan bileşenleri ve kayıtları ilk açılışta yüklenir, sonra profil yeniden çizilir. */

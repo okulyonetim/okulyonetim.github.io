@@ -81,7 +81,7 @@ const GLYPHS={
 GLYPHS['bep-hazirla']='📝';
 GLYPHS['kudus-benim']='🕌';GLYPHS['oyun-nedir']='🏅';GLYPHS['oyun-aylik']='📅';GLYPHS['oyun-ilkokul']='📋';GLYPHS['oyun-ortaokul']='📋';
 GLYPHS['idareci-pano']='🖥️';
-GLYPHS['brifing']='📘';GLYPHS['teftis']='✅';GLYPHS['sosyal-etkinlik']='🎭';
+GLYPHS['brifing']='📘';GLYPHS['teftis']='✅';GLYPHS['sosyal-etkinlik']='🎭';GLYPHS['isg']='🦺';
 GLYPHS['acil-plan']='🚨';
 GLYPHS['tymm-olcek']='📏';
 GLYPHS['ogretmen-dosyasi']='📁';
@@ -127,7 +127,7 @@ const roleLabel=r=>r==='idareci'?'İdareci':'Öğretmen';
 
 /* ── sayfa kapıları ── */
 /* Öğretmen hesabına (PermissionService.isTeacherAccount) kapalı sayfalar; rol arayüzünden bağımsızdır. */
-const TEACHER_HIDDEN=new Set(['idareci-pano:','brifing:','teftis:','sosyal-etkinlik:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit','ortak-sinav:teblig','ortak-sinav:gorevler','ortak-sinav:tutanak']);
+const TEACHER_HIDDEN=new Set(['idareci-pano:','brifing:','teftis:','sosyal-etkinlik:','isg:','committees:home','documents:evrak','management:staff','management:evrak-teslim','management:evrak-teblig-donem1','management:evrak-teblig-sonu','management:tasks','management:diploma-request','management:diploma-response','tools:form-kulup-kayit','tools:form-zumre','tools:form-sok','tools:form-bep','tools:form-rehberlik','tools:form-maarif','tools:form-diger','kat-plani:','transport:services','transport:','food:audit','ortak-sinav:teblig','ortak-sinav:gorevler','ortak-sinav:tutanak']);
 const isTeacherUser=()=>global.PermissionService?.isTeacherAccount?.()===true;
 const pageAllowed=(name,page='')=>!isTeacherUser()||!TEACHER_HIDDEN.has(`${name}:${page||''}`);
 function moduleAllowed(name){
@@ -237,6 +237,7 @@ const KATALOG=[
   ['idareci-pano','Pano','chart','Okulun anlık durumu: nöbet, izin, sınıflar, takvim','idareci-pano','',{y:1}],
   ['teachers','Öğretmenler','users','Öğretmen kadrosu','people','teachers'],
   ['staff','Personeller','briefcase','Personel kadrosu','management','staff',{y:1}],
+  ['isg','İSG Dosyası','shield','İş sağlığı ve güvenliği: görevlendirmeler, risk değerlendirmesi, iş kazası, talimatlar ve bakım takibi','isg','',{y:1,need:adminOrManager}],
   ['teftis','Teftişe Hazırlık','check','İlkokul ve ortaokul denetim listesi, Denetim Kitabı ve klasör sırtlığı','teftis','',{y:1,need:adminOrManager}],
   ['brifing','Brifing Dosyası','doc','Okulun brifing dosyası: sayılar kayıtlardan dolar, PDF ve Word çıktısı','brifing','',{y:1,need:adminOrManager}],
   ['acil-plan','Acil Durum Eylem Planı','shield','Ekipler, telefonlar, talimatlar ve krokiler; PDF ve Word çıktısı','acil-plan'],
@@ -327,6 +328,7 @@ const KEYWORDS={
   'tasks':'aylık iş işler görev periyodik','monthflow':'aylık yönetim akış iş takvim','reports':'rapor liste','food-audit':'yemek denetim','teacher-list-builder':'öğretmen liste oluşturucu',
   'acil-plan':'acil durum eylem planı afet deprem yangın sel tahliye tatbikat ekip söndürme kurtarma koruma ilk yardım toplanma telefon isg pdf word',
   'sosyal-etkinlik':'sosyal etkinlik kurulu yıllık çalışma planı toplum hizmeti olur onay yazısı tutanak e-okul',
+  'isg':'isg iş sağlığı güvenliği risk değerlendirme iş kazası ramak kala kkd zimmet talimat afiş çalışan temsilcisi işveren vekili bakım tatbikat',
   'teftis':'teftiş teftişe hazırlık denetim kitabı müfettiş kontrol listesi klasör dosya sırtlığı',
   'brifing':'brifing dosyası okul bilgi formu istatistik öğrenci öğretmen sayısı taşımalı mevcut okul tanıtım pdf word',
   'school-info':'okul bilgi kurulum ayar müdür','holiday':'tatil günleri','acad-calendar':'akademik takvim eğitim öğretim yılı','teachers':'öğretmen kadro','staff':'personel kadro','schedule':'ders programı','duty':'nöbet','meeting-schedule':'toplantı kurul çizelge',
