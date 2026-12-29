@@ -20,6 +20,7 @@ assert(src.includes('.sort((a,b)=>a.gunFarki-b.gunFarki)'),'En geciken/en yakın
 assert(src.includes("function teacherUpcomingRows(){const reminders=collectReminders(30).filter(x=>x.kaynak!=='sinav')"),'Öğretmen yaklaşan etkinlik kartı merkezi 30 günlük reminder motorunu korumalı ve ayrı yazılı kartındaki sınavları tekrar etmemeli.');
 assert(src.includes("meetings=meetingUpcomingRows(30)")&&src.includes("git:route('management','meeting-schedule','Toplantı Çizelgesi')"),'Öğretmen yaklaşan etkinlik kartı toplantıları aynı satır modeline uyarlayıp Toplantı Çizelgesine yönlendirmeli.');
 assert(src.includes("if(isManagerView()){const rows=upcomingRows();if(!rows.length)return'';return `<section class=\"kh-section\" data-home-section=\"upcoming\""),'Yönetici Yaklaşan Etkinlik / Görevler kartı öğretmen zaman çizelgesinden ayrılmalı ve legacy kh-section sözleşmesini kullanmalı.');
+assert(!/denemeSinavlari/.test(src.slice(src.indexOf('function upcomingRows()'),src.indexOf('function teacherUpcomingRows()'))),'Yaklaşan Etkinlik / Görevler kartında deneme sınavları gösterilmez.');
 assert(src.includes('data-dash-reminder-index'),'Öğretmen teslim/görev satırları doğrudan kendi hatırlatma hedefini açabilmeli.');
 assert(src.includes("teacherUpcomingRows()[Number(btn.dataset.dashReminderIndex)]?.git?.()"),'Öğretmen satırı merkezi reminder hedefini kullanmalı; ikinci route eşlemesi oluşturulmamalı.');
 assert(src.includes("Object.keys(REMINDER_DEFS).map(t=>'data.'+t)"),'Dashboard tüm hatırlatma kaynaklarının AppStore değişikliklerine abone olmalı.');
