@@ -14909,38 +14909,23 @@ html #v2ModuleRoot .ka-nav-page .ka-nav-ev__copy small{font-size:var(--ka-fs-12)
    dashboard.js'in işaretlemesi DEĞİŞMEZ: .ka-home bölümleri data-home-section anahtarıyla bir ızgaraya yerleştirilir.
    Izgara 4px'lik satır birimidir (--ka-web-row); js/core/web-shell.js her bölümün yüksekliğini ölçüp grid-row-end:span N yazar,
    böylece sütunlar birbirinden bağımsız dizilir (duvar örgüsü). ≥1280px: iki ana sütun + sağ sütun (--ka-web-aside-w);
-   1100–1279px: iki eşit sütun. Yeni bir bölümün sağ sütuna gitmesi için anahtarını RAIL listelerine ekleyin. */
+   1100–1279px: iki eşit sütun. Her kartın sırası ve sütunu Ayarlar > Ana Sayfa'dan seçilir; varsayılan sağ sütun kartları app-loader.js RAIL_CARDS listesindedir. */
 @media(min-width:1100px){
 html #v2ModuleRoot .ka-home{
   width:100%;max-width:none!important;margin:0;padding-inline:0!important;
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ka-web-row);grid-auto-flow:row dense;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ka-web-row);
   column-gap:var(--ka-web-gap)!important;row-gap:0!important;align-items:start;align-content:start;
 }
 html #v2ModuleRoot .ka-home>*{grid-column:1/-1;align-self:start;min-width:0;margin:0 0 var(--ka-web-gap)!important}
-html #v2ModuleRoot .ka-home>:is([data-home-section="quick"],[data-home-section="upcoming"],[data-home-section="announcements"],[data-home-section="calendar"],[data-home-section="notes"],[data-home-section="polls"],[data-home-section="exams"],[data-home-section="absences"],[data-home-section="food-menu"],[data-home-section="duty"],[data-home-section="today-duty"]){grid-column:auto}
-html #v2ModuleRoot .ka-home>.kh-hero{order:-10}
-html #v2ModuleRoot .ka-home>[data-home-section="food-menu"]{order:-5}
-html #v2ModuleRoot .ka-home>:is([data-home-section="duty"],[data-home-section="today-duty"]){order:-4}
 html #v2ModuleRoot .ka-home>.is-pair{align-self:stretch;display:flex;flex-direction:column}
 html #v2ModuleRoot .ka-home>.is-pair>:last-child{flex:1 1 auto;min-height:0}
 }
 @media(min-width:1280px){
 html #v2ModuleRoot .ka-home{grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--ka-web-aside-w)}
-html #v2ModuleRoot .ka-home>*{grid-column:1/3}
-html #v2ModuleRoot .ka-home>:is([data-home-section="quick"],[data-home-section="upcoming"],[data-home-section="announcements"],[data-home-section="calendar"],[data-home-section="notes"],[data-home-section="polls"],[data-home-section="exams"],[data-home-section="absences"]){grid-column:3}
-html #v2ModuleRoot .ka-home>[data-home-section="food-menu"]{grid-column:1}
-html #v2ModuleRoot .ka-home>:is([data-home-section="duty"],[data-home-section="today-duty"]){grid-column:2}
-html #v2ModuleRoot .ka-home>.kh-hero{grid-column:1/-1}
 }
-/* Eşi olmayan yemek / nöbet kartı boş sütun bırakmaz: kalan kart ana alanın tamamını kaplar, nöbet satırları iki sütuna dizilir. */
+/* Kartın sırası ve sütunu kullanıcı ayarıdır (web-shell.js yerleştirir). Ana alanı tek başına kaplayan nöbet kartının satırları iki sütuna dizilir. */
 @media(min-width:1100px){
-html #v2ModuleRoot .ka-home:not(:has(>[data-home-section="food-menu"]))>:is([data-home-section="duty"],[data-home-section="today-duty"]){grid-column:1/-1}
-html #v2ModuleRoot .ka-home:not(:has(>:is([data-home-section="duty"],[data-home-section="today-duty"])))>[data-home-section="food-menu"]{grid-column:1/-1}
-html #v2ModuleRoot .ka-home:not(:has(>[data-home-section="food-menu"]))>:is([data-home-section="duty"],[data-home-section="today-duty"])>.kh-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ka-web-gap)}
-}
-@media(min-width:1280px){
-html #v2ModuleRoot .ka-home:not(:has(>[data-home-section="food-menu"]))>:is([data-home-section="duty"],[data-home-section="today-duty"]){grid-column:1/3}
-html #v2ModuleRoot .ka-home:not(:has(>:is([data-home-section="duty"],[data-home-section="today-duty"])))>[data-home-section="food-menu"]{grid-column:1/3}
+html #v2ModuleRoot .ka-home>:is([data-home-section="duty"],[data-home-section="today-duty"])[data-wide]>.kh-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ka-web-gap)}
 }
 @media(min-width:1100px){
 /* — karşılama kartı: solda selam + özet, sağda canlı ders kartı (hava durumu üst çubukta) — */
@@ -14952,7 +14937,7 @@ html #v2ModuleRoot .ka-home>.kh-hero>:is(.kh-brand,.kh-greeting,.kh-clock,.kh-da
 html #v2ModuleRoot .ka-home>.kh-hero>.kh-live-stack{grid-column:2;grid-row:1/span 5;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;margin:0!important}
 html #v2ModuleRoot .ka-home>.kh-hero .kh-weather-card{display:none!important}
 html #v2ModuleRoot .ka-home>.kh-hero .kh-greeting{font-size:var(--ka-fs-30);line-height:var(--ka-lh-1-1);letter-spacing:var(--ka-ls-n03)}
-html #v2ModuleRoot .ka-home>[data-home-section="quick"] .kh-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+html #v2ModuleRoot .ka-home>[data-home-section="quick"][data-col="sag"] .kh-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
 html #v2ModuleRoot .ka-home .ka-web-brief{margin:var(--ka-sp-14) 0 0;max-width:46ch;font-size:var(--ka-fs-15);line-height:var(--ka-lh-1-55);font-weight:var(--ka-fw-500);color:var(--ka-text-muted)}
 html #v2ModuleRoot .ka-home .ka-web-brief b{font-weight:var(--ka-fw-800);color:var(--ka-text)}
 }

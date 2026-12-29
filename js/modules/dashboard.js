@@ -449,7 +449,10 @@ function onurPanosuSection(){
   return `<section class="kh-section" data-home-section="onur-panosu"><div class="kh-section-head"><div class="kh-section-title"><span class="kh-section-art" aria-hidden="true">${sectionArt('onur-panosu','')}</span><span>Onur Panosu</span></div></div><div class="kh-card kh-onur">${parts.map(b=>`<div class="kh-onur-part"><div class="kh-onur-title">${b.ikon?`<span aria-hidden="true">${esc(b.ikon)}</span>`:''}<b>${esc(b.baslik)}</b></div><ul>${b.kisiler.map(k=>`<li><strong>${esc(k.ad)}</strong>${k.aciklama?`<small>${esc(k.aciklama)}</small>`:''}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
 }
 const CARD_RENDERERS={welcome:()=>hero(),news:newsSection,food:foodMenuSection,duty:dutySection,whereNow:whereNowSection,absences:absencesSection,announcements:announcementSection,polls:pollSection,trial:trialCounterSection,stats:statsSection,upcoming:upcomingSection,specialDays:specialDaysSection,examCountdown:examCountdownSection,sozler:dailySayingsSection,onurPanosu:onurPanosuSection,slayt:slaytSection,quick:quickSection,todayLessons:todayMyLessonsSection,teacherFocus:teacherFocusSection,exams:examsSection,calendar:calendarSection,notes:notesSection,weekDuty:weekDutySection,todayDuty:allTodayDutySection,social:socialSection};
-function shell(){const list=cards(),signature=list.map(x=>x.key).join('|');return`<section class="ka-home" data-dashboard-module data-dashboard-role="${roleKey()}" data-card-signature="${esc(signature)}">${list.map(c=>CARD_RENDERERS[c.key]?safeSection(CARD_RENDERERS[c.key],c.key):'').join('')}</section><button type="button" class="kh-backtop" data-dash-backtop aria-label="Yukarı dön">↑</button>`}
+const cardSignature=list=>list.map(x=>`${x.key}:${x.column||''}`).join('|');
+/* Bölümün kök öğesine sütun bilgisi yazılır; web-shell.js masaüstü ızgarasını buna ve karta verilen sıraya göre dizer. */
+const withColumn=(html,column)=>html.replace(/^(\s*<[a-z]+)/i,`$1 data-col="${column||'sol'}"`);
+function shell(){const list=cards(),signature=cardSignature(list);return`<section class="ka-home" data-dashboard-module data-dashboard-role="${roleKey()}" data-card-signature="${esc(signature)}">${list.map(c=>CARD_RENDERERS[c.key]?withColumn(safeSection(CARD_RENDERERS[c.key],c.key),c.column):'').join('')}</section><button type="button" class="kh-backtop" data-dash-backtop aria-label="Yukarı dön">↑</button>`}
 function bindPresentation(root){
   /* DomPatch yalnız yeni eklenen öğeleri verir: öğenin kendisi de eşleşebilir, değişmeyen öğelerin dinleyicisi zaten yerindedir. */
   const q=sel=>[...(root.matches?.(sel)?[root]:[]),...root.querySelectorAll(sel)];
@@ -591,7 +594,7 @@ async function prepareReminderData(){if(!window.SyncEngine||!window.COL)return;c
 function render(){
   if(!mounted)return;
   const root=document.querySelector('[data-dashboard-module]');if(!root)return;
-  const parent=root.parentElement||document.getElementById('v2ModuleRoot'),signature=cards().map(x=>x.key).join('|'),role=roleKey();
+  const parent=root.parentElement||document.getElementById('v2ModuleRoot'),signature=cardSignature(cards()),role=roleKey();
   /* Kart dizisi ya da rol değiştiyse sayfa baştan kurulur; aksi halde yalnız değişen öğeler yazılır (DomPatch):
      görüntüler, animasyonlar, kaydırma konumu ve dinleyiciler korunur, ana sayfa her veri değişikliğinde titremez. */
   if(root.dataset.cardSignature!==signature||root.dataset.dashboardRole!==role){parent.innerHTML=shell();bindPresentation(parent)}

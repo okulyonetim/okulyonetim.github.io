@@ -252,18 +252,36 @@ function layoutHome(){
   if(!home||!isWeb())return;
   const row=parseFloat(getComputedStyle(home).gridAutoRows)||4;
   if(!homeRO&&global.ResizeObserver)homeRO=new ResizeObserver(queueLayout);
-  const pair=['food-menu','duty','today-duty'].map(k=>$(`:scope>[data-home-section="${k}"]`,home)).filter(Boolean).slice(0,2);
-  const wide=global.matchMedia?.('(min-width:1280px)').matches===true,pairOn=wide&&pair.length===2;
-  /* doğal yükseklikleri ölç (is-pair kalkık), sonra çifti en yüksek olana eşitle */
-  home.querySelectorAll(':scope>.is-pair').forEach(el=>el.classList.remove('is-pair'));
-  const spans=new Map();
-  for(const el of home.children){
-    const m=parseFloat(getComputedStyle(el).marginBottom)||0,h=el.getBoundingClientRect().height+m;
-    spans.set(el,Math.max(1,Math.ceil(h/row)));
-    if(pairOn&&pair.includes(el))homeRO?.unobserve(el);else homeRO?.observe(el);
+  /* Sıra ve sütun Ayarlar > Ana Sayfa'dan gelir: bölümler DOM sırasıyla, data-col'daki sütuna alt alta dizilir. */
+  const wide=global.matchMedia?.('(min-width:1280px)').matches===true,items=[...home.children];
+  const colOf=el=>['sol','sag'].includes(el.dataset.col)?el.dataset.col:'tam';
+  const hasSol=items.some(el=>colOf(el)==='sol'),hasSag=items.some(el=>colOf(el)==='sag');
+  const area={sol:!hasSag?'1 / -1':wide?'1 / 3':'1',sag:!hasSol?'1 / -1':wide?'3':'2',tam:'1 / -1'};
+  /* Sol sütunda art arda gelen yemek ve nöbet kartları geniş ekranda yan yana durur. */
+  const duo=el=>colOf(el)==='sol'&&['food-menu','duty','today-duty'].includes(el.dataset.homeSection);
+  const groups=[];
+  for(let i=0;i<items.length;i++){
+    if(wide&&duo(items[i])&&items[i+1]&&duo(items[i+1])){groups.push([items[i],items[i+1]]);i++}else groups.push([items[i]]);
   }
-  if(pairOn){const n=Math.max(...pair.map(el=>spans.get(el)||1));pair.forEach(el=>{spans.set(el,n);el.classList.add('is-pair')})}
-  for(const [el,n] of spans){const span='span '+n;if(el.style.gridRowEnd!==span)el.style.gridRowEnd=span}
+  /* önce genişlikler verilir, doğal yükseklikler sonra ölçülür */
+  for(const g of groups)g.forEach((el,i)=>{
+    el.classList.remove('is-pair');
+    const col=colOf(el),both=!hasSag||!hasSol;
+    el.style.gridColumn=g.length===2?(both&&!hasSag?(i?'3 / -1':'1 / 3'):String(i+1)):area[col];
+    el.toggleAttribute('data-wide',g.length===1&&(area[col]==='1 / -1'||(wide&&col==='sol')));
+  });
+  const top={sol:0,sag:0};
+  for(const g of groups){
+    let n=1;
+    for(const el of g){
+      const m=parseFloat(getComputedStyle(el).marginBottom)||0,h=el.getBoundingClientRect().height+m;
+      n=Math.max(n,Math.ceil(h/row));
+      if(g.length===2)homeRO?.unobserve(el);else homeRO?.observe(el);
+    }
+    const col=colOf(g[0]),start=col==='tam'?Math.max(top.sol,top.sag):top[col];
+    if(col==='tam')top.sol=top.sag=start+n;else top[col]=start+n;
+    for(const el of g){const v=`${start+1} / span ${n}`;if(el.style.gridRow!==v)el.style.gridRow=v;if(g.length===2)el.classList.add('is-pair')}
+  }
 }
 function queueLayout(){if(layoutQueued)return;layoutQueued=true;(global.requestAnimationFrame||setTimeout)(layoutHome)}
 function onModuleRootChange(){
