@@ -25,7 +25,7 @@ const isLoaded=name=>(registry.get(name)||[]).every(x=>loaded.has(normalize(x))|
 const list=()=>[...registry.entries()].map(([name,files])=>({name,files:[...files],loaded:isLoaded(name)}));
 function moduleMounted(name){const root=document.getElementById('v2ModuleRoot'),selector=MODULE_ROOT_SELECTORS[name];return !!(root&&selector&&root.querySelector(selector))}
 function clearModuleRoot(){const root=document.getElementById('v2ModuleRoot');if(root)root.replaceChildren()}
-define('dashboard',['js/modules/school-live-status.js?v=1074','js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/food-official-menus.js?v=1','js/modules/okul-gorevleri.js?v=1','js/modules/dashboard.js?v=1120']);
+define('dashboard',['js/modules/school-live-status.js?v=1074','js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/food-official-menus.js?v=1','js/modules/okul-gorevleri.js?v=1','js/modules/dashboard.js?v=1122']);
 define('people',['js/modules/people.js','js/modules/people-import.js','js/modules/people-classic-ui.js','js/modules/classes-mobile-parity.js','js/modules/people-reports.js','js/modules/student-intake.js','js/modules/terfi-core.js','js/modules/people-directory.js']);
 define('academic',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/belirli-gunler-catalog.js?v=6','js/modules/yillik-plan-core.js?v=7','js/modules/yillik-plan-word.js?v=4','js/modules/yillik-plan-excel.js?v=1','js/modules/yillik-plan-dialog.js?v=4','js/modules/yillik-plan-ui.js?v=2','js/modules/academic.js?v=902']);
 define('management',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/management.js?v=909']);
@@ -35,8 +35,8 @@ define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.j
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/reports.js?v=25']);
 define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=14','js/modules/rubric-settings.js?v=1071','js/modules/rubric-tools.js']);
-define('settings',['js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/settings.js?v=910']);
-define('committees',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/committees.js?v=9']);
+define('settings',['js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/settings.js?v=912']);
+define('committees',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/committees.js?v=11']);
 define('guide',['js/modules/guide-data.js?v=5','js/modules/guide.js?v=2']);
 
 const MODULE_DEFAULTS=[{key:'committees',label:'Kurul ve Komisyonlar',icon:'🏛️',visible:true,order:95},{key:'dashboard',label:'Ana Sayfa',icon:'🏠',visible:true,order:10},{key:'people',label:'Öğretmen / Öğrenci',icon:'👥',visible:true,order:20},{key:'academic',label:'Akademik',icon:'📚',visible:true,order:30},{key:'management',label:'Yönetim',icon:'🗂️',visible:true,order:40},{key:'communication',label:'İletişim',icon:'💬',visible:true,order:50},{key:'transport',label:'Taşıma',icon:'🚌',visible:true,order:60},{key:'food',label:'Yemek',icon:'🍽️',visible:true,order:65},{key:'documents',label:'Doküman / Rapor',icon:'📄',visible:true,order:70},{key:'reports',label:'Raporlar',icon:'📊',visible:true,order:75},{key:'tools',label:'Araçlar',icon:'🧰',visible:true,order:80},{key:'settings',label:'Ayarlar',icon:'⚙️',visible:true,order:90}];
@@ -46,6 +46,7 @@ function rawConfig(){return AppStore?.data?.('appConfig')?.find?.(x=>x.id==='uyg
    Dizilim ve açık/kapalı durumu rol başına tutulur; kart seçenekleri (CARD_OPTIONS) tüm roller için ortaktır. */
 const DASHBOARD_CARDS=[
  {key:'welcome',label:'Karşılama · zil sayacı · hava durumu',desc:'Saat, tarih, ders/teneffüs sayacı ve hava durumu.'},
+ {key:'moduller',label:'Modül düğmeleri',desc:'Sık kullandığınız sayfalara renkli düğmelerle tek dokunuş.'},
  {key:'news',label:'Kayan haberler',desc:'Haber ve duyuruların yatay kayan şeridi.'},
  {key:'slayt',label:'Slayt resimleri',desc:'Okul etkinlik ve duyuru resimleri sırayla gösterilir.'},
  {key:'food',label:'Günün yemek menüsü',desc:'Bugünün yemek listesi.'},
@@ -113,25 +114,27 @@ const retiredExam=x=>RETIRED_EXAMS.has(`${x?.ad}|${x?.tarih}`);
 const examRows=list=>(Array.isArray(list)?(list.length&&list.every(retiredExam)?EXAM_DEFAULTS:list.filter(x=>!retiredExam(x))):EXAM_DEFAULTS).map(x=>({ad:String(x?.ad||'').trim().slice(0,40),tarih:String(x?.tarih||'').slice(0,10),saat:/^\d{2}:\d{2}$/.test(String(x?.saat||''))?String(x.saat):'',goster:x?.goster!==false})).filter(x=>x.ad).slice(0,8);
 /* Onur panosu: bölümler (başlık, simge) ve altındaki kişiler/sınıflar; boşsa kart gizlenir. */
 const onurRows=list=>(Array.isArray(list)?list:[]).map(b=>({baslik:String(b?.baslik||'').trim().slice(0,40),ikon:String(b?.ikon||'').trim().slice(0,4),kisiler:(Array.isArray(b?.kisiler)?b.kisiler:[]).map(k=>({ad:String(k?.ad||'').trim().slice(0,60),aciklama:String(k?.aciklama||'').trim().slice(0,80)})).filter(k=>k.ad).slice(0,12)})).filter(b=>b.baslik).slice(0,8);
-const DASHBOARD_DEFAULTS={idareci:['welcome','news','slayt','announcements','duty','absences','whereNow','stats','upcoming','food','examCountdown','specialDays','sozler','onurPanosu','polls','trial','quick','social'],ogretmen:['welcome','news','slayt','food','todayLessons','whereNow','duty','announcements','teacherFocus','upcoming','specialDays','examCountdown','sozler','onurPanosu','polls','trial','quick','notes','social']};
+const DASHBOARD_DEFAULTS={idareci:['welcome','moduller','news','slayt','announcements','duty','absences','whereNow','stats','upcoming','food','examCountdown','specialDays','sozler','onurPanosu','polls','trial','quick','social'],ogretmen:['welcome','moduller','news','slayt','food','todayLessons','whereNow','duty','announcements','teacherFocus','upcoming','specialDays','examCountdown','sozler','onurPanosu','polls','trial','quick','notes','social']};
 /* Bilgisayar ekranında (≥1100px) kartın sütunu: sol (geniş), sağ (dar) ya da tam genişlik. Telefonda tek sütundur, yalnız sıra geçerlidir. Karşılama kartı hep tam genişliktir. */
 const DASHBOARD_COLUMNS=['sol','sag','tam'];
 const RAIL_CARDS=new Set(['quick','upcoming','announcements','calendar','notes','polls','exams','absences']);
-const cardColumn=(key,v)=>key==='welcome'?'tam':DASHBOARD_COLUMNS.includes(v)?v:RAIL_CARDS.has(key)?'sag':'sol';
+const cardColumn=(key,v)=>key==='welcome'||key==='moduller'?'tam':DASHBOARD_COLUMNS.includes(v)?v:RAIL_CARDS.has(key)?'sag':'sol';
+/* Okul sıralamasını modül düğmeleri eklenmeden önce kaydettiyse düğmeler karşılama kartının hemen altına girer. */
+const yeniSira=(key,by)=>key==='moduller'&&by.has('welcome')?(Number(by.get('welcome').order)||0)+.5:undefined;
 function dashboardRows(role,raw=rawConfig().dashboardCards){
  role=role==='ogretmen'?'ogretmen':'idareci';
  const saved=raw&&!Array.isArray(raw)&&Array.isArray(raw[role])?raw[role]:[],by=new Map(saved.map(x=>[x.key,x])),on=DASHBOARD_DEFAULTS[role];
- return DASHBOARD_CARDS.filter(c=>!c.role||c.role===role).map((c,i)=>{const k=on.indexOf(c.key),s=by.get(c.key)||{};return{key:c.key,label:c.label,desc:c.desc,visible:s.visible!==undefined?s.visible!==false:k>=0,column:cardColumn(c.key,s.column),order:Number.isFinite(Number(s.order))?Number(s.order):k>=0?(k+1)*10:500+i*10}}).sort((a,b)=>a.order-b.order);
+ return DASHBOARD_CARDS.filter(c=>!c.role||c.role===role).map((c,i)=>{const k=on.indexOf(c.key),s=by.get(c.key)||{};return{key:c.key,label:c.label,desc:c.desc,visible:s.visible!==undefined?s.visible!==false:k>=0,column:cardColumn(c.key,s.column),order:Number.isFinite(Number(s.order))?Number(s.order):yeniSira(c.key,by)??(k>=0?(k+1)*10:500+i*10)}}).sort((a,b)=>a.order-b.order);
 }
 const dashboardCards=role=>dashboardRows(role);
 /* Okul varsayılan menü düzeni: rol başına bir kayıt ({bar,menus,fav,gorulen,v,t}); içeriğini AppNav doğrular, burada yalnız biçimi korunur. */
 const menuRow=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Array.isArray(x.menus)?x:null;
 const menuRows=o=>Object.fromEntries(['ogretmen','idareci'].filter(r=>menuRow(o?.[r])).map(r=>[r,o[r]]));
-function appConfig(){const r=rawConfig();return{modules:mergeRows(MODULE_DEFAULTS,r.modules),dashboardCards:{idareci:dashboardRows('idareci'),ogretmen:dashboardRows('ogretmen')},cardOptions:resolveOptions(r.cardOptions),examCountdowns:examRows(r.examCountdowns),onurPanosu:onurRows(r.onurPanosu),sozHavuzu:r.sozHavuzu&&typeof r.sozHavuzu==='object'&&!Array.isArray(r.sozHavuzu)?r.sozHavuzu:{},menuVarsayilan:menuRows(r.menuVarsayilan)}}
+function appConfig(){const r=rawConfig();return{modules:mergeRows(MODULE_DEFAULTS,r.modules),dashboardCards:{idareci:dashboardRows('idareci'),ogretmen:dashboardRows('ogretmen')},cardOptions:resolveOptions(r.cardOptions),examCountdowns:examRows(r.examCountdowns),onurPanosu:onurRows(r.onurPanosu),sozHavuzu:r.sozHavuzu&&typeof r.sozHavuzu==='object'&&!Array.isArray(r.sozHavuzu)?r.sozHavuzu:{},menuVarsayilan:menuRows(r.menuVarsayilan),temaVarsayilan:String(r.temaVarsayilan||'')}}
 const cardOption=(card,key)=>{const o=(CARD_OPTIONS[card]||[]).find(x=>x.key===key);return o?resolveOption(o,rawConfig().cardOptions?.[card]?.[key]):undefined};
 function moduleMeta(key){return appConfig().modules.find(x=>x.key===key)||MODULE_DEFAULTS.find(x=>x.key===key)||{key,label:key,icon:'',visible:true,order:999}}
 async function saveConfig(patch){const u=window.AKTIF_KULLANICI||AppStore?.get?.('session.user');if(!u?.admin)throw new Error('yetkisiz');const current=appConfig(),next={...current,...patch,id:'uygulama',guncellenmeTarihi:new Date().toISOString()};if(patch.modules)next.modules=mergeRows(MODULE_DEFAULTS,patch.modules);next.dashboardCards=patch.dashboardCards?Object.fromEntries(['idareci','ogretmen'].filter(r=>Array.isArray(patch.dashboardCards[r])).map(r=>[r,patch.dashboardCards[r].map(({key,visible,order,column})=>({key,visible:visible!==false,order:Number(order)||0,column:cardColumn(key,column)}))])):(rawConfig().dashboardCards&&!Array.isArray(rawConfig().dashboardCards)?rawConfig().dashboardCards:{});next.cardOptions=patch.cardOptions===null?{}:resolveOptions(patch.cardOptions||rawConfig().cardOptions);if(patch.onurPanosu!==undefined)next.onurPanosu=onurRows(patch.onurPanosu);if(patch.examCountdowns===undefined){const kept=rawConfig().examCountdowns;if(Array.isArray(kept))next.examCountdowns=kept;else delete next.examCountdowns}else if(patch.examCountdowns!==null)next.examCountdowns=examRows(patch.examCountdowns);await DeviceData.set('appConfig',COL.navDuzeni,'uygulama',next,{merge:false});window.dispatchEvent(new CustomEvent('koruk:app-config-changed',{detail:next}));return next}
-/* Varsayılana dön: yerleşim, kart seçenekleri, sınav listesi ve modüller; söz havuzu, onur panosu, slayt resimleri ve okulun varsayılan menü düzeni okulun içeriğidir, korunur. */
+/* Varsayılana dön: yerleşim, kart seçenekleri, sınav listesi ve modüller; söz havuzu, onur panosu, slayt resimleri ve okulun varsayılan menü düzeni ve teması okulun içeriğidir, korunur. */
 const resetConfig=()=>saveConfig({modules:MODULE_DEFAULTS,dashboardCards:{},cardOptions:null,examCountdowns:null});
 const menuDefault=role=>menuRow(rawConfig().menuVarsayilan?.[role]);
 window.AppConfig={MODULE_DEFAULTS,DASHBOARD_CARDS,DASHBOARD_DEFAULTS,CARD_OPTIONS,get:appConfig,module:moduleMeta,dashboardCards,option:cardOption,menuDefault,save:saveConfig,reset:resetConfig};

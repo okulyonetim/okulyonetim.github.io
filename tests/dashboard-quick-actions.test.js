@@ -16,7 +16,7 @@ assert(html.includes("document.documentElement.setAttribute('data-theme',t)"),'�
 assert(shell.includes("document.documentElement.setAttribute('data-theme',next)"),'Shell açık ve koyu temayı aynı merkezi attribute üzerinden uygulamalı.');
 assert(shell.includes("localStorage.setItem('ka-theme',next)"),'İlk boyama için tema tercihi hafif bootstrap aynasına yazılmalı.');
 assert(shell.includes("KorukLocalFirst.meta(uid,'theme',next)"),'Kullanıcı tema tercihi mevcut local-first meta altyapısında kalmalı.');
-assert(settings.includes("['appearance','Görünüm','Açık ve koyu tema']"),'Ayarlar ekranında merkezi Görünüm sayfası bulunmalı.');
+assert(settings.includes("['appearance','Görünüm','Tema seçimi, açık ve koyu']"),'Ayarlar ekranında merkezi Görünüm sayfası bulunmalı.');
 assert(settings.includes("ShellUI?.applyTheme?.(b.dataset.themeChoice)"),'Ayarlar ikinci tema motoru açmadan ShellUI merkezi tema API sini kullanmalı.');
 assert(css.includes('[data-theme="dark"]'),'Tek Design System koyu tema tokenlarını içermeli.');
 assert(css.includes('--ka-primary:var(--t-accent)'),'Ana vurgu merkezi tema vurgusundan (koyu temada sarı) gelmeli.');

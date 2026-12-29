@@ -85,6 +85,12 @@ GLYPHS['brifing']='📘';GLYPHS['teftis']='✅';GLYPHS['sosyal-etkinlik']='🎭'
 GLYPHS['acil-plan']='🚨';
 GLYPHS['tymm-olcek']='📏';
 GLYPHS['ogretmen-dosyasi']='📁';
+/* Üç boyutlu simgeler (assets/tema/simge/<kod>.webp): sayfa ve menü kimliğine göre; yeni görünümlü temalar kullanır, Klasik tema çizgi simgede kalır. */
+const SIMGE_SAYFA={'classes':'1fa91','students':'1f9d2','student-attendance':'2705','student-list':'1f4cb','class-seats':'1f4ba','school-age-calculator':'1f382','parentmeeting':'1f481','veli-toplantisi':'1f46a','diploma-request':'1f393','diploma-response':'1f4dc','sinif-rehberlik':'1f9ed','form-rehberlik':'1f6df','bep-hazirla':'1f9e9','written':'270f','yazili-teslim':'1f4e6','trial':'23f1','results':'1f3c5','sinav-analizi':'1f4ca','grades':'1f4af','homework':'1f4d3','rubric':'1f64b','project':'1f4d0','tymm-olcek':'1f4cf','ortak-gorevler':'1f575','ortak-tutanak':'1f5c3','plans':'1f4c5','form-maarif':'1f331','form-bep':'1f4e5','schedule':'1f5d3','duty':'1f6e1','meeting-schedule':'1f9d1-200d-1f91d-200d-1f9d1','calendar':'1f4c6','acad-calendar':'1f3db','notes':'1f5d2','ogretmen-dosyasi':'1f4c2','form-sok':'1f91d','form-zumre':'1f4da','tutanak':'1f4dd','dilekce-olustur':'1f4c4','ders-kesim':'1f514','form-diger':'1f4ce','gezi':'1f5fa','sosyal-etkinlik':'1f3ad','form-kulup':'2b50','form-belirli':'1f389','dilimiz':'1f4d6','oyun-nedir':'1fa81','oyun-aylik':'1f3b2','oyun-ilkokul':'1f9f8','oyun-ortaokul':'1f3c0','kudus-benim':'1f54c','transport':'1f68c','bus-seats':'1f68d','food':'1f372','food-audit':'1f37d','messages':'1f4ac','news':'1f4f0','announcements':'1f4e2','polls':'1f5f3','search':'1f50e','documents':'1f4c1','pdf-images':'1f4f7','pdf-merge':'1f4d1','checklists':'2611','folder-spine':'1f5c2','idareci-pano':'1f5a5','teachers':'1f469-200d-1f3eb','staff':'1f9d1-200d-1f4bc','isg':'1f9ba','teftis':'1f50d','brifing':'1f4d8','acil-plan':'1f6a8','reports':'1f4c8','committees':'2696','monthflow':'1f504','tasks':'1f501','kat-plani':'1f3e2','map':'1f30d','staff-leaves':'1f3d6','puantaj':'1f558','dilekce-izin':'1f58a','attendance':'274c','payroll':'1f4b5','ek-ders':'1f9fe','teacher-list-builder':'1f4c7','evrak':'1f4e8','evrak-teslim':'270d','evrak-teblig-donem1':'1f4ee','evrak-teblig-sonu':'1f4ec','teblig':'1f4cc','ortak-teblig':'1f4e3','settings':'2699','school-info':'1f3eb','holiday':'1f31e','guide':'1f4a1','about':'2139'};
+const SIMGE_MENU={'ogrenci':'1f392','rehberlik':'1f9ed','sinav':'1f4af','program':'1f5d3','evrak':'1f4dd','etkinlik':'1f3ad','hizmet':'1f68c','iletisim':'1f4ac','belge':'1f9f0','okul':'1f3eb','personel':'1f4bc','resmi':'1f4ec','ayar':'2699'};
+const simgeYolu=k=>k?`assets/tema/simge/${k}.webp`:'';
+const simge=id=>simgeYolu(SIMGE_SAYFA[id]);
+const menuSimge=id=>simgeYolu(SIMGE_MENU[id]||'1f5c2');
 const glyphOf=id=>GLYPHS[id]||'📌';
 function glyph(g,cls=''){return `<span class="ka-glyph${cls?' '+cls:''}" data-ka-glyph="${String(g).replace(/"/g,'&quot;')}" aria-hidden="true">${g}</span>`}
 /* Bilinen emojiye CSS bir çizgi simge (--ic) verir; maskelenebilenler .has-ic alır, bilinmeyenler emoji kalır. */
@@ -536,8 +542,8 @@ function menus(r=role()){
   return layoutRaw(r).menus.map(m=>({...m,tools:visible(m.ids)})).filter(m=>m.tools.length);
 }
 function menu(id,r=role()){return menus(r).find(m=>m.id===id)||null}
-const TAB_LABEL={home:()=>'Ana Sayfa',program:()=>'Programım',tools:()=>'Menü',me:()=>'Ben'};
-const TAB_ICON={home:'home',program:'calendar',tools:'grid',me:'user'};
+const TAB_LABEL={home:()=>'Ana Sayfa',program:()=>'Programım',tools:()=>'Menü',me:()=>'Ben',ara:()=>'Ara'};
+const TAB_ICON={home:'home',program:'calendar',tools:'grid',me:'user',ara:'search'};
 function barItem(key,r){
   if(BAR_FIXED.includes(key))return{key,label:TAB_LABEL[key](r),icon:TAB_ICON[key],kind:'page'};
   if(key.startsWith('menu:')){const m=menu(key.slice(5),r);return m?{key,label:m.ad,icon:m.icon,kind:'menu',tone:m.tone}:null}
@@ -550,7 +556,19 @@ function tabs(r=role()){
   const take=k=>{const it=barItem(k,r);if(it&&!seen.has(it.key)){seen.add(it.key);out.push(it);return true}return false};
   raw.forEach(take);
   for(const k of [...defaultOf(r).bar,'home','tools','me',...menus(r).map(m=>`menu:${m.id}`),...BAR_FIXED,...allTools().map(t=>`tool:${t.id}`)])if(out.length<BAR_SLOTS)take(k);
-  return out.slice(0,BAR_SLOTS);
+  return yeniGorunum()?yeniSekmeler(out,r):out.slice(0,BAR_SLOTS);
+}
+/* Yeni görünümlü temalarda alt menü düzdür: Ana sayfa · 1. yuva · Ara · 2. yuva · Modüller. İki yuva kullanıcının seçtiği sayfalardır;
+   alt menüyü hiç değiştirmediyse Öğrenciler ve Ders Programı gelir. Ben, üst çubuktaki kişi düğmesindedir. */
+const yeniGorunum=()=>{const t=global.document?.documentElement?.getAttribute?.('data-tema');return!!t&&t!=='klasik'};
+const KISA_AD={'tool:schedule':'Program','tool:students':'Öğrenciler'};
+function yeniSekmeler(secili,r){
+  const kendi=JSON.stringify(layoutRaw(r).bar)!==JSON.stringify(defaultOf(r).bar),yuva=[];
+  const ekle=k=>{let it=barItem(k,r);if(it&&KISA_AD[k])it={...it,label:KISA_AD[k]};if(it&&yuva.length<2&&!yuva.some(x=>x.key===it.key))yuva.push(it)};
+  if(kendi)secili.filter(t=>!['home','tools','me'].includes(t.key)).forEach(t=>ekle(t.key));
+  ['tool:students',r==='ogretmen'?'program':'tool:schedule','tool:classes','tool:notes'].forEach(ekle);
+  const sabit=(key,label)=>({key,label:label||TAB_LABEL[key](r),icon:TAB_ICON[key],kind:'page'});
+  return [sabit('home'),yuva[0],sabit('ara'),yuva[1],sabit('tools','Modüller')].filter(Boolean);
 }
 const tab=(key,r=role())=>tabs(r).find(t=>t.key===key)||null;
 const homeTab=()=>'home';
@@ -632,12 +650,14 @@ function search(q,r=role()){
 
 /* ── web yan menüsü: alt menüdeki yuvalar; Menü'nün altında alt menüde olmayan menüler ── */
 function webMenu(){
+  /* yeni görünüm: tek sütun; Ana sayfa, Modüller ve bütün menüler aynı düzeyde */
+  if(yeniGorunum()){const r=role();return [{key:'home',label:TAB_LABEL.home(r),icon:TAB_ICON.home,children:[]},{key:'tools',label:'Modüller',icon:TAB_ICON.tools,children:[]},...menus(r).map(m=>({key:`menu:${m.id}`,label:m.ad,icon:m.icon,children:[]}))]}
   const r=role(),list=tabs(r),pinned=new Set(list.filter(t=>t.key.startsWith('menu:')).map(t=>t.key.slice(5)));
   return list.map(t=>({key:t.key,label:t.label,icon:t.icon,children:t.key==='tools'?menus(r).filter(m=>!pinned.has(m.id)).map(m=>({key:`menu:${m.id}`,label:m.ad,icon:m.icon,count:m.tools.length})):[]}));
 }
 
 global.AppNav={
-  icon,ICONS,glyph,glyphOf,markGlyphs,role,derivedRole,setRole,canSwitch,otherRole,roleLabel,allowedRole,linkedTeacher,
+  icon,ICONS,simge,menuSimge,glyph,glyphOf,markGlyphs,role,derivedRole,setRole,canSwitch,otherRole,roleLabel,allowedRole,linkedTeacher,
   tabs,tab,homeTab,tabOf,parentOf,hub,menus,menu,toolCount,tool,findTool,allTools,inNoMenu,
   layoutRaw,saveLayout,resetLayout,placeOrphans,moveTool,defaultLayout:r=>clone(defaultOf(r)),hasSchoolDefault,canPublishDefault,publishDefault,clearDefault,MENU_ICONS,MENU_TONES,BAR_SLOTS,MENU_MAX,MENU_NAME_MAX,TAB_LABEL,
   catalog:()=>Object.values(TOOLS).map(t=>({id:t.id,label:t.label,kat:t.kat,y:t.y,route:t.route,page:t.page})),menuTree:()=>MENU_TREE.map(m=>({...m})),menuOrder:r=>[...MENU_SIRA[r]],scopeIds,LAYOUT_SURUM,

@@ -113,7 +113,7 @@ const stored=bar=>{
 /* ── sayfalar: NavPages.info ve Menü ekranındaki Ben satırı ── */
 function pages(store){
   const {N,win}=loadNav({store});
-  win.document={addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null,documentElement:{getAttribute:()=>'light'}};
+  win.document={addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null,documentElement:{getAttribute:a=>a==='data-theme'?'light':null}};
   vm.runInContext(fs.readFileSync('js/core/nav-pages.js','utf8'),win,{filename:'nav-pages.js'});
   const root={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null};
   return{N,win,hub:()=>{assert(win.NavPages.render('tools',{root}));return root.innerHTML}};
@@ -133,6 +133,16 @@ function pages(store){
   const i=win.NavPages.info('me',R);
   eq([i.tab,i.parent],['me',''],'Ben alt menüdeyse eskisi gibi.');
   assert(!/data-nav-page-go="me"/.test(hub()),'Ben alt menüdeyken Menü ekranında ayrıca "Ben" satırı yoktur.');
+}
+
+/* ── yeni görünümlü temalar: düz alt menü, ortada Ara; 2. ve 4. düğme kullanıcının seçimi ── */
+{
+  const tema=win=>{win.document={documentElement:{getAttribute:a=>a==='data-tema'?'canli':null}}};
+  const v=loadNav();tema(v.win);
+  eq(v.N.tabs(R).map(t=>t.key),['home','tool:students','ara','tool:schedule','tools'],'Alt menü değiştirilmediyse Öğrenciler ve Program gelir.');
+  const {store}=stored(['home','menu:okul','tools','menu:evrak','me']);
+  const k=loadNav({store});tema(k.win);
+  eq(k.N.tabs(R).map(t=>t.key),['home','menu:okul','ara','menu:evrak','tools'],'Kullanıcının seçtiği iki yuva korunur.');
 }
 
 /* ── düzenleyici ── */

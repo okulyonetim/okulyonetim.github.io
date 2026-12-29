@@ -44,8 +44,10 @@ function info(id,r=nav().role()){
 }
 
 /* ── ortak parçalar ── */
-const ico=(name,tone,size=40,glyph=20)=>`<span class="ka-nav-ico" data-tone="${esc(tone||'slate')}" data-size="${size}">${ic(name,glyph)}</span>`;
-const gico=(g,tone,size=40)=>`<span class="ka-nav-ico" data-tone="${esc(tone||'slate')}" data-size="${size}">${nav().glyph(g)}</span>`;
+/* simge: üç boyutlu simge yolu; yalnız yeni görünümlü temalar kullanır (css/tema-*.css, --simge3) */
+const s3=y=>y?` style="--simge3:url('${esc(String(document.baseURI||'').replace(/[^/]*([?#].*)?$/,'')+y)}')"`:'';
+const ico=(name,tone,size=40,glyph=20,simge='')=>`<span class="ka-nav-ico" data-tone="${esc(tone||'slate')}" data-size="${size}"${s3(simge)}>${ic(name,glyph)}</span>`;
+const gico=(g,tone,size=40,simge='')=>`<span class="ka-nav-ico" data-tone="${esc(tone||'slate')}" data-size="${size}"${s3(simge)}>${nav().glyph(g)}</span>`;
 const pill=(text,tone='slate')=>`<span class="ka-nav-pill" data-tone="${tone}">${esc(text)}</span>`;
 const chevron=()=>`<span class="ka-nav-chev" aria-hidden="true">${ic('chev',18)}</span>`;
 const head=(title,sub,right='')=>`<header class="ka-nav-head"><div><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>${right}</header>`;
@@ -82,11 +84,11 @@ function starButton(t){
 }
 function toolRow(t,{star=false,first=false,right=''}={}){
   const starBtn=star?starButton(t):chevron();
-  return `<div class="ka-nav-row${first?' is-first':''}"><button type="button" class="ka-nav-row__main" data-nav-tool="${esc(t.id)}">${gico(t.glyph,t.tone,40)}<span class="ka-nav-row__copy"><strong>${esc(t.label)}</strong>${t.sub?`<small>${esc(t.sub)}</small>`:''}</span>${right}</button>${starBtn}</div>`;
+  return `<div class="ka-nav-row${first?' is-first':''}" data-tone="${esc(t.tone||'slate')}"><button type="button" class="ka-nav-row__main" data-nav-tool="${esc(t.id)}">${gico(t.glyph,t.tone,40,nav().simge?.(t.id))}<span class="ka-nav-row__copy"><strong>${esc(t.label)}</strong>${t.sub?`<small>${esc(t.sub)}</small>`:''}</span>${right}</button>${starBtn}</div>`;
 }
 const rowCard=html=>`<div class="ka-nav-rowcard">${html}</div>`;
 function linkRow(tool,{sub,right=''}={}){
-  return `<button type="button" class="ka-nav-row ka-nav-row__main" data-nav-tool="${esc(tool.id)}">${gico(tool.glyph,tool.tone,40)}<span class="ka-nav-row__copy"><strong>${esc(tool.label)}</strong>${(sub??tool.sub)?`<small>${esc(sub??tool.sub)}</small>`:''}</span>${right||chevron()}</button>`;
+  return `<button type="button" class="ka-nav-row ka-nav-row__main" data-nav-tool="${esc(tool.id)}">${gico(tool.glyph,tool.tone,40,nav().simge?.(tool.id))}<span class="ka-nav-row__copy"><strong>${esc(tool.label)}</strong>${(sub??tool.sub)?`<small>${esc(sub??tool.sub)}</small>`:''}</span>${right||chevron()}</button>`;
 }
 function pageRoot(id,inner,extra=''){return `<section class="ka-nav-page" data-nav-page="${esc(id)}"${extra}>${inner}</section>`}
 const emptyState=text=>`<div class="ka-empty">${esc(text)}</div>`;
@@ -97,7 +99,7 @@ function searchResults(q){
   if(!rows.length)return emptyState('Eşleşen sayfa yok. Başka bir sözcük deneyin ya da Tüm sayfalar listesine bakın.');
   return rowCard(rows.map((t,i)=>toolRow({...t,sub:[t.where,t.sub].filter(Boolean).join(' · ')},{first:i===0})).join(''));
 }
-const chipRow=(title,list)=>list.length?`<div class="ka-nav-section"><h3>${esc(title)}</h3><div class="ka-nav-favs">${list.map(t=>`<button type="button" class="ka-nav-fav" data-nav-tool="${esc(t.id)}">${gico(t.glyph,t.tone,30)}<span>${esc(t.label)}</span></button>`).join('')}</div></div>`:'';
+const chipRow=(title,list)=>list.length?`<div class="ka-nav-section"><h3>${esc(title)}</h3><div class="ka-nav-favs">${list.map(t=>`<button type="button" class="ka-nav-fav" data-nav-tool="${esc(t.id)}">${gico(t.glyph,t.tone,30,nav().simge?.(t.id))}<span>${esc(t.label)}</span></button>`).join('')}</div></div>`:'';
 const editButton=(to,label='Düzenle')=>`<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-nav-page-go="${esc(to)}">${ic('sliders',16)}<span>${esc(label)}</span></button>`;
 function switchCard(variant='full'){
   if(!nav().canSwitch())return '';
@@ -109,8 +111,8 @@ function switchCard(variant='full'){
 function renderTools(){
   const r=nav().role(),ms=nav().menus(r),hub=nav().hub(),favs=nav().favorites(r),favIds=new Set(favs.map(t=>t.id));
   const recent=nav().recent(4).filter(t=>!favIds.has(t.id)).slice(0,3);
-  const tiles=ms.map(m=>`<button type="button" class="ka-nav-gtile" data-nav-page-go="menu:${esc(m.id)}">${ico(m.icon,m.tone,40)}<span class="ka-nav-gtile__copy"><strong>${esc(m.ad)}</strong><small>${m.tools.length} sayfa</small></span></button>`).join('');
-  const all=`<button type="button" class="ka-nav-gtile" data-nav-page-go="all">${ico('search','slate',40)}<span class="ka-nav-gtile__copy"><strong>Tüm sayfalar</strong><small>A'dan Z'ye liste</small></span></button>`;
+  const tiles=ms.map(m=>`<button type="button" class="ka-nav-gtile" data-tone="${esc(m.tone)}" data-nav-page-go="menu:${esc(m.id)}">${ico(m.icon,m.tone,40,20,nav().menuSimge?.(m.id))}<span class="ka-nav-gtile__copy"><strong>${esc(m.ad)}</strong><small>${m.tools.length} sayfa</small></span></button>`).join('');
+  const all=`<button type="button" class="ka-nav-gtile" data-tone="slate" data-nav-page-go="all">${ico('search','slate',40,20,nav().simge?.('search'))}<span class="ka-nav-gtile__copy"><strong>Tüm sayfalar</strong><small>A'dan Z'ye liste</small></span></button>`;
   const swap=nav().canSwitch()?`<div class="ka-nav-section ka-nav-section--split"><h3>Hem yönetip hem ders veriyorsanız</h3>${switchCard('compact')}</div>`:'';
   /* Hiçbir menüde olmayan sayfalar klasörlerin altında doğrudan, A'dan Z'ye; menüye eklenen sayfa buradan kalkar. */
   /* Ben alt menüde değilse profil, görünüm ve çıkışa Menü ekranından ulaşılır. */
@@ -125,7 +127,7 @@ function renderMenu(id){
   const r=nav().role(),m=nav().menu(id,r);
   if(!m)return null;
   return pageRoot(`menu:${m.id}`,head(m.ad,`${m.tools.length} sayfa`,editButton(`menu-edit:${m.id}`))
-    +rowCard(m.tools.map((t,i)=>toolRow(t,{star:true,first:i===0,right:t.id==='school-info'?setupPill():''})).join(''))
+    +`<div class="ka-nav-kutular">`+rowCard(m.tools.map((t,i)=>toolRow(t,{star:true,first:i===0,right:t.id==='school-info'?setupPill():''})).join(''))+'</div>'
     +`<p class="ka-nav-hint">Yıldızladığınız sayfalar Menü sayfasındaki Sık kullandıklarım bölümünde görünür. Bu menünün sayfalarını Düzenle ile siz belirlersiniz.</p>`);
 }
 function renderAll(){
@@ -228,7 +230,8 @@ function renderMe(){
     +row('data-nav-page-go="menu-edit"','Menüyü düzenle','Alt menü, menüler ve içindeki sayfalar','sliders','violet')
     +(r==='idareci'&&teacherId()&&!nav().tabs().some(t=>t.key==='program')?row('data-nav-page-go="program"','Ders programım','Derse giriyorsanız ders ve nöbetleriniz','calendar','teal'):'')
     +tool('notes')
-    +`<button type="button" class="ka-nav-row ka-nav-row__main" data-nav-theme>${ico(dark?'moon':'sun','violet',40,20)}<span class="ka-nav-row__copy"><strong>Görünüm</strong><small data-nav-theme-label>${dark?'Koyu tema':'Açık tema'}</small></span><span class="ka-nav-toggle${dark?' is-on':''}" aria-hidden="true"><i></i></span></button>`
+    +`<button type="button" class="ka-nav-row ka-nav-row__main" data-nav-theme>${ico(dark?'moon':'sun','violet',40,20)}<span class="ka-nav-row__copy"><strong>Koyu görünüm</strong><small data-nav-theme-label>${dark?'Açık':'Kapalı'}</small></span><span class="ka-nav-toggle${dark?' is-on':''}" aria-hidden="true"><i></i></span></button>`
+    +(global.Gorunum?row('data-nav-tema','Tema',`${global.Gorunum.TEMALAR.find(t=>t.id===global.Gorunum.etkin())?.ad||''} · değiştirmek için dokunun`,'sparkle','amber'):'')
     +tool('settings')+tool('guide')+tool('about'));
   const out=`<button type="button" class="ka-nav-logout" data-nav-logout>${ic('logout',18)}<span>Çıkış yap</span></button>`;
   return pageRoot('me',head('Ben')+prof+switchCard('full')+list+out);
@@ -285,6 +288,7 @@ function onClick(e){
   if(day){e.preventDefault();progDate=day.dataset.navDay;refresh();return}
   if(t.closest('[data-nav-print-schedule]')){e.preventDefault();Promise.resolve(global.AppNavigationBehavior?.openOwnScheduleReport?.()).catch(err=>console.error('[NavPages/print]',err));return}
   if(t.closest('[data-nav-profile]')){e.preventDefault();ui()?.renderProfile?.();return}
+  if(t.closest('[data-nav-tema]')){e.preventDefault();Promise.resolve(ui()?.routeModule?.('settings',{page:'appearance',title:'Görünüm'}));return}
   if(t.closest('[data-nav-theme]')){e.preventDefault();Promise.resolve(ui()?.toggleTheme?.());return}
   if(t.closest('[data-nav-logout]')){e.preventDefault();global.cikisYap?.();return}
 }
@@ -303,7 +307,7 @@ function wire(){
   document.addEventListener('click',onClick);
   global.addEventListener('koruk:shell-route',e=>{const v=e.detail?.view;if(v?.kind==='route')nav()?.noteOpened?.(v.name,v.page)});
   document.addEventListener('input',onInput);
-  for(const ev of ['koruk:nav-favorites-changed','koruk:nav-layout-changed','koruk:permissions-changed','koruk:app-config-changed','koruk:theme-changed'])global.addEventListener(ev,()=>{if(current())refresh()});
+  for(const ev of ['koruk:nav-favorites-changed','koruk:nav-layout-changed','koruk:permissions-changed','koruk:app-config-changed','koruk:theme-changed','koruk:tema-changed'])global.addEventListener(ev,()=>{if(current())refresh()});
   for(const t of ['dersProgrami','nobetAtamalari','nobetYerleri','dersSaatleri','ogretmenler','hatirlaticilar','sinavlar','resmiTatiller','belirliGunler','okulBilgileri'])global.AppStore?.subscribe?.('data.'+t,()=>{if(['program','me'].includes(current())||current().startsWith('menu:'))requestAnimationFrame(refresh)});
 }
 wire();

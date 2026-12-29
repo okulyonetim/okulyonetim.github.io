@@ -76,7 +76,7 @@ function resolveActive(view){
 function paintActive(){
   const side=$('.ka-web-side');if(!side)return;
   const act=resolveActive(ui()?.currentView?.());
-  $$('[data-ka-web-tab]',side).forEach(b=>{const on=b.dataset.kaWebTab===act.tab;b.classList.toggle('is-active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $$('[data-ka-web-tab]',side).forEach(b=>{const k=b.dataset.kaWebTab,on=act.page&&side.querySelector(`[data-ka-web-tab="${act.page}"]`)?k===act.page:k===act.tab;b.classList.toggle('is-active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $$('.ka-web-sublink',side).forEach(b=>{const on=b.dataset.kaWebPage===act.page;b.classList.toggle('is-active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('[data-ka-web-profile]',side)?.classList.toggle('is-active',act.tab==='me');
 }
@@ -321,7 +321,7 @@ function onRoute(e){
 }
 function wire(){
   global.addEventListener('koruk:shell-route',onRoute);
-  for(const ev of ['koruk:app-ready','koruk:app-config-changed','koruk:permissions-changed','koruk:auth-local-restored','koruk:nav-role-changed','koruk:nav-layout-changed'])global.addEventListener(ev,queueRender);
+  for(const ev of ['koruk:app-ready','koruk:app-config-changed','koruk:permissions-changed','koruk:auth-local-restored','koruk:nav-role-changed','koruk:nav-layout-changed','koruk:tema-changed'])global.addEventListener(ev,queueRender);
   global.AppStore?.subscribe?.('session.user',queueRender);
   global.AppStore?.subscribe?.('ui.weather',renderWeather);
   for(const t of ['ogretmenler','nobetAtamalari','yemekMenuleri','belirliGunler','dersProgrami'])global.AppStore?.subscribe?.('data.'+t,()=>{if(isWeb())decorateHome()});

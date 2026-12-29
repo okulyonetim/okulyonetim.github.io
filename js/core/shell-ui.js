@@ -188,7 +188,7 @@ function applySubpage(name,page,title,detay=''){
     if(ok===false)global.toast?.('Yemek sayfası açılamadı.');
     if(title)setTitle(title);return true;
   }
-  if(name==='settings'&&['school','social','lesson-hours','holiday','users','statistics','account','sync','roles','app','reminders','storage'].includes(page)){
+  if(name==='settings'&&['school','social','lesson-hours','holiday','users','statistics','account','sync','roles','app','reminders','storage','appearance'].includes(page)){
     const ok=global.SettingsModule?.openPage?.(page,title);
     if(ok===false)global.toast?.('Ayarlar sayfası açılamadı.');
     if(title)setTitle(title);return true;
@@ -630,7 +630,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     setBottomActive(bottom);global.AppLoader?.setActiveModule?.(name);setTitle(title||'Kurul ve Komisyonlar');
     try{
       const root=$('#v2ModuleRoot');
-      if(!global.CommitteesModule)await global.AppLoader?.loadScript?.('js/modules/committees.js?v=9');
+      if(!global.CommitteesModule)await global.AppLoader?.loadScript?.('js/modules/committees.js?v=11');
       if(!global.CommitteesModule?.mount)throw new Error('CommitteesModule hazır değil');
       if(routeToken!==routeEpoch)return false;
       root?.replaceChildren?.();
@@ -740,7 +740,8 @@ function renderBottomNav(){
   lastRole=signed?role:'';
   if(bar.dataset.sig!==sig){
     bar.dataset.sig=sig;bar.dataset.role=role;
-    bar.innerHTML=tabs.map((t,i)=>i===2?`<button class="ka-bottom-item ka-bottom-menu" type="button" data-ka-tab="${t.key}"><span class="ka-bottom-menu-icon">${nav().icon(t.icon,24,2.2)}</span><span>${esc(t.label)}</span></button>`:`<button class="ka-bottom-item" type="button" data-ka-tab="${t.key}"><span class="ka-bottom-icon">${nav().icon(t.icon,22,2)}</span><span>${esc(t.label)}</span></button>`).join('');
+    const duz=tabs.some(t=>t.key==='ara');   /* yeni görünüm: ortada yükseltilmiş düğme yok */
+    bar.innerHTML=tabs.map((t,i)=>i===2&&!duz?`<button class="ka-bottom-item ka-bottom-menu" type="button" data-ka-tab="${t.key}"><span class="ka-bottom-menu-icon">${nav().icon(t.icon,24,2.2)}</span><span>${esc(t.label)}</span></button>`:`<button class="ka-bottom-item" type="button" data-ka-tab="${t.key}"><span class="ka-bottom-icon">${nav().icon(t.icon,22,2)}</span><span>${esc(t.label)}</span></button>`).join('');
   }
   if(switched){navStack=[homeView()];home()}else setBottomActive(activeAction)
 }
@@ -767,6 +768,7 @@ function openPage(id,{remember=true,fresh=false}={}){
 }
 function openTab(key){
   if(key==='home')return home();
+  if(key==='ara')return renderSearch();
   if(String(key).startsWith('tool:')){
     const t=nav().tool(String(key).slice(5));
     if(!t||!nav().toolAllowed(t))return home();
@@ -1042,7 +1044,7 @@ function bindHeader(){document.addEventListener('click',e=>{const backBtn=e.targ
 function bindBottom(){document.addEventListener('click',e=>{const btn=e.target.closest('[data-ka-tab]');if(!btn)return;e.preventDefault();openTab(btn.dataset.kaTab)})}
 function hydrateHeader(){updateNotificationBadge();syncThemeButton()}
 function onRoleChanged(){renderBottomNav()}
-function init(){installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
+function init(){installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();window.addEventListener('koruk:tema-changed',renderBottomNav);hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
 global.ShellUI={acilHazirla,acilGorevleri,init,home,back,openTab,openPage,routeModule,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);

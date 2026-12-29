@@ -83,7 +83,7 @@ const INNER_VIEWS={
   management:['leave-annual','leave-health','leave-excuse','leave-other','leaves'],   /* İzin İşlemleri sekmeleri */
   transport:['classSeats'],                                                           /* Servis Oturma Planı görünümü */
   food:['weekly','monthly'],                                                          /* Yemek Menüsü günlük/haftalık/aylık görünümü */
-  settings:['social','lesson-hours','users','statistics','account','sync','roles','app','reminders','storage']  /* Ayarlar iç menüsü */
+  settings:['social','lesson-hours','users','statistics','account','sync','roles','app','reminders','storage','appearance']  /* Ayarlar iç menüsü */
 };
 for(const m of shell.matchAll(/name==='([a-z]+)'&&\[([^\]]+)\]\.includes\(page\)/g)){
   for(const p of m[2].matchAll(/'([^']+)'/g)){

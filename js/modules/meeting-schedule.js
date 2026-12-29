@@ -18,7 +18,7 @@ const currentName=()=>{const u=user();return String(u.adSoyad||u.ad||u.displayNa
 const tempId=()=>`row_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
 const groupId=()=>`meeting_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
 
-let root=null,mounted=false,unsubs=[],editingGroupId='',editingLegacyKey='',formMessage='',saving=false,openClassRowId='';
+let root=null,mounted=false,cizildi=false,unsubs=[],editingGroupId='',editingLegacyKey='',formMessage='',saving=false,openClassRowId='';
 let common=blankCommon();
 let rows=[blankRow()];
 
@@ -260,10 +260,13 @@ function handleInput(e){
   if(el.matches?.('[data-meeting-row-topic]')){const row=rowByUid(el.dataset.meetingRowTopic);if(row){clearFormMessage();row.satirKonusu=el.value}}
 }
 function bind(){if(!root)return;root.onclick=handleClick;root.onchange=handleChange;root.oninput=handleInput;global.PermissionService?.apply?.(root)}
-function render(){if(!mounted||!root)return;if(!canView()){root.innerHTML='<div class="ka-empty">Toplantı Çizelgesini görüntülemek için oturum açmanız gerekir.</div>';return}root.innerHTML=pageHtml();bind()}
+function render(){if(!mounted||!root)return;
+ /* başka sayfaya geçildiyse sonradan gelen veri o sayfanın üstüne çizilmez */
+ if(cizildi&&!root.querySelector('[data-meeting-schedule-page]')){unmount();return}
+ if(!canView()){root.innerHTML='<div class="ka-empty">Toplantı Çizelgesini görüntülemek için oturum açmanız gerekir.</div>';return}root.innerHTML=pageHtml();cizildi=true;bind()}
 function subscribe(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];['data.toplantiCizelgesi','data.siniflar','data.dersListesi','data.okulBilgileri','data.ogretmenler','session.user'].forEach(p=>{const u=global.AppStore?.subscribe?.(p,()=>requestAnimationFrame(render));if(u)unsubs.push(u)});const routeOff=global.AppStore?.subscribe?.('ui.route',r=>{if(mounted&&r!=='management')unmount()});if(routeOff)unsubs.push(routeOff)}
 async function open(target=document.getElementById('v2ModuleRoot')){if(!target)return false;unmount();root=target;mounted=true;common=blankCommon();rows=[blankRow()];editingGroupId='';editingLegacyKey='';formMessage='';saving=false;openClassRowId='';subscribe();await prepareLocal();render();return true}
-function unmount(){mounted=false;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];if(root){root.onclick=null;root.onchange=null;root.oninput=null}root=null;editingGroupId='';editingLegacyKey='';formMessage='';saving=false;openClassRowId=''}
+function unmount(){mounted=false;cizildi=false;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];if(root){root.onclick=null;root.onchange=null;root.oninput=null}root=null;editingGroupId='';editingLegacyKey='';formMessage='';saving=false;openClassRowId=''}
 global.addEventListener('koruk:module-ready',e=>{if(mounted&&e.detail?.name&&(!root||!root.querySelector('[data-meeting-schedule-page]')))unmount()});
 global.MeetingSchedulePage={open,unmount,render,prepareLocal,printReport,reportBody,Repository,Service,canView,canEdit};
 })(window);
