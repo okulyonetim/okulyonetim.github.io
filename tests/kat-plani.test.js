@@ -238,8 +238,8 @@ assert(C&&C.normalizeKat&&C.okNoktalari&&C.sayfaDuzen,'KatPlaniCore API eksik');
   assert(/\.kpl-root/.test(oku('css/design-system-base.css'))&&/\.kpl-gorsel/.test(oku('css/design-system-base.css')),'CSS bloğu');
   const sw=oku('service-worker.js');
   for(const f of ['kat-plani-core','kat-plani-simge','kat-plani-image','kat-plani-cizim'])assert(sw.includes('./js/modules/'+f+'.js?v=4'),'SW önbelleği: '+f);
-  assert(sw.includes('./js/modules/kat-plani.js?v=6'),'SW önbelleği: kat-plani');
-  assert(/kat-plani\.js\?v=6/.test(oku('js/core/shell-ui.js')),'shell yükleyicisi sürümü');
+  assert(sw.includes('./js/modules/kat-plani.js?v=7'),'SW önbelleği: kat-plani');
+  assert(/kat-plani\.js\?v=7/.test(oku('js/core/shell-ui.js')),'shell yükleyicisi sürümü');
   /* web ↔ APK eşitleme: açılışta zorla çekim (bayatlık süresi beklenmez), editör açıkken gelen değişiklik yansır, kendi kaydım editörü yeniden kurmaz, sunucuya gitmeyen kayıt sessiz kalmaz */
   assert(/SyncEngine\.sync\(\[TIP\],\{force:true\}\)/.test(ed),'açılışta/dönüşte sunucudan zorla çekim');
   assert(/DeviceData\?\.listen\?\.\(TIP/.test(ed)&&/unl\?\.\(\)/.test(ed),'uzak değişiklik dinleyicisi açılır ve kapanışta bırakılır');

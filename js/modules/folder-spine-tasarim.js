@@ -127,7 +127,7 @@ function sirtlikTasarimi(k,kapat){
   }
   /* Kâğıt düzeni hazır şablonla aynı belgeden gelir (docHtml); yalnız sırtlığın içi buradaki nesnelerle çizilir */
   async function yazdir(){
-    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=17');
+    if(!global.ReportEngine?.previewHtml)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
     const P=duzen(),l=satirlar();await document.fonts?.ready;
     const ic=v=>`<div class="ka-spine-serbest"><div class="ka-spine-serbest-ic" style="background:${esc(t.arka)};width:${yp.en}px;height:${yp.boy}px">${t.nesneler.map(n=>nesneHtml(n,alanDoldur(v))).join('')}</div></div>`;
     global.ReportEngine.previewHtml(global.FolderSpine.docHtml(l,P,{cut:t.seri.cut},ic,await yaziCss()),{title:t.ad,fileName:t.ad,yon:P.A.w>P.A.h?'yatay':'dikey'});

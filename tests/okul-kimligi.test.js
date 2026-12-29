@@ -116,7 +116,7 @@ test('belge modülleri okul adını okul kimliğinden alır; sabit ad ve logo ka
   const tum=fs.readdirSync('js/modules').map(f=>'js/modules/'+f).concat(['js/app-loader.js','js/core/app-navigation-behavior.js','js/core/schedule-report-redesign.js']);
   const sabit=[];
   for(const f of tum){if(!f.endsWith('.js')||f.endsWith('/settings.js'))continue;/* ayarlar: “Genel Okul Adı” kutusunun kendi örneği */const s=read(f);
-    for(const m of s.matchAll(/[\w.]+\.okulAdi\|\|(?:\w+\.ad\|\|)?'KORUK İLK/g)){const bas=s.slice(Math.max(0,m.index-60),m.index);if(!/SchoolIdentity\?\.okulAdi\?\.\(\)\|\|\s*$/.test(bas))sabit.push(f+': '+m[0])}}
+    for(const m of s.matchAll(/[\w.]+\.okulAdi\|\|(?:\w+\.ad\|\|)?'KORUK İLK/g)){const bas=s.slice(Math.max(0,m.index-60),m.index);if(!/SchoolIdentity\?\.(okulAdi\?\.\(\)|get\?\.\(\)\?\.genelAd)\|\|\s*$/.test(bas))sabit.push(f+': '+m[0])}}
   assert.deepEqual(sabit,[],'ham okul kaydındaki ad okul kimliğinden sonra gelmeli');
   for(const f of ['bus-seating-grid','student-intake','student-list-page','ortak-sinav-core','teacher-list-core'])assert.match(read(`js/modules/${f}.js`),/SchoolIdentity\?\.(logo|get)/,f+' logoyu okul kimliğinden almalı');
   assert.doesNotMatch(read('js/modules/student-intake.js'),/class="tif-logo" src="assets\/logo\.png"/);
