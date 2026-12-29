@@ -21,5 +21,10 @@ for(const k of [...Object.values(S),...Object.values(M)]){const y=`assets/tema/s
 // Kapak yalnız yazıyı gizler: içinde düğme/alan olan başlık "bos" sayılmaz.
 assert(kapak.includes("h.setAttribute('data-kapakli',h.querySelector(DENETIM)?'dolu':'bos')"));
 // Sayfadan çıkınca sonradan gelen veri başka sayfanın üstüne çizilmez.
-for(const [f,s] of [['documents','[data-evrak-page]'],['meeting-schedule','[data-meeting-schedule-page]'],['committees','.ka-committees-page']])assert(oku(`js/modules/${f}.js`).includes(`if(cizildi&&!root.querySelector('${s}')){unmount();return}`),f+': sayfa karışması koruması yok');
+for(const [f,s] of [['documents','[data-evrak-page]'],['meeting-schedule','[data-meeting-schedule-page]'],['committees','.ka-committees-page'],['evrak-teslim','[data-evrak-teslim-page]']])assert(oku(`js/modules/${f}.js`).includes(`if(cizildi&&!root.querySelector('${s}')){unmount();return}`),f+': sayfa karışması koruması yok');
+// Form düzeni modülün kayıt akışına dokunmaz: alanlara değer yazmaz, sabit düğmeler modülün kendi düğmesini tıklar.
+const form=oku('js/core/sayfa-form.js');
+assert(form.includes("kaynak[b.dataset.eylem]?.[0]?.click()"));
+assert(!/\.value\s*=[^=]/.test(form)&&!/DeviceData|AppStore/.test(form),'Form düzeni veri yazmamalı.');
+assert(oku('index.html').indexOf('sayfa-kapak.js')<oku('index.html').indexOf('sayfa-form.js'));
 console.log('gorunum-tema ok');

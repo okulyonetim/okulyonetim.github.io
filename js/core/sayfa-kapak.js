@@ -76,7 +76,7 @@ function isaretle(kok,b){
  if(ayrinti)return false;
  if(h){basligiIsaretle(h,b);
   /* tek düğmeli başlık: telefonda sağ altta yüzen düğme olur */
-  const d=[...h.querySelectorAll('button,a[href],input,select')];h.toggleAttribute('data-kapak-tek',!!b.yildiz&&h.getAttribute('data-kapakli')==='dolu'&&d.length===1&&d[0].matches('button'))}
+  const d=[...h.querySelectorAll('button,a[href],input,select')];h.toggleAttribute('data-kapak-tek',!!b.yildiz&&h.getAttribute('data-kapakli')==='dolu'&&d.length===1&&d[0].matches('button')&&!/^\W*Geri$/i.test(d[0].textContent.trim()))}
  /* sayfada adı yineleyen ikinci başlık */
  kok.querySelectorAll('h1,h2').forEach(x=>{if(h&&h.contains(x)||fold(x.textContent)!==fold(b.ad))return;const k=x.closest('header,.ka-card,.ka-row')||x;if(k!==kok&&k.textContent.length<320)basligiIsaretle(k,b)});
  return true;

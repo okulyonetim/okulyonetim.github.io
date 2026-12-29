@@ -28,7 +28,7 @@ function schoolName(){const o=school();return String(globalThis.SchoolIdentity?.
 const imzaAd=s=>{const w=String(s||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'';const son=w.pop().toLocaleUpperCase('tr');return[...w.map(x=>x.charAt(0).toLocaleUpperCase('tr')+x.slice(1).toLocaleLowerCase('tr')),son].join(' ')};
 const bugun=()=>new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
 
-let view='cizelge',root=null,mounted=false,unsubs=[],preparedFor='',persistTimer=null,renderQueued=false;
+let view='cizelge',root=null,mounted=false,cizildi=false,unsubs=[],preparedFor='',persistTimer=null,renderQueued=false;
 let state=blank();
 
 function blank(){return{donem:'basi',secili:{basi:null,donem1:null,sonu:null},kimden:{},ozel:[],cikarilan:[],eklenen:[]}}
@@ -106,7 +106,10 @@ function keepScroll(fn){
   let el=root?.parentElement;while(el&&!(el.scrollHeight>el.clientHeight&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)))el=el.parentElement;
   const sc=el||document.scrollingElement,top=sc?sc.scrollTop:0;fn();if(sc)sc.scrollTop=top;
 }
-function render(){if(!mounted||!root)return;keepScroll(()=>{root.innerHTML=pageHtml()});global.PermissionService?.apply?.(root)}
+function render(){if(!mounted||!root)return;
+ /* başka sayfaya geçildiyse sonradan gelen veri o sayfanın üstüne çizilmez */
+ if(cizildi&&!root.querySelector('[data-evrak-teslim-page]')){unmount();return}
+ keepScroll(()=>{root.innerHTML=pageHtml()});cizildi=true;global.PermissionService?.apply?.(root)}
 function renderSoon(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}
 function refreshCount(){const c=root?.querySelector('[data-ev-count]');if(c)c.textContent=`${selectedIds().size} / ${items().length}`}
 
@@ -244,7 +247,7 @@ async function open(target=document.getElementById('v2ModuleRoot'),sayfa='cizelg
   bind();subscribe();render();return true;
 }
 function unmount(){
-  if(persistTimer){clearTimeout(persistTimer);persistTimer=null;if(mounted)void persist()}unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
+  cizildi=false;if(persistTimer){clearTimeout(persistTimer);persistTimer=null;if(mounted)void persist()}unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
   if(root){root.onclick=null;root.onchange=null;root.onkeydown=null}
   root=null;mounted=false;
 }
