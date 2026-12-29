@@ -232,6 +232,7 @@ function dayTab(day,d,today){
 function foodMenuProgress(weeks,data){let total=0,filled=0;weeks.forEach(r=>r.forEach(d=>{if(!d)return;total++;if(foodDayItems(data[d]||{}).length)filled++}));return{total,filled}}
 
 function dailyView(){
+ const resim=v=>global.DashboardModule?.yemekGorseli?.(v)||'';
  const viewDate=foodMenuViewDate||localIso(new Date()),vd=new Date(viewDate+'T00:00:00'),key=monthKeyOf(vd),day=vd.getDate(),dow=vd.getDay(),weekend=dow===0||dow===6;
  const items=foodDayItems(foodDayEnsure(foodMenuData(key)[day]||{})),today=isToday(viewDate);
  const bar='<div class="ka-card ka-fm-bar"><div class="ka-card__body ka-stack"><div class="ka-fm-stepper">'+stepBtn('data-fm-day-step','-1','Önceki gün','‹')
@@ -240,7 +241,7 @@ function dailyView(){
  let body;
  if(items.length){
   body='<article class="ka-fm-hero" data-dow="'+dow+'"><div class="ka-fm-hero__date"><em class="ka-fm-hero__no">'+String(day).padStart(2,'0')+'</em><div class="ka-fm-hero__meta"><b>'+WD_LONG[dow]+'</b><i>'+esc(trd(vd,{month:'long',year:'numeric'}))+'</i>'+(today?'<i class="ka-fm-day__now">Bugün</i>':'')+'</div></div>'
-   +'<ul class="ka-fm-dishes">'+items.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul></article>';
+   +'<ul class="ka-fm-dishes">'+items.map(v=>'<li>'+(resim(v)?'<img src="'+resim(v)+'" alt="" width="72" height="72" loading="lazy">':'')+'<span>'+esc(v)+'</span></li>').join('')+'</ul></article>';
  }else if(weekend){
   body='<div class="ka-fm-empty"><i class="ka-fm-empty__icon" aria-hidden="true">🍽️</i><div><b>Hafta sonu</b><p>Okulda yemek servisi yapılmaz. Bir iş günü seçin.</p></div></div>';
  }else{

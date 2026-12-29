@@ -17,7 +17,8 @@ function extractFunction(name){
 }
 const names=['normalizeDay','dayName','weekDatesLegacy','teacherLabel','dutyPlace','isDutyChief','dutyPlaceKind','dutyPlaceRank','sortDuties','dutyPlaceHtml','dutyHolidayOn','dutyHolidayName','weekDutySection'];
 const dayNames=src.match(/const DAY_NAMES=\[[^\]]+\];/)[0];
-const code=`${dayNames}\n${names.map(extractFunction).join('\n')}\nreturn weekDutySection;`;
+const resimler=src.match(/const NOBET_YERI_RESMI=\{[^}]*\};/)[0];
+const code=`${dayNames}\n${resimler}\nlet weekDutyDay='';\n${names.map(extractFunction).join('\n')}\nreturn weekDutySection;`;
 
 // Sahte "bugün": Çarşamba 9 Aralık 2026 (hafta 7–11 Aralık).
 class FakeDate extends Date{constructor(...a){a.length?super(...a):super(2026,11,9,12,0,0)}}
