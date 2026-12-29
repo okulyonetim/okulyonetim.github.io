@@ -185,7 +185,7 @@ const STIL=`<style>
 .ka-report .isg-r{font-size:10.5pt;color:#111;line-height:1.35}
 .ka-report .isg-r h1{font-size:12.5pt;text-align:center;margin:0 0 5mm}
 .ka-report .isg-r h2{font-size:11pt;margin:4mm 0 2mm;break-after:avoid;page-break-after:avoid}
-.ka-report .isg-antet{text-align:center;font-weight:700;margin-bottom:6mm}
+.ka-report .isg-antet{text-align:center;font-weight:700;margin-bottom:6mm;text-wrap:balance}
 .ka-report .isg-r p{text-align:justify;margin:0 0 3.5mm;white-space:pre-wrap}
 .ka-report .isg-r ul{margin:0 0 4mm;padding-left:6mm}.ka-report .isg-r li{margin:0 0 1.8mm;break-inside:avoid;page-break-inside:avoid}
 .ka-report .isg-r table{width:99.6%;margin:0 auto 4mm;border-collapse:collapse;table-layout:fixed}
