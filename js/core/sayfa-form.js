@@ -15,25 +15,26 @@ const DISI=new Set(['teftis','isg','search','students','teachers','classes','sch
 const ADIMSIZ=new Set(['school-info']);
 const EN_COK=10,EN_AZ_ALAN=4;
 /* alanın türü: etiketindeki sözcüğe, yoksa giriş türüne göre; simgeler css/tema-*.css'tedir */
-const TUR=[[/müdür|soyad|öğretmen/i,'kisi'],[/tarih|gün(ü|leri)?\b/i,'tarih'],[/saat/i,'saat'],[/telefon|cep|tel\b/i,'telefon'],[/e-?posta/i,'posta'],[/adres|yer|semt|güzergâh|il\b|ilçe/i,'yer'],[/okul|kurum|makam/i,'okul'],[/sınıf|şube|seviye|derslik/i,'sinif'],[/ders\b|branş|konu|kazanım/i,'ders'],[/yıl|dönem/i,'donem'],[/ad[ıi]?\b|soyad|öğretmen|müdür|öğrenci|veli|kişi|üye|temsilci|sorumlu|başkan|şoför|unvan|görev/i,'kisi'],[/sayı|numara|\bno\b|kimlik|puan|adet|süre|tutar|plaka/i,'sayi']];
+const TUR=[[/^ara(ma)?$/i,'ara'],[/müdür|soyad|öğretmen/i,'kisi'],[/numara|(^|\s)no\.?(\s|$)|kimlik/i,'sayi'],[/tarih|gün(ü|leri)?\b/i,'tarih'],[/saat/i,'saat'],[/telefon|cep|tel\b/i,'telefon'],[/e-?posta/i,'posta'],[/adres|(^|\s)yer(i|leri)?(\s|$|\()|semt|güzergâh|il\b|ilçe/i,'yer'],[/okul|kurum|makam/i,'okul'],[/sınıf|şube|seviye|derslik/i,'sinif'],[/ders\b|branş|konu|kazanım/i,'ders'],[/yıl|dönem/i,'donem'],[/^ad[ıi]?\s*\*?$|anne|baba|soyad|öğretmen|müdür|öğrenci|veli|kişi|üye|temsilci|sorumlu|başkan|şoför|unvan|görev/i,'kisi'],[/sayı|numara|\bno\b|kimlik|puan|adet|süre|tutar|plaka/i,'sayi']];
 let adim=null,eylem=null,izleyici=null,bekliyor=false,bolumler=[],kaynak={},imza='';
 const gorunur=e=>e.offsetParent!==null;
 const metin=e=>(e?.textContent||'').replace(/\s+/g,' ').trim();
 function turu(alan,g){
- const ad=metin($('.ka-field__label',alan));
+ const ad=metin($('.ka-field__label,span',alan))||metin(alan.firstChild&&alan.firstChild.nodeType===3?{textContent:alan.firstChild.nodeValue}:null);
  if(g.type==='date'||g.type==='month')return 'tarih';if(g.type==='time')return 'saat';
  for(const [re,t] of TUR)if(re.test(ad))return t;
  return g.type==='number'?'sayi':g.tagName==='SELECT'?'liste':'yazi';
 }
 function alanlariIsaretle(kok){
- for(const alan of $$('.ka-field',kok)){
+ for(const alan of $$('.ka-field,.ka-gradebook-toolbar>label,.ka-schedule-class-picker,.kpd-field',kok)){
   const g=[...alan.children].find(x=>x.matches(DENETIM));
-  if(!g||alan.closest('table,.adp-satir,[class*="satir"],[class*="toolbar"],[class*="filters"]')){if(alan.hasAttribute('data-alan'))alan.removeAttribute('data-alan');continue}
+  if(!g||alan.closest('table,[class*="satir"],.kpl-root,.bts-root')){if(alan.hasAttribute('data-alan'))alan.removeAttribute('data-alan');continue}
   const t=turu(alan,g);if(alan.dataset.alan!==t)alan.dataset.alan=t;
  }
  /* art arda gelen iki kısa alan aynı satırı paylaşır; tek kalan tam genişlik alır */
  const kisa=a=>{const g=[...a.children].find(x=>x.matches(DENETIM));return !!g&&(['date','time','number','month'].includes(g.type)||g.tagName==='SELECT'&&[...g.options].every(o=>o.text.length<12))&&!$('small,.ka-muted',a)&&metin($('.ka-field__label',a)).length<22};
  for(const kap of new Set($$('[data-alan]',kok).map(a=>a.parentElement))){
+  if(!kap.matches('.ka-row')&&!kap.hasAttribute('data-alan-kap'))kap.setAttribute('data-alan-kap','');
   let onceki=null;
   for(const a of kap.children){
    if(a.hasAttribute('data-alan')&&kisa(a)){if(onceki){onceki.setAttribute('data-alan-kisa','');a.setAttribute('data-alan-kisa','');onceki=null}else{a.removeAttribute('data-alan-kisa');onceki=a}}
@@ -67,10 +68,10 @@ function kur(){
 function ciz(){
  const kok=doc.getElementById('v2ModuleRoot'),v=global.SayfaKapak?.bilgi?.(global.ShellUI?.currentView?.());
  if(!kok)return;
- const uygun=acik()&&!!v?.yildiz&&doc.documentElement.hasAttribute('data-kapak-ton')&&!doc.documentElement.hasAttribute('data-kapak-ayrinti');
+ const uygun=acik()&&!!v?.arac&&doc.documentElement.hasAttribute('data-kapak-ton')&&!doc.documentElement.hasAttribute('data-kapak-ayrinti');
  if(!uygun){sil();return}
  alanlariIsaretle(kok);
- if(DISI.has(v.id)){sil();return}
+ if(DISI.has(v.id)||v.id.startsWith('settings/')&&v.id!=='settings/reminders'){sil();return}
  if(!adim)kur();
  let l=ADIMSIZ.has(v.id)?[]:bolumleriBul(kok);
  if(l.reduce((a,x)=>a+durum(x.k).n,0)<EN_AZ_ALAN)l=[];
@@ -89,12 +90,17 @@ function ciz(){
  adim.hidden=!h;eylem.hidden=!e;
  const f=h?(e?'adim eylem':'adim'):e?'eylem':'';if((doc.documentElement.getAttribute('data-form')||'')!==f){if(f)doc.documentElement.setAttribute('data-form',f);else doc.documentElement.removeAttribute('data-form')}
 }
-function iste(){if(bekliyor)return;bekliyor=true;Promise.resolve().then(()=>{bekliyor=false;try{ciz()}catch(e){console.warn('[SayfaForm]',e);sil()}})}
+/* açılan pencereler: alanları sayfadakiyle aynı kutulara döner */
+function pencereler(){if(acik())$$('.ka-modal,.ka-rubric-workspace').forEach(m=>{if(!m.closest('#v2ModuleRoot'))alanlariIsaretle(m)})}
+function iste(){if(bekliyor)return;bekliyor=true;Promise.resolve().then(()=>{bekliyor=false;try{pencereler();ciz()}catch(e){console.warn('[SayfaForm]',e);sil()}})}
 function baslat(){
  const kok=doc.getElementById('v2ModuleRoot');if(!kok||izleyici)return;
  izleyici=new MutationObserver(iste);izleyici.observe(kok,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','hidden','open']});
  kok.addEventListener('input',iste);kok.addEventListener('change',iste);
  for(const e of ['koruk:shell-route','koruk:tema-changed'])global.addEventListener(e,iste);
+ /* pencereler gövdeye eklenir; yalnız açık pencerenin içi izlenir */
+ const pencere=new MutationObserver(iste);
+ new MutationObserver(k=>{for(const x of k)for(const n of x.addedNodes)if(n.nodeType===1&&(n.matches('.ka-modal-backdrop,.ka-modal,.ka-rubric-workspace')||n.querySelector?.('.ka-modal')))pencere.observe(n,{childList:true,subtree:true});iste()}).observe(doc.body,{childList:true});
  iste();
 }
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',baslat,{once:true});else baslat();
