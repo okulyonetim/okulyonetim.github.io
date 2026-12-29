@@ -1,7 +1,7 @@
 /* KORUK ASİSTAN — MERKEZİ DESIGN SYSTEM ENTRYPOINT */
 /* Mevcut merkezi tema aynen korunur; bu dosya yalnızca ortak giriş noktasıdır. */
-@import url("./design-system-base.css?v=1426");
-@import url("./tema-canli.css?v=4");
+@import url("./design-system-base.css?v=1427");
+@import url("./tema-canli.css?v=5");
 
 /* Ders Programı aksiyon butonları: açık ikon kutularında ikon görünürlüğü */
 [data-schedule-add],[data-schedule-import],[data-schedule-report],[data-schedule-sheet-report],[data-schedule-clear]{color:var(--ka-text)!important}
@@ -101,18 +101,6 @@ html[data-theme="dark"] [data-teacher-profile-detail] .ka-teacher-profile-hero h
 .ka-transport-detail__toolbar [data-transport-detail-delete] .ka-transport-action__icon::before{content:'🗑️';font-size:var(--ka-fs-rem-1-15);line-height:1}
 .ka-transport-detail__toolbar [data-transport-detail-close] .ka-transport-action__icon::before{content:'✖️';font-size:var(--ka-fs-rem-1-15);line-height:1}
 
-.ka-statistics-page{--ka-stat-hero-start:var(--ka-surface-2);--ka-stat-hero-end:var(--ka-surface-1);display:grid;gap:var(--ka-sp-16);color:var(--ka-text)}
-.ka-statistics-hero{display:flex;align-items:center;gap:var(--ka-sp-14);padding:var(--ka-sp-18);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-cover-radius-sm);background:linear-gradient(135deg,var(--ka-stat-hero-start),var(--ka-stat-hero-end))}
-.ka-statistics-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-10)}
-.ka-statistics-summary article{display:flex;align-items:center;gap:var(--ka-sp-10);padding:var(--ka-sp-14);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-4);background:var(--ka-surface)}
-.ka-statistics-summary article strong{display:block}
-.ka-statistics-user{min-width:0;padding:var(--ka-sp-16);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-5);background:var(--ka-surface)}
-.ka-statistics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ka-sp-8);margin-top:var(--ka-sp-12)}
-.ka-statistics-metrics>div{padding:var(--ka-sp-10);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-r-2);background:var(--ka-surface-2)}
-.ka-statistics-metrics small,.ka-statistics-metrics strong{display:block}
-.ka-statistics-storage__body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-8);padding:var(--ka-sp-12)}
-.ka-statistics-storage__body>div{display:flex;justify-content:space-between;gap:var(--ka-sp-8)}
-@media(max-width:390px){.ka-statistics-summary,.ka-statistics-metrics,.ka-statistics-storage__body{grid-template-columns:1fr}.ka-statistics-hero{align-items:flex-start}}
 
 .ka-meeting-page{display:grid;gap:var(--ka-sp-14);color:var(--ka-text)}
 .ka-meeting-chip{display:inline-flex;align-items:center;gap:var(--ka-sp-6);padding:var(--ka-sp-5) var(--ka-sp-9);border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-chip-radius)}
@@ -208,41 +196,14 @@ html,body{min-height:100dvh}
 /* Ana sayfa bölüm ikonları: Menü Kartı düzenleyicisindeki renkli emoji stili */
 
 /* ===== OKUL ÖZETİ EMOJI İKONLARI — MERKEZ HİZALAMA ===== */
-.ka-school-summary-card{position:relative!important;text-align:center!important}
-.ka-school-summary-card .ka-school-summary-icon{
-  position:absolute!important;
-  top:38px!important;
-  left:50%!important;
-  width:var(--ka-ic-56)!important;
-  height:var(--ka-ic-56)!important;
-  margin:0!important;
-  transform:translateX(-50%)!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  text-align:center!important;
-}
-.ka-school-summary-card .ka-summary-emoji{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
-  font-size:var(--ka-fs-31)!important;
-  line-height:1!important;
-  font-weight:var(--ka-fw-400)!important;
-  filter:none!important;
-  transform:none!important;
-}
-.ka-school-summary-card .ka-summary-art{display:none!important}
-.ka-school-summary-card>small{display:block!important;text-align:center!important;margin-top:var(--ka-sp-102)!important}
-.ka-school-summary-card>b{display:block!important;text-align:center!important}
-.ka-school-summary-card>.ka-school-summary-meta{text-align:center!important}
-@media(max-width:480px){
-  .ka-school-summary-card .ka-summary-emoji{font-size:var(--ka-fs-29)!important}
-}
+
+
+
+
+
+
+
+
 
 /* ===== DASHBOARD CONTRAST V1 =====
    Koyu temada kullanıcı tarafından işaretlenen üç odak kontrolü:

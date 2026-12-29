@@ -202,25 +202,19 @@ function schoolClassLevel(row){const raw=String(row?.seviye||row?.ad||'').match(
 function schoolStageForStudent(student,classMap){const cls=classMap.get(student?.sinifId),level=schoolClassLevel(cls);return level>=1&&level<=4?'primary':level>=5&&level<=8?'secondary':'other'}
 function schoolGender(v){const n=normalizeDay(v);if(['k','kadin','bayan','female','kiz'].includes(n)||n.includes('kadin')||n.includes('kiz'))return'k';if(['e','erkek','bay','male'].includes(n)||n.includes('erkek'))return'e';return''}
 function genderOf(x){return schoolGender(x?.cinsiyet??x?.cinsiyeti??x?.cins??x?.gender??'')}
-function schoolSummaryIcon(type){
-  const icons={
-    teachers:'👥',
-    student:'🎓',
-    class:'🏫',
-    service:'🚌'
-  };
-  return '<span class="ka-summary-emoji" aria-hidden="true">'+(icons[type]||'📌')+'</span>';
-}
-function summaryMetric(icon,label,value,meta='',cls='',routeInfo=null){const routeAttrs=routeInfo?(' data-dash-route="'+esc(routeInfo.module)+'" data-dash-page="'+esc(routeInfo.page)+'" data-dash-title="'+esc(routeInfo.title)+'"'):'';return '<button type="button" class="ka-school-summary-card '+cls+'"'+routeAttrs+'><span class="ka-school-summary-icon">'+icon+'</span><small>'+esc(label)+'</small><b>'+esc(String(value))+'</b>'+(meta?'<div class="ka-school-summary-meta">'+meta+'</div>':'')+'</button>'}
+/* Okul Özeti kartı: resim, sayı, ad ve altta kırılım kutuları; hepsi ortalı. parts: [etiket, sayı, ayrıntı?] */
+function summaryCard(cls,resim,label,value,parts,go){return `<button type="button" class="ka-ozet is-${cls}" data-dash-route="${go.module}" data-dash-page="${go.page}" data-dash-title="${esc(go.title)}"><img class="ka-ozet__resim" src="assets/tema/ikon/${resim}.webp?v=2" alt="" width="88" height="88"><b class="ka-ozet__sayi">${value}</b><span class="ka-ozet__ad">${esc(label)}</span><span class="ka-ozet__alt">${parts.map(([k,v,d])=>`<span><b>${v}</b>${esc(k)}${d?`<small>${esc(d)}</small>`:''}</span>`).join('')}</span></button>`}
 function statsSection(){
   const teachers=arr('ogretmenler'),students=arr('veliler'),classes=arr('siniflar'),services=arr('servisler'),classMap=new Map(classes.map(x=>[x.id,x]));
-  const femaleTeachers=teachers.filter(x=>genderOf(x)==='k').length,maleTeachers=teachers.filter(x=>genderOf(x)==='e').length,unknownTeachers=Math.max(0,teachers.length-femaleTeachers-maleTeachers);
-  const primary=students.filter(x=>schoolStageForStudent(x,classMap)==='primary'),secondary=students.filter(x=>schoolStageForStudent(x,classMap)==='secondary'),otherStudents=students.filter(x=>schoolStageForStudent(x,classMap)==='other').length;
-  const genderLine=(list)=>{const girls=list.filter(x=>genderOf(x)==='k').length,boys=list.filter(x=>genderOf(x)==='e').length,unknown=Math.max(0,list.length-girls-boys);return `<span class="is-girl">♀ ${girls}</span><span class="is-boy">♂ ${boys}</span>${unknown?`<span>• ${unknown}</span>`:''}`};
-  const teacherMeta=`<span class="is-girl">♀ ${femaleTeachers} Kadın</span><span class="is-boy">♂ ${maleTeachers} Erkek</span>${unknownTeachers?`<span>• ${unknownTeachers}</span>`:''}`;
-  const studentMeta=`<div class="ka-school-stage"><span class="ka-school-stage-icon">🏫</span><small>İLKOKUL</small><strong>${primary.length}</strong><div>${genderLine(primary)}</div></div><div class="ka-school-stage"><span class="ka-school-stage-icon">▣</span><small>ORTAOKUL</small><strong>${secondary.length}</strong><div>${genderLine(secondary)}</div></div>${otherStudents?`<small class="ka-school-unassigned">Sınıf seviyesi belirlenmeyen: ${otherStudents}</small>`:''}`;
-  const body=`<div class="ka-school-summary-grid">${summaryMetric(schoolSummaryIcon('teachers'),'ÖĞRETMEN',teachers.length,teacherMeta,'is-teacher',{module:'people',page:'teachers',title:'Öğretmenler'})}${summaryMetric(schoolSummaryIcon('student'),'ÖĞRENCİ',students.length,studentMeta,'is-student',{module:'people',page:'students',title:'Öğrenciler'})}${summaryMetric(schoolSummaryIcon('class'),'SINIF',classes.length,'<span>Aktif sınıf / şube</span>','is-class',{module:'people',page:'classes',title:'Sınıflar'})}${summaryMetric(schoolSummaryIcon('service'),'SERVİS',services.length,'<span>Aktif servis</span>','is-service',{module:'transport',page:'services',title:'Servisler'})}</div>`;
-  return section('Okul Özeti','▥','stats',body,'ka-school-summary-section')
+  const say=(l,g)=>l.filter(x=>genderOf(x)===g).length,kademe=k=>students.filter(x=>schoolStageForStudent(x,classMap)===k),kizErkek=l=>{const k=say(l,'k'),e=say(l,'e');return k||e?`${k} kız, ${e} erkek`:''};
+  const kadin=say(teachers,'k'),erkek=say(teachers,'e'),belirsiz=teachers.length-kadin-erkek,ilk=kademe('primary'),orta=kademe('secondary'),diger=kademe('other'),sinif=(a,b)=>classes.filter(x=>{const n=schoolClassLevel(x);return n>=a&&n<=b}).length,sIlk=sinif(1,4),sOrta=sinif(5,8),sDiger=classes.length-sIlk-sOrta;
+  const servisli=students.filter(x=>x.servisId&&services.some(s=>s.id===x.servisId)).length;
+  const ek=(l,k,v)=>v>0?[...l,[k,v]]:l;
+  return section('Okul Özeti','▥','stats',`<div class="ka-school-summary-grid">${
+    summaryCard('teacher','ogretmen','Öğretmen',teachers.length,ek([['Kadın',kadin],['Erkek',erkek]],'Belirsiz',belirsiz),{module:'people',page:'teachers',title:'Öğretmenler'})}${
+    summaryCard('student','ogrenci','Öğrenci',students.length,ek([['İlkokul',ilk.length,kizErkek(ilk)],['Ortaokul',orta.length,kizErkek(orta)]],'Sınıfsız',diger.length),{module:'people',page:'students',title:'Öğrenciler'})}${
+    summaryCard('class','sinif','Sınıf',classes.length,ek([['İlkokul',sIlk],['Ortaokul',sOrta]],'Diğer',sDiger),{module:'people',page:'classes',title:'Sınıflar'})}${
+    summaryCard('service','servis','Servis',services.length,[['Servisle gelen öğrenci',servisli]],{module:'transport',page:'services',title:'Servisler'})}</div>`,'ka-school-summary-section')
 }
 function dashboardHoliday(){const live=window.SchoolLiveStatus?.status?.()||{};return live.mode==='holiday'?live:null}
 function holidayCardBody(live){const opening=live?.openingLabel?`Okul ${live.openingLabel} tarihinde açılacak.`:'Okul açılış tarihi ayarlardan belirlenebilir.',countdown=live?.countdownLabel||'',message=live?.message||'İyi tatiller!',days=Number.isFinite(Number(live?.remainingDays))?Number(live.remainingDays):null;return `<div class="kh-holiday-status"><span class="kh-holiday-status-icon">${bellSvg('sun')}</span><div><strong>Tatil Modu</strong>${days!=null?`<b class="kh-holiday-status-days">${esc(days)} gün kaldı</b>`:countdown?`<b>${esc(countdown)}</b>`:''}<small>${esc(opening)}</small><small>${esc(message)}</small></div></div>`}

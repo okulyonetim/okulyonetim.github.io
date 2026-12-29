@@ -10,7 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fold=v=>String(v||'').trim().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/&/g,' ve ').replace(/[^a-z0-9]+/g,' ').trim();
 const nav=()=>global.AppNav,ui=()=>global.ShellUI;
 /* Ortak sayfa başlığı sınıfları (design-system-base.css "SAYFA BAŞLIĞI" listesiyle aynı aile) ve ayrıntı görünümleri. */
-const BASLIK='.ka-page-head,.ka-cizelge-page-head,.ka-guidance-page-head,.ka-gradebook-hero,.ka-transport-page-hero,.ka-map-hero,.ka-schedule-hero,.ka-teacher-list-hero,.ka-people-page-head,.ogm-head,.ka-notes-hero,.ka-communication-heading,.ka-management-intro,.ka-evrak-page-head,.ka-payroll-header,.ka-plan-hero,.ka-meeting-page__intro,.ka-settings-toolbar,.ka-checklist-hero,.ka-results-hero,.ka-statistics-hero,.ka-search-hero,.ka-nav-head,.ka-teacher-intro';
+const BASLIK='.ka-page-head,.ka-cizelge-page-head,.ka-guidance-page-head,.ka-gradebook-hero,.ka-transport-page-hero,.ka-map-hero,.ka-schedule-hero,.ka-teacher-list-hero,.ka-people-page-head,.ogm-head,.ka-notes-hero,.ka-communication-heading,.ka-management-intro,.ka-evrak-page-head,.ka-payroll-header,.ka-plan-hero,.ka-meeting-page__intro,.ka-settings-toolbar,.ka-checklist-hero,.ka-results-hero,.ka-search-hero,.ka-nav-head,.ka-teacher-intro';
 const AYRINTI='.ka-detail-topbar,.ka-class-hero,.ka-student-hero,.ka-transport-service-hero,.ka-profile-hero';
 const DENETIM='button,a[href],input,select,textarea,label';
 /* aciklama: modülün kendi başlığındaki açıklama; katalogdaki kısa yazının yerine kapakta gösterilir */

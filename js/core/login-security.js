@@ -9,8 +9,9 @@ if(global.LoginSecurityFeature)return;
 const STATS_TYPE='kullaniciIstatistikleri';
 const LEAFLET_JS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 const LEAFLET_CSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-let locationAttempted=false,locationSaving=false,locationSaved=false,leafletPromise=null,loginMap=null,locationLayer=null,loginMarkers=[],lastMapSignature='',savedMapView=null,locationUnsub=null,observer=null,locationRendering=false;
-let loginLocationShowAll=false;
+let locationAttempted=false,locationSaving=false,locationSaved=false,leafletPromise=null,loginMap=null,locationLayer=null,loginMarkers=new Map(),lastMapSignature='',mapFitted=false,observer=null;
+/* Konum bölümünün süzgeci: yalnız kişilerin son girişi ya da bütün girişler; platform */
+const KONUM={hepsi:false,platform:'',cok:false};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||null;
 const isAdmin=()=>user()?.admin===true;
@@ -131,90 +132,85 @@ function ensureLeaflet(){
   leafletPromise=Promise.all([ensureLeafletCss(),new Promise((resolve,reject)=>{const existing=[...document.scripts].find(s=>String(s.src||'').includes('leaflet@1.9.4/dist/leaflet.js'));if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}const script=document.createElement('script');script.src=LEAFLET_JS;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('Harita kütüphanesi yüklenemedi.'));document.head.appendChild(script)})]).then(()=>!!global.L).catch(e=>{leafletPromise=null;throw e});
   return leafletPromise;
 }
-function locationSummaryHtml(records){
-  const android=records.filter(r=>platformLabel(r.platform).startsWith('Android')).length,ios=records.filter(r=>platformLabel(r.platform).startsWith('iOS')).length,web=records.length-android-ios,users=new Set(records.map(r=>r.uid).filter(Boolean)).size;
-  return `<div class="ka-statistics-summary ka-login-location-summary"><article><span class="ka-statistics-summary__icon" aria-hidden="true">⌖</span><div><small>Konum Kaydı</small><strong>${records.length}</strong></div></article><article><span class="ka-statistics-summary__icon" aria-hidden="true">♙</span><div><small>Kullanıcı</small><strong>${users}</strong></div></article><article><span class="ka-statistics-summary__icon" aria-hidden="true">▣</span><div><small>Mobil Uygulama</small><strong>${android+ios}</strong></div></article><article><span class="ka-statistics-summary__icon" aria-hidden="true">◎</span><div><small>Web</small><strong>${web}</strong></div></article></div>`;
+const platformKey=v=>{const p=platformLabel(v);return p.startsWith('Android')?'android':p.startsWith('iOS')?'ios':'web'};
+const initialsOf=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('tr')||'K';
+const LIST_LIMIT=8,MAP_LIMIT=80;
+function visibleRecords(){
+  let l=flattenLoginRecords();
+  if(KONUM.platform)l=l.filter(r=>platformKey(r.platform)===KONUM.platform);
+  if(!KONUM.hepsi){const seen=new Set();l=l.filter(r=>!seen.has(r.uid)&&seen.add(r.uid))}
+  return l;
 }
+/* Kayıt anahtarı: aynı kayıt yeniden geldiğinde işaretçisi yerinde kalır. */
+const recordKey=r=>[r.uid,dateFrom(r.timestamp)?.getTime()||0,r.lat,r.lng].join('|');
 function locationListHtml(records){
-  const limit=12,showAll=loginLocationShowAll||records.length<=limit,rows=showAll?records:records.slice(0,limit);if(!rows.length)return'<div class="ka-empty">Henüz konum izni verilmiş bir giriş kaydı bulunmuyor.</div>';
-  return rows.map((r,i)=>`<article class="ka-card ka-list-card"><div class="ka-card__body ka-row"><span class="ka-avatar" aria-hidden="true">${String(r.platform||'').includes('android')?'📱':String(r.platform||'').includes('ios')?'📱':'🌐'}</span><div class="ka-grow"><strong>${esc(r.displayName)}</strong><div class="ka-muted">${esc(platformLabel(r.platform))} · ${esc(dateText(r.timestamp))}</div><small class="ka-muted">${Number(r.lat).toFixed(5)}, ${Number(r.lng).toFixed(5)}</small></div><button class="ka-btn ka-btn--secondary ka-btn--sm" type="button" data-login-location-focus="${i}">Haritada Göster</button></div></article>`).join('')+(records.length>limit?`<div class="ka-row" style="justify-content:center"><button class="ka-btn ka-btn--secondary ka-btn--sm" type="button" data-login-location-toggle>${showAll?'Daha az göster':'Tümünü göster'} (${records.length})</button></div>`:'');
+  if(!records.length)return`<div class="ka-empty">${KONUM.platform?'Bu platformdan konumlu giriş yok.':'Konum izni verilen giriş olduğunda burada ve haritada görünür.'}</div>`;
+  const rows=KONUM.cok?records:records.slice(0,LIST_LIMIT);
+  return rows.map(r=>`<button type="button" class="ka-ist-konum" data-login-location-focus="${esc(recordKey(r))}" data-platform="${platformKey(r.platform)}"><i aria-hidden="true">${esc(initialsOf(r.displayName))}</i><span><strong>${esc(r.displayName)}</strong><small>${esc(platformLabel(r.platform))}, ${esc(dateText(r.timestamp))}</small></span></button>`).join('')+(records.length>LIST_LIMIT?`<button type="button" class="ka-btn ka-btn--secondary" data-login-location-toggle>${KONUM.cok?'Daha az göster':`Tümünü göster (${records.length})`}</button>`:'');
 }
-function bindLocationFocus(section,records){section.querySelectorAll('[data-login-location-focus]').forEach(b=>b.addEventListener('click',()=>{const index=Number(b.dataset.loginLocationFocus),r=records[index];if(!r||!loginMap)return;const mapEl=section.querySelector('[data-login-location-map]');mapEl?.scrollIntoView?.({behavior:'smooth',block:'center'});requestAnimationFrame(()=>{loginMap?.invalidateSize?.({pan:false});loginMap?.setView([Number(r.lat),Number(r.lng)],17,{animate:true});savedMapView={center:[Number(r.lat),Number(r.lng)],zoom:17};const marker=loginMarkers.find(x=>x.index===index)?.marker;if(marker){marker.setZIndexOffset?.(1000);marker.openPopup?.()} });}));section.querySelector('[data-login-location-toggle]')?.addEventListener('click',()=>{loginLocationShowAll=!loginLocationShowAll;const list=section.querySelector('[data-login-location-list]');if(list)list.innerHTML=locationListHtml(records);bindLocationFocus(section,records)});}
-function mapSignature(records){return records.slice(0,80).map((r,i)=>[i,r.uid,r.lat,r.lng,r.platform,r.timestamp,r.displayName].join('|')).join('~')}
+function shellHtml(){
+  const sec=(ad,k,deger,l)=>`<div class="ka-tabs" role="group" aria-label="${ad}">${l.map(([v,t])=>`<button type="button" class="ka-tab${deger===v?' active':''}" data-konum-${k}="${v}" aria-pressed="${deger===v}">${t}</button>`).join('')}</div>`;
+  return `<div class="ka-ist-baslik"><h3>Giriş Konumları ve Platformlar</h3><span data-login-location-status></span></div><div class="ka-ist-arac">${sec('Gösterilen girişler','hepsi',KONUM.hepsi?'1':'',[['','Son girişler'],['1','Bütün girişler']])}${sec('Platform','platform',KONUM.platform,[['','Tümü'],['android','Android'],['ios','iOS'],['web','Web']])}</div><div class="ka-ist-harita__govde"><div class="ka-map-canvas-wrap"><div class="ka-map-canvas" data-login-location-map role="application" aria-label="Kullanıcı giriş konumları haritası"><div class="ka-map-loading">Harita hazırlanıyor…</div></div></div><div class="ka-ist-konumlar" data-login-location-list></div></div>`;
+}
+function dropMap(){if(loginMap){try{loginMap.remove()}catch(_){}}loginMap=null;locationLayer=null;loginMarkers=new Map();lastMapSignature='';mapFitted=false}
 function updateLoginMarkers(records){
-  if(!loginMap||!locationLayer)return;
-  locationLayer.clearLayers();loginMarkers=[];
-  records.slice(0,80).forEach((r,i)=>{
-    const pos=[Number(r.lat),Number(r.lng)],marker=global.L.marker(pos).addTo(locationLayer);
-    marker.bindPopup(`<div class="ka-login-map-popup"><strong>${esc(r.displayName)}</strong><span>${esc(platformLabel(r.platform))}</span><span>${esc(dateText(r.timestamp))}</span><small>${Number(r.lat).toFixed(5)}, ${Number(r.lng).toFixed(5)}</small></div>`);
-    loginMarkers.push({index:i,marker});
-  });
-}
-async function drawLoginMap(section,records){
-  const el=section.querySelector('[data-login-location-map]');if(!el)return;
-  if(!records.length){
-    if(loginMap){try{const c=loginMap.getCenter?.();const z=loginMap.getZoom?.();if(c&&Number.isFinite(z))savedMapView={center:[c.lat,c.lng],zoom:z};loginMap.remove()}catch(_){}loginMap=null;locationLayer=null;loginMarkers=[];lastMapSignature=''}
-    el.innerHTML='<div class="ka-map-loading">Gösterilecek konum kaydı yok.</div>';return;
+  const wanted=new Map(records.slice(0,MAP_LIMIT).map(r=>[recordKey(r),r]));
+  for(const [k,m] of loginMarkers)if(!wanted.has(k)){locationLayer.removeLayer(m);loginMarkers.delete(k)}
+  for(const [k,r] of wanted){
+    if(loginMarkers.has(k))continue;
+    const marker=global.L.marker([Number(r.lat),Number(r.lng)],{title:r.displayName,icon:global.L.divIcon({className:'ka-ist-igne',html:`<b data-platform="${platformKey(r.platform)}">${esc(initialsOf(r.displayName))}</b>`,iconSize:[38,38],iconAnchor:[19,19],popupAnchor:[0,-18]})}).addTo(locationLayer);
+    marker.bindPopup(`<div class="ka-login-map-popup"><strong>${esc(r.displayName)}</strong><span>${esc(platformLabel(r.platform))}</span><span>${esc(dateText(r.timestamp))}</span></div>`);
+    loginMarkers.set(k,marker);
   }
+}
+function fitMap(){const p=[...loginMarkers.values()].map(m=>m.getLatLng());if(!p.length)return;if(p.length===1)loginMap.setView(p[0],14,{animate:false});else loginMap.fitBounds(global.L.latLngBounds(p),{padding:[34,34],maxZoom:15,animate:false})}
+async function drawLoginMap(section,records,{fit=false}={}){
+  const el=section.querySelector('[data-login-location-map]');if(!el)return;
+  const signature=records.slice(0,MAP_LIMIT).map(recordKey).join('~');
+  if(loginMap&&loginMap.getContainer?.()===el&&signature===lastMapSignature&&!fit)return;
   try{
     await ensureLeaflet();if(!el.isConnected)return;
-    const signature=mapSignature(records);
     if(!loginMap||loginMap.getContainer?.()!==el){
-      if(loginMap){try{const c=loginMap.getCenter?.();const z=loginMap.getZoom?.();if(c&&Number.isFinite(z))savedMapView={center:[c.lat,c.lng],zoom:z};loginMap.remove()}catch(_){}}
-      loginMap=global.L.map(el,{zoomControl:true,tap:true,scrollWheelZoom:false});
+      dropMap();el.textContent='';
+      loginMap=global.L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([39,35],5);
       global.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(loginMap);
-      locationLayer=global.L.layerGroup().addTo(loginMap);lastMapSignature='';
-      if(savedMapView?.center&&Number.isFinite(savedMapView.zoom)){
-        loginMap.setView(savedMapView.center,savedMapView.zoom,{animate:false});
-      }
-      loginMap.on('moveend zoomend',()=>{
-        if(!loginMap)return;
-        const c=loginMap.getCenter(),z=loginMap.getZoom();
-        if(c&&Number.isFinite(z))savedMapView={center:[c.lat,c.lng],zoom:z};
-      });
+      locationLayer=global.L.layerGroup().addTo(loginMap);
     }
-    if(signature!==lastMapSignature){
-      updateLoginMarkers(records);lastMapSignature=signature;
-      if(loginMarkers.length===1)loginMap.setView(loginMarkers[0].marker.getLatLng(),15);
-      else if(!loginMap._loaded){const bounds=global.L.latLngBounds(loginMarkers.map(x=>x.marker.getLatLng()));loginMap.fitBounds(bounds,{padding:[28,28],maxZoom:15})}
-    }
-    bindLocationFocus(section,records);
-    requestAnimationFrame(()=>loginMap?.invalidateSize?.({pan:false}));
-  }catch(e){console.warn('[Giriş konum haritası]',e?.message||e);el.innerHTML='<div class="ka-map-loading">Harita yüklenemedi. Konum kayıtları aşağıdaki listede gösteriliyor.</div>'}
+    updateLoginMarkers(records);lastMapSignature=signature;
+    /* Görünüm yalnız ilk kayıtlarda ve süzgeç değişince ayarlanır; eşitleme kullanıcının baktığı yeri değiştirmez. */
+    if((!mapFitted||fit)&&loginMarkers.size){fitMap();mapFitted=true}
+  }catch(e){console.warn('[Giriş konum haritası]',e?.message||e);if(!loginMap)el.innerHTML='<div class="ka-map-loading">Harita yüklenemedi. Konumlar listede duruyor; internet bağlantınızı kontrol edip sayfayı yeniden açın.</div>'}
 }
-async function renderLocationSection(section,{refresh=false,fromStore=false}={}){
-  if(!section?.isConnected||!isAdmin()||locationRendering)return;
-  locationRendering=true;
-  const status=section.querySelector('[data-login-location-status]');if(status)status.textContent=refresh?'Yenileniyor…':'Konum kayıtları hazırlanıyor…';
-  try{
-    if(!fromStore)await global.IstatistikService?.prepare?.(true);
-    const records=flattenLoginRecords(),summary=section.querySelector('[data-login-location-summary]'),list=section.querySelector('[data-login-location-list]');
-    if(summary)summary.innerHTML=locationSummaryHtml(records);
-    if(list)list.innerHTML=locationListHtml(records);
-    if(status)status.textContent=records.length?`${records.length} giriş konumu · son ${Math.min(records.length,80)} kayıt haritada`:'Konum kaydı yok';
-    await drawLoginMap(section,records);
-  }catch(e){console.warn('[Giriş konumları]',e?.message||e);if(status)status.textContent='Konum kayıtları yüklenemedi.'}
-  finally{locationRendering=false}
+function focusRecord(section,key){const m=loginMarkers.get(key);if(!m||!loginMap)return;if(global.innerWidth<900)section.querySelector('[data-login-location-map]')?.scrollIntoView({behavior:'smooth',block:'center'});loginMap.setView(m.getLatLng(),16,{animate:true});m.openPopup()}
+function bindLocations(section){
+  section.addEventListener('click',e=>{
+    const f=e.target.closest('[data-login-location-focus]');if(f){focusRecord(section,f.dataset.loginLocationFocus);return}
+    if(e.target.closest('[data-login-location-toggle]')){KONUM.cok=!KONUM.cok;updateLocations(section);return}
+    const h=e.target.closest('[data-konum-hepsi]'),p=e.target.closest('[data-konum-platform]');if(!h&&!p)return;
+    if(h)KONUM.hepsi=h.dataset.konumHepsi==='1';else KONUM.platform=p.dataset.konumPlatform;KONUM.cok=false;
+    (h||p).parentElement.querySelectorAll('button').forEach(b=>{const on=b===(h||p);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    updateLocations(section,{fit:true});
+  });
 }
-function enhanceStatistics(){
-  if(!isAdmin())return;
-  const page=document.querySelector('.ka-statistics-page');if(!page||page.querySelector('[data-login-location-section]'))return;
-  const section=document.createElement('section');section.className='ka-card';section.dataset.loginLocationSection='';
-  section.innerHTML=`<div class="ka-card__body ka-stack"><div class="ka-row ka-row--between"><div><strong>Giriş Konumları ve Platformlar</strong><div class="ka-muted">Kullanıcıların izin verdiği giriş konumlarını ve uygulamaya hangi platformdan bağlandıklarını görüntüleyin.</div></div><button class="ka-btn ka-btn--secondary ka-btn--sm" type="button" data-login-location-refresh>↻ Yenile</button></div><div class="ka-muted" data-login-location-status>Konum kayıtları hazırlanıyor…</div><div data-login-location-summary></div><div class="ka-map-canvas-wrap"><div class="ka-map-canvas" data-login-location-map aria-label="Kullanıcı giriş konumları haritası"><div class="ka-map-loading">Harita hazırlanıyor…</div></div></div><div class="ka-stack" data-login-location-list></div></div>`;
-  const summary=page.querySelector('.ka-statistics-summary');if(summary)summary.insertAdjacentElement('afterend',section);else page.appendChild(section);
-  section.querySelector('[data-login-location-refresh]')?.addEventListener('click',()=>renderLocationSection(section,{refresh:true}));
-  void renderLocationSection(section);
+/* Ayarlar → Kullanıcı istatistikleri çağırır. Bölüm bir kez kurulur; sonraki çağrılar yalnız değişen listeyi ve işaretçileri günceller. */
+function updateLocations(section,opts={}){
+  if(!section)return;if(!isAdmin())return;
+  if(!section.firstElementChild){section.innerHTML=shellHtml();bindLocations(section)}
+  const records=visibleRecords(),list=section.querySelector('[data-login-location-list]'),status=section.querySelector('[data-login-location-status]'),html=locationListHtml(records),durum=records.length?`${records.length} ${KONUM.hepsi?'giriş':'kişi'}${records.length>MAP_LIMIT?`, son ${MAP_LIMIT} kayıt haritada`:''}`:'';
+  if(list&&list._ist!==html){list._ist=html;const y=list.scrollTop;list.innerHTML=html;list.scrollTop=y}
+  if(status&&status.textContent!==durum)status.textContent=durum;
+  void drawLoginMap(section,records,opts);
 }
-function enhance(){enhanceProfile();enhanceStatistics()}
+function enhance(){enhanceProfile()}
 function bind(){
   if(observer)return;
   observer=new MutationObserver(()=>queueMicrotask(enhance));observer.observe(document.body,{childList:true,subtree:true});
   global.addEventListener('koruk:app-ready',()=>{recordLoginLocation();enhance()});
   global.addEventListener('koruk:auth-local-restored',()=>recordLoginLocation());
-  if(global.AppStore?.subscribe){global.AppStore.subscribe('session.user',u=>{if(u?.uid)recordLoginLocation()},{immediate:true});locationUnsub=global.AppStore.subscribe('data.'+STATS_TYPE,()=>{const section=document.querySelector('[data-login-location-section]');if(section&&isAdmin())void renderLocationSection(section,{fromStore:true})})}
+  if(global.AppStore?.subscribe){global.AppStore.subscribe('session.user',u=>{if(u?.uid)recordLoginLocation()},{immediate:true})}
   setTimeout(()=>{recordLoginLocation();enhance()},0);
   let checks=0;const authWatch=setInterval(()=>{checks++;if(user()?.uid){recordLoginLocation();clearInterval(authWatch)}else if(checks>=40)clearInterval(authWatch)},500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
-global.LoginSecurityFeature={openPasswordModal,recordLoginLocation,enhance,flattenLoginRecords};
+global.LoginSecurityFeature={openPasswordModal,recordLoginLocation,enhance,flattenLoginRecords,updateLocations};
 })(window);

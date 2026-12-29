@@ -9,7 +9,7 @@ const sw=fs.readFileSync('service-worker.js','utf8');
 const rules=fs.readFileSync('firestore.rules','utf8');
 const prep=settings.slice(settings.indexOf('async function prepareLocal()'),settings.indexOf('function settingsDescription'));
 assert(!prep.includes('defs.kullaniciIstatistikleri'),'Genel settings hazırlığı tüm istatistikleri yetkisiz kaydetmemeli; dedicated service kullanmalı.');
-for(const token of ['function statisticsRows()','arr(\'kullanicilar\')','arr(\'kullaniciIstatistikleri\')','__hasStats','Henüz giriş yapmadı','function prepareStatisticsData(force=false)','window.IstatistikService.prepare(admin())','data-stat-refresh'])assert(settings.includes(token),`Admin istatistik sözleşmesi eksik: ${token}`);
+for(const token of ['function statisticsRows()','arr(\'kullanicilar\')','arr(\'kullaniciIstatistikleri\')','__hasStats','Henüz giriş yapmadı','function prepareStatisticsData(force=false)','window.IstatistikService.prepare(admin())','data-stat-refresh','data-login-location-section'])assert(settings.includes(token),`Admin istatistik sözleşmesi eksik: ${token}`);
 assert(settings.includes("if(admin())await window.IstatistikService.prepare(true)"),'Admin görünümü tüm kullanıcı istatistiklerini hazırlamalı.');
 assert(settings.includes("if(page==='statistics')void prepareStatisticsData(false)"),'İstatistik sayfası açılırken local-first senkron başlatılmalı.');
 assert(auth.includes("if(preparing){await preparing;if(mode==='all'||mode===wanted)return true;return prepare(all);}"),'Self hazırlığı sürerken admin all isteği kaybolmamalı.');
@@ -17,8 +17,14 @@ assert(auth.includes("if(mode==='all'||mode===wanted)return true;"),"'all' kapsa
 assert(auth.includes("SyncEngine.sync([type],{force:true,full:true})"),"Kapsam 'all'a genişleyince sunucudan zorunlu tam çekim yapılmalı (bayatlık kuralı atlatmamalı).");
 assert(settings.includes("SyncEngine.sync(['kullaniciIstatistikleri'],{force:true,full:true})"),'Yenile düğmesi sunucudan gerçekten çekmeli (force).');
 assert(!settings.includes('db.collection(')&&!settings.includes('firebase.firestore('),'Settings UI doğrudan Firestore kullanmamalı.');
-for(const token of ['.ka-statistics-page{--ka-stat-hero-start:','.ka-statistics-summary{display:grid;grid-template-columns:repeat(2','.ka-statistics-user{min-width:0','.ka-statistics-metrics{','.ka-statistics-storage__body{','@media(max-width:390px)'])assert(design.includes(token),`Kullanıcı istatistik tasarımı eksik: ${token}`);
-for(const token of ["const STATS_TYPE='kullaniciIstatistikleri'",'girisKayitlari','sonGirisKonumu','navigator.geolocation.getCurrentPosition','platform()','data-login-location-section','data-login-location-map','Giriş Konumları ve Platformlar','https://{s}.tile.openstreetmap.org','global.IstatistikService?.prepare?.(true)'])assert(feature.includes(token),`Giriş konumu/platform sözleşmesi eksik: ${token}`);
+for(const token of ['.ka-ist-kutular{display:grid;grid-template-columns:repeat(2','.ka-ist-kisi{','.ka-ist-harita__govde{','.ka-ist-konumlar{'])assert(design.includes(token),`Kullanıcı istatistik tasarımı eksik: ${token}`);
+assert(!/ka-statistics-/.test(design+settings),'Eski istatistik görünümü kalmamalı.');
+/* Titreme: sayfa ve harita bir kez kurulur, veri değişince yalnız değişen bölge yazılır; harita modülü kendisi eşitleme başlatmaz. */
+assert(settings.includes("if(active==='statistics'&&updateStatistics(out))return;out.innerHTML="),'İstatistik sayfası her eşitlemede yeniden kurulmamalı.');
+const harita=feature.slice(feature.indexOf('function visibleRecords()'),feature.indexOf('function enhance()'));
+assert(harita.length>500&&!/IstatistikService|SyncEngine|MutationObserver|AppStore/.test(harita),'Harita çizimi eşitleme başlatmamalı ve sayfayı izlememeli (sonsuz yenileme döngüsü).');
+assert(feature.includes('signature===lastMapSignature&&!fit)return;'),'Kayıtlar aynıysa harita yeniden çizilmemeli.');
+for(const token of ["const STATS_TYPE='kullaniciIstatistikleri'",'girisKayitlari','sonGirisKonumu','navigator.geolocation.getCurrentPosition','platform()','data-login-location-map','Giriş Konumları ve Platformlar','https://{s}.tile.openstreetmap.org'])assert(feature.includes(token),`Giriş konumu/platform sözleşmesi eksik: ${token}`);
 assert(feature.includes('if(!isAdmin())return;'),'Giriş konumu haritası yalnız admin görünümünde oluşturulmalı.');
 assert(feature.includes('global.DeviceData.set(STATS_TYPE,global.COL.kullaniciIstatistikleri')&&feature.includes('{merge:true}'),'Giriş konumu mevcut local-first kullanıcı istatistik belgesine merge edilerek yazılmalı.');
 assert(!feature.includes('db.collection(')&&!feature.includes('firebase.firestore('),'Giriş konumu özelliği doğrudan Firestore kullanmamalı.');

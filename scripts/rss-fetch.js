@@ -64,10 +64,15 @@ function bildirimSaatiUygunMu(cihaz, saatHHMM = turkiyeSaatiHHMM()){
   return saatHHMM >= baslangic || saatHHMM <= bitis;
 }
 
+/* Yalnız süresi dolan kayıtlar okunur. Koleksiyonun tamamını okumak her çalışmada yüzlerce okuma harcıyor,
+   günlük ücretsiz Firestore kotasını (50.000 okuma) boş yere tüketiyordu. */
 async function eskiHaberleriTemizle(db){
   const esikMs = Date.now() - HABER_SAKLAMA_GUNU * BIR_GUN_MS;
-  const snap = await db.collection('oy_haberler').get();
-  const eski = snap.docs.filter(d => {
+  const esikler = [new Date(esikMs).toISOString(), new Date(esikMs)]; // tarih metin ya da Timestamp olabilir
+  const sorgular = ['tarih', 'eklenmeTarihi'].flatMap(alan => esikler.map(e => db.collection('oy_haberler').where(alan, '<', e).get()));
+  const adaylar = new Map();
+  (await Promise.all(sorgular)).forEach(snap => snap.docs.forEach(d => adaylar.set(d.id, d)));
+  const eski = [...adaylar.values()].filter(d => {
     const ms = haberTarihiMs(d.data().tarih || d.data().eklenmeTarihi);
     return Number.isFinite(ms) && ms < esikMs;
   });
@@ -206,6 +211,26 @@ function serviceAccountJsonAyristir(ham){
   }
 }
 
+/* Beslemedeki maddelerden bu kaynakta zaten kayıtlı olanları bulur. Kaynağın bütün geçmişi yerine yalnız
+   beslemedeki (en fazla 20) link, guid ve başlık sorgulanır; okuma sayısı eşleşen kayıt kadardır. */
+async function mevcutKayitlariBul(db, kaynakAdi, items){
+  const bulunan = new Map();
+  const ara = async (alan, degerler) => {
+    const liste = [...new Set(degerler.filter(Boolean))];
+    for(let i = 0; i < liste.length; i += 30){ // Firestore 'in' sınırı 30
+      const snap = await db.collection('oy_haberler').where(alan, 'in', liste.slice(i, i + 30)).get();
+      snap.docs.forEach(d => { if(d.data().kaynakAdi === kaynakAdi) bulunan.set(d.id, d.data()); });
+    }
+  };
+  await ara('link', items.map(x => x.link));
+  const linkler = new Set([...bulunan.values()].map(x => x.link));
+  const kalan = items.filter(x => !linkler.has(x.link));
+  await ara('guid', kalan.map(x => x.guid));
+  const guidler = new Set([...bulunan.values()].map(x => x.guid).filter(Boolean));
+  await ara('baslik', kalan.filter(x => !guidler.has(x.guid)).map(x => x.baslik));
+  return [...bulunan.values()];
+}
+
 /* ---------- ana akış ---------- */
 async function main(){
   const json = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -279,34 +304,21 @@ async function main(){
       // kaydı, ya da benzeri) olup olmadığını görmek için ayrıntılı log.
       console.log(`--- [TEŞHİS] Kaynak: id=${kaynak.id} ad=${JSON.stringify(kaynak.ad)} url=${kaynak.url}`);
 
-      // 30 günlük saklama politikası nedeniyle burada yalnız kalan yakın
-      // geçmişe bakıyoruz. Feed'deki 30 günden eski maddeler aşağıda ayrıca
-      // atlandığı için silinen eski haberlerin tekrar "yeni" sayılması mümkün değildir.
-      const mevcutKaynakSnap = await db.collection('oy_haberler')
-        .where('kaynakAdi', '==', kaynak.ad)
-        .orderBy('tarih', 'desc')
-        .get();
-      console.log(`[TEŞHİS] "${kaynak.ad}" için Firestore'da bulunan mevcut kayıt sayısı: ${mevcutKaynakSnap.size}`);
-      if(mevcutKaynakSnap.size > 0){
-        const ornek = mevcutKaynakSnap.docs[0].data();
-        console.log(`[TEŞHİS] Örnek mevcut kayıt: kaynakAdi=${JSON.stringify(ornek.kaynakAdi)} link=${ornek.link} tarih=${ornek.tarih}`);
-      }
-
-      const mevcutLinkler = new Set(mevcutKaynakSnap.docs.map(d => (d.data().link || '').split('?')[0]).filter(Boolean));
-      // guid varsa en güvenilir dedup anahtarıdır (linkten bağımsız, kalıcı kimlik).
-      const mevcutGuidler = new Set(mevcutKaynakSnap.docs.map(d => d.data().guid || '').filter(Boolean));
-      // Bazı kaynaklar aynı haberi her taramada FARKLI bir link ile verebiliyor
-      // (yönlendirme/oturum parametresi); başlık eşleşmesi ek güvenlik katmanı.
-      const mevcutBaslikAnahtarlari = new Set(
-        mevcutKaynakSnap.docs.map(d => baslikAnahtariUret(d.data().kaynakAdi, d.data().baslik))
-      );
-
       const res = await fetch(kaynak.url, {
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KorukOkulRSSBot/1.0)' }
       });
       if(!res.ok){ console.warn(`Kaynak alınamadı (HTTP ${res.status}): ${kaynak.ad}`); continue; }
       const xml = await res.text();
       const items = parseFeedItems(xml).slice(0, 20); // her kaynaktan en fazla 20 madde işlenir
+
+      const guncel = items.filter(it => sonBirAyIcindeMi(it.tarih));
+      const mevcut = await mevcutKayitlariBul(db, kaynak.ad, guncel);
+      console.log(`[TEŞHİS] "${kaynak.ad}": beslemedeki ${guncel.length} güncel maddenin ${mevcut.length} kaydı Firestore'da var`);
+      const mevcutLinkler = new Set(mevcut.map(d => (d.link || '').split('?')[0]).filter(Boolean));
+      // guid varsa en güvenilir dedup anahtarıdır (linkten bağımsız, kalıcı kimlik).
+      const mevcutGuidler = new Set(mevcut.map(d => d.guid || '').filter(Boolean));
+      // Bazı kaynaklar aynı haberi her taramada FARKLI bir link ile verebiliyor; başlık eşleşmesi ek güvenlik katmanı.
+      const mevcutBaslikAnahtarlari = new Set(mevcut.map(d => baslikAnahtariUret(d.kaynakAdi, d.baslik)));
 
       let yeniSayisi = 0, eskiAtlanan = 0;
       for(const it of items){
@@ -332,6 +344,7 @@ async function main(){
       }
       console.log(`${kaynak.ad}: ${items.length} madde tarandı, ${yeniSayisi} yeni, ${eskiAtlanan} adet 30 günden eski madde atlandı.`);
     }catch(err){
+      if(kotaDolduMu(err)) throw err; // kota doluyken diğer kaynakları denemek boşuna
       console.error(`Kaynak hatası (${kaynak.ad}):`, err.message);
     }
   }
@@ -340,6 +353,10 @@ async function main(){
     console.log('Yeni haber yok.');
     return;
   }
+
+  // Cihazlar haberler yazılmadan ÖNCE okunur: okuma başarısız olursa hiçbir şey yazılmaz ve sonraki çalışma
+  // haberleri bildirimiyle birlikte ekler (eskiden haber ekleniyor, bildirimi hiç gitmiyordu).
+  const cSnap = await db.collection('oy_cihazTokenleri').get();
 
   // Firestore batch limiti 500 — 400'lük parçalar halinde yaz (güvenli pay)
   for(let i = 0; i < yeniHaberler.length; i += 400){
@@ -363,12 +380,11 @@ async function main(){
   }
   console.log(`${yeniHaberler.length} yeni haber eklendi.`);
 
-  await bildirimGonder(db, yeniHaberler);
+  await bildirimGonder(db, yeniHaberler, cSnap);
 }
 
 /* ---------- kategori + cihaz saatine göre FCM bildirimi ---------- */
-async function bildirimGonder(db, yeniHaberler){
-  const cSnap = await db.collection('oy_cihazTokenleri').get();
+async function bildirimGonder(db, yeniHaberler, cSnap){
   const cihazlar = cSnap.docs.map(d => {
     const v = d.data();
     return {
@@ -439,8 +455,18 @@ async function bildirimGonder(db, yeniHaberler){
   }
 }
 
-module.exports = { gecerliSaatMi, turkiyeSaatiHHMM, bildirimSaatiUygunMu };
+/* Günlük ücretsiz Firestore kotası dolmuş mu (kota her gün Türkiye saatiyle 10.00-11.00'de sıfırlanır) */
+function kotaDolduMu(err){ return err?.code === 8 || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(err?.message || err)); }
+
+module.exports = { gecerliSaatMi, turkiyeSaatiHHMM, bildirimSaatiUygunMu, eskiHaberleriTemizle, mevcutKayitlariBul, kotaDolduMu };
 
 if(require.main === module){
-  main().catch(err => { console.error(err); process.exit(1); });
+  main().catch(err => {
+    if(kotaDolduMu(err)){
+      // Betikte hata yok; yazılmayan haberleri kota açılınca sonraki çalışma ekler. Uyarı, çalışmanın özetinde görünür.
+      console.log('::warning title=Firestore günlük kotası doldu::Haber taraması bu saat yapılamadı. Kota sıfırlanınca kendiliğinden sürer.');
+      process.exit(0);
+    }
+    console.error(err); process.exit(1);
+  });
 }
