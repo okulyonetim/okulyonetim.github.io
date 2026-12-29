@@ -6,7 +6,7 @@
 if(global.IsgModule)return;
 const B=global.SinifBaglam;
 if(!B)return;
-const TIP='idariBilgiler',VERI_YOLU='data/isg/isg.json?v=1';
+const TIP='idariBilgiler',VERI_YOLU='data/isg/isg.json?v=2';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const buyuk=v=>String(v||'').toLocaleUpperCase('tr');
 const SEKMELER=[['belge','Belgeler'],['risk','Risk'],['plan','İş Planı'],['bakim','Bakım'],['mevzuat','Mevzuat']];
@@ -40,7 +40,27 @@ const calisanlar=(tur='tum')=>{
  return l;
 };
 const vekilAdi=()=>adi(B.rows('ogretmenler').find(t=>/yardımcı/i.test(`${t.unvan||''} ${t.gorev||''}`))||null);
-const sabitler=()=>({mudur:B.okulMuduru(),vekil:vekilAdi(),okul:global.SchoolIdentity?.get?.()?.genelAd||B.okulAdi(0),yil:yil()});
+/* Çıktı başlığı: üst makam, il/ilçe ve okul adı seçilir; tüm İSG çıktılarında geçerlidir (isg-genel-antet). */
+const USTLER=[['kaymakamlik','Kaymakamlık'],['valilik','Valilik'],['yok','Üst makam yazılmasın']];
+function okulAdlari(){
+ const l=[['ortak','Ortak ad',global.SchoolIdentity?.get?.()?.genelAd||B.okulAdi(0)],['ortaokul','Ortaokul',B.okulAdi(5)],['ilkokul','İlkokul',B.okulAdi(1)]];
+ return l.filter((x,i)=>x[2]&&(!i||x[2]!==l[0][2]));
+}
+function antetAyari(){
+ const k=kayitlar(true).antet||{},o=B.okulKaydi(),ilce=String(o.ilce||o.ilceAdi||'').trim(),il=String(o.il||o.ilAdi||'').trim();
+ const ust=k.ust||(ilce?'kaymakamlik':il?'valilik':'yok'),yer=k.yer??(ust==='valilik'?il:ilce),adlar=okulAdlari(),okulSec=k.okulSec||adlar[0]?.[0]||'elle';
+ const okul=okulSec==='elle'?String(k.okulElle||''):adlar.find(x=>x[0]===okulSec)?.[2]||adlar[0]?.[2]||'';
+ return{ust,yer,il,ilce,okulSec,okulElle:k.okulElle||'',okul};
+}
+function sabitler(){
+ const a=antetAyari();
+ return{mudur:B.okulMuduru(),vekil:vekilAdi(),okul:a.okul,yil:yil(),mem:a.ust==='valilik'?'İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜNE':'İLÇE MİLLÎ EĞİTİM MÜDÜRLÜĞÜNE'};
+}
+const antetSatirlari=()=>{
+ const a=antetAyari(),l=['T.C.'];
+ if(a.ust!=='yok')l.push(`${a.yer?buyuk(a.yer):NOKTA} ${a.ust==='valilik'?'VALİLİĞİ':'KAYMAKAMLIĞI'}`);
+ const okul=buyuk(a.okul||NOKTA).replace(/\s*MÜDÜRLÜĞÜ\s*$/,'');l.push(`${okul} MÜDÜRLÜĞÜ`);return l;
+};
 const coz=(metin,d)=>String(metin??'').replace(/\{(\w+)\}/g,(_,k)=>d[k]||NOKTA);
 /* belge formunun değerleri: kayıtlı → varsayılan ({vekil} gibi yer tutucular çözülür) */
 function degerler(b){
@@ -72,6 +92,11 @@ const secim=(oz,l,v)=>`<select class="ka-select" ${oz}>${l.map(x=>`<option${Stri
 const dugme=(oz,ad,tur='secondary')=>`<button type="button" class="ka-btn ka-btn--${tur}" ${oz}>${ad}</button>`;
 const kart=(ic)=>`<article class="ka-card"><div class="ka-card__body ka-stack">${ic}</div></article>`;
 const acilir=(anahtar,baslik,alt,ic,oz='')=>`<details class="ka-card se-kayit" data-isg-ac="${esc(anahtar)}" ${oz}${S.acik.has(anahtar)?' open':''}><summary><b>${esc(baslik)}</b><small>${esc(alt)}</small></summary><div class="ka-stack">${ic}</div></details>`;
+function antetKarti(){
+ const a=antetAyari(),sec=(ad,l,v)=>`<select class="ka-select" data-isg-antet="${ad}">${l.map(([d,y])=>`<option value="${d}"${d===v?' selected':''}>${esc(y)}</option>`).join('')}</select>`;
+ const adlar=okulAdlari().map(([d,t,ad])=>[d,`${t}: ${ad}`]).concat([['elle','Elle yazacağım']]);
+ return acilir('antet','Çıktı başlığı',antetSatirlari().slice(1).join(' · '),`${alan('Üst makam',sec('ust',USTLER,a.ust))}${a.ust==='yok'?'':alan(a.ust==='valilik'?'İl adı':'İlçe adı',giris('data-isg-antet="yer"',a.yer))}${alan('Okul adı',sec('okulSec',adlar,a.okulSec))}${a.okulSec==='elle'?alan('Başlıkta yazacak okul adı',giris('data-isg-antet="okulElle"',a.okulElle)):''}`);
+}
 function belgeSekmesi(){
  const k=kayitlar();
  return kart(`${dugme('data-isg-yazdir="kontrol"','İSG dosyası kontrol listesi')}${dugme('data-isg-yazdir="pano"','İSG panosu (tüm talimat ve afişler)')}`)
@@ -108,7 +133,7 @@ function ciz(zorla=false){
  /* Yazı yazılırken form yeniden kurulmaz. */
  const a=document.activeElement;if(!zorla&&a&&p.contains(a)&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&a.type!=='checkbox')return;
  p.querySelector('[data-isg-sekmeler]').innerHTML=SEKMELER.map(([id,ad])=>`<button type="button" role="tab" class="ka-tab${id===S.sekme?' is-active':''}" aria-selected="${id===S.sekme}" data-isg-sekme="${id}">${ad}</button>`).join('');
- p.querySelector('[data-isg-govde]').innerHTML=({belge:belgeSekmesi,risk:riskSekmesi,plan:planSekmesi,bakim:bakimSekmesi,mevzuat:mevzuatSekmesi})[S.sekme]();
+ p.querySelector('[data-isg-govde]').innerHTML=(S.sekme==='mevzuat'?'':antetKarti())+({belge:belgeSekmesi,risk:riskSekmesi,plan:planSekmesi,bakim:bakimSekmesi,mevzuat:mevzuatSekmesi})[S.sekme]();
 }
 const YENI={r:{bolum:'Genel bina',tehlike:'',risk:'',o:3,s:3,onlem:''},g:{ay:'Eylül',is_:'',sorumlu:'',dayanak:''},m:{ad:'',ay:12,son:''}};
 function baglan(p){
@@ -121,7 +146,12 @@ function baglan(p){
  });
  p.addEventListener('change',e=>{
   const x=e.target,d=x.dataset,belgeEl=x.closest('[data-isg-belge]'),satir=x.closest('[data-isg-satir]'),deger=x.type==='checkbox'?x.checked:x.value.trim();
-  if(belgeEl){const k=`b-${belgeEl.dataset.isgBelge}`;
+  if(d.isgAntet){
+   const a=antetAyari(),ek={[d.isgAntet]:deger};
+   /* üst makam değişince yer adı kayıttaki il/ilçeden yeniden gelir */
+   if(d.isgAntet==='ust')ek.yer=deger==='valilik'?a.il:a.ilce;
+   yaz('antet',ek,true);x.blur?.();ciz(true);
+  }else if(belgeEl){const k=`b-${belgeEl.dataset.isgBelge}`;
    if('isgHazir' in d){yaz(k,{hazir:x.checked});belgeEl.querySelector('summary small').textContent=x.checked?'Dosyada var':'Henüz dosyada yok'}
    else if(d.isgAlan)yaz(k,{alanlar:{...kayitlar()[k]?.alanlar,[d.isgAlan]:deger}});
   }else if(satir){
@@ -160,10 +190,7 @@ const STIL=`<style>
 .ka-report .isg-afis li{font-size:14pt;line-height:1.45;margin-bottom:3.5mm}
 </style>`;
 function tablo(bas,gen,l){return`<table><colgroup>${gen.map(g=>`<col style="width:${g}%">`).join('')}</colgroup><thead><tr>${bas.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${l.map(r=>`<tr>${r.map(c=>`<td>${c===''?'':esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-function antet(){
- const o=B.okulKaydi(),ilce=o.ilce||o.ilceAdi||'',il=o.il||o.ilAdi||'',yer=ilce?`${buyuk(ilce)} KAYMAKAMLIĞI`:il?`${buyuk(il)} VALİLİĞİ`:'';
- return`<div class="isg-antet">T.C.<br>${yer?esc(yer)+'<br>':''}${esc(buyuk(sabitler().okul))} MÜDÜRLÜĞÜ</div>`;
-}
+const antet=()=>`<div class="isg-antet">${antetSatirlari().map(esc).join('<br>')}</div>`;
 const kisiKutusu=(ad,unvan)=>`<div>${ad?esc(ad):NOKTA}<br>${esc(unvan)}<br><br><br></div>`;
 function blok([tur,x],d){
  const m=v=>esc(coz(v,d));
