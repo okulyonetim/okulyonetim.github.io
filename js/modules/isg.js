@@ -6,10 +6,10 @@
 if(global.IsgModule)return;
 const B=global.SinifBaglam;
 if(!B)return;
-const TIP='idariBilgiler',VERI_YOLU='data/isg/isg.json?v=2';
+const TIP='idariBilgiler',VERI_YOLU='data/isg/isg.json?v=3';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const buyuk=v=>String(v||'').toLocaleUpperCase('tr');
-const SEKMELER=[['belge','Belgeler'],['risk','Risk'],['plan','İş Planı'],['bakim','Bakım'],['mevzuat','Mevzuat']];
+const SEKMELER=[['belge','Belgeler'],['risk','Risk'],['plan','İş Planı'],['bakim','Bakım'],['bilgi','ℹ️ Bilgi']];
 const AYLAR=['Eylül','Ekim','Kasım','Aralık','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Yıl boyu'];
 const NOKTA='……………………';
 let S=null,VERI=null,unsubs=[];
@@ -100,7 +100,7 @@ function antetKarti(){
 function belgeSekmesi(){
  const k=kayitlar();
  return kart(`${dugme('data-isg-yazdir="kontrol"','İSG dosyası kontrol listesi')}${dugme('data-isg-yazdir="pano"','İSG panosu (tüm talimat ve afişler)')}`)
- +gruplar().map(g=>`<h3>${esc(g)}</h3>${belgeler().filter(b=>b.grup===g).map(b=>{
+ +gruplar().map(g=>`<div class="isg-baslik"><h3>${esc(g)}</h3>${bilgiDugme(KONU_GRUP[g]||'genel',g)}</div>${belgeler().filter(b=>b.grup===g).map(b=>{
   const kayit=k[`b-${b.id}`]||{},d=degerler(b);
   const formlar=b.alanlar.map(([a,ad,tur])=>{const v=kayit.alanlar?.[a]??(tur==='date'?'':d[a]),oz=`data-isg-alan="${a}"`;return alan(ad,tur==='date'?giris(oz,v,'type="date"'):tur==='uzun'?uzun(oz,v):giris(oz,v,tur==='kisi'?'list="isg-kisiler"':''))}).join('');
   return acilir(`b-${b.id}`,b.ad,kayit.hazir?'Dosyada var':b.aciklama||'Henüz dosyada yok',`${formlar}<label class="ka-check"><input type="checkbox" data-isg-hazir ${kayit.hazir?'checked':''}> İmzalandı, dosyada</label>${dugme(`data-isg-yazdir="b-${b.id}"`,'Yazdır / PDF','primary')}`,`data-isg-belge="${b.id}"`);
@@ -109,23 +109,37 @@ function belgeSekmesi(){
 }
 function riskSekmesi(){
  const l=riskler(),bolumler=[...new Set(l.map(x=>x.bolum))],puan=[1,2,3,4,5];
- return kart(`<p class="ka-muted">5×5 matris: risk puanı = olasılık × şiddet. Hazır tehlikeleri okulunuza göre düzenleyin, olmayanı silin. Az tehlikeli işyerinde değerlendirme en geç altı yılda bir yenilenir.</p>${dugme('data-isg-yazdir="risk"','Risk değerlendirme formu (PDF)','primary')}`)
+ return kart(`<div class="isg-baslik">${dugme('data-isg-yazdir="risk"','Risk değerlendirme formu (PDF)','primary')}${bilgiDugme('risk','Risk değerlendirmesi')}</div>`)
  +bolumler.map(b=>`<h3>${esc(b)}</h3>${l.filter(x=>x.bolum===b).map(x=>acilir(`r-${x.id}`,x.tehlike||'Yeni tehlike',`Puan ${x.o*x.s} · ${duzey(x.o*x.s)}${x.tamam?' · önlem alındı':''}`,
   `${alan('Bölüm',giris('data-isg-r="bolum"',x.bolum))}${alan('Tehlike',giris('data-isg-r="tehlike"',x.tehlike))}${alan('Olası sonuç',giris('data-isg-r="risk"',x.risk))}${alan('Olasılık (1-5)',secim('data-isg-r="o"',puan,x.o))}${alan('Şiddet (1-5)',secim('data-isg-r="s"',puan,x.s))}${alan('Alınacak önlem',uzun('data-isg-r="onlem"',x.onlem))}${alan('Sorumlu',giris('data-isg-r="sorumlu"',x.sorumlu,'list="isg-kisiler"'))}${alan('Termin',giris('data-isg-r="termin"',x.termin,'type="date"'))}<label class="ka-check"><input type="checkbox" data-isg-r="tamam" ${x.tamam?'checked':''}> Önlem alındı</label>${dugme('data-isg-sil="r"','Listeden çıkar','ghost')}`,`data-isg-satir="${esc(x.id)}"`)).join('')}`).join('')
  +dugme('data-isg-ekle="r"','＋ Tehlike ekle')+`<datalist id="isg-kisiler">${calisanlar().map(x=>`<option value="${esc(x.ad)}">`).join('')}</datalist>`;
 }
 function planSekmesi(){
- return kart(`<p class="ka-muted">Yıllık İSG işleri, dayanağı ve sorumlusu. Yapılanı işaretleyin.</p>${dugme('data-isg-yazdir="plan"','Yıllık çalışma planı (PDF)','primary')}`)
+ return kart(`<div class="isg-baslik">${dugme('data-isg-yazdir="plan"','Yıllık çalışma planı (PDF)','primary')}${bilgiDugme('genel','Yıllık plan')}</div>`)
  +gorevler().map(x=>acilir(`g-${x.id}`,x.is_||'Yeni iş',[x.ay,x.sorumlu,x.tamam?'Yapıldı':'Bekliyor'].filter(Boolean).join(' · '),
   `${alan('İş',uzun('data-isg-g="is_"',x.is_))}${alan('Ay',secim('data-isg-g="ay"',AYLAR,x.ay))}${alan('Sorumlu',giris('data-isg-g="sorumlu"',x.sorumlu))}${alan('Dayanak',giris('data-isg-g="dayanak"',x.dayanak))}<label class="ka-check"><input type="checkbox" data-isg-g="tamam" ${x.tamam?'checked':''}> Yapıldı</label>${dugme('data-isg-sil="g"','Plandan çıkar','ghost')}`,`data-isg-satir="${esc(x.id)}"`)).join('')+dugme('data-isg-ekle="g"','＋ İş ekle');
 }
 function bakimSekmesi(){
- return kart(`<p class="ka-muted">Son kontrol tarihini yazın; sonraki tarih hesaplanır. Süreler başlangıç değeridir, ekipmanınıza ve firmanıza göre değiştirin.</p>${dugme('data-isg-yazdir="bakim"','Bakım takip çizelgesi (PDF)','primary')}`)
+ return kart(`<div class="isg-baslik">${dugme('data-isg-yazdir="bakim"','Bakım takip çizelgesi (PDF)','primary')}${bilgiDugme('bakim','Periyodik bakım')}</div>`)
  +bakimlar().map(x=>{const s=sonraki(x.son,x.ay);return acilir(`m-${x.id}`,x.ad||'Yeni ekipman',x.yok?'Okulda yok':s?`Sonraki: ${trTarih(s)}${s<bugun()?' · GECİKTİ':''}`:'Tarih girilmedi',
   `${s&&s<bugun()&&!x.yok?'<p class="se-uyari">Kontrol süresi geçmiş.</p>':''}${alan('Ekipman',giris('data-isg-m="ad"',x.ad))}${alan('Son kontrol',giris('data-isg-m="son"',x.son,'type="date"'))}${alan('Kaç ayda bir',giris('data-isg-m="ay"',x.ay,'type="number" min="1" max="120"'))}${alan('Yapan firma / not',giris('data-isg-m="not"',x.not))}<label class="ka-check"><input type="checkbox" data-isg-m="yok" ${x.yok?'checked':''}> Bu ekipman okulda yok</label>${dugme('data-isg-sil="m"','Listeden çıkar','ghost')}`,`data-isg-satir="${esc(x.id)}"`)}).join('')+dugme('data-isg-ekle="m"','＋ Ekipman ekle');
 }
-function mevzuatSekmesi(){
- return VERI.mevzuat.map(([ad,url,aciklama])=>kart(`<strong>${esc(ad)}</strong><p class="ka-muted">${esc(aciklama)}</p><a class="ka-btn ka-btn--secondary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Aç</a>`)).join('');
+/* Bilgi: bütün mevzuat ve açıklamalar tek sayfada, konu konu renkli kutularda; diğer sekmelerdeki ℹ️ düğmeleri ilgili konuya götürür. */
+const KONU_GRUP={'Görevlendirme ve kurullar':'isveren','Çalışan temsilcisi':'temsilci','Kişisel koruyucu donanım ve bilgilendirme':'kkd','İş kazası ve ramak kala':'kaza','Acil durum ve tatbikat':'acil','Tehlike bildirimi ve kontroller':'risk','Talimatlar ve afişler':'kkd'};
+const bilgiDugme=(konu,ad)=>`<button type="button" class="ka-btn ka-btn--ghost isg-bilgi-btn" data-isg-bilgi="${esc(konu)}" aria-label="${esc(ad)} bilgisi" title="Mevzuat ve açıklama">ℹ️</button>`;
+const kalin=v=>esc(v).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+function bilgiBlok(b){
+ const [tur,a,x]=b;
+ if(tur==='madde')return`<h4>${kalin(a)}</h4><ol class="isg-madde">${x.map(m=>`<li>${kalin(m)}</li>`).join('')}</ol>`;
+ if(tur==='sure')return`<h4>${kalin(a)}</h4><dl class="isg-sure">${x.map(([k,v])=>`<div><dt>${kalin(k)}</dt><dd>${kalin(v)}</dd></div>`).join('')}</dl>`;
+ if(tur==='dikkat')return`<div class="isg-dikkat"><h4>⚠️ ${kalin(a)}</h4><ul>${x.map(m=>`<li>${kalin(m)}</li>`).join('')}</ul></div>`;
+ if(tur==='not')return`<div class="isg-not"><h4>📘 ${kalin(a)}</h4><p>${kalin(x)}</p></div>`;
+ return`<p class="isg-dayanak"><b>Dayanak:</b> ${kalin(a)}</p>`;
+}
+function bilgiSekmesi(){
+ return`<div class="se-sekme" role="navigation" aria-label="Konular">${VERI.bilgi.map(k=>`<button type="button" class="ka-tab isg-konu-cip isg-renk-${k.renk}" data-isg-bilgi="${k.id}">${k.simge} ${esc(k.ad)}</button>`).join('')}</div>`
+ +VERI.bilgi.map(k=>`<article class="isg-konu isg-renk-${k.renk}" data-isg-konu="${k.id}"><h3>${k.simge} ${esc(k.ad)}</h3>${k.bloklar.map(bilgiBlok).join('')}</article>`).join('')
+ +`<article class="isg-konu isg-renk-slate"><h3>🔗 Resmî kaynaklar</h3>${VERI.mevzuat.map(([ad,url,aciklama])=>`<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><b>${esc(ad)}</b></a><br>${esc(aciklama)}</p>`).join('')}<p class="isg-dayanak">Özet bilgidir; imzaya sunmadan önce güncel resmî metinle karşılaştırın.</p></article>`;
 }
 function ciz(zorla=false){
  const p=kokBul();if(!p)return;
@@ -133,13 +147,14 @@ function ciz(zorla=false){
  /* Yazı yazılırken form yeniden kurulmaz. */
  const a=document.activeElement;if(!zorla&&a&&p.contains(a)&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&a.type!=='checkbox')return;
  p.querySelector('[data-isg-sekmeler]').innerHTML=SEKMELER.map(([id,ad])=>`<button type="button" role="tab" class="ka-tab${id===S.sekme?' is-active':''}" aria-selected="${id===S.sekme}" data-isg-sekme="${id}">${ad}</button>`).join('');
- p.querySelector('[data-isg-govde]').innerHTML=(S.sekme==='mevzuat'?'':antetKarti())+({belge:belgeSekmesi,risk:riskSekmesi,plan:planSekmesi,bakim:bakimSekmesi,mevzuat:mevzuatSekmesi})[S.sekme]();
+ p.querySelector('[data-isg-govde]').innerHTML=(S.sekme==='bilgi'?'':antetKarti())+({belge:belgeSekmesi,risk:riskSekmesi,plan:planSekmesi,bakim:bakimSekmesi,bilgi:bilgiSekmesi})[S.sekme]();
 }
 const YENI={r:{bolum:'Genel bina',tehlike:'',risk:'',o:3,s:3,onlem:''},g:{ay:'Eylül',is_:'',sorumlu:'',dayanak:''},m:{ad:'',ay:12,son:''}};
 function baglan(p){
  p.addEventListener('click',e=>{
   const x=e.target.closest('button');if(!x)return;const d=x.dataset;
   if(d.isgSekme){S.sekme=d.isgSekme;ciz(true)}
+  else if(d.isgBilgi){S.sekme='bilgi';ciz(true);p.querySelector(`[data-isg-konu="${d.isgBilgi}"]`)?.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.isgEkle){const id=yeniId();yaz(`${d.isgEkle}-${id}`,YENI[d.isgEkle],d.isgEkle!=='g');S.acik.add(`${d.isgEkle}-${id}`);ciz(true)}
   else if(d.isgSil){const k=x.closest('[data-isg-satir]');if(!global.confirm(`“${k.querySelector('summary b').textContent}” listeden çıkarılsın mı?`))return;yaz(`${d.isgSil}-${k.dataset.isgSatir}`,{silindi:true},d.isgSil!=='g');ciz(true)}
   else if(d.isgYazdir)yazdir(d.isgYazdir).catch(hata);

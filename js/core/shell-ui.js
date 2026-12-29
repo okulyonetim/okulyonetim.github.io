@@ -378,7 +378,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!tool||!nav().toolAllowed(tool)){global.toast?.('İSG Dosyası yalnızca admin ve yönetici rolündekiler içindir.');return false}
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
-      if(!global.IsgModule)await global.AppLoader?.loadScript?.('js/modules/isg.js?v=2');
+      if(!global.IsgModule)await global.AppLoader?.loadScript?.('js/modules/isg.js?v=4');
       if(!global.IsgModule?.open)throw new Error('İSG Dosyası modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('İSG Dosyası');
       if(!global.IsgModule.open())throw new Error('İSG Dosyası açılamadı.');
