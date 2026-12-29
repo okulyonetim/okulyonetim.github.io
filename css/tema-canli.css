@@ -103,7 +103,7 @@ html[data-tema="canli"][data-theme] #khBell.kh-bell-modern .kh-bell-progress-v2>
 
 html[data-tema="canli"] #v2ModuleRoot .ka-home{margin-top:-10px;padding-top:0!important}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero{margin-inline:calc(13px * -1);width:calc(100% + 2 * 13px)!important}
-html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero+.kh-moduller{margin-top:-62px!important;position:relative;z-index:2}
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero+.kh-moduller{margin-top:var(--ka-sp-12)!important;position:relative;z-index:2}
 }
 /* modül düğmeleri: parlak, renkli */
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-modul{
@@ -129,29 +129,29 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home :is(.kh-card,.kh-food-card,.kh-an
 html[data-tema="canli"] #v2ModuleRoot .ka-home :is(.kh-section-title,.ka-home-section__head h3){font-size:var(--ka-fs-19)}
 html[data-tema="canli"] #v2ModuleRoot .ka-home :is(.kh-section-title>svg,.kh-section-art,.ka-home-section__icon){width:36px;height:36px;border:0!important;box-shadow:none!important;border-radius:0;background:var(--cn-simge) center/contain no-repeat!important}
 html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-section-title>svg{padding:0;width:36px;height:36px}html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-section-title>svg>*{display:none}html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-section-emoji::before{display:none}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="news"]{--cn-simge:url("../assets/tema/ikon/news.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="slayt"]{--cn-simge:url("../assets/tema/ikon/slayt.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="food-menu"]{--cn-simge:url("../assets/tema/ikon/food-menu.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="duty"]{--cn-simge:url("../assets/tema/ikon/duty.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="where-now"]{--cn-simge:url("../assets/tema/ikon/where-now.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="absences"]{--cn-simge:url("../assets/tema/ikon/absences.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="announcements"]{--cn-simge:url("../assets/tema/ikon/announcements.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="polls"]{--cn-simge:url("../assets/tema/ikon/polls.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="trial-counter"]{--cn-simge:url("../assets/tema/ikon/trial-counter.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="stats"]{--cn-simge:url("../assets/tema/ikon/stats.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="upcoming"]{--cn-simge:url("../assets/tema/ikon/upcoming.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="special-days"]{--cn-simge:url("../assets/tema/ikon/special-days.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="exam-countdown"]{--cn-simge:url("../assets/tema/ikon/exam-countdown.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="onur-panosu"]{--cn-simge:url("../assets/tema/ikon/onur-panosu.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="quick"]{--cn-simge:url("../assets/tema/ikon/quick.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-lessons"]{--cn-simge:url("../assets/tema/ikon/today-lessons.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="lessons"]{--cn-simge:url("../assets/tema/ikon/lessons.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="exams"]{--cn-simge:url("../assets/tema/ikon/exams.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="calendar"]{--cn-simge:url("../assets/tema/ikon/calendar.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="notes"]{--cn-simge:url("../assets/tema/ikon/notes.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="week-duty"]{--cn-simge:url("../assets/tema/ikon/week-duty.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="social"]{--cn-simge:url("../assets/tema/ikon/social.webp")}
-html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-duty"]{--cn-simge:url("../assets/tema/ikon/duty.webp")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="news"]{--cn-simge:url("../assets/tema/ikon/news.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="slayt"]{--cn-simge:url("../assets/tema/ikon/slayt.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="food-menu"]{--cn-simge:url("../assets/tema/ikon/food-menu.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="duty"]{--cn-simge:url("../assets/tema/ikon/duty.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="where-now"]{--cn-simge:url("../assets/tema/ikon/where-now.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="absences"]{--cn-simge:url("../assets/tema/ikon/absences.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="announcements"]{--cn-simge:url("../assets/tema/ikon/announcements.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="polls"]{--cn-simge:url("../assets/tema/ikon/polls.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="trial-counter"]{--cn-simge:url("../assets/tema/ikon/trial-counter.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="stats"]{--cn-simge:url("../assets/tema/ikon/stats.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="upcoming"]{--cn-simge:url("../assets/tema/ikon/upcoming.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="special-days"]{--cn-simge:url("../assets/tema/ikon/special-days.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="exam-countdown"]{--cn-simge:url("../assets/tema/ikon/exam-countdown.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="onur-panosu"]{--cn-simge:url("../assets/tema/ikon/onur-panosu.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="quick"]{--cn-simge:url("../assets/tema/ikon/quick.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-lessons"]{--cn-simge:url("../assets/tema/ikon/today-lessons.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="lessons"]{--cn-simge:url("../assets/tema/ikon/lessons.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="exams"]{--cn-simge:url("../assets/tema/ikon/exams.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="calendar"]{--cn-simge:url("../assets/tema/ikon/calendar.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="notes"]{--cn-simge:url("../assets/tema/ikon/notes.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="week-duty"]{--cn-simge:url("../assets/tema/ikon/week-duty.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="social"]{--cn-simge:url("../assets/tema/ikon/social.webp?v=2")}
+html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-duty"]{--cn-simge:url("../assets/tema/ikon/duty.webp?v=2")}
 
 
 
@@ -160,7 +160,7 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home [data-home-section="today-duty"]{
 
 html[data-tema="canli"] #v2ModuleRoot .ka-home :is(.kh-quick,.kh-social) button{border:0!important;background:var(--gl-field)!important;box-shadow:none!important}
 @media(min-width:1100px){
-html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero{display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:minmax(0,1fr) 280px;align-items:start;min-height:372px;padding:var(--ka-sp-32) var(--ka-sp-28) 92px!important;border-radius:30px!important}
+html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero{display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:minmax(0,1fr) 280px;align-items:start;min-height:calc(372px + var(--sahne-ek,0px));padding:var(--ka-sp-32) var(--ka-sp-28) 92px!important;border-radius:30px!important}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero::before{background:linear-gradient(90deg,rgba(var(--cn-gok-2),1),rgba(var(--cn-gok-2),.74) 24%,rgba(var(--cn-gok-2),0) 47%),linear-gradient(180deg,var(--cn-gok),transparent 20%)}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero .kh-greeting{font-size:calc(var(--ka-fs-30) * 1.25);max-width:15em}
 html[data-tema="canli"] #v2ModuleRoot .ka-home>.kh-hero .ka-web-brief{max-width:34ch;margin-top:var(--ka-sp-10);color:#fff;font-weight:var(--ka-fw-700);text-shadow:0 1px 5px rgba(8,30,84,.7)}
@@ -236,7 +236,7 @@ html[data-tema="canli"][data-kapak-ton]:not(#_x) .ka-app-header .ka-web-crumb *{
 html[data-tema="canli"][data-kapak-ton]:not(#_x):not(#_y) .ka-app-header :is(.ka-web-crumb__back,.ka-header-actions button,.ka-web-note){background:rgba(0,0,0,.2)!important;border-color:transparent!important;box-shadow:none!important;color:#fff!important}
 html[data-tema="canli"][data-kapak-ton]:not(#_x):not(#_y) .ka-app-header .ka-web-search{background:rgba(255,255,255,.94)!important;border-color:transparent!important;--gl-fg:#13204a;--ka-text:#13204a;--gl-sub:#4b5a86;color:#13204a}html[data-tema="canli"][data-kapak-ton]:not(#_x) .ka-app-header .ka-web-search :is(input,svg,kbd){color:#13204a!important}html[data-tema="canli"][data-kapak-ton]:not(#_x) .ka-app-header .ka-web-search input::placeholder{color:#4b5a86!important}
 html[data-tema="canli"] .ka-kapak{margin:calc(-1 * var(--ka-web-gap)) 0 var(--ka-sp-4)}
-html[data-tema="canli"] .ka-kapak__ust{min-height:230px;padding:0 48px 74px;border-radius:0 0 44px 44px}
+html[data-tema="canli"] .ka-kapak__ust{min-height:calc(230px + var(--sahne-ek,0px));padding:0 48px calc(74px + var(--sahne-ek,0px));border-radius:0 0 44px 44px}
 html[data-tema="canli"] .ka-kapak h2{font-size:calc(var(--ka-fs-30) * 1.5)}html[data-tema="canli"] .ka-kapak p{max-width:62ch;font-size:var(--ka-fs-17)}
 html[data-tema="canli"] .ka-kapak__ust>img{width:176px;height:176px;margin-inline-end:30px}
 html[data-tema="canli"] .ka-kapak__ust::before{width:420px;height:420px;right:-60px;top:-120px}
@@ -290,8 +290,8 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-lv{bord
 /* öğrenciler: çocuk simgeli kart ızgarası */
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-students{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-12);padding:0;border:0!important;background:none!important;box-shadow:none!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--ka-sp-8);min-height:0;padding:var(--ka-sp-14) var(--ka-sp-8);border:0!important;border-radius:24px!important;text-align:center;background:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av{width:68px;height:68px;border:0!important;border-radius:24px;font-size:0;background:url("../assets/tema/simge/1f9d2.webp") center/52px no-repeat,rgba(var(--c-blue),.14)!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl{background:url("../assets/tema/simge/1f467.webp") center/52px no-repeat,rgba(var(--c-pink),.16)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy{background:url("../assets/tema/simge/1f466.webp") center/52px no-repeat,rgba(var(--c-blue),.16)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av{width:68px;height:68px;border:0!important;border-radius:24px;font-size:0;background:url("../assets/tema/simge/1f9d2.webp?v=2") center/52px no-repeat,rgba(var(--c-blue),.14)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl{background:url("../assets/tema/simge/1f467.webp?v=2") center/52px no-repeat,rgba(var(--c-pink),.16)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy{background:url("../assets/tema/simge/1f466.webp?v=2") center/52px no-repeat,rgba(var(--c-blue),.16)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-main{width:100%;align-items:center;text-align:center}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-main strong{font-size:var(--ka-fs-15);white-space:normal;line-height:var(--ka-lh-1-22)}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-main small{white-space:normal}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-go{display:none}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-group-head h2{font-size:var(--ka-fs-22);font-weight:var(--ka-fw-900)}
 /* sınıflar: şube adı büyük renkli kapak */
@@ -324,7 +324,7 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-page.kc
 }
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero{border:0!important;border-radius:28px!important;color:#fff!important;background:linear-gradient(135deg,#8a5cf0,#4a3bc8)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero :is(h1,p,strong){color:#fff!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero .kpd-hero-av{width:92px;height:92px;border:0!important;border-radius:30px;color:#fff!important;background:rgba(255,255,255,.22)!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl .kpd-hero-av{font-size:0;background:url("../assets/tema/simge/1f467.webp") center/72px no-repeat,rgba(255,255,255,.22)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy .kpd-hero-av{font-size:0;background:url("../assets/tema/simge/1f466.webp") center/72px no-repeat,rgba(255,255,255,.22)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl .kpd-hero-av{font-size:0;background:url("../assets/tema/simge/1f467.webp?v=2") center/72px no-repeat,rgba(255,255,255,.22)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy .kpd-hero-av{font-size:0;background:url("../assets/tema/simge/1f466.webp?v=2") center/72px no-repeat,rgba(255,255,255,.22)!important}
 
 /* ── 7) İNCE AYARLAR ── */
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-kapakli="dolu"]{width:100%;max-width:none}
@@ -388,7 +388,7 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero::before{border-radius:0!
 }
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-schedule-actions{margin-top:var(--ka-sp-14)!important}
 /* düğme şeridi olmayan sayfada sahne kısalır */
-html[data-tema="canli"] .ka-kapak:not(:has(.ka-kapak__kardes)) .ka-kapak__ust{min-height:140px;padding-bottom:var(--ka-sp-18)}
+html[data-tema="canli"] .ka-kapak:not(:has(.ka-kapak__kardes)) .ka-kapak__ust{min-height:calc(140px + var(--sahne-ek,0px));padding-bottom:calc(var(--ka-sp-18) + var(--sahne-ek,0px))}
 html[data-tema="canli"] .ka-kapak:not([hidden]):not(:has(.ka-kapak__kardes))~#v2ModuleRoot{padding-top:var(--ka-sp-16)}
 
 /* ── 9) FORMLAR (js/core/sayfa-form.js): adımlar, simgeli alan kutuları, sabit eylemler ── */
@@ -417,7 +417,7 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-form-n
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-form-no] :is(summary,.ka-card__header)[data-form-baslik=""]::before{margin-inline-end:var(--ka-sp-10)}
 /* alan: etiketi ve simgesi içinde tek kutu */
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]{position:relative;display:flex!important;flex-direction:column;gap:0!important;min-width:0;padding:9px var(--ka-sp-14) 9px 58px;border-radius:20px;background:var(--gl-field);box-shadow:0 0 0 1.5px transparent inset;transition:box-shadow var(--ka-dur-150),background var(--ka-dur-150)}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]::before{content:"";position:absolute;left:12px;top:50%;width:34px;height:34px;transform:translateY(-50%);background:var(--as,url("../assets/tema/simge/270f.webp")) center/contain no-repeat;pointer-events:none}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]::before{content:"";position:absolute;left:12px;top:50%;width:34px;height:34px;transform:translateY(-50%);background:var(--as,url("../assets/tema/simge/270f.webp?v=2")) center/contain no-repeat;pointer-events:none}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]:has(>textarea)::before{top:12px;transform:none}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]:focus-within{background:var(--gl-bg);box-shadow:0 0 0 2.5px rgb(var(--kp-2)) inset}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]>:is(.ka-field__label,span:first-child){margin:0!important;color:var(--gl-sub)!important;font-size:var(--ka-fs-12-5)!important;font-weight:var(--ka-fw-700)!important;line-height:1.25!important;letter-spacing:0!important;text-transform:none!important}
@@ -425,20 +425,20 @@ html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-works
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]>textarea{min-height:104px!important;padding-top:4px!important;line-height:var(--ka-lh-1-45)!important;font-weight:var(--ka-fw-600)!important}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]>:is(input,textarea)::placeholder{color:var(--gl-sub)!important;opacity:.8;font-weight:var(--ka-fw-600)}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan]>:is(small,.ka-muted){margin-top:2px;font-size:var(--ka-fs-12)!important;color:var(--gl-sub)!important}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="tarih"]{--as:url("../assets/tema/simge/1f4c5.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="saat"]{--as:url("../assets/tema/simge/1f558.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="telefon"]{--as:url("../assets/tema/simge/1f4de.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="posta"]{--as:url("../assets/tema/simge/1f4e7.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="yer"]{--as:url("../assets/tema/simge/1f4cd.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="okul"]{--as:url("../assets/tema/simge/1f3eb.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="sinif"]{--as:url("../assets/tema/simge/1fa91.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="ders"]{--as:url("../assets/tema/simge/1f4da.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="donem"]{--as:url("../assets/tema/simge/1f5d3.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="kisi"]{--as:url("../assets/tema/simge/1f9d1.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="sayi"]{--as:url("../assets/tema/simge/1f522.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="liste"]{--as:url("../assets/tema/simge/1f4cb.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="ara"]{--as:url("../assets/tema/simge/1f50e.webp")}
-html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="yazi"]{--as:url("../assets/tema/simge/270f.webp")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="tarih"]{--as:url("../assets/tema/simge/1f4c5.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="saat"]{--as:url("../assets/tema/simge/1f558.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="telefon"]{--as:url("../assets/tema/simge/1f4de.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="posta"]{--as:url("../assets/tema/simge/1f4e7.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="yer"]{--as:url("../assets/tema/simge/1f4cd.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="okul"]{--as:url("../assets/tema/simge/1f3eb.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="sinif"]{--as:url("../assets/tema/simge/1fa91.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="ders"]{--as:url("../assets/tema/simge/1f4da.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="donem"]{--as:url("../assets/tema/simge/1f5d3.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="kisi"]{--as:url("../assets/tema/simge/1f9d1.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="sayi"]{--as:url("../assets/tema/simge/1f522.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="liste"]{--as:url("../assets/tema/simge/1f4cb.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="ara"]{--as:url("../assets/tema/simge/1f50e.webp?v=2")}
+html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan="yazi"]{--as:url("../assets/tema/simge/270f.webp?v=2")}
 /* alan ızgarası: telefonda kısa alanlar ikili, bilgisayarda sığdığı kadar */
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan-kap]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ka-sp-10)!important}
 html[data-tema="canli"][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan-kap]>*{grid-column:1/-1}
@@ -455,7 +455,7 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-grid:has
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde:has(>details){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-12)}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>*{grid-column:1/-1}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>details.se-kayit:not([open]){grid-column:auto}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>details.se-kayit{margin:0!important;border:0!important;border-radius:24px!important;background:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>details.se-kayit:not([open])>summary{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ka-sp-6);height:100%;padding:var(--ka-sp-14)!important;font-size:var(--ka-fs-14)}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>details.se-kayit:not([open])>summary::before{content:"";width:44px;height:44px;background:url("../assets/tema/simge/1f4c4.webp") center/contain no-repeat}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .se-govde>details.se-kayit:not([open])>summary::before{content:"";width:44px;height:44px;background:url("../assets/tema/simge/1f4c4.webp?v=2") center/contain no-repeat}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .tft-liste{display:grid;gap:var(--ka-sp-12)}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .tft-liste>details{margin:0!important;border:0!important;border-radius:24px!important}
 
 @media(max-width:1099.98px){
@@ -492,7 +492,7 @@ html[data-tema="canli"] #v2ModuleRoot [data-form-no] label strong+:is(small,span
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-page,.ka-gradebook-page,.ka-search-page){padding-inline:0!important;max-width:none!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-field:has(>input[type="search"])>.ka-field__label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-field:has(>input[type="search"]){position:relative}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-field>input[type="search"]{min-height:56px!important;padding-inline:54px var(--ka-sp-16)!important;border:0!important;border-radius:28px!important;color:var(--gl-fg)!important;font-size:var(--ka-fs-16)!important;font-weight:var(--ka-fw-600)!important;background:url("../assets/tema/simge/1f50e.webp") 16px 50%/28px no-repeat,var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-field>input[type="search"]{min-height:56px!important;padding-inline:54px var(--ka-sp-16)!important;border:0!important;border-radius:28px!important;color:var(--gl-fg)!important;font-size:var(--ka-fs-16)!important;font-weight:var(--ka-fw-600)!important;background:url("../assets/tema/simge/1f50e.webp?v=2") 16px 50%/28px no-repeat,var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-card:has(>.ka-card__body>.ka-field:only-child>input[type="search"]),html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-evrak-filters:has(input[type="search"]:only-of-type){border:0!important;background:none!important;box-shadow:none!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-evrak-filters .ka-card__body{padding:0!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-search{min-height:56px;border:0!important;border-radius:28px!important;background:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 /* sekmeler: tek şerit, seçili olan sayfanın renginde */
@@ -555,25 +555,25 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-settings
 html[data-tema="canli"][data-theme] .ka-modal:not(#_x):not(#_y):not(#_z) [data-alan]:not(:focus-within){background:var(--gl-bg)}
 html[data-tema="canli"][data-theme] .ka-modal:not(#_x):not(#_y):not(#_z) [data-alan]>select[multiple]{min-height:150px!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-action-grid,.ka-guidance-action-grid):has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-settings-accordion__item::before{display:block!important;flex:none;content:"";width:48px;height:48px;background:var(--ay,url("../assets/tema/simge/2b07.webp")) center/contain no-repeat}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-settings-accordion__item::before{display:block!important;flex:none;content:"";width:48px;height:48px;background:var(--ay,url("../assets/tema/simge/2b07.webp?v=2")) center/contain no-repeat}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-settings-accordion__item>:last-child:not(:first-child):not(.ka-grow){display:none}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-settings-accordion__item strong{font-size:var(--ka-fs-15);line-height:1.2}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="account"]{--ay:url("../assets/tema/simge/1f9d1.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="appearance"]{--ay:url("../assets/tema/simge/1f5bc.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="permissions"]{--ay:url("../assets/tema/simge/1f512.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="sync"]{--ay:url("../assets/tema/simge/1f504.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="app"]{--ay:url("../assets/tema/simge/1f3e0.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="school"]{--ay:url("../assets/tema/simge/1f3eb.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="holiday"]{--ay:url("../assets/tema/simge/1f31e.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="reminders"]{--ay:url("../assets/tema/simge/23f0.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="storage"]{--ay:url("../assets/tema/simge/1f4e6.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="users"]{--ay:url("../assets/tema/simge/1f465.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="statistics"]{--ay:url("../assets/tema/simge/1f4ca.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="roles"]{--ay:url("../assets/tema/simge/1f511.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="social"]{--ay:url("../assets/tema/simge/1f310.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="app-update"]{--ay:url("../assets/tema/simge/2b07.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="lesson-hours"]{--ay:url("../assets/tema/simge/1f514.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="lesson-list"]{--ay:url("../assets/tema/simge/1f4da.webp")}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="branch-list"]{--ay:url("../assets/tema/simge/1f4d6.webp")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="account"]{--ay:url("../assets/tema/simge/1f9d1.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="appearance"]{--ay:url("../assets/tema/simge/1f5bc.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="permissions"]{--ay:url("../assets/tema/simge/1f512.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="sync"]{--ay:url("../assets/tema/simge/1f504.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="app"]{--ay:url("../assets/tema/simge/1f3e0.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="school"]{--ay:url("../assets/tema/simge/1f3eb.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="holiday"]{--ay:url("../assets/tema/simge/1f31e.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="reminders"]{--ay:url("../assets/tema/simge/23f0.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="storage"]{--ay:url("../assets/tema/simge/1f4e6.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="users"]{--ay:url("../assets/tema/simge/1f465.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="statistics"]{--ay:url("../assets/tema/simge/1f4ca.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="roles"]{--ay:url("../assets/tema/simge/1f511.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="social"]{--ay:url("../assets/tema/simge/1f310.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="app-update"]{--ay:url("../assets/tema/simge/2b07.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="lesson-hours"]{--ay:url("../assets/tema/simge/1f514.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="lesson-list"]{--ay:url("../assets/tema/simge/1f4da.webp?v=2")}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-settings-open="branch-list"]{--ay:url("../assets/tema/simge/1f4d6.webp?v=2")}
 /* sınıf dosyası */
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-detail>.ka-class-hero:not(.kpd-hero){display:flex!important;align-items:center;gap:var(--ka-sp-16)!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-class-hero :is(h1,h2,p,strong,small,span){color:#fff!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-class-hero .ka-class-hero-avatar{border:0!important;color:#fff!important;background:rgba(255,255,255,.22)!important}
@@ -584,11 +584,11 @@ html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cize
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-groups,.ka-guidance-groups,.kcz-results){display:grid;gap:var(--ka-sp-28)}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-teacher__head,.ka-guidance-teacher__head,.kcz-group__head){padding:0 0 var(--ka-sp-12)!important;border:0!important;background:none!important;box-shadow:none!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-teacher__head,.ka-guidance-teacher__head,.kcz-group__head) strong{font-size:var(--ka-fs-20)!important;font-weight:var(--ka-fw-900)!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-teacher__icon,.ka-guidance-teacher__icon){width:50px!important;height:50px!important;border:0!important;border-radius:18px!important;font-size:0!important;background:url("../assets/tema/simge/1f9d1.webp") center/40px no-repeat,rgba(var(--kp-2),.18)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-teacher__icon,.ka-guidance-teacher__icon){width:50px!important;height:50px!important;border:0!important;border-radius:18px!important;font-size:0!important;background:url("../assets/tema/simge/1f9d1.webp?v=2") center/40px no-repeat,rgba(var(--kp-2),.18)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-teacher__progress,.ka-guidance-teacher__progress,.ka-cizelge-progress,.ka-guidance-card__progress){min-width:0!important;border:0!important;border-radius:999px!important;padding:var(--ka-sp-6) var(--ka-sp-12)!important;height:auto!important;width:auto!important;color:var(--gl-fg)!important;background:rgba(var(--kp-2),.2)!important;font-weight:var(--ka-fw-900)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-card,.ka-guidance-card,.ksk-card,.kbp-card){border:0!important;border-radius:28px!important;overflow:hidden;background:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-card__head,.ka-guidance-card__head,.kbp-card__head){background:none!important;border:0!important;box-shadow:none!important}
-html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-cizelge-card__icon{width:48px!important;height:48px!important;border:0!important;border-radius:16px!important;font-size:0!important;background:url("../assets/tema/simge/1f4da.webp") center/36px no-repeat,rgba(var(--kp-2),.16)!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-cizelge-card__icon{width:48px!important;height:48px!important;border:0!important;border-radius:16px!important;font-size:0!important;background:url("../assets/tema/simge/1f4da.webp?v=2") center/36px no-repeat,rgba(var(--kp-2),.16)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-card,.ka-guidance-card) strong{font-size:var(--ka-fs-17)!important;font-weight:var(--ka-fw-900)!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-edit,.ka-guidance-edit){min-height:42px;padding:0 var(--ka-sp-14)!important;border:0!important;border-radius:16px!important;color:#fff!important;font-weight:var(--ka-fw-800)!important;background:linear-gradient(180deg,rgb(var(--kp-2)),rgb(var(--kp-1)))!important;box-shadow:none!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-edit,.ka-guidance-edit) *{color:#fff!important}
 html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-check,.ka-guidance-check){min-height:46px;border:0!important;border-radius:16px!important;color:var(--gl-fg)!important;background:var(--gl-field)!important;box-shadow:none!important;font-weight:var(--ka-fw-800)!important}
@@ -631,7 +631,6 @@ html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-section-title>span:last-child
 html[data-tema="canli"] .ka-web-side .ka-web-groups{padding:22px 0 22px 12px}
 html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side{box-shadow:inset -12px 0 14px -12px rgba(30,64,140,.34)}
 html[data-tema="canli"][data-theme="dark"] .ka-app-shell>.ka-web-side{background:linear-gradient(180deg,#1d2a66,#1a2558 60%,#173a4c);box-shadow:inset -12px 0 14px -12px rgba(0,0,0,.6)}
-html[data-tema="canli"] .ka-web-side .is-gecis{color:transparent!important;-webkit-text-fill-color:transparent!important;background:var(--bir-yazi);-webkit-background-clip:text;background-clip:text}
 html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active{position:relative;overflow:visible;margin-right:-14px;width:calc(100% + 14px);max-width:none;border:0;border-radius:24px 0 0 24px;box-shadow:none;color:#13204a;background:var(--bir-zemin,var(--ka-bg,#e8f1fd))}
 html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active[data-bir-koyu="true"]{color:#fff}
 html[data-tema="canli"] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::before,html[data-tema="canli"] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::after{content:"";display:block;position:absolute;inset:auto 0 100% auto;width:22px;height:22px;border:0;border-radius:0;opacity:1;transform:none;background:radial-gradient(circle at 0 0,transparent 21.5px,var(--bir-ust,transparent) 22px);pointer-events:none}
@@ -649,15 +648,15 @@ html[data-tema="canli"] .kh-sahne>*{position:absolute;inset:0;display:block;widt
 html[data-tema="canli"] .kh-sahne .ka-wx-foto{background-position:50% 0;transform-origin:50% 0}
 html[data-tema="canli"] .kh-sahne.k-sun.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-sun-day.webp")}html[data-tema="canli"] .kh-sahne.k-sun.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-sun-night.webp")}
 html[data-tema="canli"] .kh-sahne.k-pc.is-day .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-pc-day.webp")}html[data-tema="canli"] .kh-sahne.k-pc.is-night .ka-wx-foto{background-image:url("../assets/tema/hava/sahne-pc-night.webp")}
-html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar){top:auto!important;height:230px!important;background:47% 100%/auto 100% no-repeat}
+html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar,.kh-sahne__ogr){top:auto!important;height:230px!important;background:47% 100%/auto 100% no-repeat}
 html[data-tema="canli"] .kh-sahne__okul{background-image:url("../assets/tema/okul-sahne.webp");transition:filter .6s}
 html[data-tema="canli"] .kh-sahne .kh-sahne__isik{display:none;background-image:url("../assets/tema/okul-isik.webp")}
-html[data-tema="canli"] .kh-sahne.is-day:is(.k-cloud,.k-snow,.k-fog) .kh-sahne__okul{filter:saturate(.72) brightness(.9)}
-html[data-tema="canli"] .kh-sahne.is-day.k-rain .kh-sahne__okul{filter:saturate(.62) brightness(.76)}html[data-tema="canli"] .kh-sahne.is-day.k-storm .kh-sahne__okul{filter:saturate(.5) brightness(.56)}
-html[data-tema="canli"] .kh-sahne.is-night .kh-sahne__okul{filter:saturate(.62) brightness(.4) hue-rotate(-8deg)}
+html[data-tema="canli"] .kh-sahne.is-day:is(.k-cloud,.k-snow,.k-fog) :is(.kh-sahne__okul,.kh-sahne__ogr,.kh-sahne__bayrak){filter:saturate(.72) brightness(.9)}
+html[data-tema="canli"] .kh-sahne.is-day.k-rain :is(.kh-sahne__okul,.kh-sahne__ogr,.kh-sahne__bayrak){filter:saturate(.62) brightness(.76)}html[data-tema="canli"] .kh-sahne.is-day.k-storm :is(.kh-sahne__okul,.kh-sahne__ogr,.kh-sahne__bayrak){filter:saturate(.5) brightness(.56)}
+html[data-tema="canli"] .kh-sahne.is-night :is(.kh-sahne__okul,.kh-sahne__ogr,.kh-sahne__bayrak){filter:saturate(.62) brightness(.4) hue-rotate(-8deg)}
 html[data-tema="canli"] .kh-sahne .kh-sahne__kar{display:none;background-image:url("../assets/tema/okul-kar.webp")}html[data-tema="canli"] .kh-sahne.k-snow .kh-sahne__kar{display:block}html[data-tema="canli"] .kh-sahne.k-snow.is-night .kh-sahne__kar{filter:brightness(.5) hue-rotate(-6deg) saturate(1.6)}
 html[data-tema="canli"] .kh-sahne:is(.is-night,.k-storm) .kh-sahne__isik{display:block}
-@media(min-width:700px){html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar){height:100%!important;background-position:50% 100%;background-size:cover}}
+@media(min-width:700px){html[data-tema="canli"] :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar,.kh-sahne__ogr){height:100%!important;background-position:50% 100%;background-size:cover}}
 /* üst çubuk ve sahnenin kenarı havayla aynı tonda */
 html[data-tema="canli"][data-ana-sahne][data-hava="cloud-day"]:not(#_x){--cn-gok:#3f5874;--cn-gok-2:78,104,132}
 html[data-tema="canli"][data-ana-sahne][data-hava="rain-day"]:not(#_x){--cn-gok:#34475c;--cn-gok-2:66,87,108}
@@ -671,3 +670,70 @@ html[data-tema="canli"][data-ana-sahne][data-hava="rain-night"]:not(#_x){--cn-go
 html[data-tema="canli"][data-ana-sahne][data-hava="storm-night"]:not(#_x){--cn-gok:#131b2a;--cn-gok-2:25,34,52}
 html[data-tema="canli"][data-ana-sahne][data-hava="snow-night"]:not(#_x){--cn-gok:#222e41;--cn-gok-2:46,59,80}
 html[data-tema="canli"][data-ana-sahne][data-hava="fog-night"]:not(#_x){--cn-gok:#222e41;--cn-gok-2:50,62,82}
+
+/* bahçedeki öğrenciler: okul saatine ve havaya göre (yağmurda şemsiye, karda bere) */
+html[data-tema="canli"] .kh-sahne.o-giris .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-giris-normal.webp")}
+html[data-tema="canli"] .kh-sahne.o-giris:is(.k-rain,.k-storm) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-giris-yagmur.webp")}
+html[data-tema="canli"] .kh-sahne.o-giris.k-snow .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-giris-kar.webp")}
+html[data-tema="canli"] .kh-sahne.o-ara .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ara-normal.webp")}
+html[data-tema="canli"] .kh-sahne.o-ara:is(.k-rain,.k-storm) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ara-yagmur.webp")}
+html[data-tema="canli"] .kh-sahne.o-ara.k-snow .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ara-kar.webp")}
+html[data-tema="canli"] .kh-sahne.o-ders .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ders-normal.webp")}
+html[data-tema="canli"] .kh-sahne.o-ders:is(.k-rain,.k-storm) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ders-yagmur.webp")}
+html[data-tema="canli"] .kh-sahne.o-ders.k-snow .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ders-kar.webp")}
+html[data-tema="canli"] .kh-sahne.o-yok .kh-sahne__ogr{display:none}
+/* dalgalanan bayrak: görselin (2114×432) direğine sabitlenir; --b görselin ekrandaki ölçeği, --bx yatay konumu */
+html[data-tema="canli"] .kh-sahne{container-type:size;--bx:.47}
+html[data-tema="canli"] .kh-sahne>.kh-sahne__bayrak{--b:calc(230px/432);inset:auto auto calc(273*var(--b)) calc((100cqw - 2114*var(--b))*var(--bx) + 1017*var(--b));width:calc(96*var(--b));height:calc(78.22*var(--b));background:url("../assets/tema/bayrak.webp") 0 0/2400% 100% no-repeat;animation:kh-bayrak 1.5s steps(24,jump-none) infinite}
+html[data-tema="canli"] .kh-sahne.k-storm>.kh-sahne__bayrak{animation-duration:.8s}
+@keyframes kh-bayrak{to{background-position:100% 0}}
+@media(min-width:700px){html[data-tema="canli"] .kh-sahne{--bx:.5}html[data-tema="canli"] .kh-sahne>.kh-sahne__bayrak{--b:max(100cqw/2114,100cqh/432)}}
+@media(max-width:1099.98px){html[data-tema="canli"] .kh-sahne.o-yok{--bx:.6}}
+@media(prefers-reduced-motion:reduce){html[data-tema="canli"] .kh-sahne>.kh-sahne__bayrak{animation:none}}
+
+/* sol menü: kaydırma çubuğu görünmez, uçlarda yumuşak geçiş; sahne daireleri sekme çizgisini bozmaz */
+@media(min-width:1100px){
+html[data-tema="canli"] .ka-web-side .ka-web-nav{scrollbar-width:none!important;margin-right:0!important;-webkit-mask:linear-gradient(180deg,transparent,#000 14px calc(100% - 14px),transparent);mask:linear-gradient(180deg,transparent,#000 14px calc(100% - 14px),transparent)}
+html[data-tema="canli"] .ka-web-side .ka-web-nav::-webkit-scrollbar{display:none!important;width:0!important}
+html[data-tema="canli"] .ka-kapak__ust::after{display:none}
+}
+
+/* telefonda hava bilgisi kart değildir: karşılama görüntüsünün üzerine yazılır; zil bilgisi de yer kaplamaz */
+@media(max-width:1099.98px){
+html[data-tema="canli"][data-theme] #v2ModuleRoot .ka-home .kh-hero #khWeather.ka-wx:not(#_x):not(#_y){padding:var(--ka-sp-2) 0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+html[data-tema="canli"] #v2ModuleRoot .kh-hero #khWeather .ka-wx-sky{display:none}
+html[data-tema="canli"] #v2ModuleRoot .kh-hero #khWeather .ka-wx-body{grid-template-columns:auto auto minmax(0,1fr);gap:var(--ka-sp-12)}
+html[data-tema="canli"] #v2ModuleRoot .kh-hero #khWeather .ka-wx-body>.ka-wx-simge{order:-1;width:58px;height:58px}
+html[data-tema="canli"][data-ana-sahne] .ka-app-header [data-ka-weather]{display:none!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-live-card:not(.kh-bell-modern){min-height:0!important;padding:var(--ka-sp-10) var(--ka-sp-14)!important}
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-hero{padding-bottom:236px!important}
+html[data-tema="canli"] .kh-sahne.o-yok :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__kar){background-position-x:60%!important}
+}
+@media(max-width:1099.98px){
+html[data-tema="canli"][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell .kh-bell-special{display:block!important;min-height:0!important;padding:var(--ka-sp-10) var(--ka-sp-14)!important}
+html[data-tema="canli"] #v2ModuleRoot .kh-hero #khBell :is(.kh-bell-special-icon,.kh-bell-special-copy em){display:none!important}
+html[data-tema="canli"] #v2ModuleRoot .kh-hero #khBell .kh-bell-special-copy strong{font-size:var(--ka-fs-16)!important}
+}
+
+/* ── GERÇEKÇİ SİMGELER: düğmelerde, menüde ve sayfa kartlarında çizgi simge yerine (AppNav.gercek) ── */
+html[data-tema="canli"] .ka-gercek{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.32))}
+html[data-tema="canli"] .ka-gercek+svg{display:none!important}
+html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-modul>i{filter:none}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side .ka-web-link:not(#_x) .ka-web-ico:has(.ka-gercek){width:34px;height:34px;background:none!important;border:0}
+html[data-tema="canli"] .ka-web-side .ka-web-ico .ka-gercek{width:32px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+/* fotoğrafı olmayan öğrenciler: farklı saç ve kıyafetler */
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy.r1{background-image:url("../assets/tema/ogrenci/e1.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy.r1 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/e1.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy.r2{background-image:url("../assets/tema/ogrenci/e2.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy.r2 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/e2.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy.r3{background-image:url("../assets/tema/ogrenci/e3.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy.r3 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/e3.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy.r4{background-image:url("../assets/tema/ogrenci/e4.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy.r4 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/e4.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-boy.r5{background-image:url("../assets/tema/ogrenci/e5.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-boy.r5 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/e5.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl.r1{background-image:url("../assets/tema/ogrenci/k1.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl.r1 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/k1.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl.r2{background-image:url("../assets/tema/ogrenci/k2.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl.r2 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/k2.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl.r3{background-image:url("../assets/tema/ogrenci/k3.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl.r3 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/k3.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl.r4{background-image:url("../assets/tema/ogrenci/k4.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl.r4 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/k4.webp")!important}
+html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kcl-stu-av.is-girl.r5{background-image:url("../assets/tema/ogrenci/k5.webp")!important}html[data-tema="canli"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .kpd-hero.is-girl.r5 .kpd-hero-av{background-image:url("../assets/tema/ogrenci/k5.webp")!important}
+/* 14 derecenin altında öğrenciler montludur */
+html[data-tema="canli"] .kh-sahne.o-giris.s-soguk:not(.k-rain,.k-storm,.k-snow) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-giris-soguk.webp")}
+html[data-tema="canli"] .kh-sahne.o-ara.s-soguk:not(.k-rain,.k-storm,.k-snow) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ara-soguk.webp")}
+html[data-tema="canli"] .kh-sahne.o-ders.s-soguk:not(.k-rain,.k-storm,.k-snow) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ders-soguk.webp")}
+@media(max-width:480px){html[data-tema="canli"] #v2ModuleRoot .ka-home .kh-vakit{width:1.25em;height:1.25em}}

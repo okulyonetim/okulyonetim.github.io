@@ -30,7 +30,7 @@ assert(!/\.innerHTML\s*=/.test(patch.replace(/t\.innerHTML=String\(html==null\?'
   assert(h.includes('decorateHome();layoutHome()')&&h.includes('isWeb()'),'Kabuk, yamadan sonra özet cümlesini ve satır aralıklarını yeniden kurmalı (yalnız masaüstünde)');
   assert(h.includes('kap.contains(home)||home.contains(kap)'),'Kabuk yalnız ana sayfayı ilgilendiren yamalara tepki vermeli (Pano değil)');
   assert(web.includes("doc.addEventListener('ka:dompatch',onHomePatched)"),'Kabuk olayı dinlemeli');
-  assert(/web-shell\.js\?v=13/.test(index)&&/web-shell\.js\?v=13/.test(beta)&&sw.includes('web-shell.js?v=13'),'web-shell sürümü kabuklarda ve Service Worker\'da aynı olmalı');
+  assert(/web-shell\.js\?v=14/.test(index)&&/web-shell\.js\?v=14/.test(beta)&&sw.includes('web-shell.js?v=14'),'web-shell sürümü kabuklarda ve Service Worker\'da aynı olmalı');
 }
 
 /* Ana sayfa */

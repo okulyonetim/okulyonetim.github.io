@@ -10598,7 +10598,7 @@ html #v2ModuleRoot .ka-home .kh-live-stack>#khBell{grid-column:1;order:1}
 .ka-wx-simge{display:block;width:100%;height:100%;object-fit:contain}
 .ka-wx.is-paused .ka-wx-sky *{animation-play-state:paused!important}
 /* karşılama sahnesi yalnız yeni görünümlü temalarda (css/tema-*.css) */
-.kh-sahne{display:none}
+.kh-sahne,.ka-gercek{display:none}
 /* ana sayfa kartı */
 html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x){display:block!important;box-sizing:border-box;width:100%;min-height:0;padding:var(--ka-sp-14) var(--ka-sp-16)!important;border:0!important;border-radius:var(--ka-r-7)!important;color:rgb(var(--k-white))!important;background:rgb(var(--c-slate))!important;box-shadow:0 var(--ka-sh-6) var(--ka-sh-20) rgba(var(--k-black),.28)!important;font:inherit;text-align:start;text-shadow:0 var(--ka-sh-1) var(--ka-sh-6) rgba(var(--k-black),.55);cursor:pointer}
 html[data-theme] #v2ModuleRoot .ka-home #khWeather.ka-wx:not(#_x) :is(.ka-wx-body,.ka-wx-body *){color:inherit!important}

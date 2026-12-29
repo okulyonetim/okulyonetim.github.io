@@ -27,20 +27,20 @@ function bilgi(v){
   if(s==='me')return{id:'me',ad:'Ben',alt:'Profilim, görünüm ve ayarlar',simge:n.simge('staff'),ton:'indigo',menu:'',kardes:[]};
   if(!s.startsWith('menu:'))return v.title?{id:s,ad:v.title,alt:'',simge:n.menuSimge('ayar'),ton:'slate',menu:'',kardes:[]}:null;
   const m=n.menu(s.slice(5));if(!m)return null;
-  return{id:s,ad:m.ad,alt:`${m.tools.length} sayfa`,simge:n.menuSimge(m.id),ton:m.tone,menu:'Modüller',ust:'tools',kardes:n.menus().map(x=>({id:`menu:${x.id}`,ad:x.ad,icon:x.icon,on:x.id===m.id}))};
+  return{id:s,ad:m.ad,alt:`${m.tools.length} sayfa`,simge:n.menuSimge(m.id),ton:m.tone,menu:'Modüller',ust:'tools',kardes:n.menus().map(x=>({id:`menu:${x.id}`,ad:x.ad,icon:x.icon,simge:n.menuSimge(x.id),on:x.id===m.id}))};
  }
  if(v.kind!=='route'||v.name==='dashboard'&&!v.page)return null;
  const tam=n.findTool(v.name,v.page),t=tam||n.findTool(v.name,'');if(!t)return null;
  /* katalogda olmayan alt sayfa (ör. Ayarlar → Ders Saatleri): kapakta kendi adı */
  const alt=!tam&&v.page&&v.title&&v.title!==t.label?v.title:'';
  const m=n.menus().find(x=>x.tools.some(y=>y.id===t.id));
- return{id:alt?`${t.id}/${v.page}`:t.id,ad:alt||t.label,alt:alt?'':t.sub,simge:n.simge(t.id),ton:m?.tone||t.tone||'slate',menu:m?.ad||'',ust:m?`menu:${m.id}`:'',yildiz:!alt,arac:true,kardes:(m?.tools||[]).map(y=>({id:y.id,ad:y.label,icon:y.icon,on:y.id===t.id,arac:true}))};
+ return{id:alt?`${t.id}/${v.page}`:t.id,ad:alt||t.label,alt:alt?'':t.sub,simge:n.simge(t.id),ton:m?.tone||t.tone||'slate',menu:m?.ad||'',ust:m?`menu:${m.id}`:'',yildiz:!alt,arac:true,kardes:(m?.tools||[]).map(y=>({id:y.id,ad:y.label,icon:y.icon,simge:n.simge(y.id),on:y.id===t.id,arac:true}))};
 }
 const resim=(s,b)=>s?`<img src="${esc(s)}" width="${b}" height="${b}" alt="" decoding="async">`:'';
 function html(b){
  const on=b.yildiz&&nav().isFavorite(b.id);
  return `<div class="ka-kapak__ust"><div class="ka-kapak__yazi"><h2>${esc(b.ad)}</h2>${b.alt?`<p${acikYazi?' class="is-acik"':''} data-kapak-yazi-ac>${esc(aciklama[b.id]||b.alt)}</p>`:''}${b.yildiz?`<button type="button" class="ka-kapak__yildiz${on?' is-on':''}" data-kapak-yildiz="${esc(b.id)}" aria-pressed="${on}">${nav().icon('star',18)}<span>${on?'Sık kullandıklarımda':'Sık kullandıklarıma ekle'}</span></button>`:''}</div>${resim(b.simge,128)}</div>`
-  +(b.kardes.length>1?`<nav class="ka-kapak__kardes" aria-label="${esc(b.menu||'Sayfalar')}">${b.kardes.map(k=>`<button type="button" ${k.arac?'data-kapak-arac':'data-kapak-git'}="${esc(k.id)}"${k.on?' class="is-on" aria-current="page"':''}>${nav().icon(k.icon,30,1.9)}<span>${esc(k.ad)}</span></button>`).join('')}</nav>`:'');
+  +(b.kardes.length>1?`<nav class="ka-kapak__kardes" aria-label="${esc(b.menu||'Sayfalar')}">${b.kardes.map(k=>`<button type="button" ${k.arac?'data-kapak-arac':'data-kapak-git'}="${esc(k.id)}"${k.on?' class="is-on" aria-current="page"':''}>${nav().gercek(k.simge,nav().icon(k.icon,30,1.9),46)}<span>${esc(k.ad)}</span></button>`).join('')}</nav>`:'');
 }
 /* Telefonda üst çubuk sahnenin parçasıdır: okul adı yerine geri düğmesi ve menünün adı; ana sayfada kişi düğmesi. */
 function ustCubuk(b){

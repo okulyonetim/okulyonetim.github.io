@@ -81,7 +81,13 @@ function weatherCard(){const v=weatherView(),x=v||{kind:'pc',night:isNight(null)
 const html=skyHtml(x)+`<span class="ka-wx-body"><span class="ka-wx-t">${has?deg(x.temp):'--'}${has?'<sup>°</sup>':''}</span><span class="ka-wx-mid"><span class="ka-wx-c">${esc(x.text)}</span>${feels?`<span class="ka-wx-f">${esc(feels)}</span>`:''}<span class="ka-wx-loc">${ICON.pin}<span>${esc(x.location||'Konum')}</span></span></span>${simge(v?x.code:2,x.night)}</span>`;
 return{cls:wxCls(x),kind:x.kind,night:x.night,html,sig:[x.kind,x.night?1:0,x.temp,x.text,x.location,x.apparent].join('|'),label:has?`Hava durumu: ${deg(x.temp)} derece, ${x.text}${x.location?', '+x.location:''}. Ayrıntıları aç`:'Hava durumu. Ayrıntıları aç'}}
 /* Karşılama sahnesi (yeni görünümlü temalar): okulun arkasındaki gökyüzü o anki havadır. Hava bilinmiyorsa günün saatine göre açık gökyüzü. */
-function weatherScene(){havaIsaretle();const v=weatherView()||{kind:'sun',night:isNight(null)};return `<span class="kh-sahne ${wxCls(v)}" aria-hidden="true"><span class="ka-wx-foto"></span><span class="kh-sahne__okul"></span><span class="kh-sahne__kar"></span><span class="kh-sahne__isik"></span>${['rain','storm','snow'].includes(v.kind)?`<canvas data-wx-yagis="${v.kind}" data-wx-sahne></canvas>`:''}</span>`}
+/* Bahçedeki öğrenciler okul saatini izler: giriş (ilk dersten önceki 45 dk) · ders · ara (teneffüs, öğle arası, çıkıştan sonraki 30 dk) · yok (okul saati dışı, hafta sonu, tatil) */
+function ogrenciDurumu(now=new Date()){const st=status(now),sec=now.getHours()*3600+now.getMinutes()*60;
+  if(st.mode==='lesson')return'ders';if(st.mode==='break'||st.mode==='lunch')return'ara';
+  if(st.mode==='before')return st.end-sec<=45*60?'giris':'yok';
+  if(st.mode==='after'){const son=Math.max(...st.segments.map(x=>x.end));return sec-son<=30*60?'ara':'yok'}
+  return'yok'}
+function weatherScene(){havaIsaretle();const v=weatherView()||{kind:'sun',night:isNight(null)};return `<span class="kh-sahne ${wxCls(v)} o-${ogrenciDurumu()}${v.temp<14?' s-soguk':''}" aria-hidden="true"><span class="ka-wx-foto"></span><span class="kh-sahne__okul"></span><span class="kh-sahne__bayrak"></span><span class="kh-sahne__kar"></span><span class="kh-sahne__isik"></span><span class="kh-sahne__ogr"></span>${['rain','storm','snow'].includes(v.kind)?`<canvas data-wx-yagis="${v.kind}" data-wx-sahne></canvas>`:''}</span>`}
 /* Üst çubuk ve sahne kenarı da havanın rengini alır (css: html[data-hava]) */
 function havaIsaretle(){const v=weatherView()||{kind:'sun',night:isNight(null)},k=`${v.kind}-${v.night?'night':'day'}`,h=document.documentElement;if(h.dataset.hava!==k){h.dataset.hava=k;try{global.dispatchEvent(new CustomEvent('koruk:hava-degisti',{detail:k}))}catch(_){}}}
 /* Güneşin gün içindeki yolu: doğuş ile batış arasında şu anki yeri */
@@ -128,7 +134,7 @@ function start(){if(timer)return;preloadWeather();hydrateLessonHours().then(()=>
 function stop(){clearInterval(timer);timer=null;lastTick='';closeWeather()}
 function loadClassicParity(){const jobs=[];if(!global.ClassicParity)jobs.push(global.AppLoader?.loadScript?.('js/modules/classic-parity.js'));if(!global.ClassicExcelParity)jobs.push(global.AppLoader?.loadScript?.('js/modules/classic-excel-parity.js'));if(!global.ClassicPersonnelParity)jobs.push(global.AppLoader?.loadScript?.('js/modules/classic-personnel-parity.js'));return Promise.all(jobs.filter(Boolean)).then(()=>true).catch(e=>{console.warn('[SchoolLiveStatus] classic parity:',e?.message||e);return false})}
 preloadWeather();
-global.SchoolLiveStatus={status,schedule,decorate,start,stop,refreshWeather,weather:weatherInfo,weatherView,openWeather,closeWeather,weatherCard,weatherScene};
+global.SchoolLiveStatus={status,schedule,decorate,start,stop,refreshWeather,weather:weatherInfo,weatherView,openWeather,closeWeather,weatherCard,weatherScene,ogrenciDurumu};
 global.addEventListener('koruk:module-ready',e=>{if(e.detail?.name==='dashboard'){requestAnimationFrame(start);loadClassicParity()}});
 global.addEventListener('koruk:app-config-changed',()=>{const w=weatherInfo();if(w&&String(w.city||'')!==weatherCity())refreshWeather()});
 global.addEventListener('online',()=>{const w=weatherInfo();if(!w||Date.now()-Number(w.updatedAt||0)>20*60*1000)refreshWeather()});
