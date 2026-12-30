@@ -80,7 +80,6 @@ assert(registered.length>=10,'Sayfa rotası taraması çalışmalı.');
 registered.forEach(p=>assert(PAGE_ROUTE_EXCEPTIONS.has(p)||pages.has(p)||routes.has(p),`registerPageRoute("${p}") katalogda bir menüye yazılmamış.`));
 /* Bir sayfanın iç görünümleri: kendi katalog sayfasının içinde açılır, ayrıca menüde yer almaz. */
 const INNER_VIEWS={
-  management:['leave-annual','leave-health','leave-excuse','leave-other','leaves'],   /* İzin İşlemleri sekmeleri */
   transport:['classSeats'],                                                           /* Servis Oturma Planı görünümü */
   food:['weekly','monthly'],                                                          /* Yemek Menüsü günlük/haftalık/aylık görünümü */
   settings:['social','lesson-hours','users','statistics','account','sync','roles','app','reminders','storage','appearance']  /* Ayarlar iç menüsü */

@@ -1,10 +1,10 @@
 /* KORUK ASİSTAN — MERKEZİ DESIGN SYSTEM ENTRYPOINT */
 /* Mevcut merkezi tema aynen korunur; bu dosya yalnızca ortak giriş noktasıdır. */
-@import url("./design-system-base.css?v=1439");
-@import url("./gorunum-ortak.css?v=5");
+@import url("./design-system-base.css?v=1440");
+@import url("./gorunum-ortak.css?v=6");
 @import url("./tema-canli.css?v=10");
 @import url("./tema-cam.css?v=5");
-@import url("./tema-zarif.css?v=2");
+@import url("./tema-zarif.css?v=3");
 
 /* Ders Programı aksiyon butonları: açık ikon kutularında ikon görünürlüğü */
 [data-schedule-add],[data-schedule-import],[data-schedule-report],[data-schedule-sheet-report],[data-schedule-clear]{color:var(--ka-text)!important}

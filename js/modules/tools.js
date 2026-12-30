@@ -87,7 +87,6 @@ const DevamsizlikCizelgesiRepository={
 global.DevamsizlikCizelgesiRepository=DevamsizlikCizelgesiRepository;
 const DevamsizlikCizelgesiService={
   IDARECI_UNVANLARI:['Müdür','Müdür Yardımcısı','İdari Personel'],
-  IZIN_TUR_KOD_ESLESTIRME:{'Sağlık Raporu':'R','Görevlendirme':'+'},
   HAFTAICI_ANAHTARLARI:['pzt','sal','car','per','cum'],
   GUN_KISA_ADLARI:['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],
   _yetkiKontrol(){if(typeof duzenleyebilir!=='function'||!duzenleyebilir('personel')){if(typeof toast==='function')toast('Bu işlem için yetkiniz yok.');return false;}return true;},
@@ -98,7 +97,8 @@ const DevamsizlikCizelgesiService={
   _resmiTatilMi(resmiTatiller,iso){return(resmiTatiller||[]).some(t=>t.tarih===iso);},
   _izinTarihAnahtari(v){if(!v)return'';if(typeof v==='string')return v.slice(0,10);if(v?.toDate)v=v.toDate();const d=v instanceof Date?v:new Date(v);if(Number.isNaN(d.getTime()))return'';return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;},
   _aktifIzinKaydi(izinKayitlari,ogretmenId,iso){return(izinKayitlari||[]).find(k=>{if(String(k.ogretmenId||k.personelId||'')!==String(ogretmenId||''))return false;const bas=this._izinTarihAnahtari(k.baslangicTarihi||k.baslangic),bit=this._izinTarihAnahtari(k.bitisTarihi||k.bitis)||bas;return !!bas&&bas<=iso&&iso<=bit})||null;},
-  izinTurundenKodUret(tur){return this.IZIN_TUR_KOD_ESLESTIRME[tur]||'İ';},
+  /* Öğretmenin kendi hastalık raporları R, görevlendirme +, refakat dahil diğer izinler İ olur. */
+  izinTurundenKodUret(tur){const t=String(tur||'').toLocaleLowerCase('tr');return t.includes('görevlendirme')?'+':!t.includes('refakat')&&/hekim|rapor|sağlık|hastalık/.test(t)?'R':'İ';},
   otomatikKodUret(ogretmen,yil,ay,gun,resmiTatiller,izinKayitlari){const iso=`${yil}-${String(ay).padStart(2,'0')}-${String(gun).padStart(2,'0')}`,izin=this._aktifIzinKaydi(izinKayitlari,ogretmen.ogretmenId,iso);if(izin)return this.izinTurundenKodUret(izin.tur);if(this._resmiTatilMi(resmiTatiller,iso)){const idareci=this.IDARECI_UNVANLARI.includes(ogretmen.gorev);if(!idareci)return'T';const saat=this._haftaIciSaat(ogretmen.haftalikSaatler,yil,ay,gun);return saat>0?saat:'T';}if(this.haftaSonuMu(yil,ay,gun))return null;return this._haftaIciSaat(ogretmen.haftalikSaatler,yil,ay,gun);},
   ogretmenAyiniOtomatikUret(ogretmen,yil,ay,resmiTatiller,izinKayitlari){const gunler={};for(let gun=1;gun<=this.gunSayisi(yil,ay);gun++){const kod=this.otomatikKodUret(ogretmen,yil,ay,gun,resmiTatiller,izinKayitlari);if(kod!==null)gunler[gun]=kod;}return gunler;},
   excelSatirlarindanAyOlustur(satirlar,yil,ay,mevcutOgretmenler,resmiTatiller,izinKayitlari){const map={};for(const satir of satirlar||[]){const eslesen=this._adaGoreOgretmenBul(mevcutOgretmenler,satir.adSoyad),ogretmenId=satir.ogretmenId||eslesen?.id||`disaridan_${this._slug(satir.adSoyad)}`,ogretmen={ogretmenId,adSoyad:satir.adSoyad,gorev:satir.gorev||eslesen?.unvan||'',haftalikSaatler:{pzt:Number(satir.pzt)||0,sal:Number(satir.sal)||0,car:Number(satir.car)||0,per:Number(satir.per)||0,cum:Number(satir.cum)||0}};ogretmen.gunler=this.ogretmenAyiniOtomatikUret(ogretmen,yil,ay,resmiTatiller,izinKayitlari);map[ogretmenId]=ogretmen;}return map;},

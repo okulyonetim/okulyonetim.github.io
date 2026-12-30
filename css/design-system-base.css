@@ -1906,6 +1906,11 @@ html #v2ModuleRoot .ka-yp-search>input.ka-field-bare{flex:1;min-width:0;min-heig
 /* bildirimden açılan kayıt kısa süre çerçeveyle belirtilir */
 @keyframes ka-vurgu{0%,70%{outline-color:var(--ka-primary)}100%{outline-color:transparent}}
 html #v2ModuleRoot .is-vurgu{outline:calc(var(--ka-ring-w) * 1.5) solid var(--ka-primary);outline-offset:var(--ka-sp-2);animation:ka-vurgu calc(var(--ka-dur-220) * 11) ease-out forwards}
+/* izin penceresi ve nöbet çizelgesindeki izinli işareti */
+.ka-izin-page h3{margin:0;font-size:var(--ka-fs-17)}.ka-izin-tarih{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr);gap:var(--ka-sp-10)}
+.ka-izin-uyari{margin:0;padding:var(--ka-sp-10) var(--ka-sp-12);border-radius:var(--ka-radius-md);background:color-mix(in srgb,var(--ka-warning) 14%,var(--ka-card-bg));color:var(--ka-text);font-size:var(--ka-fs-13)}
+.ka-izin-ek>summary{padding:var(--ka-sp-8) 0;cursor:pointer;font-weight:var(--ka-fw-700)}.ka-duty-cell .ka-duty-izinli{display:block;color:var(--ka-danger);font-weight:var(--ka-fw-700)}
+@media(max-width:640px){.ka-izin-tarih{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ka-izin-tarih>:first-child{grid-column:1/-1}}
 .ka-written-gecmis{display:grid;gap:var(--ka-sp-10);margin-top:var(--ka-sp-8)}.ka-written-gecmis h3{margin:0;font-size:var(--ka-fs-17)}
 .ka-written-gecmis details{overflow:clip;border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-card-radius-lg);background:var(--ka-card-bg)}
 .ka-written-gecmis summary{display:flex;align-items:center;gap:var(--ka-sp-10);min-height:var(--ka-ic-56);padding:0 var(--ka-sp-16);cursor:pointer;list-style:none}.ka-written-gecmis summary::-webkit-details-marker{display:none}.ka-written-gecmis summary::after{content:"";width:var(--ka-sp-8);height:var(--ka-sp-8);margin:0 var(--ka-sp-4);border:solid var(--ka-text-muted);border-width:0 var(--ka-ring-w) var(--ka-ring-w) 0;transform:rotate(45deg)}.ka-written-gecmis details[open]>summary::after{transform:rotate(-135deg)}
@@ -12202,8 +12207,6 @@ html[data-theme] #v2ModuleRoot:not(#_x) .ka-page-head{display:flex;align-items:c
 html[data-theme] #v2ModuleRoot:not(#_x) .ka-page-head>div{flex:1 1 auto;min-width:0}
 html[data-theme] #v2ModuleRoot:not(#_x) .ka-page-head__icon{display:grid;place-items:center;flex:none;width:var(--ka-ph-icon-size);height:var(--ka-ph-icon-size)}
 /* izin türü kartları: başlık ve açıklama alt alta, metin başa hizalı (daha önce hiç kuralı yoktu) */
-.ka-leave-type-card{text-align:start}
-.ka-leave-type-card .ka-grow{display:grid;gap:var(--ka-sp-2);min-width:0}
 
 /* ════════════════════════════════════════════════════════════════════
    PENCERE BAŞLIĞI — pencere, alt sayfa ve menünün üst şeridi tek yerden
@@ -14105,6 +14108,8 @@ html[data-theme] #v2ModuleRoot .kkl-ic,html[data-theme] .kcz-form .kkl-ic{--kkl-
 html[data-theme] .kcz-form .kkl-ic.is-lg{width:var(--ka-ic-52);height:var(--ka-ic-52);font-size:var(--ka-fs-18)}
 
 /* Pencereler */
+/* başlık ve düğmeler sabit, yalnız içerik kayar */
+html[data-theme] .kcz-form.kkl-sheet:has(>.kkl-sheet__govde){display:flex;flex-direction:column;overflow:hidden}html[data-theme] .kcz-form>.kkl-sheet__govde{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}html[data-theme] .kcz-form.kkl-sheet:has(>.kkl-sheet__govde)>:is(.ka-modal__header,.ka-modal__footer){flex:0 0 auto}
 html[data-theme] .kcz-form .kkl-sheet__head{display:flex;align-items:center;gap:var(--ka-sp-14)}
 html[data-theme] .kcz-form .kkl-sheet__title{flex:1 1 auto;min-width:0}
 html[data-theme] .kcz-form .kkl-sheet__title h2{margin:0;overflow-wrap:anywhere}

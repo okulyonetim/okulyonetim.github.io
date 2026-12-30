@@ -214,9 +214,9 @@ function teacherTabs(o){
       return parts.length?parts.join(''):empty('Görev kaydı yok','Sınıf, kulüp, rehberlik veya kurul görevi bulunmuyor.');
     },
     docs:()=>{
-      const leaves=leavesOf(o.id),docs=H.teacherDocs(o);
+      const leaves=leavesOf(o.id).sort((a,b)=>String(b.baslangic||b.baslangicTarihi||'').localeCompare(String(a.baslangic||a.baslangicTarihi||''))),docs=H.teacherDocs(o);
       const groups=sens?[docGroup(o,'sosyalKulupler','Sosyal kulüpler',H.relatedRows('sosyalKulupler',o.id)),docGroup(o,'belirliGunler','Belirli gün ve haftalar',H.relatedRows('belirliGunler',o.id)),docGroup(o,'bepPlani','Yıllık / BEP planları',H.relatedRows('bepPlani',o.id)),docGroup(o,'zumre','Zümre',H.relatedRows('zumre',o.id)),docGroup(o,'sok','ŞÖK',H.relatedRows('sok',o.id)),docGroup(o,'rehberlik','Rehberlik',H.relatedRows('rehberlik',o.id)),docGroup(o,'maarifRapor','Maarif raporları',H.relatedRows('maarifRapor',o.id))].filter(Boolean):[];
-      const leaveHtml=sens?`<section class="kcl-panel"><header class="kpd-docs-head"><h3>İzin ve raporlar</h3>${canEditTeachers()?`<button class="kcl-chip" type="button" data-kpd-act="t-leave-add">${ICON.plus}<span>Ekle</span></button>`:''}</header>${leaves.length?`<ul class="kpd-rows">${leaves.map(x=>`<li><span class="kpd-row-main"><strong>${esc(x.tur||x.izinTuru||'İzin / rapor')}</strong><small>${esc(R.dateTR(x.baslangicTarihi||x.baslangic))}${x.bitisTarihi||x.bitis?' – '+esc(R.dateTR(x.bitisTarihi||x.bitis)):''}</small></span></li>`).join('')}</ul>`:'<p class="kpd-note">İzin veya rapor kaydı yok.</p>'}</section>`:'';
+      const leaveHtml=sens?`<section class="kcl-panel"><header class="kpd-docs-head"><h3>İzin ve raporlar</h3>${canEditTeachers()?`<button class="kcl-chip" type="button" data-kpd-act="t-leave-add">${ICON.plus}<span>Ekle</span></button>`:''}</header>${leaves.length?`<ul class="kpd-rows">${leaves.map(x=>`<li><span class="kpd-row-main"><strong>${esc(x.tur||x.izinTuru||'İzin / rapor')}</strong><small>${esc(R.dateTR(x.baslangicTarihi||x.baslangic))}${x.bitisTarihi||x.bitis?' – '+esc(R.dateTR(x.bitisTarihi||x.bitis)):''}${x.gunSayisi?` · ${esc(x.gunSayisi)} gün`:''}</small></span>${canEditTeachers()?`<span class="kpd-row-acts"><button class="kcl-chip" type="button" data-kpd-act="t-leave-edit" data-id="${esc(x.id)}" data-v="${x.ogretmenId?'teacher':'staff'}"><span>Düzenle</span></button></span>`:''}</li>`).join('')}</ul>`:'<p class="kpd-note">İzin veya rapor kaydı yok.</p>'}</section>`:'';
       const docHtml=`<section class="kcl-panel"><h3>Diğer evraklar</h3>${docs.length?`<ul class="kpd-rows">${docs.map(x=>`<li><span class="kpd-row-main"><strong>${esc(x.ad)}</strong><small>${esc([x.tur,x.sinif,x.tarih?R.dateTR(x.tarih):'',x.durum].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>`:'<p class="kpd-note">Evrak kaydı yok.</p>'}</section>`;
       return `${sens?(groups.length?groups.join(''):`<section class="kcl-panel"><h3>Belge durumu</h3><p class="kpd-note">Bu öğretmene ait belge kaydı yok.</p></section>`):''}${own(o)?'<p class="kpd-note kpd-note--box">Kendi belge durumunuzu siz işaretleyemezsiniz; bu alan yetkili kullanıcı tarafından güncellenir.</p>':''}${leaveHtml}${docHtml}`;
     }
@@ -401,9 +401,10 @@ async function messageTeacher(o){
     global.CommunicationModule?.openPage?.('messages','Mesajlaşma');
   }catch(e){console.error('[PeopleDirectory/message]',e);toast('Mesajlaşma ekranı açılamadı.')}
 }
-function addLeave(){
-  global.AppLoader?.setActiveModule?.('management');
-  global.AppLoader?.load?.('management').then(()=>global.ManagementModule?.openPage?.('dilekce','Dilekçe & İzinler')).catch(()=>toast('İzin ekranı açılamadı.'));
+/* İzin penceresi Yönetim modülündedir; sayfa değişmeden öğretmenin üstünde açılır. */
+function izinAc(kayitId='',tur='teacher'){
+  const id=T.id;if(!canEditTeachers()||!id)return;
+  Promise.resolve(global.AppLoader?.load?.('management')).then(()=>{if(T.id===id)global.ManagementModule.izinPenceresi({tur,kayitId,kisiId:id})}).catch(e=>{console.error('[PeopleDirectory/izin]',e);toast('İzin penceresi açılamadı.')});
 }
 
 /* =====================================================================
@@ -477,7 +478,8 @@ function onClick(e){
     case 't-tab-program':T.tab='program';render();break;
     case 't-message':{const o=teachers().find(x=>x.id===id);if(o)messageTeacher(o);break}
     case 't-report':{const o=teachers().find(x=>x.id===id);if(o&&canTeacherReport(o))R.teacher(o);else toast('Bu rapor için yetkiniz yok.');break}
-    case 't-leave-add':addLeave();break;
+    case 't-leave-add':izinAc();break;
+    case 't-leave-edit':izinAc(id,v||'teacher');break;
     case 'pick-yas':global.PeopleImportUI?.yasListesiSec?.();break;
     case 'club-list':global.PeopleImportUI?.printClubStudents?.(id);break;
     case 'club-add':global.PeopleImportUI?.clubStudentModal?.(id);break;

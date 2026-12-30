@@ -141,7 +141,7 @@ function applySubpage(name,page,title,detay=''){
     Promise.resolve(global.OdevNotUI?.open?.(studentPages[page])).catch(e=>{console.error('[Shell/gradebook]',e);global.toast?.('Çizelge açılamadı.');});
     if(title)setTitle(title);return true;
   }
-  if(name==='management'&&['staff','staff-leaves','leave-annual','leave-health','leave-excuse','leave-other','tasks','leaves','duty','puantaj','dilekce'].includes(page)){
+  if(name==='management'&&['staff','staff-leaves','tasks','duty','puantaj','dilekce'].includes(page)){
     const ok=global.ManagementModule?.openPage?.(page,title,detay);
     if(ok===false)return false;
     if(title)setTitle(title);
@@ -168,7 +168,7 @@ function applySubpage(name,page,title,detay=''){
     if(ok===false)global.toast?.('Akademik sayfa açılamadı.');
     if(title)setTitle(title);return true;
   }
-  if(name==='management'&&['staff','staff-leaves','leave-annual','leave-health','leave-excuse','leave-other','tasks','leaves','duty','puantaj','dilekce'].includes(page)){
+  if(name==='management'&&['staff','staff-leaves','tasks','duty','puantaj','dilekce'].includes(page)){
     const ok=global.ManagementModule?.openPage?.(page,title,detay);
     if(ok===false)global.toast?.('Yönetim sayfası açılamadı.');
     if(title)setTitle(title);return true;
