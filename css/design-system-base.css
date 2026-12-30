@@ -1903,6 +1903,9 @@ html #v2ModuleRoot .ka-yp-search>input.ka-field-bare{flex:1;min-width:0;min-heig
 .ka-written-page,.ka-trial-page{width:100%;min-width:0}.ka-written-list,.ka-trial-list{width:100%;min-width:0}
 /* formda en üstte: kaçıncı dönem, kaçıncı yazılı */
 .ka-written-hangi{padding:var(--ka-sp-12);border-radius:var(--ka-card-radius);background:var(--ka-primary-soft)}.ka-written-hangi select{font-weight:var(--ka-fw-800)}
+/* bildirimden açılan kayıt kısa süre çerçeveyle belirtilir */
+@keyframes ka-vurgu{0%,70%{outline-color:var(--ka-primary)}100%{outline-color:transparent}}
+html #v2ModuleRoot .is-vurgu{outline:calc(var(--ka-ring-w) * 1.5) solid var(--ka-primary);outline-offset:var(--ka-sp-2);animation:ka-vurgu calc(var(--ka-dur-220) * 11) ease-out forwards}
 .ka-written-gecmis{display:grid;gap:var(--ka-sp-10);margin-top:var(--ka-sp-8)}.ka-written-gecmis h3{margin:0;font-size:var(--ka-fs-17)}
 .ka-written-gecmis details{overflow:clip;border:var(--ka-border-w) solid var(--ka-border);border-radius:var(--ka-card-radius-lg);background:var(--ka-card-bg)}
 .ka-written-gecmis summary{display:flex;align-items:center;gap:var(--ka-sp-10);min-height:var(--ka-ic-56);padding:0 var(--ka-sp-16);cursor:pointer;list-style:none}.ka-written-gecmis summary::-webkit-details-marker{display:none}.ka-written-gecmis summary::after{content:"";width:var(--ka-sp-8);height:var(--ka-sp-8);margin:0 var(--ka-sp-4);border:solid var(--ka-text-muted);border-width:0 var(--ka-ring-w) var(--ka-ring-w) 0;transform:rotate(45deg)}.ka-written-gecmis details[open]>summary::after{transform:rotate(-135deg)}

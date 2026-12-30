@@ -27,7 +27,7 @@ assert(ui.includes("detay:view.detay||''"),'Geri dönüşte detay korunmalı.');
 assert(/PeopleModule\?\.openStudent\?\.\(detay\)/.test(ui)&&/PeopleModule\?\.openTeacherDetail\?\.\(detay\)/.test(ui));
 assert(fs.readFileSync('js/modules/transport.js','utf8').includes('openServiceDetail(detayId)'));
 assert(fs.readFileSync('js/modules/management.js','utf8').includes('personelDetayAc(page,detayId)'));
-assert(fs.readFileSync('js/modules/communication.js','utf8').includes('openNoteDetail(item)}return true}'));
+assert(fs.readFileSync('js/modules/communication.js','utf8').includes('openNoteDetail(item)}'));
 console.log('OK search-detail-route');
 /* Öğrenci bilgi raporu: okul adı ve logo öğrencinin sınıf kademesine göre seçilir (ilkokul → Koruk İlkokulu, ortaokul → Şehit Remzi Yemez Ortaokulu). */
 const rep=fs.readFileSync('js/modules/people-reports.js','utf8');

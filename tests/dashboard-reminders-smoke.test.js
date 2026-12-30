@@ -31,7 +31,7 @@ assert(src.includes("function collectReminders(daysOverride=null)"),'Hatırlatma
 assert(src.includes("scanDocuments(id,days)"),'Öğretmen zaman çizelgesi gerçek evrak takip kaynağını merkezi motor üzerinden kullanmalı.');
 console.log('Dashboard birleşik öğretmen teslim/görev + toplantı zaman çizelgesi sözleşmesi başarılı.');
 assert(src.includes("'documents','evrak','Evrak Takibi'"),'Evrak teslim hatırlatması doğrudan Evrak Takibi alt sayfasına gitmeli.');
-assert(src.includes("function route(module,page='',title='')"),'Hatırlatma rotası ikinci mapping oluşturmadan modül alt sayfasını taşıyabilmeli.');
+assert(src.includes("function route(module,page='',title='',id='')"),'Hatırlatma rotası ikinci mapping oluşturmadan modül alt sayfasını taşıyabilmeli.');
 console.log('Dashboard local-first hatırlatma motoru smoke testi başarılı.');
 
 for(const target of [
@@ -46,7 +46,7 @@ for(const target of [
   "nobet:['management','duty','Nöbet Programı']",
   "sinav:['academic','written','Yazılı Sınavlar']"
 ]) assert(src.includes(target),'Hatırlatma kesin hedefi eksik: '+target);
-assert(src.includes('function exactReminder(type,title,subtitle,diff)'),'Hatırlatma satırları genel modül yerine merkezi kesin hedef eşlemesini kullanmalı.');
+assert(src.includes("function exactReminder(type,title,subtitle,diff,id='')"),'Hatırlatma satırları genel modül yerine merkezi kesin hedef eşlemesini kullanmalı.');
 assert(!src.includes("dayDiff(x.tarih),'academic'))"),'Yazılı hatırlatması genel Academic sayfasına düşmemeli.');
 assert(!src.includes("dayDiff(x.tarihBaslangic),'tools'))"),'Belirli gün hatırlatması genel Tools sayfasına düşmemeli.');
 // Checkpoint: reminder rows must keep exact subpage routing on main.

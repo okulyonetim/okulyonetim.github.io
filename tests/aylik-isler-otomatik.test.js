@@ -91,7 +91,7 @@ test('sayfa ve hatırlatma bağlantıları', () => {
   assert.match(src, /otomatikCalistir/);
   assert.doesNotMatch(src, /buAyinGorevleriniOlustur/);
   assert.match(dash, /function scanPeriodic/);
-  assert.match(dash, /periyodik:\['management','tasks','Aylık İşler'\]/);
+  assert.match(dash, /periyodik:\['management','tasks','Periyodik İşler'\]/);
   assert.match(dash, /periodicAutoGenerate/);
   assert.match(dash, /PeriyodikService\?\.otomatikCalistir/);
   assert.doesNotMatch(src, /Bu Ayın Görevlerini Oluştur/);
