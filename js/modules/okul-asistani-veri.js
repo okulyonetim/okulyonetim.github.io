@@ -4,6 +4,7 @@
 'use strict';
 g.OkulAsistaniVeri=Object.freeze({
 YENILIKLER:[
+  {id:'tahta',tarih:'2026-12-30',kime:'',sayfa:'tahta',simge:'1f5a5',ad:'Tahtaya Gönder',metin:'Telefondaki fotoğrafı ve PDF’i akıllı tahtada açın, telefondan kumanda edin.'},
   {id:'mal-bildirim',tarih:'2026-12-30',kime:'',sayfa:'mal-bildirim',simge:'1f3e0',ad:'Mal Bildirim Formu',metin:'Bilgileriniz dolu gelir; tek kâğıda önlü arkalı yazdırın.'},
   {id:'harita-yeni',tarih:'2026-12-30',kime:'idareci',sayfa:'map',simge:'1f5fa',ad:'Harita yenilendi',metin:'Servis güzergâhları kendiliğinden çiziliyor; uydu görünümü de var.'},
   {id:'asistan-sayfa',tarih:'2026-12-30',kime:'',sayfa:'',simge:'1f4e2',ad:'Artık her sayfadayım',metin:'Takıldığınız sayfada bana dokunun; ne yapılacağını adım adım göstereyim.'},

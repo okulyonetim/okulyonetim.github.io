@@ -292,6 +292,19 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='tahta'){
+    try{
+      if(!global.TahtaServis)await global.AppLoader?.loadScript?.('js/core/tahta-servis.js');
+      if(!global.TahtaModule?.open)await global.AppLoader?.loadScript?.('js/modules/tahta.js');
+      if(!global.TahtaModule?.open)throw new Error('Tahtaya Gönder yüklenemedi.');
+      setBottomActive(bottom);setTitle('Tahtaya Gönder');
+      global.TahtaModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Tahtaya Gönder'});
+    }catch(e){
+      console.error('[Shell/tahta]',e);global.toast?.('Tahtaya Gönder açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='mal-bildirim'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
@@ -1064,7 +1077,9 @@ function bindHeader(){document.addEventListener('click',e=>{const backBtn=e.targ
 function bindBottom(){document.addEventListener('click',e=>{const btn=e.target.closest('[data-ka-tab]');if(!btn)return;e.preventDefault();openTab(btn.dataset.kaTab)})}
 function hydrateHeader(){updateNotificationBadge();syncThemeButton()}
 function onRoleChanged(){renderBottomNav()}
-function init(){installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();window.addEventListener('koruk:tema-changed',renderBottomNav);hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
+/* Tahtadaki karekod telefonun kamerasıyla okutulunca uygulama ?tahta=KOD ile açılır: oturum hazır olunca Tahtaya Gönder'e geçilir. */
+function tahtaBaglantisi(){if(!/[?&]tahta=[A-Z2-9]{6}(?:&|$)/i.test(global.location?.search||''))return;let bitti=false,birak=null;const dene=()=>{if(bitti||!user().uid)return;bitti=true;birak?.();setTimeout(()=>routeModule('tahta'),600)};birak=global.AppStore?.subscribe?.('session.user',dene);window.addEventListener('koruk:app-ready',dene)}
+function init(){tahtaBaglantisi();installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();window.addEventListener('koruk:tema-changed',renderBottomNav);hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
 global.ShellUI={acilHazirla,acilGorevleri,init,home,back,openTab,openPage,routeModule,kayitAc,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,openGuideHelp,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
