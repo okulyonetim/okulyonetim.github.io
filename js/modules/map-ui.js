@@ -29,7 +29,7 @@ const favorites=()=>global.HaritaService?.gorunurFavoriler?.(rows('haritaFavoril
 const ayarlar=()=>rows('okulBilgileri').find(x=>x.id==='ayarlar')||rows('okulBilgileri')[0]||{};
 const renkNo=s=>aktifler().findIndex(x=>x.id===s.id)%RENK+1;
 const gecerli=p=>p&&p.lat!==''&&p.lng!==''&&p.lat!=null&&p.lng!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))&&(Number(p.lat)||Number(p.lng));
-const duraklar=s=>(Array.isArray(s?.guzergahKoordinatlar)?s.guzergahKoordinatlar:[]).filter(gecerli).map((p,i)=>({lat:Number(p.lat),lng:Number(p.lng),ad:String(p.ad||`Durak ${i+1}`)}));
+const duraklar=s=>(Array.isArray(s?.guzergahKoordinatlar)?s.guzergahKoordinatlar:[]).filter(gecerli).map((p,i)=>({lat:Number(p.lat),lng:Number(p.lng),ad:String(p.ad||`Durak ${i+1}`),...(i&&Array.isArray(p.yolu)?{yolu:p.yolu.filter(gecerli).map(k=>({lat:Number(k.lat),lng:Number(k.lng)}))}:{})}));
 function yazabilir(){const p=global.PermissionService;return !p?.can||(p.can('tools.map','edit')&&p.can('transport.services.edit','edit'))}
 /* Sunucu kuralı güzergâhı servis kaydına yazar: harita ile birlikte taşıma düzenleme yetkisi de gerekir. */
 function requireEdit(){global.PermissionService?.require?.('tools.map','edit');return true}
@@ -45,14 +45,25 @@ function yaz(k,v){const b=hafiza||(hafiza={});b[k]={t:Date.now(),v};clearTimeout
 function coz(s){const o=[];let i=0,la=0,ln=0;const al=()=>{let r=0,k=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<k;k+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<s.length){la+=al();ln+=al();o.push([la/1e5,ln/1e5])}return o}
 const uzak=(a,b)=>{const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*6371000};
 async function getir(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('ağ '+r.status);return await r.json()}finally{clearTimeout(t)}}
-/* Karayolu üzerinden yol; yol servisi yanıt vermezse kuş uçuşu çizilir ve öyle olduğu söylenir. */
+/* Karayolu üzerinden yol (OSRM). s: her noktanın en yakın yola uzaklığı (m). Yanıt yoksa null. */
+async function karayolu(n){
+ const k='y2:'+n.map(p=>`${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';'),v=oku(k),ver=x=>({cizgi:coz(x.c),km:x.m,dk:x.d,s:x.s});if(v)return ver(v);
+ try{const d=await getir(`${OSRM}${k.slice(3)}?overview=full&geometries=polyline`),r=d.routes?.[0];if(d.code!=='Ok'||!r)return null;const x={c:r.geometry,m:r.distance/1000,d:r.duration/60,s:(d.waypoints||[]).map(w=>Math.round(w.distance||0))};yaz(k,x);return ver(x)}
+ catch(e){console.warn('[Harita/yol]',e?.message||e);return null}
+}
+const KOPUK=80;
+/* n: duraklar. Durakta "yolu" dizisi varsa önceki duraktan oraya giden yol elle çizilmiştir; haritada olmayan köy yolları böyle eklenir.
+ * Elle çizimin başı ve sonu, iki ucu da yol üstündeyse karayoluna bağlanır: yalnız haritada olmayan kısmı çizmek yeter.
+ * kopuk: haritada yolu bulunmayan durakların sırası. Yol servisi yanıt vermezse kuş uçuşu çizilir. */
 async function yol(n){
- const duz=()=>({cizgi:n.map(p=>[p.lat,p.lng]),km:n.slice(1).reduce((t,p,i)=>t+uzak(n[i],p),0)/1000,dk:0,duz:true});
- if(n.length<2)return{cizgi:n.map(p=>[p.lat,p.lng]),km:0,dk:0};
- const k='y:'+n.map(p=>`${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';'),v=oku(k);
- if(v)return{cizgi:coz(v.c),km:v.m,dk:v.d};
- try{const d=await getir(`${OSRM}${k.slice(2)}?overview=full&geometries=polyline`),r=d.routes?.[0];if(d.code!=='Ok'||!r)return duz();const s={c:r.geometry,m:r.distance/1000,d:Math.round(r.duration/60)};yaz(k,s);return{cizgi:coz(s.c),km:s.m,dk:s.d}}
- catch(e){console.warn('[Harita/yol]',e?.message||e);return duz()}
+ const o={cizgi:n.length?[[n[0].lat,n[0].lng]]:[],km:0,dk:0,kopuk:[]};if(n.length<2)return o;
+ const duz=l=>{l.forEach((p,i)=>{o.cizgi.push([p.lat,p.lng]);if(i){const km=uzak(l[i-1],p)/1000;o.km+=km;o.dk+=km*2}})};
+ const ekle=y=>{o.cizgi.push(...y.cizgi);o.km+=y.km;o.dk+=y.dk};
+ const bagla=async(a,b)=>{const y=await karayolu([a,b]);if(y&&Math.max(...y.s)<=50&&y.km*1000<uzak(a,b)*4+300)ekle(y);else duz([a,b])};
+ const zincir=async(l,bas)=>{if(l.length<2)return;const y=await karayolu(l);if(!y){o.agYok=true;duz(l);return}if(!bas)o.cizgi=[];ekle(y);y.s.forEach((m,i)=>{if(m>KOPUK)o.kopuk.push(bas+i)})};
+ let l=[n[0]],bas=0;
+ for(let i=1;i<n.length;i++){const y=n[i].yolu;if(!y){l.push(n[i]);continue}await zincir(l,bas);if(y.length){await bagla(n[i-1],y[0]);duz(y);await bagla(y[y.length-1],n[i])}else duz([n[i-1],n[i]]);l=[n[i]];bas=i}
+ await zincir(l,bas);o.dk=Math.round(o.dk);o.duz=!!o.agYok;return o
 }
 let aramaSira=Promise.resolve();
 /* Nominatim saniyede en çok bir istek ister. */
@@ -111,7 +122,7 @@ function initMap(){
  const el=document.getElementById('toolsLeafletMap');if(!el)return;if(map){try{map.remove()}catch(_){}map=null}
  el.innerHTML='';map=L.map(el,{zoomControl:false,zoomSnap:.5}).setView([39,35.2],6);L.control.zoom({position:'bottomright',zoomInTitle:'Yakınlaştır',zoomOutTitle:'Uzaklaştır'}).addTo(map);map.attributionControl.setPrefix('');
  katmanSec(oku('katman')||'harita');
- map.on('click',e=>{if(okulKipi)okulKoy(e.latlng);else if(duzen)durakEkle(e.latlng.lat,e.latlng.lng);else if(secili)sec('')});
+ map.on('click',e=>{if(okulKipi)okulKoy(e.latlng);else if(duzen?.ciz)izEkle(e.latlng);else if(duzen)durakEkle(e.latlng.lat,e.latlng.lng);else if(secili)sec('')});
  requestAnimationFrame(()=>map?.invalidateSize())
 }
 const isaret=(p,icerik,sinif,secenek={})=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'ka-map-isaret '+sinif,html:icerik,iconSize:[30,30],iconAnchor:[15,15]}),keyboard:false,...secenek});
@@ -160,25 +171,30 @@ function listeHtml(){
 ${okulYetki()?`<button type="button" class="ka-map-okul" data-map-act="okul">${ikon('school',18)}<span>${ayarlar().konum?'Okulun yerini değiştir':'Okulun yerini işaretle'}</span></button>`:''}`
 }
 function yolTarifi(n){const k=p=>`${p.lat.toFixed(6)},${p.lng.toFixed(6)}`,ara=n.slice(1,-1).slice(0,9);return `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${k(n[0])}&destination=${k(n[n.length-1])}${ara.length?`&waypoints=${encodeURIComponent(ara.map(k).join('|'))}`:''}`}
+const kopukYazi=k=>`${k.map(i=>i+1).join(', ')}. durağa giden yol harita verisinde yok.`;
 function ayrintiHtml(s){
  const b=bilgiler.get(s.id)||{},n=b.noktalar||[],tel=String(s.soforTelefon||'').replace(/[^\d+]/g,''),o=ogrenci(s.id);
  return `<button type="button" class="ka-map-geri" data-map-act="kapat">${ikon('chev',18)}<span>Bütün servisler</span></button>
 <div class="ka-map-secili${pasif(s)?'':` ka-map-r${renkNo(s)}`}"><span class="ka-map-route-icon" aria-hidden="true">${ikon('bus',20)}</span><div><h3>${esc(serviceName(s))}</h3><small>${esc([fold(s.guzergah)!==fold(serviceName(s))?s.guzergah:'',s.plaka].filter(Boolean).join(', '))}</small></div></div>
 <dl class="ka-map-bilgi"><div><dt>Yol</dt><dd>${b.km?`${sayi(b.km)} km`:'Çizilmemiş'}</dd></div><div><dt>Süre</dt><dd>${b.dk?`${b.dk} dk`:'Bilinmiyor'}</dd></div><div><dt>Öğrenci</dt><dd>${o}</dd></div></dl>
 ${b.tahmin?'<p class="ka-map-not">Bu yol, servis kaydındaki yer adlarından tahmin edildi. Durakları kontrol edip kaydedin.</p>':b.duz?'<p class="ka-map-not">Yol servisine ulaşılamadı; çizgi kuş uçuşudur.</p>':b.yok?`<p class="ka-map-not">${b.ag?'İnternet bağlantısı kurulamadığı için yol aranamadı.':s.guzergah?'Güzergâh yazısındaki yerler haritada bulunamadı. Durakları haritadan ekleyin.':'Servis kaydında güzergâh yazılı değil. Durakları haritadan ekleyin.'}</p>`:''}
+${b.kopuk?.length&&!b.tahmin?`<p class="ka-map-not">${esc(kopukYazi(b.kopuk))} ${yazabilir()?'“Güzergâhı düzenle”ye dokunup o yolu elle çizebilirsiniz.':''}</p>`:''}
 ${n.length?`<ol class="ka-map-duraklar">${n.map(p=>`<li>${esc(p.ad)}</li>`).join('')}</ol>`:''}
 <div class="ka-map-eylem">${yazabilir()&&!pasif(s)?`<button type="button" class="ka-btn" data-map-act="duzenle">${n.length?(b.tahmin?'Kontrol et ve kaydet':'Güzergâhı düzenle'):'Güzergâh çiz'}</button>`:''}${n.length>1?`<a class="ka-btn ka-btn--secondary" href="${esc(yolTarifi(n))}" target="_blank" rel="noopener">Yol tarifi aç</a>`:''}${tel?`<a class="ka-btn ka-btn--secondary" href="tel:${esc(tel)}">Şoförü ara</a>`:''}</div>`
 }
+/* İki durak arasındaki yol satırı: otomatik ya da elle çizilmiş */
+function bacakHtml(p,i){const d=duzen,kopuk=d.kopuk?.includes(i)||d.kopuk?.includes(i-1);return `<li class="ka-map-bacak${kopuk&&!p.yolu?' is-kopuk':''}"><span>${p.yolu?'Yol elle çizildi':kopuk?'Haritada yol eksik':'Yol otomatik'}</span>${p.yolu?`<button type="button" data-map-otomatik="${i}">Otomatiğe dön</button><button type="button" data-map-elle="${i}">Çizime devam et</button>`:`<button type="button" data-map-elle="${i}">Yolu elle çiz</button>`}</li>`}
 function duzenHtml(){
  const d=duzen,n=d.noktalar;
  return `<div class="ka-map-panel__bas"><div><h3>${d.id?esc(serviceName(servis(d.id))):'Mesafe ölç'}</h3><small>Haritaya dokunarak durak ekleyin, sürükleyerek yerini değiştirin.</small></div></div>
 ${yazabilir()?`<label class="ka-field"><span class="ka-field__label">Kaydedilecek servis</span><select id="mapServiceSelect"><option value="">Seçilmedi, yalnız ölç</option>${aktifler().map(s=>`<option value="${esc(s.id)}"${s.id===d.id?' selected':''}>${esc(serviceName(s))}</option>`).join('')}</select></label>`:''}
-${n.length?`<ol class="ka-map-duzliste">${n.map((p,i)=>`<li><b>${i+1}</b><input value="${esc(p.ad)}" data-map-ad="${i}" aria-label="${i+1}. durağın adı" maxlength="60"><span><button type="button" data-map-yukari="${i}" aria-label="Yukarı al"${i?'':' disabled'}>${ikon('chevu',16)}</button><button type="button" data-map-asagi="${i}" aria-label="Aşağı al"${i<n.length-1?'':' disabled'}>${ikon('chevd',16)}</button><button type="button" data-map-cikar="${i}" aria-label="Durağı sil">${ikon('x',16)}</button></span></li>`).join('')}</ol>`:'<p class="ka-map-not">Henüz durak yok. İlk durağı haritada işaretleyin ya da yer arayıp ekleyin.</p>'}
+${n.length?`<ol class="ka-map-duzliste">${n.map((p,i)=>`${i?bacakHtml(p,i):''}<li><b>${i+1}</b><input value="${esc(p.ad)}" data-map-ad="${i}" aria-label="${i+1}. durağın adı" maxlength="60"><span><button type="button" data-map-yukari="${i}" aria-label="Yukarı al"${i?'':' disabled'}>${ikon('chevu',16)}</button><button type="button" data-map-asagi="${i}" aria-label="Aşağı al"${i<n.length-1?'':' disabled'}>${ikon('chevd',16)}</button><button type="button" data-map-cikar="${i}" aria-label="Durağı sil">${ikon('x',16)}</button></span></li>`).join('')}</ol>`:'<p class="ka-map-not">Henüz durak yok. İlk durağı haritada işaretleyin ya da yer arayıp ekleyin.</p>'}
 <div class="ka-map-eylem">${okulYeri&&!n.some(p=>uzak(p,okulYeri)<200)?'<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="okulekle">Okulu son durak yap</button>':''}<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="konumekle">Bulunduğum yeri ekle</button>${n.length?'<button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="temizle">Durakları temizle</button>':''}</div>`
 }
 function seritHtml(){
  if(okulKipi)return `<div class="ka-map-serit__yazi"><strong>Okulun yeri</strong><span>${okulKipi.p?'Yerini sürükleyerek düzeltebilirsiniz.':'Haritada okulun olduğu yere dokunun.'}</span></div><div><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="okulvazgec">Vazgeç</button><button type="button" class="ka-btn ka-btn--sm" data-map-act="okulkaydet"${okulKipi.p?'':' disabled'}>Kaydet</button></div>`;
  if(!duzen)return'';const d=duzen,kay=yazabilir();
+ if(d.ciz)return `<div class="ka-map-serit__yazi"><strong>${d.ciz} ile ${d.ciz+1}. durak arası</strong><span>Yolun üstüne sırayla dokunun. Yalnız haritada olmayan kısmı çizmeniz yeter.</span></div><div><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="gerial"${d.gecmis.length?'':' disabled'}>Geri al</button><button type="button" class="ka-btn ka-btn--sm" data-map-act="cizbitti">Çizim bitti</button></div>`;
  return `<div class="ka-map-serit__yazi"><strong>${d.hesap?'Hesaplanıyor…':d.noktalar.length>1?`${sayi(d.km)} km${d.duz?' (kuş uçuşu)':d.dk?`, ${d.dk} dk`:''}`:'Durak ekleyin'}</strong><span>${d.noktalar.length} durak</span></div><div><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="gerial"${d.gecmis.length?'':' disabled'}>Geri al</button><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-map-act="vazgec">${kay&&d.id?'Vazgeç':'Kapat'}</button>${kay&&d.id?`<button type="button" class="ka-btn ka-btn--sm" data-map-act="kaydet" data-ka-permission="tools.map" data-ka-write="tools.map"${d.hesap||d.noktalar.length<2?' disabled':''}>Kaydet</button>`:''}</div>`
 }
 function serit(){const e=bul('[data-map-serit]');if(!e)return;const h=seritHtml();e.hidden=!h;e.innerHTML=h;bul('.ka-map-canvas-wrap')?.classList.toggle('is-duzen',!!(duzen||okulKipi))}
@@ -189,26 +205,33 @@ function sec(id){secili=id;yerIsaret?.remove();vurgula();panel();if(id){const b=
 /* ── güzergâh düzenleme ── */
 function duzenAc(id){
  const s=id&&servis(id),b=s&&bilgiler.get(s.id);okulKipi=null;
- duzen={id:s?.id||'',noktalar:(b?.noktalar||[]).map(p=>({...p})),gecmis:[],isaretler:[],hat:null,alt:null,km:b?.km||0,dk:b?.dk||0,duz:!!b?.duz,hesap:false,no:0};
+ duzen={id:s?.id||'',noktalar:JSON.parse(JSON.stringify(b?.noktalar||[])),kopuk:b?.kopuk||[],ciz:0,gecmis:[],isaretler:[],hat:null,alt:null,km:b?.km||0,dk:b?.dk||0,duz:!!b?.duz,hesap:false,no:0};
  if(s)sil(s.id);vurgula();duzCiz();yolGuncelle();panel();if(b?.cizgi)sigdir(b.cizgi);haritayaGel()
 }
 function duzCiz(){const d=duzen;d.isaretler.forEach(m=>m.remove());const s=d.id&&servis(d.id),r='ka-map-r'+(s?renkNo(s):1);
- d.isaretler=d.noktalar.map((p,i)=>{const m=isaret(p,String(i+1),r+' is-durak is-tasinir',{draggable:true,zIndexOffset:600}).addTo(map).bindTooltip(esc(p.ad),{direction:'top',offset:[0,-12],className:'ka-map-ipucu'});m.on('dragstart',()=>gecmisEkle()).on('dragend',()=>{const k=m.getLatLng();Object.assign(d.noktalar[i],{lat:k.lat,lng:k.lng});yolGuncelle();serit()});return m})}
+ d.isaretler=d.noktalar.map((p,i)=>{const m=isaret(p,String(i+1),r+' is-durak is-tasinir',{draggable:true,zIndexOffset:600}).addTo(map).bindTooltip(esc(p.ad),{direction:'top',offset:[0,-12],className:'ka-map-ipucu'});m.on('dragstart',()=>gecmisEkle()).on('dragend',()=>{const k=m.getLatLng();Object.assign(d.noktalar[i],{lat:k.lat,lng:k.lng});yolGuncelle();serit()});return m});
+ if(d.ciz)d.noktalar[d.ciz]?.yolu?.forEach(p=>{const m=isaret(p,'',r+' is-iz is-tasinir',{draggable:true,zIndexOffset:650}).addTo(map);m.on('dragstart',()=>gecmisEkle()).on('dragend',()=>{const k=m.getLatLng();p.lat=k.lat;p.lng=k.lng;yolGuncelle()});d.isaretler.push(m)})}
 const gecmisEkle=()=>{duzen.gecmis.push(JSON.stringify(duzen.noktalar));if(duzen.gecmis.length>40)duzen.gecmis.shift()};
 /* Her değişiklikte tek yol sorulur; geç gelen eski yanıt yenisinin üstüne yazamaz. */
 async function yolGuncelle(){
  const d=duzen,no=++d.no,temiz=()=>{d.hat?.remove();d.alt?.remove();d.hat=d.alt=null};
- if(d.noktalar.length<2){temiz();Object.assign(d,{km:0,dk:0,duz:false,hesap:false});serit();return}
+ if(d.noktalar.length<2){temiz();Object.assign(d,{km:0,dk:0,duz:false,kopuk:[],hesap:false});serit();return}
  d.hesap=true;serit();await new Promise(r=>setTimeout(r,250));if(duzen!==d||d.no!==no)return;
  const y=await yol(d.noktalar);if(duzen!==d||d.no!==no||!map)return;temiz();
  const s=d.id&&servis(d.id),r='ka-map-r'+(s?renkNo(s):1);d.alt=L.polyline(y.cizgi,{className:'ka-map-altcizgi',weight:11,interactive:false}).addTo(map);d.hat=L.polyline(y.cizgi,{className:`ka-map-cizgi ${r}${y.duz?' is-kesik':''}`,weight:6,interactive:false}).addTo(map);
- Object.assign(d,{km:y.km,dk:y.dk,duz:!!y.duz,hesap:false});serit()
+ const eski=String(d.kopuk);Object.assign(d,{km:y.km,dk:y.dk,duz:!!y.duz,kopuk:y.kopuk||[],hesap:false});if(eski!==String(d.kopuk)&&!document.activeElement?.closest?.('[data-map-panel] input'))panel();else serit()
 }
 function degistir(f){gecmisEkle();f(duzen.noktalar);duzCiz();panel();yolGuncelle()}
 function durakEkle(lat,lng,ad=''){degistir(n=>n.push({lat:Number(lat),lng:Number(lng),ad:String(ad||`Durak ${n.length+1}`).slice(0,60)}))}
+/* Elle çizim: i. durağa gelen yol. Yol uydu görüntüsünde görüldüğü için uyduya geçilir. */
+function elleCiz(i){const d=duzen,p=d.noktalar[i];if(!i||!p)return;if(!p.yolu){gecmisEkle();p.yolu=[]}d.ciz=i;if(katmanAd!=='uydu')katmanSec('uydu');sigdir([d.noktalar[i-1],...p.yolu,p].map(k=>[k.lat,k.lng]));duzCiz();panel();yolGuncelle();haritayaGel()}
+function izEkle(k){gecmisEkle();duzen.noktalar[duzen.ciz].yolu.push({lat:k.lat,lng:k.lng});duzCiz();yolGuncelle()}
+function cizBitti(){const d=duzen,p=d.noktalar[d.ciz];if(p?.yolu&&!p.yolu.length)delete p.yolu;d.ciz=0;duzCiz();panel();yolGuncelle()}
+/* Sırası değişen durağın çevresindeki elle çizimler artık başka durakları bağlar; otomatiğe döner. */
+const cizimSil=(n,...l)=>l.forEach(i=>{if(n[i])delete n[i].yolu});
 function duzenBitir(){const d=duzen;if(!d)return;d.no++;d.isaretler.forEach(m=>m.remove());d.hat?.remove();d.alt?.remove();duzen=null;const s=d.id&&servis(d.id);if(s)ciz(s);secili=s?s.id:'';vurgula();panel()}
 async function saveRoute(){
- const d=duzen;if(!d?.id||d.noktalar.length<2||d.hesap)return;const id=d.id,n=d.noktalar.map((p,i)=>({lat:p.lat,lng:p.lng,ad:p.ad.trim()||`Durak ${i+1}`})),km=Number(d.km.toFixed(2));
+ const d=duzen;if(!d?.id||d.noktalar.length<2||d.hesap)return;const id=d.id,n=d.noktalar.map((p,i)=>({lat:p.lat,lng:p.lng,ad:p.ad.trim()||`Durak ${i+1}`,...(i&&p.yolu?.length?{yolu:p.yolu.map(k=>({lat:Number(k.lat.toFixed(6)),lng:Number(k.lng.toFixed(6))}))}:{})})),km=Number(d.km.toFixed(2));
  try{requireRoute();await global.DeviceData.update('servisler',global.COL.servisler,id,{guzergahMesafe:km,guzergahKoordinatlar:n});
   const y=await yol(n);bilgiler.set(id,{...y,noktalar:n});if(duzen===d)duzenBitir();imza=imzaAl();bildir(`${serviceName(servis(id))} güzergâhı kaydedildi: ${sayi(km)} km${d.duz?' (kuş uçuşu)':''}`)}
  catch(e){hata(e,'Güzergâh kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.')}
@@ -228,7 +251,7 @@ async function search(q){
   sonucGoster(sonuclar.length?sonuclar.map((r,i)=>`<div class="ka-map-search-row"><button type="button" class="ka-map-row-main" data-map-sonuc="${i}"><strong>${esc(r.ad)}</strong><small>${esc(r.alt)}</small></button><button type="button" class="ka-map-mini-action" data-map-yildiz="${i}" aria-label="${esc(r.ad)} yerini kaydet" title="Bu yeri kaydet">${ikon('star',17)}</button></div>`).join(''):'<p>Bu adla bir yer bulunamadı. İl ya da ilçe adını ekleyip yeniden arayın.</p>')}
  catch(e){if(no===aramaNo)sonucGoster('<p>Arama yapılamadı. İnternet bağlantınızı kontrol edin.</p>')}
 }
-function yereGit(p){if(!map)return;if(duzen){durakEkle(p.lat,p.lng,p.ad);map.setView([p.lat,p.lng],Math.max(map.getZoom(),14));return}if(okulKipi){okulKoy(p);map.setView([p.lat,p.lng],16);return}yerIsaret?.remove();yerIsaret=isaret(p,ikon('map',17),'is-yer',{zIndexOffset:400}).addTo(map).bindTooltip(esc(p.ad||''),{permanent:true,direction:'top',offset:[0,-12],className:'ka-map-ipucu'});map.setView([p.lat,p.lng],14);haritayaGel()}
+function yereGit(p){if(!map)return;if(duzen?.ciz){map.setView([p.lat,p.lng],15);return}if(duzen){durakEkle(p.lat,p.lng,p.ad);map.setView([p.lat,p.lng],Math.max(map.getZoom(),14));return}if(okulKipi){okulKoy(p);map.setView([p.lat,p.lng],16);return}yerIsaret?.remove();yerIsaret=isaret(p,ikon('map',17),'is-yer',{zIndexOffset:400}).addTo(map).bindTooltip(esc(p.ad||''),{permanent:true,direction:'top',offset:[0,-12],className:'ka-map-ipucu'});map.setView([p.lat,p.lng],14);haritayaGel()}
 function konumAl(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('Bu cihaz konum özelliğini desteklemiyor.'));bildir('Konum alınıyor…');navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,m:p.coords.accuracy}),e=>no(new Error({1:'Konum izni verilmedi. Cihaz ayarlarından izin verebilirsiniz.',2:'Konum alınamadı.',3:'Konum zamanında alınamadı, yeniden deneyin.'}[e.code]||'Konum alınamadı.')),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})})}
 async function goLocation(ekle){try{const p=await konumAl();if(!map)return;konumKatman?.remove();konumKatman=L.layerGroup([L.circle([p.lat,p.lng],{radius:Math.max(10,p.m),className:'ka-map-konum-alan',interactive:false}),isaret(p,'','is-ben',{interactive:false})]).addTo(map);if(ekle&&duzen)durakEkle(p.lat,p.lng,'Bulunduğum yer');map.setView([p.lat,p.lng],Math.max(map.getZoom(),15))}catch(e){bildir(e.message)}}
 async function saveFavorite(r){try{requireEdit();if(favorites().some(f=>uzak({lat:Number(f.lat),lng:Number(f.lng)},r)<30)){bildir(`${r.ad} zaten kayıtlı.`);return}await global.HaritaService.favoriEkle({ad:r.ad,aciklama:r.alt||'',lat:r.lat,lng:r.lng});bildir(`${r.ad} kayıtlı yerlere eklendi.`);if(!duzen)panel()}catch(e){hata(e,'Yer kaydedilemedi.')}}
@@ -236,8 +259,8 @@ async function favoriSil(id){const f=favorites().find(x=>String(x.id)===id);if(!
 
 /* ── olaylar ── */
 const EYLEM={hepsi(){if(duzen){sigdir(duzen.noktalar.map(p=>[p.lat,p.lng]));return}secili='';vurgula();panel();hepsiniGoster()},konum(){goLocation()},yeni(){duzenAc('')},kapat(){sec('')},duzenle(){duzenAc(secili)},okul(){okulAc()},okulvazgec(){okulKapat()},okulkaydet(){okulKaydet()},
- okulekle(){durakEkle(okulYeri.lat,okulYeri.lng,'Okul')},konumekle(){goLocation(true)},temizle(){degistir(n=>{n.length=0})},kaydet(){saveRoute()},
- gerial(){const g=duzen.gecmis.pop();if(!g)return;duzen.noktalar=JSON.parse(g);duzCiz();panel();yolGuncelle()},
+ okulekle(){durakEkle(okulYeri.lat,okulYeri.lng,'Okul')},konumekle(){goLocation(true)},temizle(){degistir(n=>{n.length=0})},kaydet(){saveRoute()},cizbitti(){cizBitti()},
+ gerial(){const g=duzen.gecmis.pop();if(!g)return;duzen.noktalar=JSON.parse(g);if(duzen.ciz&&!duzen.noktalar[duzen.ciz]?.yolu)duzen.ciz=0;duzCiz();panel();yolGuncelle()},
  vazgec(){if(duzen.gecmis.length&&duzen.id&&!global.confirm('Kaydetmediğiniz değişiklikler silinsin mi?'))return;duzenBitir()}};
 function tikla(e){
  const b=e.target.closest('button');if(!b){if(!e.target.closest('.ka-map-ara'))sonucGoster('');return}const d=b.dataset;
@@ -248,9 +271,11 @@ function tikla(e){
  else if(d.mapYildiz)saveFavorite(sonuclar[d.mapYildiz]);
  else if(d.mapFav){const f=favorites().find(x=>String(x.id)===d.mapFav);if(gecerli(f))yereGit({lat:Number(f.lat),lng:Number(f.lng),ad:f.ad})}
  else if(d.mapFavsil)favoriSil(d.mapFavsil);
- else if(duzen&&d.mapYukari){const i=Number(d.mapYukari);degistir(n=>n.splice(i-1,2,n[i],n[i-1]))}
- else if(duzen&&d.mapAsagi){const i=Number(d.mapAsagi);degistir(n=>n.splice(i,2,n[i+1],n[i]))}
- else if(duzen&&d.mapCikar)degistir(n=>n.splice(Number(d.mapCikar),1));
+ else if(duzen&&d.mapYukari){const i=Number(d.mapYukari);degistir(n=>{n.splice(i-1,2,n[i],n[i-1]);cizimSil(n,0,i-1,i,i+1)})}
+ else if(duzen&&d.mapAsagi){const i=Number(d.mapAsagi);degistir(n=>{n.splice(i,2,n[i+1],n[i]);cizimSil(n,0,i,i+1,i+2)})}
+ else if(duzen&&d.mapCikar){const i=Number(d.mapCikar);degistir(n=>{n.splice(i,1);cizimSil(n,0,i)})}
+ else if(duzen&&d.mapElle)elleCiz(Number(d.mapElle));
+ else if(duzen&&d.mapOtomatik)degistir(n=>cizimSil(n,Number(d.mapOtomatik)));
  else EYLEM[d.mapAct]?.()
 }
 function bind(){

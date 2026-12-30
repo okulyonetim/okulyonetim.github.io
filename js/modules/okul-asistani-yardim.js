@@ -84,7 +84,7 @@ const YARDIM={
 'monthflow':['İdarecinin ay ay yapacağı işler.','Ayı seçin; Biten işi işaretleyin, not ekleyin; Bağlantıya dokununca ilgili sayfa açılır'],
 'tasks':['Her ay tekrar eden idari işleri izlersiniz.','“Yeni iş” ile işi ve tarih aralığını girin; İş her ay kendiliğinden oluşur ve süresi yaklaşınca hatırlatılır'],
 'kat-plani':['Katların tahliye planını çizersiniz.','Kat projesini PDF ya da görsel olarak yükleyin; İşaretleri, kaçış yollarını ve “şu an buradasınız” noktasını yerleştirin; PDF, görsel ya da yazıcı çıktısı alın'],
-'map':['Servis güzergâhlarını haritada gösterir.','Listeden bir servise dokunun, yolu, süresi ve durakları açılsın; “Güzergâhı düzenle” ile haritaya dokunarak durak ekleyin; Sol alttan Uydu görünümüne geçin; “Tahminî” yazan yolları kontrol edip kaydedin'],
+'map':['Servis güzergâhlarını haritada gösterir.','Listeden bir servise dokunun, yolu, süresi ve durakları açılsın; “Güzergâhı düzenle” ile haritaya dokunarak durak ekleyin; Sol alttan Uydu görünümüne geçin; Haritada olmayan köy yolunu düzenlerken “Yolu elle çiz” ile ekleyin'],
 'staff-leaves':['Öğretmen ve personelin bütün izinleri tek listede.','“İzin Ekle” ile kişiyi, türü ve tarihleri girin; Girilen izin nöbet programında ve panoda da görünür','','Bugün izinli öğretmen var mı?'],
 'puantaj':['Personelin puantajını ve imza sirküsünü hazırlar.','Personeli ve dönemi seçin; İzin ve raporlar kendiliğinden işlenir; Yazdırmadan önce “Belgeyi Düzenle” ile düzeltin'],
 'dilekce-izin':['İzin dilekçesi hazırlayıp yazdırırsınız.','“Yeni Dilekçe”ye dokunun; İzin türünü ve tarihi seçin; Önizlemede düzeltip yazdırın'],
