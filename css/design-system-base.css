@@ -11411,7 +11411,6 @@ html #v2ModuleRoot .ka-home .kh-news-dot{font-weight:var(--ka-fw-900);color:var(
 
 /* hızlı işlemler + sosyal: 4'lü cam kutular */
 html #v2ModuleRoot .ka-home .kh-quick,
-html #v2ModuleRoot .ka-home .kh-social{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ka-sp-10);width:100%;max-width:none}
 html #v2ModuleRoot .ka-home .kh-quick button{
   min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ka-sp-9);padding:var(--ka-sp-12) var(--ka-sp-4);border-radius:var(--ka-r-7);
   font:inherit;font-size:var(--ka-fs-10-5);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-25);text-align:center;cursor:pointer;
@@ -11522,7 +11521,6 @@ html #v2ModuleRoot .kh-backtop.is-visible{opacity:1;pointer-events:auto;transfor
 @media(max-width:370px){
   html #v2ModuleRoot .ka-home .kh-section-title{font-size:var(--ka-fs-15-5)}
   html #v2ModuleRoot .ka-home .kh-quick,
-  html #v2ModuleRoot .ka-home .kh-social{gap:var(--ka-sp-7)}
   html #v2ModuleRoot .ka-home .kh-quick button{min-height:84px;font-size:var(--ka-fs-9-5)}
   html #v2ModuleRoot .ka-home .kh-announcement-head{grid-template-columns:38px minmax(0,1fr)}
   html #v2ModuleRoot .ka-home .kh-announcement-icon{width:var(--ka-ic-38);height:var(--ka-ic-38)}
@@ -12881,15 +12879,16 @@ html #v2ModuleRoot .ka-home .kh-yemek__tabak img{width:112px;height:88px;object-
 .kh-yemek-durum small{display:block;margin-top:var(--ka-sp-2);color:var(--gl-sub);font-size:var(--ka-fs-13)}
 
 /* ════ SOSYAL MEDYA VE OKUL SİTELERİ (socialSection) ════ */
-html #v2ModuleRoot .ka-home .kh-social{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--ka-sp-12) var(--ka-sp-8)}
+html #v2ModuleRoot .ka-home .kh-social{display:grid;grid-template-columns:repeat(var(--sutun,4),minmax(0,1fr));gap:var(--ka-sp-12) var(--ka-sp-6)}
+@media(min-width:700px){html #v2ModuleRoot .ka-home .kh-social{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 html #v2ModuleRoot .ka-home .kh-bag{--bg1:var(--c-blue);--bg2:var(--c-indigo);appearance:none;display:grid;justify-items:center;align-content:start;gap:var(--ka-sp-8);min-width:0;padding:var(--ka-sp-6) var(--ka-sp-2);border:0;color:var(--gl-fg);background:none;box-shadow:none;font:inherit;cursor:pointer;touch-action:manipulation}
-.kh-bag__simge{position:relative;display:grid;place-items:center;width:68px;height:68px;overflow:hidden;border-radius:var(--ka-r-7);background:linear-gradient(160deg,rgb(var(--bg1)),rgb(var(--bg2)));box-shadow:0 var(--ka-sh-6) var(--ka-sh-14) rgba(var(--bg2),.35),inset 0 var(--ka-sh-2) var(--ka-sh-2) rgba(var(--k-white),.4),inset 0 calc(var(--ka-sh-3)*-1) var(--ka-sh-6) rgba(var(--k-black),.22);transition:transform var(--ka-dur-150) ease}
+.kh-bag__simge{position:relative;display:grid;place-items:center;width:min(68px,100%);aspect-ratio:1;overflow:hidden;border-radius:var(--ka-r-7);background:linear-gradient(160deg,rgb(var(--bg1)),rgb(var(--bg2)));box-shadow:0 var(--ka-sh-6) var(--ka-sh-14) rgba(var(--bg2),.35),inset 0 var(--ka-sh-2) var(--ka-sh-2) rgba(var(--k-white),.4),inset 0 calc(var(--ka-sh-3)*-1) var(--ka-sh-6) rgba(var(--k-black),.22);transition:transform var(--ka-dur-150) ease}
 .kh-bag__simge::after{content:"";position:absolute;inset:0 0 52%;background:linear-gradient(180deg,rgba(var(--k-white),.3),rgba(var(--k-white),.04));border-radius:inherit}
-.kh-bag__simge i{width:36px;height:36px;background:rgb(var(--k-white));-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;filter:drop-shadow(0 var(--ka-sh-2) var(--ka-sh-2) rgba(var(--k-black),.35))}
-.kh-bag__simge img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 var(--ka-sh-3) var(--ka-sh-4) rgba(var(--k-black),.35))}
+.kh-bag__simge i{width:53%;aspect-ratio:1;background:rgb(var(--k-white));-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;filter:drop-shadow(0 var(--ka-sh-2) var(--ka-sh-2) rgba(var(--k-black),.35))}
+.kh-bag__simge img{width:76%;height:auto;object-fit:contain;filter:drop-shadow(0 var(--ka-sh-3) var(--ka-sh-4) rgba(var(--k-black),.35))}
 html #v2ModuleRoot .ka-home .kh-bag:active .kh-bag__simge{transform:scale(.94)}
 html #v2ModuleRoot .ka-home .kh-bag:focus-visible{outline:var(--ka-ring-w) solid var(--ka-focus);border-radius:var(--ka-r-5)}
-.kh-bag__ad{max-width:100%;color:var(--gl-fg);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2);text-align:center;overflow-wrap:anywhere}
+html #v2ModuleRoot .ka-home .kh-bag__ad{max-width:100%;color:var(--gl-fg);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-800);line-height:var(--ka-lh-1-2);text-align:center;overflow-wrap:anywhere}
 .kh-bag[data-tur="instagram"]{--logo:url("../assets/tema/baglanti/instagram.svg")}.kh-bag[data-tur="instagram"] .kh-bag__simge{background:radial-gradient(130% 130% at 18% 105%,rgb(var(--c-amber)),rgb(var(--c-orange)) 28%,rgb(var(--c-pink)) 58%,rgb(var(--c-violet)))}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="facebook"]{--logo:url("../assets/tema/baglanti/facebook.svg")}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="youtube"]{--bg1:var(--c-red);--bg2:var(--c-red);--logo:url("../assets/tema/baglanti/youtube.svg")}
@@ -12897,7 +12896,8 @@ html #v2ModuleRoot .ka-home .kh-bag[data-tur="whatsapp"]{--bg1:var(--c-green);--
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="telegram"]{--bg1:var(--c-cyan);--bg2:var(--c-blue);--logo:url("../assets/tema/baglanti/telegram.svg")}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="tiktok"]{--bg1:var(--c-slate);--bg2:var(--k-black);--logo:url("../assets/tema/baglanti/tiktok.svg")}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="x"]{--bg1:var(--c-slate);--bg2:var(--k-black);--logo:url("../assets/tema/baglanti/x.svg")}
-html #v2ModuleRoot .ka-home .kh-bag:is([data-tur="okul"],[data-tur="konum"]){--bg1:var(--c-cyan);--bg2:var(--c-blue)}
+html #v2ModuleRoot .ka-home .kh-bag:is([data-tur="okul"],[data-tur="ortaokul"],[data-tur="konum"]){--bg1:var(--c-cyan);--bg2:var(--c-blue)}
+html #v2ModuleRoot .ka-home .kh-bag[data-tur="ilkokul"]{--bg1:var(--c-amber);--bg2:var(--c-orange)}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="web"]{--bg1:var(--c-emerald);--bg2:var(--c-green)}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="eposta"]{--bg1:var(--c-amber);--bg2:var(--c-orange)}
 html #v2ModuleRoot .ka-home .kh-bag[data-tur="diger"]{--bg1:var(--c-violet);--bg2:var(--c-indigo)}
