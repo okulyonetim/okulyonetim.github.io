@@ -2,6 +2,7 @@
    Neden: artımlı eşitleme (js/core/core.js collectionDeltaReady) yalnız bütün kayıtları damgalı listelerde çalışır; tek damgasız kayıt listenin
    tamamını her kontrolde yeniden indirtir. Metin damgalar da geçerlidir, değiştirilmez.
    UYGULA=evet verilmezse yalnız sayar. GitHub Actions: "Eksik damgaları tamamla". */
+const fs = require('fs'), path = require('path');
 const admin = require('firebase-admin');
 /* Sohbetlerde bu alan son iletinin zamanı olarak sıralamada kullanılır; cihaz ve işaret belgeleri eşitlenen liste değildir. */
 const ATLA = new Set(['oy_konusmalar', 'oy_mesajlar', 'oy_cihazTokenleri', 'oy_senkron', 'oy_kullaniciTercihleri']);
@@ -12,8 +13,11 @@ async function main(){
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const db = admin.firestore(), hata = [];
   let toplam = 0, yazilan = 0, okunan = 0;
-  for(const col of await db.listCollections()){
-    if(!col.id.startsWith('oy_') || ATLA.has(col.id)) continue;
+  /* Yalnız uygulamanın eşitlediği koleksiyonlar (js/firebase-init.js COL). */
+  const col_ = /const COL = \{([\s\S]*?)\n\};/.exec(fs.readFileSync(path.join(__dirname, '../js/firebase-init.js'), 'utf8'))[1];
+  const adlar = [...new Set([...col_.matchAll(/'(oy_\w+)'/g)].map(m => m[1]))].filter(x => !ATLA.has(x));
+  if(adlar.length < 50) throw new Error('Koleksiyon listesi okunamadı.');
+  for(const col of adlar.map(x => db.collection(x))){
     const snap = await col.select('guncellenmeTarihi').get();
     okunan += snap.size;
     const eksik = snap.docs.filter(d => !damgaVar(d.get('guncellenmeTarihi')));
