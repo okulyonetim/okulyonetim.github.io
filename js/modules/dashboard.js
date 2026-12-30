@@ -462,11 +462,12 @@ function onurPanosuSection(){
   if(!parts.length)return'';
   return `<section class="kh-section" data-home-section="onur-panosu"><div class="kh-section-head"><div class="kh-section-title"><span class="kh-section-art" aria-hidden="true">${sectionArt('onur-panosu','')}</span><span>Onur Panosu</span></div></div><div class="kh-card kh-onur">${parts.map(b=>`<div class="kh-onur-part"><div class="kh-onur-title">${b.ikon?`<span aria-hidden="true">${esc(b.ikon)}</span>`:''}<b>${esc(b.baslik)}</b></div><ul>${b.kisiler.map(k=>`<li><strong>${esc(k.ad)}</strong>${k.aciklama?`<small>${esc(k.aciklama)}</small>`:''}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
 }
-/* Modül düğmeleri: önce kişinin sık kullandıkları (Menü'deki yıldızlar), boş kalan yerlere rolün temel sayfaları; yetkisi olmayan sayfa çıkmaz. */
-const MODUL_TEMEL={idareci:['students','teachers','classes','schedule','duty','evrak','written','reports'],ogretmen:['student-attendance','classes','schedule','duty','written','plans','ogretmen-dosyasi','food']},MODUL_ADET=8;
+/* Modül düğmeleri: önce kişinin sık kullandıkları (Menü'deki yıldızlar), boş kalan yerlere rolün temel sayfaları; yetkisi olmayan sayfa çıkmaz.
+   MODUL_SABIT herkeste görünür: kişinin yıldızları bütün yerleri doldursa da son yer onundur; kendisi yıldızladıysa yıldız sırasında kalır. */
+const MODUL_SABIT=['tahta'],MODUL_TEMEL={idareci:['students','teachers','classes','schedule','duty','evrak','written','reports'],ogretmen:['student-attendance','classes','schedule','duty','written','plans','ogretmen-dosyasi','food']},MODUL_ADET=8;
 function modulesSection(){
   const n=window.AppNav;if(!n?.tool)return'';
-  const temel=MODUL_TEMEL[roleKey()].map(id=>n.tool(id)).filter(t=>t&&n.toolAllowed(t)),gorulen=new Set(),list=[...(n.favorites?.()||[]),...temel].filter(t=>!gorulen.has(t.id)&&gorulen.add(t.id)).slice(0,MODUL_ADET);
+  const acik=ids=>ids.map(id=>n.tool(id)).filter(t=>t&&n.toolAllowed(t)),gorulen=new Set(),hepsi=[...(n.favorites?.()||[]),...acik(MODUL_TEMEL[roleKey()])].filter(t=>!gorulen.has(t.id)&&gorulen.add(t.id)),ilk=hepsi.slice(0,MODUL_ADET),eksik=acik(MODUL_SABIT).filter(t=>!ilk.includes(t)),list=[...ilk.slice(0,MODUL_ADET-eksik.length),...eksik];
   if(!list.length)return'';
   return `<section class="kh-moduller" data-home-section="moduller" aria-label="Modüller">${list.map(t=>`<button type="button" class="kh-modul" data-dash-route="${esc(t.route)}" data-dash-page="${esc(t.page||'')}" data-dash-title="${esc(t.label)}"><i aria-hidden="true">${n.gercek(n.simge(t.id),n.icon(t.icon,30),50)}</i><span>${esc(t.label)}</span></button>`).join('')}</section>`;
 }
