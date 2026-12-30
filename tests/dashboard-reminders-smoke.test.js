@@ -23,7 +23,7 @@ assert(src.includes("teacherUpcomingRows()[Number(btn.dataset.dashReminderIndex)
 assert(src.includes("Object.keys(REMINDER_DEFS).map(t=>'data.'+t)"),'Dashboard tüm hatırlatma kaynaklarının AppStore değişikliklerine abone olmalı.');
 assert(src.includes("'data.toplantiCizelgesi'"),'Dashboard toplantı değişikliklerine AppStore üzerinden abone olmalı.');
 assert(src.includes("SyncEngine.register('toplantiCizelgesi',COL.toplantiCizelgesi)"),'Dashboard toplantıları mevcut local-first hydrate hattına katmalı.');
-assert(src.includes("function collectReminders(daysOverride=null)"),'Hatırlatma motoru popup ve kart için tek motorla farklı görünüm ufku desteklemeli.');
+assert(src.includes("function collectReminders(daysOverride=null,id=teacherId())"),'Hatırlatma motoru popup ve kart için tek motorla farklı görünüm ufku desteklemeli.');
 assert(src.includes("scanDocuments(id,days)"),'Öğretmen zaman çizelgesi gerçek evrak takip kaynağını merkezi motor üzerinden kullanmalı.');
 console.log('Dashboard birleşik öğretmen teslim/görev + toplantı zaman çizelgesi sözleşmesi başarılı.');
 assert(src.includes("'documents','evrak','Evrak Takibi'"),'Evrak teslim hatırlatması doğrudan Evrak Takibi alt sayfasına gitmeli.');

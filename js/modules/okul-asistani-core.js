@@ -125,6 +125,19 @@ function adaylar(c){
   return out.sort((a,b)=>a.sira-b.sira);
 }
 
+/* "Eksik evraklarım neler?": balonun günlük sıklık ve erteleme kurallarına bakmadan, tamamlanmamış her iş tek listede; geciken önce. */
+function eksikler(c){
+  const gun=iso(c.now),l=[],ek=(kala,o)=>l.push({...o,kala,alt:[o.alt,kala===null?'':kala<0?`${-kala} gün gecikti`:kala===0?'Bugün son gün':`${kala} gün kaldı`].filter(Boolean).join(', ')});
+  (c.evraklar||[]).forEach(r=>ek(r.gunFarki,{ad:r.baslik,alt:r.altBaslik||'',simge:'1f4c2',calis:r.git}));
+  (c.nobetler||[]).filter(n=>!n.dolu&&n.tarih<=gun&&fark(gun,n.tarih)<=30).forEach(n=>ek(null,{ad:n.tarih===gun?'Bugünkü nöbet defteri doldurulacak':'Nöbet defteri doldurulmadı',alt:[gunAy(n.tarih),n.yer].filter(Boolean).join(', '),simge:'1f4d3',git:['management','duty','Nöbet Programı']}));
+  const h=haftaAktif(c.haftalar,gun);
+  if(h)eksikYazililar(c.tumDersler,c.sinavlar,h).filter(x=>c.durum(`yok:${okulYili(c.now)}:${x.k}`)!=='bitti').forEach(x=>ek(fark(h.bit,gun),{ad:`${x.sinif} ${x.ders} yazılı tarihi girilmedi`,simge:'1f4dd',yazili:{siniflar:x.sinif,ders:x.ders,donem:h.donem,yaziliSirasi:h.sira,tarih:gun>h.bas?gun:h.bas}}));
+  if(c.analizler&&c.tid)(c.sinavlar||[]).filter(s=>s.tarih&&s.ders&&String(s.ogretmenId||'')===String(c.tid)&&fark(gun,s.tarih)>=1&&fark(gun,s.tarih)<=60).forEach(s=>String(s.siniflar||s.sinif||'').split(',').map(x=>x.trim()).filter(x=>x&&!analizVar(c.analizler,x,s)).forEach(x=>{if(c.durum(`analiz:${s.id}`)!=='bitti')ek(null,{ad:`${x} ${s.ders} sınav analizi yapılmadı`,alt:`Yazılı tarihi ${gunAy(s.tarih)}`,simge:'1f4ca',analiz:{sinifAd:x,ders:s.ders,donem:parseInt(s.donem,10)||1,yazili:parseInt(s.yaziliSirasi,10)||1,tarih:s.tarih}})}));
+  (c.belirli||[]).filter(b=>b.bas&&!b.yapildi).forEach(b=>{const kala=fark(b.bas,gun),git=['tools','form-belirli','Belirli Günler ve Haftalar'];if(kala>=0&&kala<=14)ek(null,{ad:`${b.ad} hazırlığı`,alt:`Görevlisiniz, ${aralik(b.bas,b.bit||b.bas)}`,simge:'1f389',git});else if(kala<0&&gun>(b.bit||b.bas)&&!b.teslim)ek(null,{ad:`${b.ad} dosyası teslim edilmedi`,alt:`${gunAy(b.bit||b.bas)} tarihinde sona erdi`,simge:'1f4c1',git})});
+  if(c.oturma)(c.sinifim||[]).filter(s=>s.ogrenci>0&&!c.oturma.has(s.id)).forEach(s=>ek(null,{ad:`${s.ad} sınıf oturma planı yok`,simge:'1fa91',sayfa:'class-seats',sinif:s}));
+  return l.sort((a,b)=>(a.kala===null?.5:a.kala)-(b.kala===null?.5:b.kala));
+}
+
 /* "Sedat Bey, bugün nöbetçisiniz." — özel adla başlayan cümlenin ilk harfi korunur. */
 function hitapli(metin,hitap,ozel=false){
   const t=String(metin||'');if(!hitap||!t)return t;
@@ -146,5 +159,5 @@ function sec(liste,s){
     return true;
   })||null;
 }
-return{hitapli,KONULAR,ANLIK,adaylar,sec,bloklar,eksikYazililar,haftaAktif,yaziliOlur,sinifKey,dersKey,iso,aralik,gunAy,okulYili,donemi,fark};
+return{hitapli,KONULAR,ANLIK,adaylar,eksikler,sec,bloklar,eksikYazililar,haftaAktif,yaziliOlur,sinifKey,dersKey,iso,aralik,gunAy,okulYili,donemi,fark};
 });

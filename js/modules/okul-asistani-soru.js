@@ -1,7 +1,8 @@
 /* Koruk Asistan — Okul Asistanı "Bana sorun": soruyu cihazdaki okul verisinden yanıtlar (yalnız mantık).
  * Ağ çağrısı yoktur; soru ve okul verisi cihazdan çıkmaz, internetsiz çalışır.
- * yanitla(soru, veri) → {baslik, satirlar:[{ad,alt,simge,git:[modul,sayfa,ad,kayitId]|sayfa}], bos?} */
-(function(kok,kur){const a=kur();if(typeof module==='object'&&module.exports)module.exports=a;else kok.OkulAsistaniSoru=a})(typeof window!=='undefined'?window:globalThis,function(){
+ * yanitla(soru, veri) → {baslik, satirlar:[{ad,alt,simge,git:[modul,sayfa,ad,kayitId]|sayfa}], bos?, ac?}
+ * ac: istenen sayfa kesin; ekran düğme beklemeden açar. Sayfa eşlemesi okul-asistani-rehber.js'tedir. */
+(function(kok,kur){const a=kur(typeof module==='object'&&module.exports?require('./okul-asistani-rehber.js'):kok.OkulAsistaniRehber);if(typeof module==='object'&&module.exports)module.exports=a;else kok.OkulAsistaniSoru=a})(typeof window!=='undefined'?window:globalThis,function(R){
 'use strict';
 const norm=v=>String(v||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/['’]/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -34,6 +35,38 @@ function yanitla(soru,v){
   const q=norm(soru);if(!q)return null;
   const now=v.now,bugun=iso(now),z=zaman(q,now),sinif=sinifBul(q,v.siniflar),dersler=[...new Set(v.program.map(p=>p.ders).filter(Boolean))].sort((a,b)=>b.length-a.length),ders=dersler.find(d=>gecer(q,d))||null,ogr=kisiBul(q,v.ogretmenler),ben=/\b(ben|benim|bana)\b|\w+(im|um)\b|miyim|muyum|yim\b|yum\b|deyim/.test(q),kimin=ogr.length===1?ogr[0]:null;
   const araligi=(x,a)=>x>=a.bas&&x<=a.bit,donus=(baslik,satirlar=[],bos=false)=>({baslik,satirlar,bos}),adi=id=>v.ogretmenler.find(o=>o.id===id)?.ad||'',kendi=v.ogretmenler.find(o=>o.id===v.tid)||null;
+
+  /* Sayfa isteği: "… listesi oluşturmam lazım", "… nereden giriyorum", "… sayfasını aç". Bilgi soruları (kim, ne zaman, hangi) aşağıda yanıtlanır. */
+  const sayfalar=R.esle(q,v.adlar).map(x=>({...x,...v.sayfa(x.id)})).filter(x=>x.ad),
+    bilgiS=/\b(kim|kimler|kac|kacta|hangi|neler|ne zaman|ne var|var mi|nerede)\b/.test(q)&&!/\bnasil|nereden|sayfa|goster\w*\b/.test(q),
+    goturS=/\b(ac|acar|acsana|acarmisin|acabilir|gotur\w*|yonlendir\w*|gidelim|gitmek|git)\b/.test(q)&&!/\b(ne zaman|kacta)\b/.test(q),
+    isS=/\b(olustur|hazirla|yazdir|cikar|ekle|duzenle|kaydet|degis|yukle|indir|doldur|puanla|taratmak|birlestir)\w*|\b(yap(ma|aca|mak|mam|iyor|ari|abil|il)|gir(ece|iyor|mek|mem|eri|ebil|il)|yaz(aca|mak|mam|iyor|ari)|al(aca|mak|mam)|at(mak|aca)|gonder|tut(aca|mak)|ver(ece|mek))\w*|\b(lazim|gerek\w*|istiyor\w*|nasil|nereden|nereye|sayfa\w*)\b/.test(q);
+  function sayfaYaniti(){
+    const e=sayfalar[0];if(!e)return null;const l=sayfalar.filter(x=>x.izin&&x.puan>=e.puan*.72),sat=x=>({ad:x.ad,alt:x.alt,simge:x.simge||'1f4c2',sayfa:x.id,...(sinif?{sinif}:{})}),kesin=e.puan>=.62&&(sayfalar[1]?.puan||0)<=e.puan*.86;
+    if(!e.izin&&e.puan>=.5&&(kesin||!l.length))return donus(`${e.ad} sayfası hesabınıza açık değil. Bu işi okul yönetimi yapıyor.`,l.slice(0,3).map(sat));
+    if(!l.length)return null;
+    if(kesin&&(goturS||(isS&&!/\bnasil\b/.test(q))))return{...donus(`${e.ad} sayfasını açıyorum.`,[sat(e)]),ac:true};
+    return donus(kesin||l.length===1?'Bunu şu sayfada yapabilirsiniz:':'Şu sayfalar işinizi görebilir:',(kesin?l.slice(0,1):l.slice(0,4)).map(sat));
+  }
+
+  /* eksik ve bekleyen işler */
+  if(/\b(eksik|eksig\w*|bekleyen|geciken|gecikmis|tamamlanmayan|tamamlamadig\w*|kalan|unuttug\w*|yapmadig\w*|vermedig\w*|vermeyen\w*|teslim etmeyen\w*)\b/.test(q)&&!/ogrenci|\bodev/.test(q)&&(/evrak|rapor|belge|dosya|gorev|\bis(im|ler|lerim|ler?im)?\b|\bne(ler|yim|lerim)?\b|plan|defter|eksikler|eksig|ogretmenler/.test(q)||/^\w+$/.test(q))||/\beksik(lerim|lerimi|ligim|igim)\b|eksigim|yapilacak(lar|larim| isler\w*)\b(?! list)|\bislerim\b|(bugun|bu hafta) ne(ler)? yap(maliyim|mam|acagim)|ne yapmam (lazim|gerek)/.test(q)&&!(sayfalar[0]?.puan>=.6)){
+    const cogul=/ogretmenler|hangi ogretmen|\bkim(ler|in|lerin)?\b|herkes|okulda|etmeyen|vermeyen/.test(q),kisi=kimin&&kimin!==kendi?kimin:null;
+    if((cogul||kisi)&&!v.yonetici)return donus('Başka öğretmenlerin evrak durumunu yalnız okul yönetimi görebilir.');
+    if(kisi){const l=v.eksikler(kisi.id);return l.length?donus(`${kisi.ad}: ${l.length} eksik ya da bekleyen iş var.`,l.slice(0,12)):donus(`${kisi.ad} için eksik evrak görünmüyor.`)}
+    if(cogul||(v.yonetici&&!v.tid)){
+      const l=v.ogretmenler.map(o=>({o,e:v.eksikler(o.id)})).filter(x=>x.e.length).sort((a,b)=>b.e.length-a.e.length),k=v.yonetici&&!cogul?v.eksikler(''):[];
+      return l.length||k.length?donus(k.length?`Size ait ${k.length} iş bekliyor${l.length?`; ${l.length} öğretmenin de eksiği var`:''}.`:`${l.length} öğretmenin eksik ya da bekleyen işi var:`,[...k.slice(0,8),...l.slice(0,12).map(x=>({ad:x.o.ad,alt:`${x.e.length} iş: ${x.e.slice(0,2).map(y=>y.ad).join(', ')}${x.e.length>2?'…':''}`,simge:'1f469-200d-1f3eb',soru:`${x.o.ad} eksik evrakları`}))]):donus('Uygulamadaki kayıtlara göre eksik ya da bekleyen evrak yok.');
+    }
+    if(!v.tid)return donus('Hesabınız bir öğretmen kaydına bağlı olmadığı için size ait evrakları göremiyorum.');
+    const l=v.eksikler(v.tid),gec=l.filter(x=>x.kala<0).length,dosya=v.sayfa('ogretmen-dosyasi');
+    return l.length?donus(`${l.length} eksik ya da bekleyen işiniz var${gec?`, ${gec} tanesi gecikmiş`:''}:`,l.slice(0,12)):donus('Uygulamadaki kayıtlara göre eksik evrakınız yok.',dosya?.izin?[{ad:'Öğretmen Dosyası',alt:'Dosyanızda bulunması gereken evrakların tam listesi',simge:'1f4c1',sayfa:'ogretmen-dosyasi'}]:[]);
+  }
+
+  /* hava */
+  if(/\bhava(si|lar)?\b|yagmur|kar yag|sicaklik/.test(q))return donus(v.hava||'Hava bilgisi henüz gelmedi. Ayrıntılar bu ekranda:',[{ad:'Hava durumu',alt:'Saatlik ve günlük tahmin',simge:'1f31e',hava:true}]);
+
+  if((goturS||isS)&&!bilgiS&&sayfalar[0]?.puan>=.5&&!(/kazanim|\bkonu/.test(q)&&sinif)){const y=sayfaYaniti();if(y)return y}
 
   /* sınıf öğretmeni */
   if(sinif&&/(sinif|rehber|sube)[a-z]* (rehber )?ogretmen/.test(q))return donus(sinif.ogretmenId&&adi(sinif.ogretmenId)?`${sinif.ad} sınıfının öğretmeni ${adi(sinif.ogretmenId)}.`:`${sinif.ad} sınıfına öğretmen atanmamış.`);
@@ -104,11 +137,9 @@ function yanitla(soru,v){
   }
 
   /* sayfa */
-  const DOLGU=new Set('nasil nerede nereden nasıl hangi ne neden icin bir bu su ve ile mi mu misin musun yapabilirim yapilir yaparim yapacagim olusturabilirim olustururum hazirlarim hazirlayabilirim bulabilirim bulurum acarim istiyorum lazim gerek var sayfa sayfasi sayfasini ac goster bana ben benim girebilirim girerim eklerim ekleyebilirim alabilirim yazdirabilirim yazdiririm'.split(' '));
-  const w=q.split(' ').filter(x=>x.length>1&&!DOLGU.has(x)),dene=[w.join(' '),...w.map(x=>x.replace(/(larini|lerini|larimi|lerimi|larim|lerim|lari|leri|lar|ler|sini|sinin|ini|unu|imi|umu|yi|yu|i|u)$/,'')).filter(x=>x.length>2)];
-  for(const d of [dene[0],dene.slice(1).join(' '),...dene.slice(1)]){if(!d)continue;const l=v.ara(d);if(l.length)return donus(l.length===1?'Bu sayfa işinizi görür:':'Şu sayfalar işinizi görebilir:',l.slice(0,4).map(t=>({ad:t.ad,alt:t.alt,simge:'1f4c2',sayfa:t.id})))}
+  if(sayfalar[0]?.puan>=(kimin||bilgiS?.6:.4)){const y=sayfaYaniti();if(y)return y}
   if(kimin)return donus(kimin.ad,[{ad:kimin.ad,alt:kimin.brans||'Öğretmen',simge:'1f469-200d-1f3eb',ogretmen:kimin.id}]);
-  return donus('Bunu henüz bilmiyorum. Nöbet, ders programı, yazılı, kazanım, yemek, öğrenci ya da bir sayfa adı sorabilirsiniz.',[],true);
+  return donus('Bunu henüz bilmiyorum. Nöbet, ders programı, yazılı, kazanım, yemek, öğrenci, eksik evraklarınızı sorabilir ya da yapmak istediğiniz işi yazabilirsiniz.',[],true);
 }
 return{yanitla,zaman,norm};
 });

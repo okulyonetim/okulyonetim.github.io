@@ -536,8 +536,8 @@ async function periodicAutoGenerate(){
     if(r?.taze)periodicAutoDone=ay;
   }catch(e){console.warn('[Aylık işler]',e?.message||e)}
 }
-function collectRemindersRaw(daysOverride=null){const id=teacherId(),days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3);if(!id)return scanPeriodic(days).sort((a,b)=>a.gunFarki-b.gunFarki);return[...scanTasks(id,days),...scanDocuments(id,days),...scanDuty(id),...scanMonthly(id,days),...scanPeriods(id,days),...scanOneOff(id,days),...scanSpecialDays(id,days),...scanExams(id,days),...scanChecklists(id,days),...scanPeriodic(days)].filter(x=>Number.isFinite(x.gunFarki)).sort((a,b)=>a.gunFarki-b.gunFarki)}
-function collectReminders(daysOverride=null){const days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3),list=collectRemindersRaw(daysOverride);return window.KorukTeacherReminderAcademicYear?.normalizeList?.(list,days)||list}
+function collectRemindersRaw(daysOverride=null,id=teacherId()){const days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3);if(!id)return scanPeriodic(days).sort((a,b)=>a.gunFarki-b.gunFarki);return[...scanTasks(id,days),...scanDocuments(id,days),...scanDuty(id),...scanMonthly(id,days),...scanPeriods(id,days),...scanOneOff(id,days),...scanSpecialDays(id,days),...scanExams(id,days),...scanChecklists(id,days),...scanPeriodic(days)].filter(x=>Number.isFinite(x.gunFarki)).sort((a,b)=>a.gunFarki-b.gunFarki)}
+function collectReminders(daysOverride=null,id=teacherId()){const days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3),list=collectRemindersRaw(daysOverride,id);return window.KorukTeacherReminderAcademicYear?.normalizeList?.(list,days)||list}
 async function prepareFoodData(){
  if(!window.SyncEngine||!window.COL?.yemekMenuleri)return;
  try{

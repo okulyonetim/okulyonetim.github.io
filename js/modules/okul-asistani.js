@@ -4,7 +4,7 @@
 (function(global){
 'use strict';
 if(global.OkulAsistani)return;
-const C=global.OkulAsistaniCore,Q=global.OkulAsistaniSoru,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
+const C=global.OkulAsistaniCore,Q=global.OkulAsistaniSoru,R=global.OkulAsistaniRehber,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=t=>{const v=global.AppStore?.data?.(t);return Array.isArray(v)?v:[]};
 const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
@@ -104,19 +104,47 @@ function soruVeri(){
     /* İzin türü yalnız idareye söylenir. */
     izinliler:gun=>arr('ogretmenler').filter(o=>izinli(o.id,gun)).map(o=>({ad:adSoyad(o),alt:rol()==='idareci'?arr('ogretmenIzinleri').find(x=>x.ogretmenId===o.id&&String(x.baslangic||'')<=gun&&gun<=String(x.bitis||x.baslangic||''))?.tur||'':''})),
     kazanim:x=>{try{return global.DashboardModule?.teacherLessonOutcomes?.({sinif:x.sinif,ders:x.ders})?.items||[]}catch(e){uyari(e);return[]}},
-    ara:x=>(nav?.search?.(x)||[]).map(t=>({id:t.id,ad:t.label,alt:t.sub||''}))};
+    yonetici:rol()==='idareci',eksikler:eksikIsler,
+    hava:(()=>{const l=String(global.SchoolLiveStatus?.weatherCard?.()?.label||'').split('. Ayrıntı')[0];return/derece/.test(l)?`${l}.`:''})(),
+    adlar:Object.fromEntries((nav?.catalog?.()||[]).map(t=>[t.id,t.label])),sayfa:sayfaBilgisi};
 }
-const ORNEK={ogretmen:['Ne zaman nöbetçiyim?','Yarın hangi derslerim var?','Bugün yemekte ne var?'],idareci:['Bugün kim nöbetçi?','Bugün kim izinli?','Bugün yemekte ne var?']};
+/* Ayar sayfalarından yalnız yönetime açık olanlar settings.js'teki activeAllowed ile aynıdır. */
+const YONETIM_AYARI=new Set(['users','statistics','roles','app','storage','social']);
+function sayfaBilgisi(id){
+  if(id.startsWith('settings:')){const k=id.slice(9),a=R.AYARLAR[id];return a?{ad:a[0],alt:'Ayarlar',simge:'2699',izin:rol()==='idareci'||!YONETIM_AYARI.has(k)}:null}
+  const t=global.AppNav?.tool?.(id);return t?{ad:t.label,alt:t.sub||'',izin:global.AppNav.toolAllowed(t)}:null;
+}
+function eksikIsler(id){
+  const D=global.DashboardModule,haric=['nobet','sinav','belirliGunler'],al=k=>(D?.collectReminders?.(14,k)||[]).filter(r=>!haric.includes(r.kaynak));
+  if(!id)return C.eksikler({now:new Date(),durum:()=>'',evraklar:al('')});
+  if(id===tid())return C.eksikler({...ctx(),evraklar:al(id)});
+  /* Başka bir öğretmen (yalnız idare sorar): kendi işaretleri bilinmez, okul kayıtlarına bakılır. İdarenin aylık işleri öğretmene yazılmaz. */
+  const p=arr('dersProgrami').filter(x=>String(x.ogretmenId||'')===id).map(ders),ayar=arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')||{};
+  return C.eksikler({now:new Date(),tid:id,durum:()=>'',evraklar:al(id).filter(r=>r.kaynak!=='periyodik'),tumDersler:p,sinavlar:arr('sinavlar'),haftalar:Array.isArray(ayar.yaziliHaftalari)?ayar.yaziliHaftalari:[],
+    nobetler:arr('nobetAtamalari').filter(n=>String(n.ogretmenId||'')===id).map(n=>({id:n.id,tarih:String(n.tarih||'').slice(0,10),yer:yerAdi(n),dolu:!!n.defterDolduruldu})),
+    belirli:arr('belirliGunler').filter(b=>(b.ogretmenIdler||[]).map(String).includes(id)).map(b=>({id:b.id,ad:b.ad||'Etkinlik',bas:String(b.tarihBaslangic||'').slice(0,10),bit:String(b.tarihBitis||'').slice(0,10),yapildi:!!(b.kontroller||[])[0],teslim:!!b.ogretmenTeslim?.[id]}))});
+}
+const ORNEK={ogretmen:['Eksik evraklarım neler?','Ne zaman nöbetçiyim?','Sınıf listesi oluştur'],idareci:['Hangi öğretmenlerin eksiği var?','Bugün kim nöbetçi?','Sınıf listesi oluştur']};
 const soruKutusu=(ornek=true)=>`<form class="ka-asistan__sor" data-as-sor><input type="search" name="soru" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Sorunuz" placeholder="Bana sorun…"><button type="submit" class="ka-btn">Sor</button></form>${ornek?`<div class="ka-asistan__ornek">${ORNEK[rol()].map(x=>`<button type="button" data-as="ornek">${esc(x)}</button>`).join('')}</div>`:''}`;
 function sor(metin){
   const t=String(metin||'').trim();if(!t||!Q)return;clearTimeout(zaman);acik=null;panelAcik=true;
   let y;try{y=Q.yanitla(t,soruVeri())}catch(e){uyari(e);y={baslik:'Buna şu an bakamadım. Başka türlü sorar mısınız?',satirlar:[]}}
   sor.satirlar=y.satirlar;const ic=s=>`${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span>`;
-  goster(`${kapatD}<p class="ka-asistan__soru">${esc(t)}</p><h3>${esc(y.baslik)}</h3>${y.satirlar.length?`<div class="ka-asistan__liste">${y.satirlar.map((s,i)=>s.git||s.sayfa||s.ogrenci||s.ogretmen?`<button type="button" class="ka-asistan__satir" data-as="yanit" data-i="${i}">${ic(s)}<i aria-hidden="true">›</i></button>`:`<div class="ka-asistan__bilgi">${ic(s)}</div>`).join('')}</div>`:''}${soruKutusu(!!y.bos)}`,'is-panel');
+  goster(`${kapatD}<p class="ka-asistan__soru">${esc(t)}</p><h3>${esc(y.baslik)}</h3>${y.satirlar.length?`<div class="ka-asistan__liste">${y.satirlar.map((s,i)=>s.git||s.sayfa||s.ogrenci||s.ogretmen||s.calis||s.soru||s.yazili||s.analiz||s.hava?`<button type="button" class="ka-asistan__satir" data-as="yanit" data-i="${i}">${ic(s)}<i aria-hidden="true">›</i></button>`:`<div class="ka-asistan__bilgi">${ic(s)}</div>`).join('')}</div>`:''}${soruKutusu(!!y.bos)}`,'is-panel');
   kap.querySelector('.ka-asistan__balon').scrollTop=0;
+  if(y.ac)zaman=setTimeout(()=>yanitAc(y.satirlar[0]).catch(e=>{uyari(e);global.toast?.('Sayfa açılamadı. Lütfen yeniden deneyin.')}),900);
 }
 async function yanitAc(s){
-  if(s.sayfa)return sayfaAc(s.sayfa);
+  if(s.soru)return sor(s.soru);
+  if(s.hava){kucul();return global.SchoolLiveStatus?.openWeather?.()}
+  if(s.calis){kucul();return s.calis()}
+  if(s.yazili){await git('academic',{page:'written',title:'Yazılı Sınavlar'});return global.AcademicModule?.yeniYazili?.(s.yazili)}
+  if(s.analiz){await sayfaAc('sinav-analizi');return global.SinavAnaliziModule?.sec?.(s.analiz)}
+  if(s.sayfa){
+    if(s.sinif&&s.sayfa==='class-seats'){await sayfaAc(s.sayfa);return global.TransportModule?.openClassSeating?.(s.sinif.id)}
+    if(s.sinif&&s.sayfa==='student-list')return listeAc(s.sinif.ad);
+    return sayfaAc(s.sayfa);
+  }
   if(s.git){const[modul,page,title,id]=s.git;kucul();return id?global.ShellUI?.kayitAc?.({module:modul,page,routeTitle:title,id}):git(modul,{page,title})}
   if(s.ogrenci){await git('people',{page:'students',title:'Öğrenciler'});return global.PeopleModule?.openStudent?.(s.ogrenci)}
   if(s.ogretmen){await git('people',{page:'teachers',title:'Öğretmenler'});return global.PeopleModule?.openTeacherDetail?.(s.ogretmen)}
@@ -158,7 +186,9 @@ function panel(){
 
 /* ── yanıtlar ── */
 const git=async(modul,secenek)=>{kucul();return global.ShellUI?.routeModule?.(modul,secenek)};
-const sayfaAc=id=>{const t=global.AppNav?.tool?.(id);if(t)return git(t.route,{page:t.page||'',title:t.label})};
+/* Liste oluşturucuyu sorulan sınıf seçili açar. */
+const listeAc=ad=>{global.OgrenciListeSinifi=ad;return sayfaAc('student-list')};
+const sayfaAc=id=>{if(id.startsWith('settings:'))return git('settings',{page:id.slice(9),title:R.AYARLAR[id]?.[0]||'Ayarlar'});const t=global.AppNav?.tool?.(id);if(t)return git(t.route,{page:t.page||'',title:t.label})};
 async function uygula(a,d){
   const id=d.anahtar||a.id;
   switch(d.is){

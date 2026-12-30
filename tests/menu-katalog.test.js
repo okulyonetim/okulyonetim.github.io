@@ -82,7 +82,7 @@ registered.forEach(p=>assert(PAGE_ROUTE_EXCEPTIONS.has(p)||pages.has(p)||routes.
 const INNER_VIEWS={
   transport:['classSeats'],                                                           /* Servis Oturma Planı görünümü */
   food:['weekly','monthly'],                                                          /* Yemek Menüsü günlük/haftalık/aylık görünümü */
-  settings:['social','lesson-hours','users','statistics','account','sync','roles','app','reminders','storage','appearance']  /* Ayarlar iç menüsü */
+  settings:['social','lesson-hours','users','statistics','account','sync','roles','app','reminders','storage','appearance','permissions','lesson-list','branch-list']  /* Ayarlar iç menüsü */
 };
 for(const m of shell.matchAll(/name==='([a-z]+)'&&\[([^\]]+)\]\.includes\(page\)/g)){
   for(const p of m[2].matchAll(/'([^']+)'/g)){
