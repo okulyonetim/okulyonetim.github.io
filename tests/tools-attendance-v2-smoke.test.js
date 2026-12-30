@@ -14,8 +14,9 @@ const ui=src.split('/* ========================= TOOLS UI ======================
 assert(!ui.includes('DevamsizlikCizelgesiRepository'),'Attendance UI Repository katmanına doğrudan inmemeli.');
 assert(!ui.includes('Kod girin (D, İ, Y, R, T, + veya saat)'),'Eski prompt tabanlı gün düzenleme kaldırılmalı.');
 assert(/AppLoader\?\.loadScript\?\.\('js\/modules\/report-engine\.js(\?v=\d+)?'\)/.test(src),'Yazdırma merkezi ReportEngine üzerinden lazy yüklenmeli.');
-assert(css.includes('DEVAMSIZLIK ÇİZELGESİ V2')&&css.includes('.ka-attendance-personnel-table')&&css.includes('.ka-attendance-legend'),'Devamsızlık tasarımı merkezi design-system.css içinde olmalı.');
+assert(css.includes('DEVAMSIZLIK ÇİZELGESİ V2')&&css.includes('.ka-att-tablo')&&css.includes('.ka-attendance-legend'),'Devamsızlık tasarımı merkezi design-system.css içinde olmalı.');
 assert(!src.includes("createElement('style')"),'Tools çalışma anında CSS üretmemeli.');
-assert(css.includes('@media(max-width:720px){.ka-attendance-personnel-table .ka-att-name,.ka-attendance-personnel-table .ka-att-role'),'Mobilde Adı Soyadı ve Görevi sütunları tabloyla birlikte kaymalı.');
+assert(css.includes('.ka-att-satir .ka-att-gunler{grid-template-columns:repeat(7,minmax(0,1fr))'),'Dar ekranda günler ay takvimi olarak gösterilmeli.');
+assert(src.includes('data-att-ayar="okulSec"')&&src.includes('attStateClass(v,attWeekend(y,m,g))')&&src.includes('dc-renk'),'Raporda okul adı seçilebilmeli; hücre renkleri ve açıklamaları basılmalı.');
 assert(cacheVersion(sw)>=872,'Attendance mobil kaydırma düzeltmesi cache v847 ile dağıtılmalı.');
 console.log('Tools V2 Devamsızlık Çizelgesi görünür + local-first sözleşmesi başarılı.');

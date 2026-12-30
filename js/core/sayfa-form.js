@@ -15,7 +15,7 @@ const DISI=new Set(['teftis','isg','search','students','teachers','classes','sch
 const ADIMSIZ=new Set(['school-info']);
 const EN_COK=10,EN_AZ_ALAN=4;
 /* alanın türü: etiketindeki sözcüğe, yoksa giriş türüne göre; simgeler css/tema-*.css'tedir */
-const TUR=[[/^ara(ma)?$/i,'ara'],[/müdür|soyad|öğretmen/i,'kisi'],[/numara|(^|\s)no\.?(\s|$)|kimlik/i,'sayi'],[/tarih|gün(ü|leri)?\b/i,'tarih'],[/saat/i,'saat'],[/telefon|cep|tel\b/i,'telefon'],[/e-?posta/i,'posta'],[/adres|(^|\s)yer(i|leri)?(\s|$|\()|semt|güzergâh|il\b|ilçe/i,'yer'],[/okul|kurum|makam/i,'okul'],[/sınıf|şube|seviye|derslik/i,'sinif'],[/ders\b|branş|konu|kazanım/i,'ders'],[/yıl|dönem/i,'donem'],[/^ad[ıi]?\s*\*?$|anne|baba|soyad|öğretmen|müdür|öğrenci|veli|kişi|üye|temsilci|sorumlu|başkan|şoför|unvan|görev/i,'kisi'],[/sayı|numara|\bno\b|kimlik|puan|adet|süre|tutar|plaka/i,'sayi']];
+const TUR=[[/^ara(ma)?$/i,'ara'],[/müdürlüğü/i,'okul'],[/müdür|soyad|öğretmen/i,'kisi'],[/numara|(^|\s)no\.?(\s|$)|kimlik/i,'sayi'],[/tarih|gün(ü|leri)?\b/i,'tarih'],[/saat/i,'saat'],[/telefon|cep|tel\b/i,'telefon'],[/e-?posta/i,'posta'],[/adres|(^|\s)yer(i|leri)?(\s|$|\()|semt|güzergâh|il\b|ilçe/i,'yer'],[/okul|kurum|makam/i,'okul'],[/sınıf|şube|seviye|derslik/i,'sinif'],[/ders\b|branş|konu|kazanım/i,'ders'],[/yıl|dönem/i,'donem'],[/^ad[ıi]?\s*\*?$|anne|baba|soyad|öğretmen|müdür|öğrenci|veli|kişi|üye|temsilci|sorumlu|başkan|şoför|unvan|görev/i,'kisi'],[/sayı|numara|\bno\b|kimlik|puan|adet|süre|tutar|plaka/i,'sayi']];
 let adim=null,eylem=null,izleyici=null,bekliyor=false,bolumler=[],kaynak={},imza='';
 const gorunur=e=>e.offsetParent!==null;
 const metin=e=>(e?.textContent||'').replace(/\s+/g,' ').trim();
@@ -52,7 +52,7 @@ const doluMu=g=>g.tagName==='SELECT'?!!g.value:!!String(g.value||'').trim();
 const durum=k=>{const a=$$(DENETIM,k).filter(g=>!g.disabled&&!g.readOnly);return{n:a.length,d:a.filter(doluMu).length}};
 /* Eylem düğmesi: sayfada tek (ya da üstte ve altta iki kez aynı yazıyla) duran Kaydet ve Yazdır. Birden çok belge basan sayfalarda yerinde kalır. */
 function eylemBul(kok){
- const d=$$('button',kok).filter(b=>!b.closest('table,li,details .ka-stack,[class*="belge__"],.dlk-ek,.ka-modal')),yazi=b=>metin(b).replace(/^[^\p{L}\d]+/u,''),sec=re=>{const l=d.filter(b=>re.test(yazi(b)));if(!l.length)return[];const ayni=l.filter(b=>yazi(b)===yazi(l[0]));return ayni.length<=2?ayni:[]};
+ const d=$$('button',kok).filter(b=>!b.closest('[hidden],table,li,details .ka-stack,[class*="belge__"],.dlk-ek,.ka-modal')),yazi=b=>metin(b).replace(/^[^\p{L}\d]+/u,''),sec=re=>{const l=d.filter(b=>re.test(yazi(b)));if(!l.length)return[];const ayni=l.filter(b=>yazi(b)===yazi(l[0]));return ayni.length<=2?ayni:[]};
  return{kaydet:sec(/^(Tümünü )?Kaydet(\s*\(\d+\))?$|^Okul Bilgilerini Kaydet$/i),yazdir:sec(/^(Rapor: )?(Yazdır \/ PDF|Önizle( ve yazdır)?( \/ Yazdır)?( \/ PDF)?|A4 Önizle(me)?.*|A4 \/ PDF Yazdır|Yazdır)$/i)};
 }
 function sil(){for(const x of [adim,eylem])if(x)x.hidden=true;imza='';bolumler=[];doc.documentElement.removeAttribute('data-form');$$('[data-form-vekil]').forEach(x=>x.removeAttribute('data-form-vekil'))}

@@ -28,8 +28,8 @@ assert(settings.includes("async kaydet(veri){if(!this._duzenleyebilir())throw ne
 assert(settings.includes("await this.kaydet({sosyalLinkler:normalizeSchoolSocialLinks(sosyalLinkler)})"),'Sosyal bağlantı kaydı eski kopyayla diğer alanları ezmemeli.');
 assert(settings.includes("await window.KorukUzaktanTazele?.(['idariBilgiler']);adminInfoData=normalizeAdminInfo"),'İdari bilgiler açılışta zorla tazelenmeli.');
 assert(!settings.includes("await window.SyncEngine.pull(['idariBilgiler']);adminInfoData"),'İdari bilgiler 24 saatlik TTL ile çekilmemeli.');
-assert(settings.includes("if(page==='school'||page==='social')void window.KorukUzaktanTazele?.(['okulBilgileri']);if(page==='school'&&adminInfoAllowed()&&!adminInfoLoading){adminInfoDraft=null;void loadAdminInfo()}"),'Okul sayfası her açılışta güncel veriyi çekmeli.');
-assert(settings.includes('async function adminInfoCatchUp(payload)')&&settings.includes('if(await adminInfoCatchUp(payload))return;await window.IdariBilgilerService.kaydet(payload);'),'Başkası arada kaydettiyse idari bilgiler ezilmemeli.');
+assert(settings.includes("if(page==='school'||page==='social')void window.KorukUzaktanTazele?.(['okulBilgileri']);if(page==='school'&&adminInfoAllowed()&&!adminInfoLoading){void loadAdminInfo()}"),'Okul sayfası her açılışta güncel veriyi çekmeli.');
+assert(settings.includes("await window.KorukUzaktanTazele?.(['idariBilgiler']);const son=cloneAdminInfo(normalizeAdminInfo(window.IdariBilgilerService.getir()||{}))"),'Başkası arada kaydettiyse idari bilgiler ezilmemeli.');
 
 // --- Firestore kuralı: Admin + Yönetici okul bilgilerini yazar, idari bilgileri okur/yazar
 assert(/match \/oy_okulBilgileri\/\{id\} \{[^}]*allow create, update, delete: if adminMi\(\) \|\| yoneticiMi\(\) \|\| moduluDuzenleyebilir\('okulBilgileri'\);/s.test(rules),'oy_okulBilgileri yazma: admin veya yönetici olmalı.');

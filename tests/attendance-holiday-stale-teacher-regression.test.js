@@ -9,7 +9,7 @@ assert(src.includes('cfg.tatilAraliklari'),'Yeni Tatil Modu aralıkları kullan�
 assert(src.includes('cfg.tatilBaslangicTarihi')&&src.includes('cfg.okulAcilisTarihi'),'Eski Tatil Modu alanları desteklenmeli.');
 assert(src.includes('attHolidayRows(),arr(\'ogretmenIzinleri\')'),'Otomatik hesaplama planlı tatilleri kullanmalı.');
 assert(src.includes("activeIds.has(String(x.ogretmenId||''))"),'Silinmiş öğretmenler çizelge görünümünden filtrelenmeli.');
-assert(src.includes('DevamsizlikCizelgesiService.ogretmenSil(y,m,rowId)'),'Otomatik tazeleme silinmiş öğretmeni aylık kayıttan temizlemeli.');
+assert(src.includes("if(!teacherIds.has(oid)&&!oid.startsWith('disaridan_'))continue;")&&src.includes('DevamsizlikCizelgesiService.ayOlustur(y,m,yeni)'),'Otomatik tazeleme silinmiş öğretmeni aylık kayıttan temizlemeli.');
 assert(src.includes("'data.dersSaatleri'"),'Tatil ayarı değişikliği çizelgeyi yeniden render etmeli.');
 const cache=sw.match(/const CACHE_ADI='oy-cache-v(\d+)';/);
 assert(cache&&Number(cache[1])>=940,'Yeni attendance kodu güncel PWA cache sürümüyle dağıtılmalı.');

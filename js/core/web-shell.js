@@ -364,8 +364,8 @@ function birlestir(){
     const r=el.getBoundingClientRect();if(r.bottom<liste.top||r.top>liste.bottom)return;
     const y=v=>Math.max(1,Math.min(global.innerHeight-1,v)),x=sinir+2,ust=zeminRengi(x,y(r.top+1)),alt=zeminRengi(x,y(r.bottom-1));if(!ust||!alt)return;
     const orta=zeminRengi(x,y(r.top+r.height/2))||ust,yaz=(k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
-    /* Sekme tek renktir. Sahnenin alt kenarı sekmenin ortasından geçiyorsa sahne biraz uzatılır; iki renk yan yana gelmez. */
-    if(global.scrollY<1&&ekDeneme<3){const kok=doc.documentElement,ek=parseFloat(kok.style.getPropertyValue('--sahne-ek'))||0,taban=ust.alt-ek,yeni=taban>r.top-14&&taban<r.bottom+14?Math.ceil(r.bottom+16-taban):0;if(ust.alt<global.innerHeight&&Math.abs(yeni-ek)>1){ekDeneme++;kok.style.setProperty('--sahne-ek',yeni+'px');birlestirSirala();return}ekDeneme=0}
+    /* Sekme tek renktir. Sahnenin düz kenarı (köşe yuvarlağı hariç) sekmenin ya da kıvrımlarının yanında bitiyorsa sahne biraz uzatılır; iki renk yan yana gelmez. */
+    if(global.scrollY<1&&ekDeneme<3){const kok=doc.documentElement,ek=parseFloat(kok.style.getPropertyValue('--sahne-ek'))||0,taban=ust.alt-ek,kose=28,kivrim=22,yeni=taban-kose>r.top-kivrim&&taban-kose<r.bottom+kivrim?Math.ceil(r.bottom+kivrim+kose+2-taban):0;if(ust.alt<global.innerHeight&&Math.abs(yeni-ek)>1){ekDeneme++;kok.style.setProperty('--sahne-ek',yeni+'px');birlestirSirala();return}ekDeneme=0}
     const ayni=ust.css===alt.css||Math.abs(ust.alt-alt.alt)<2;yaz('--bir-zemin',ayni?`linear-gradient(180deg,${ust.css},${alt.css})`:orta.css);
     yaz('--bir-ust',ayni?ust.css:orta.css);yaz('--bir-alt',ayni?alt.css:orta.css);
     if(el.dataset.birKoyu!==String(orta.koyu))el.dataset.birKoyu=String(orta.koyu);

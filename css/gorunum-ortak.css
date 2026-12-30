@@ -620,7 +620,7 @@ html[data-yeni] .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::after{
 html[data-yeni][data-theme] .ka-app-shell>.ka-web-side .is-active>.ka-web-ico{color:#fff!important;background:linear-gradient(180deg,#259a50,#12763b)!important;border-color:transparent}
 html[data-yeni] .ka-web-side .ka-web-link.is-active .ka-web-link__label{font-weight:var(--ka-fw-900)}
 /* sahne sol menüye düz kenarla dayanır; birleşme çizgisi kesilmez */
-html[data-yeni]:not(#_x):not(#_y) #v2ModuleRoot .ka-home>.kh-hero,html[data-yeni]:not(#_x):not(#_y) .ka-kapak__ust{border-bottom-left-radius:0!important}
+html[data-yeni]:not(#_x):not(#_y) #v2ModuleRoot .ka-home>.kh-hero,html[data-yeni]:not(#_x):not(#_y) .ka-kapak__ust{border-bottom-left-radius:28px!important}
 }
 
 /* ── KARŞILAMA SAHNESİ: okulun arkasında o anki gerçek gökyüzü (js/modules/school-live-status.js weatherScene) ── */
@@ -722,3 +722,11 @@ html[data-yeni] .kh-sahne.o-ara.s-soguk:not(.k-rain,.k-storm,.k-snow) .kh-sahne_
 html[data-yeni] .kh-sahne.o-ders.s-soguk:not(.k-rain,.k-storm,.k-snow) .kh-sahne__ogr{background-image:url("../assets/tema/ogrenci-ders-soguk.webp")}
 @media(max-width:480px){html[data-yeni] #v2ModuleRoot .ka-home .kh-vakit{width:1.25em;height:1.25em}}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y):not(#_z) .kbm-duzey>button b{background:none!important}
+
+/* ── Sol menü ile sayfa başlığı: başlık menünün altından çıkan yuvarlak köşeli bir levha gibi durur ──
+   Üstte menü rengi başlığa kıvrılır; başlığın sol alt köşesi de sağdaki gibi yuvarlanır. Seçili öğenin kıvrımı js/core/web-shell.js birlestir() ile başlığın düz kenarına denk getirilir. */
+@media(min-width:1100px){
+html[data-tema="canli"]{--yan-ust:#fff}html[data-tema="canli"][data-theme="dark"]{--yan-ust:#1d2a66}
+html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side{box-shadow:none}
+html[data-tema="canli"] .ka-app-shell>.ka-web-side::after{content:"";display:block;position:absolute;z-index:2;inset:0 auto auto 100%;width:34px;height:34px;border:0;border-radius:0;opacity:1;background:radial-gradient(circle at 100% 100%,transparent 33.5px,var(--yan-ust) 34px);pointer-events:none}
+}
