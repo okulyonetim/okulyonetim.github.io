@@ -80,7 +80,8 @@ function makeDb(server,dev){
   const query=(col,where)=>({
     where(field,op,value){return query(col,[...where,{field,op,value}])},
     get(){return new Promise((res,rej)=>io(()=>{
-      if(server.denied(col))return rej(permissionError());
+      server.tries=(server.tries||0)+1;
+      if(server.denied(col)||(server.owned?.has(col)&&!where.some(w=>w.field==='sahipUid'&&w.op==='==')))return rej(permissionError());
       let rows=server.rows(col);
       for(const w of where){
         if(w.op==='==')rows=rows.filter(r=>r[w.field]===w.value);
@@ -128,7 +129,7 @@ function makeIdb(){
 }
 
 /* ── cihaz: kendi bağlamı, olayları, zamanlayıcıları ── */
-function makeDevice(server,name,{uid='u-1',idb=makeIdb(),cols=COL}={}){
+function makeDevice(server,name,{uid='u-1',admin=true,idb=makeIdb(),cols=COL}={}){
   const handlers={},docHandlers={},win={};
   win.window=win;
   const dev={name,win,server,idb,online:true,warns:[],errs:[],stopped:false,uid};
@@ -146,7 +147,7 @@ function makeDevice(server,name,{uid='u-1',idb=makeIdb(),cols=COL}={}){
   win.crypto={randomUUID:()=>`id-${name}-${world.id++}`};
   win.indexedDB=idb;
   win.COL={...cols};
-  win.AKTIF_KULLANICI={uid,admin:true};
+  win.AKTIF_KULLANICI={uid,admin};
   win.auth={currentUser:{uid}};
   win.firebase={firestore:{FieldValue:{increment:n=>({__inc:n}),delete:()=>({__del:true}),serverTimestamp:()=>({__ts:world.now})},Timestamp:{fromMillis:n=>({__ts:n,toDate:()=>new Date(n)})}}};
   win.db=makeDb(server,dev);
@@ -616,6 +617,40 @@ test('yerel liste boş + imleç var: sunucuda eski damgalı belgeler sonradan be
   await A.win.SyncEngine.sync(['notlar'],{force:true});await advance(30*1000);
   assert.strictEqual(ids(A.data('notlar')),JSON.stringify(['n1','n2']),'delta imleçten eskiyi getirmez; boş listede tam çekim gerekir: '+ids(A.data('notlar')));
   assert.strictEqual(world.errors.length,0,String(world.errors[0]?.stack||''));
+});
+
+/* Okuma hakkı kaçakları (30.12.2026): red döngüsü ve belleğe alınmamış tipin tam indirilmesi. */
+test('öğretmen: kişiye özel listeler kendi süzgeciyle istenir, red almaz ve cihaza iner',async()=>{
+  const server=makeServer();seedBasic(server);server.owned=new Set([COL.gorevler,COL.hatirlaticilar]);
+  server.seed(COL.gorevler,'benim',{ad:'Benim',sahipUid:'ogr',guncellenmeTarihi:new Date(old)});
+  server.seed(COL.gorevler,'baska',{ad:'Başka',sahipUid:'diger',guncellenmeTarihi:new Date(old)});
+  const A=await boot(server,'A',{uid:'ogr',admin:false});await advance(10*1000);
+  assert.strictEqual(ids(A.data('gorevler')),JSON.stringify(['benim']));
+  A.win.SyncEngine.register('gorevler',COL.gorevler);            /* modülün süzgeçsiz yeniden kaydı süzgeci düşürmez */
+  await A.win.SyncEngine.sync(['gorevler'],{force:true});
+  assert.ok(!A.warns.some(w=>/permission/i.test(w)),'red olmamalı: '+A.warns.join('|'));
+  assert.strictEqual(world.errors.length,0,String(world.errors[0]?.stack||''));
+});
+test('reddedilen tip dakikada bir yeniden istenmez; elle yenilemede denenir',async()=>{
+  const server=makeServer();seedBasic(server);server.deny.add(COL.duyurular);
+  const A=await boot(server,'A',{uid:'ogr',admin:false});await advance(10*1000);
+  const n=server.tries;await advance(30*60*1000);
+  assert.strictEqual(server.tries,n,'bekleme süresince hiç istek gitmemeli');
+  server.deny.delete(COL.duyurular);
+  await A.win.SyncEngine.sync(['duyurular'],{force:true,manual:true});
+  assert.strictEqual(ids(A.data('duyurular')),JSON.stringify(['d1']));
+});
+test('belleğe alınmamış ama cihazda kayıtlı tip: tamamı değil yalnız değişen iner, eldekiler korunur',async()=>{
+  const server=makeServer();seedBasic(server);const EK='oy_personel',idb=makeIdb();
+  for(let i=0;i<30;i++)server.seed(EK,'p'+i,{ad:'K'+i,guncellenmeTarihi:new Date(old)});
+  const A=await boot(server,'A',{idb});await advance(4000);
+  A.win.SyncEngine.register('personel',EK);await A.win.SyncEngine.sync(['personel'],{force:true});assert.strictEqual(A.data('personel').length,30);
+  A.stop();await advance(DAY);
+  const B=await boot(server,'A2',{idb});await advance(4000);B.win.SyncEngine.register('personel',EK);
+  server.seed(EK,'p3',{ad:'Yeni',guncellenmeTarihi:new Date(world.now)});
+  await B.win.SyncEngine.sync(['personel'],{force:true});
+  const q=B.queries(EK);assert.strictEqual(q.reduce((t,x)=>t+x.n,0),1,'yalnız değişen belge okunmalı: '+JSON.stringify(q));
+  assert.strictEqual(B.data('personel').length,30);assert.strictEqual(B.data('personel').find(x=>x.id==='p3').ad,'Yeni');
 });
 
 (async()=>{

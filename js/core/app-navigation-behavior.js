@@ -85,13 +85,13 @@ async function ensure(){
   if(!global.navigator?.onLine)return false;
   running=true;
   try{
-    const result=await global.SyncEngine.sync(undefined,{force:true,full:true});
     const defs=global.SyncEngine.definitions?.()||[];
     const registered=new Set(defs.map(x=>x?.type).filter(Boolean));
     const required=(global.AppBootstrap?.CORE_TYPES||[]).filter(type=>registered.has(type));
-    const snapshot=await global.KorukLocalFirst.userSnapshot?.(uid)||{caches:{}};
-    const caches=snapshot.caches||{};
-    const missing=required.filter(type=>!Object.prototype.hasOwnProperty.call(caches,type));
+    const eksik=async()=>{const caches=(await global.KorukLocalFirst.userSnapshot?.(uid))?.caches||{};return required.filter(type=>!Object.prototype.hasOwnProperty.call(caches,type))};
+    /* Yalnız cihazda bulunmayanlar tam çekilir; bir tip gelmedi diye hepsi yeniden indirilmez. */
+    let missing=await eksik(),result=null;
+    if(missing.length){result=await global.SyncEngine.sync(missing,{force:true,full:true});missing=await eksik()}
     if(!missing.length){
       await global.KorukLocalFirst.markBootstrap?.(uid,{types:required,completedAt:Date.now(),source:'first-login'});
       global.dispatchEvent(new CustomEvent('koruk:first-login-bootstrap-complete',{detail:{types:required,result}}));

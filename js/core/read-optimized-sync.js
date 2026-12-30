@@ -78,31 +78,41 @@ function registerCollections(){
   }
 }
 
-async function cacheMissing(types){
+/* Cihazda hiç bulunmayan tipler. Koleksiyonu olmayan ya da bu hesaba kapalı tip eksik sayılmaz; sayılsaydı hiç tamamlanmaz ve her açılışta her şey yeniden istenirdi. */
+async function missingTypes(){
   const u=global.KorukLocalFirst?.uid?.();
-  if(!u||!global.KorukLocalFirst?.cached)return true;
-  for(const type of types){
+  if(!u||!global.KorukLocalFirst?.cached)return[];
+  const out=[];
+  for(const type of registeredNames()){
+    if(global.SyncEngine.wanted?.(type)===false)continue;
     const marker=await global.KorukLocalFirst.cached(u,type,'__ka_missing__');
-    if(marker==='__ka_missing__')return true;
+    if(marker==='__ka_missing__')out.push(type);
   }
-  return false;
+  return out;
 }
 
-async function initialRemoteSync(){
-  if(!navigator.onLine||!global.SyncEngine?.sync||!global.KorukLocalFirst)return false;
+let initialRunning=null;
+function initialRemoteSync(){
+  return initialRunning||(initialRunning=runInitialSync().finally(()=>{initialRunning=null}));
+}
+async function runInitialSync(){
+  if(!global.SyncEngine?.sync||!global.KorukLocalFirst)return false;
   const u=global.KorukLocalFirst.uid?.();
   if(!u)return false;
   registerCollections();
-  const missing=await cacheMissing(CRITICAL_TYPES);
-  if(!missing)return false;
-  await global.SyncEngine.sync(registeredNames(),{force:true,manual:true});
+  /* Cihazdaki kopya belleğe alınır; güncelleme değişim işaretiyle ve süre dolunca artımlı gelir. Sunucudan yalnız eksik tipler istenir. */
+  await global.SyncEngine.localLoad?.(registeredNames());
+  if(!navigator.onLine)return false;
+  const missing=await missingTypes();
+  if(!missing.length)return false;
+  await global.SyncEngine.sync(missing,{force:true});
   return true;
 }
 
 async function waitAndSync(){
   for(let i=0;i<240;i++){
     if(global.SyncEngine&&global.AppStore&&global.KorukLocalFirst&&global.COL&&global.AKTIF_KULLANICI?.uid){
-      if(navigator.onLine)await initialRemoteSync();
+      await initialRemoteSync();
       return;
     }
     await new Promise(resolve=>setTimeout(resolve,250));

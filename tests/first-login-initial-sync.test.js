@@ -18,8 +18,12 @@ assert(optimized.includes("'ogrenciler'"),
   'Read-optimized kritik koleksiyonlarda öğrenciler bulunmalı.');
 assert(optimized.includes("global.addEventListener('koruk:store-change'"),
   'Oturum sonradan geldiğinde ilk senkronizasyon yeniden tetiklenmeli.');
-assert(optimized.includes('await global.SyncEngine.sync(registeredNames(),{force:true,manual:true})'),
-  'İlk boş cache durumunda SyncEngine tüm kayıtlı kritik koleksiyonları zorlamalı.');
+assert(/const missing=await missingTypes\(\);\s*if\(!missing\.length\)return false;\s*await global\.SyncEngine\.sync\(missing,\{force:true\}\)/.test(optimized),
+  'Açılışta yalnız cihazda bulunmayan tipler zorla çekilmeli (hepsi değil: okuma hakkını tüketir).');
+assert(/for\(const type of registeredNames\(\)\)/.test(optimized)&&optimized.includes("wanted?.(type)===false"),
+  'Eksik denetimi koleksiyonu olmayan ya da hesaba kapalı tipi saymamalı; yoksa hiç tamamlanmaz.');
+assert(!/sync\(undefined,\{force:true,full:true\}\)/.test(fs.readFileSync('js/core/app-navigation-behavior.js','utf8')),
+  'İlk kurulum eksik kaldı diye her açılışta her şey tam indirilmemeli.');
 
 assert(firebaseInit.includes("CRITICAL_TYPES=['ogretmenler','siniflar','veliler']"),
   'Firestore read guard kritik tip kontrolünü korumalı.');
