@@ -16,7 +16,7 @@ for(const token of ['ka-trial-page','ka-trial-summary','Toplam deneme','Aktif sa
 for(const token of ['.ka-trial-page','.ka-trial-card','.ka-trial-summary','.ka-trial-modal','.ka-trial-counter','.ka-trial-counter__ring','.ka-trial-counter__row','.ka-trial-counter__follow']) assert(css.includes(token),`Deneme Sınavları merkezi CSS yüzeyi eksik: ${token}`);
 assert(!fs.existsSync('js/modules/deneme-sinavlari-modern.js'),'Deneme Sınavları ayrı modern runtime dosyasına geri bölünmemeli.');
 assert(!fs.existsSync('js/modules/deneme-sayac-modern-v4.js'),'Deneme sayacı ayrı modern runtime dosyasına geri bölünmemeli.');
-for(const token of ['examDayDiff','ka-written-page','Geçmiş yazılılar','writtenGecti','ka-written-card','ka-written-meta','ka-written-modal-intro','ka-written-class-picker']) assert(academic.includes(token),`Yazılı Sınavlar görünür paritesi eksik: ${token}`);
+for(const token of ['examDayDiff','ka-written-page','Geçmiş yazılılar','writtenGecti','ka-written-card','ka-written-yaprak','ka-written-modal-intro','ka-written-class-picker']) assert(academic.includes(token),`Yazılı Sınavlar görünür paritesi eksik: ${token}`);
 assert(academic.includes("ready=false")&&academic.includes("if(!mounted||!ready)return")&&academic.includes("await prepareLocal();if(!mounted)return false;subscribe();ready=true;render();"),'Academic ilk boyamada önce local hydrate etmeli ve tek hazır render üretmeli.');
 assert(!academic.includes('ka-written-hero')&&!academic.includes('ka-trial-hero'),'Yazılı/Deneme kendi ikinci hero başlığını üretmemeli; ortak Academic başlığı tek görsel owner olmalı.');
 assert(!css.includes('.ka-written-hero')&&!css.includes('.ka-trial-hero'),'Emekli ikinci sınav hero tasarımları merkezi CSS içinde yama/ölü katman olarak kalmamalı.');
@@ -89,7 +89,7 @@ assert(academicUi&&!/\bglobal\./.test(academicUi),'Academic UI browser scope iç
 assert(academicUi.includes("globalThis.PermissionService?.can?.('academic.exams.edit','edit')"),'Sınav düzenleme yetkisi browser-safe globalThis üzerinden okunmalı.');
 assert(!academic.includes('stabilizeExamRecords('),'Sınav görünürlüğü runtime DOM/style yamasıyla zorlanmamalı.');
 assert(!css.includes('ACADEMIC EXAM MOBILE VISIBILITY — CANONICAL')&&!css.includes('.ka-written-card,.ka-trial-card{width:100%!important'),'Sınav görünürlüğü !important yamasıyla sahiplenilmemeli.');
-assert(css.includes('.ka-written-list{display:grid;gap:var(--ka-sp-10)}')&&css.includes('.ka-trial-list{display:grid;gap:var(--ka-sp-10)}')&&css.includes('.ka-written-page,.ka-trial-page{width:100%;min-width:0}'),'Yazılı/Deneme listeleri tek merkezi design-system CSS akışında görünür kalmalı.');
+assert(css.includes('.ka-written-list{display:grid;grid-template-columns:repeat(auto-fill')&&css.includes('.ka-trial-list{display:grid;gap:var(--ka-sp-10)}')&&css.includes('.ka-written-page,.ka-trial-page{width:100%;min-width:0}'),'Yazılı/Deneme listeleri tek merkezi design-system CSS akışında görünür kalmalı.');
 const productionShell=fs.readFileSync('index.html','utf8');
 assert(/css\/design-system\.css\?v=\d+/.test(productionShell)&&/js\/app-loader\.js\?v=\d+/.test(productionShell),'Academic scope düzeltmesi sürümlü CSS/AppLoader ile eski PWA cache tarafından maskelenmemeli.');
 console.log('Academic ayrı sayfa + deneme sayacı + sonuç filtreleme sözleşmesi başarılı.');
