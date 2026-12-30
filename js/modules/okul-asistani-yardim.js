@@ -18,7 +18,7 @@ const YARDIM={
 'diploma-response':['Diploma talebine okulun verdiği cevabı hazırlar.','Kişinin ve diplomanın bilgilerini yazın; Müdür ve okul adı kendiliğinden gelir; A4 önizlemede düzeltip yazdırın'],
 'sinif-rehberlik':['Sınıf rehberlik planı, raporları, risk haritası ve kazanımları burada.','Önce sınıfı seçin; Belgeler o sınıfın düzeyine göre hazırlanır'],
 'form-rehberlik':['Rehberlik raporlarının hazırlanıp teslim edilmesini izlersiniz.','“Yeni Rehberlik” ile kayıt açın; Teslim tarihlerini “Tarihleri Toplu Ayarla” ile bir kerede girin; Durumu “Rapor” ile yazdırın'],
-'bep-hazirla':['Özel eğitim öğrencisi için BEP dosyası hazırlarsınız.','“Yeni BEP”e dokunun; Öğrenciyi, performans düzeyini ve kazanımları adım adım girin; Dosyayı yazdırın ya da Word olarak alın'],
+'bep-hazirla':['Özel eğitim öğrencisi için BEP dosyası hazırlarsınız.','“Yeni BEP”e dokunup öğrenciyi listeden seçin; Performans düzeyini ve kazanımları adım adım girin; İmzacılar kayıtlardan gelir, “Ekip ve imza” adımında değiştirin; Dosyayı yazdırın ya da Word olarak alın'],
 'written':['Yazılı tarihlerini girer, okulun takvimini görürsünüz.','“Yazılı Ekle” ile sınıfı, dersi ve tarihi girin; Takvimi “Yazdır” ile alın; Kâğıtları teslim ederken “Teslim Tutanağı”nı kullanın','Yazılılarım ne zaman?','Yaklaşan yazılılar'],
 'yazili-teslim':['Yazılı kâğıtlarının teslim tutanağını hazırlar.','Öğretmeni seçince kayıtlı yazılılar satırlara gelir; Eksik satırı “Satır ekle” ile yazın; Boş alanlar çıktıda noktalı kalır'],
 'trial':['Deneme sınavlarını tanımlar ve süresini izlersiniz.','“Deneme Sınavı Ekle” ile tarihi ve oturumları girin; Sınav günü kalan süre buradan izlenir; Sonuçlar “Sınav Sonuçları” sayfasındadır'],

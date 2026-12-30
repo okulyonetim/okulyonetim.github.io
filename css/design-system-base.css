@@ -12018,7 +12018,10 @@ html .ka-photo-crop .ka-modal__footer{flex:0 0 auto}
 /* ===== A4 FORM — BEP (.bep-*) =====
    js/modules/bep-print.js çıktısı (A4 yatay); renk --ka-report-text / --ka-report-bg belirteçlerinden gelir. */
 .ka-report .bep-print{box-sizing:border-box;padding:4mm 5mm;background:var(--ka-report-bg);color:var(--ka-report-text);font-family:"Times New Roman",Times,serif;font-size:10pt;line-height:1.35}
-.ka-report .bep-head{margin:0 0 4mm;text-align:center}
+.ka-report .bep-head{display:grid;grid-template-columns:20mm 1fr 20mm;align-items:center;margin:0 0 4mm;text-align:center}.ka-report .bep-head img{width:18mm;height:18mm;object-fit:contain}.ka-report .bep-okul{margin:0 0 .5mm;font-size:12pt;font-weight:700}
+.ka-report :is(.bep-sec--kv,.bep-sec--imza){break-inside:avoid;page-break-inside:avoid}
+.ka-report .bep-imzalar{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:4mm}.ka-report .bep-imzalar>div{display:flex;flex-direction:column;align-items:center;padding:2mm;border:.25mm solid var(--ka-report-text);text-align:center;font-size:10pt}.ka-report .bep-imzalar i{flex:1 0 14mm}
+.ka-report .bep-onay{display:grid;justify-items:center;width:70mm;margin:6mm 0 0 auto;font-size:10.5pt;text-align:center}.ka-report .bep-onay i{height:13mm}
 .ka-report .bep-title{margin:0 0 1mm;font-family:inherit!important;font-size:14pt;font-weight:700;letter-spacing:.2mm}
 .ka-report .bep-sub{margin:0;font-size:10.5pt}
 .ka-report .bep-sec{margin:0 0 3mm}
@@ -12029,6 +12032,7 @@ html .ka-photo-crop .ka-modal__footer{flex:0 0 auto}
 .ka-report .bep-tbl th,.ka-report .bep-tbl td{padding:1.2mm 1.8mm;border:.25mm solid var(--ka-report-text);vertical-align:top;text-align:left;overflow-wrap:anywhere}
 .ka-report .bep-tbl th{background:color-mix(in srgb,var(--ka-report-text) 9%,var(--ka-report-bg));font-size:9pt;font-weight:700}
 .ka-report .bep-tbl td{white-space:pre-wrap}
+.ka-report .bep-tbl :is(th,td){font-size:9.5pt!important}.ka-report .bep-goals .bep-chk{font-size:8.5pt!important}
 .ka-report .bep-tbl tr{break-inside:avoid}
 .ka-report .bep-kv th{width:17%}
 .ka-report .bep-kv td{width:33%}
@@ -12049,11 +12053,6 @@ html .ka-photo-crop .ka-modal__footer{flex:0 0 auto}
 .ka-report .bep-chk{font-size:8.5pt;line-height:1.5}
 .ka-report .bep-mini{margin-top:1mm;font-size:8pt;font-style:italic}
 .ka-report .bep-empty{font-style:italic;text-align:center}
-.ka-report .bep-team{margin-bottom:3mm}
-.ka-report .bep-team th:nth-child(1){width:34%}
-.ka-report .bep-team th:nth-child(2){width:40%}
-.ka-report .bep-team th:nth-child(3){width:26%;text-align:center}
-.ka-report .bep-sign td{height:14mm;vertical-align:middle}
 
 /* ===== A4 FORM — TYMM gözlem formu (.tm-*) =====
    js/modules/tymm-olcek-print.js çıktısı (A4 yatay); renk --ka-report-text / --ka-report-bg belirteçlerinden gelir.
@@ -14597,6 +14596,7 @@ html[data-theme] #v2ModuleRoot .ka-bep-sub{display:flex;flex-direction:column;ga
 html[data-theme] #v2ModuleRoot .ka-bep-kda{width:100%;display:grid;grid-template-columns:var(--ka-ic-22) minmax(0,1fr) auto;align-items:center;gap:var(--ka-sp-8)}
 html[data-theme] #v2ModuleRoot .ka-bep-kda>span{font-size:var(--ka-fs-12);font-weight:var(--ka-fw-800);color:var(--ka-text-muted);text-align:center}
 html[data-theme] #v2ModuleRoot .ka-bep-team{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--ka-sp-8)}
+@media(max-width:767px){html[data-theme] #v2ModuleRoot .ka-bep-team{grid-template-columns:minmax(0,1fr);justify-items:stretch}html[data-theme] #v2ModuleRoot .ka-bep-team .ka-bep-goal__acts{justify-self:end}}
 html[data-theme] #v2ModuleRoot .ka-bep-issues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--ka-sp-6)}
 html[data-theme] #v2ModuleRoot .ka-bep-issues li{display:flex;align-items:center;justify-content:space-between;gap:var(--ka-sp-10);padding:var(--ka-sp-8) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-danger);border-left:var(--ka-sp-4) solid var(--ka-danger);border-radius:var(--ka-r-4);background:color-mix(in srgb,var(--ka-danger) 8%,transparent);font-size:var(--ka-fs-13);line-height:var(--ka-lh-1-4)}
 html[data-theme] #v2ModuleRoot .ka-bep-okmsg{margin:0;padding:var(--ka-sp-10) var(--ka-sp-12);border:var(--ka-border-w) solid var(--ka-success);border-radius:var(--ka-r-4);background:color-mix(in srgb,var(--ka-success) 10%,transparent);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-700)}

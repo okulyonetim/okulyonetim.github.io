@@ -45,11 +45,11 @@ function model(rec,ctx={}){
   ['Eğitim ortamı düzenlemeleri',rec.duzenleme.ortam],['Sınav ve değerlendirme uyarlamaları',rec.duzenleme.sinav],
   ['Destek eğitim hizmetleri',rec.duzenleme.destek],['Davranış desteği',rec.duzenleme.davranis],['Aile katılımı',rec.duzenleme.aile]
  ]});
- bloklar.push({tur:'imza',baslik:`${++n}. BEP GELİŞTİRME EKİBİ`,satirlar:rec.ekip.length?rec.ekip:c.defaultTeam(),toplanti:[
+ bloklar.push({tur:'imza',baslik:`${++n}. BEP GELİŞTİRME BİRİMİ`,satirlar:rec.ekip.length?rec.ekip:c.defaultTeam(),onay:{ad:rec.onay?.ad||'',unvan:rec.onay?.unvan||'Okul Müdürü'},toplanti:[
   ['BEP toplantı tarihi',c.trDate(rec.toplanti.tarih),'Toplantı yeri',rec.toplanti.yer],
   ['Sonraki değerlendirme',c.trDate(rec.toplanti.sonraki),'Hazırlayan',rec.olusturanAd||'']
  ]});
- return{baslik:BASLIK,okul:rec.okul||ctx.okulAdi||'',yil:rec.yil,bloklar,altBilgi:`${o.adSoyad||'Öğrenci'} · BEP · ${rec.yil}`};
+ return{baslik:BASLIK,logo:ctx.logo||'',okul:String(rec.okul||ctx.okulAdi||'').toLocaleUpperCase('tr'),yil:rec.yil,bloklar,altBilgi:`${o.adSoyad||'Öğrenci'} · BEP · ${rec.yil}`};
 }
 
 /* ── HTML (yazdırma / PDF) ── */
@@ -72,21 +72,21 @@ function htmlAmac(b){
  return`${baslik}${ders}${perf}<table class="bep-tbl bep-goals"><thead><tr><th>Kod</th><th>Uzun dönemli amaç</th><th>Kısa dönemli amaçlar</th><th>Yöntem ve teknikler</th><th>Araç ve gereçler</th><th>Ölçüt</th><th>Başlama – bitiş</th><th>Değerlendirme</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function htmlImza(b){
- const k=b.satirlar.map(x=>`<tr class="bep-sign"><td>${hucre(x.unvan)}</td><td>${hucre(x.ad)}</td><td></td></tr>`).join('');
- return`<table class="bep-tbl bep-team"><thead><tr><th>Görevi</th><th>Adı soyadı</th><th>İmza</th></tr></thead><tbody>${k}</tbody></table>${htmlKv({satirlar:b.toplanti})}`;
+ const k=b.satirlar.map(x=>`<div><b>${hucre(x.unvan)}</b><i></i><span>${hucre(x.ad)||'……………………………'}</span></div>`).join('');
+ return`${htmlKv({satirlar:b.toplanti})}<div class="bep-imzalar">${k}</div><div class="bep-onay"><b>UYGUNDUR</b><span>…… / …… / 20……</span><i></i><span>${hucre(b.onay.ad)||'……………………………'}</span><span>${esc(b.onay.unvan)}</span></div>`;
 }
 function html(m){
  const parts=m.bloklar.map(b=>{
   if(b.tur==='amac')return`<section class="bep-sec bep-sec-goals">${htmlAmac(b)}</section>`;
   const baslik=`<h2 class="bep-h">${esc(b.baslik)}</h2>`;
-  return`<section class="bep-sec">${baslik}${b.tur==='kv'?htmlKv(b):b.tur==='metin'?htmlMetin(b):htmlImza(b)}</section>`;
+  return`<section class="bep-sec bep-sec--${b.tur}">${baslik}${b.tur==='kv'?htmlKv(b):b.tur==='metin'?htmlMetin(b):htmlImza(b)}</section>`;
  });
- return`<div class="bep-print"><article class="bep-doc"><header class="bep-head"><h1 class="bep-title">${esc(m.baslik)}</h1><p class="bep-sub">${esc([m.okul,m.yil+' Eğitim Öğretim Yılı'].filter(Boolean).join(' · '))}</p></header>${parts.join('')}</article></div>`;
+ return`<div class="bep-print"><article class="bep-doc"><header class="bep-head">${m.logo?`<img src="${esc(m.logo)}" alt="">`:'<i></i>'}<div>${m.okul?`<p class="bep-okul">${esc(m.okul)}</p>`:''}<h1 class="bep-title">${esc(m.baslik)}</h1><p class="bep-sub">${esc(m.yil)} EĞİTİM ÖĞRETİM YILI</p></div><i></i></header>${parts.join('')}</article></div>`;
 }
 function print(rec,ctx={}){
  if(!global.ReportEngine?.printReport){global.toast?.('Rapor motoru hazır değil.');return false}
- const m=model(rec,{okulAdi:ctx.okulAdi||global.ReportEngine.schoolInfo?.().okulAdi||''});
- global.ReportEngine.printReport('BEP',html(m),{fileName:core().fileName(rec),yon:'yatay',akis:true,kenarBosluk:10,logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' '});
+ const m=model(rec,{okulAdi:ctx.okulAdi||global.ReportEngine.schoolInfo?.().okulAdi||'',logo:ctx.logo||''});
+ global.ReportEngine.printReport('BEP',html(m),{fileName:core().fileName(rec),yon:'yatay',akis:true,kenarBosluk:15,duzenle:true,logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' '});
  return true;
 }
 
@@ -137,14 +137,17 @@ function wordAmac(b){
  return out.join('');
 }
 function wordImza(b){
- const w=[5400,6000,3998];
- const t=table(w,[row([th('Görevi',w[0]),th('Adı soyadı',w[1]),th('İmza',w[2],{jc:'center'})],{head:1}),...b.satirlar.map(x=>row([cell(para(x.unvan,{sz:20}),w[0],{v:'center'}),cell(para(x.ad,{sz:20}),w[1],{v:'center'}),cell('',w[2])],{min:760}))]);
- return t+para('',{after:80})+wordKv(b.toplanti);
+ /* Dörtlü imza kutuları, altta sağda okul müdürünün onayı */
+ const g=Math.floor(GENISLIK/4),w=[g,g,g,GENISLIK-3*g],satir=[];
+ for(let i=0;i<b.satirlar.length;i+=4){const l=b.satirlar.slice(i,i+4);while(l.length<4)l.push(null);satir.push(row(l.map((x,j)=>cell(x?[para(x.unvan,{b:1,sz:18,jc:'center',after:760}),para(x.ad||'……………………………',{sz:20,jc:'center'})]:'',w[j])),{min:1500}))}
+ const son=[para('UYGUNDUR',{b:1,sz:20,jc:'center',before:200,keep:1}),para('…… / …… / 20……',{sz:20,jc:'center',after:700,keep:1}),para(b.onay.ad||'……………………………',{sz:20,jc:'center',keep:1}),para(b.onay.unvan,{sz:20,jc:'center'})].map(p=>p.replace('<w:pPr>','<w:pPr>').replace('<w:jc ','<w:ind w:left="10400"/><w:jc ')).join('');
+ return wordKv(b.toplanti)+para('',{after:80})+table(w,satir)+son;
 }
 function belgeXml(m){
  const g=[];
+ if(m.okul)g.push(para(m.okul,{b:1,sz:24,jc:'center',after:20}));
  g.push(para(m.baslik,{b:1,sz:28,jc:'center',after:40}));
- g.push(para([m.okul,`${m.yil} Eğitim Öğretim Yılı`].filter(Boolean).join(' · '),{sz:21,jc:'center',after:160}));
+ g.push(para(`${m.yil} EĞİTİM ÖĞRETİM YILI`,{sz:21,jc:'center',after:160}));
  m.bloklar.forEach(b=>{
   if(b.tur==='amac'){g.push(wordAmac(b));return}
   g.push(para(b.baslik,{b:1,sz:22,before:200,after:80,keep:1}));

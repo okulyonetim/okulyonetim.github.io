@@ -1,6 +1,7 @@
 /* Koruk Asistan — BEP Dosyası Hazırla
  * Öğretmenin kendi öğrencileri için BEP dosyaları: kayıtlı dosya listesi + 6 adımlı hazırlama ekranı.
  * Kayıtlar oy_bepDosyalari koleksiyonunda DeviceData/SyncEngine ile tutulur; her öğretmen yalnız kendi dosyalarını görür (yönetici hepsini).
+ * Öğrenci okul listesinden seçilir; sınıf öğretmeni, müdür yardımcısı, dersin öğretmenleri, rehber öğretmen ve veli kayıtlardan gelir (BepCore.ekipOner).
  * Kazanım kataloğu data/bep/ altındadır; mantık bep-core.js, çıktı (yazdır/PDF/Word) bep-print.js içindedir.
  */
 (function(global){
@@ -19,7 +20,7 @@ const isAdmin=()=>user().admin===true;
 const toast=m=>global.toast?.(m);
 
 /* ── ekran durumu ── */
-const S={view:'list',step:'ogrenci',rec:null,dirty:false,query:'',ders:'',panel:'',gradePick:0,courseQ:'',kzQ:'',units:null,unitsKey:'',open:{},stQ:''};
+const S={view:'list',step:'ogrenci',rec:null,dirty:false,query:'',ders:'',panel:'',gradePick:0,courseQ:'',kzQ:'',units:null,unitsKey:'',open:{},stQ:'',stSinif:'',elle:false,degis:false};
 let catalog=null,catalogErr='',catalogLoading=null,saveTimer=0,remoteAt=0,mounted=null,unsubList=null;
 const dersCache=new Map();
 
@@ -58,7 +59,8 @@ async function prepare(){
  try{
   const u=user();
   SE.register(T,col,{query:q=>u.admin===true||!u.uid?q:q.where('sahipUid','==',u.uid)});
-  await SE.localHydrate([T]);SE.schedule?.(100);refreshRemote();
+  const l=['veliler','siniflar','ogretmenler','dersProgrami','okulBilgileri'].filter(k=>global.COL[k]);l.forEach(k=>SE.register(k,global.COL[k]));
+  await SE.localHydrate([T,...l]);SE.schedule?.(100);refreshRemote();
  }catch(e){console.warn('[BEP]',e?.message||e)}
 }
 
@@ -69,8 +71,14 @@ function schoolCtx(){
  const id=user().bagliOgretmenId||user().ogretmenId||'';
  const t=rows('ogretmenler').find(o=>String(o.id)===String(id));
  const name=p=>p?(`${p.ad||''} ${p.soyad||''}`.trim()||p.adSoyad||''):'';
- return{okul:globalThis.SchoolIdentity?.okulAdi?.()||x.okulAdi||x.ad||global.ReportEngine?.schoolInfo?.().okulAdi||'',mudur:name(mudur),ogretmen:name(t)};
+ return{mudurId:x.mudurId||x.mudirId||'',okul:globalThis.SchoolIdentity?.okulAdi?.()||x.okulAdi||x.ad||global.ReportEngine?.schoolInfo?.().okulAdi||'',mudur:name(mudur),ogretmen:name(t)};
 }
+const okulVerisi=()=>({ogretmenler:rows('ogretmenler'),siniflar:rows('siniflar'),program:rows('dersProgrami'),ogrenciler:rows('veliler'),mudurId:schoolCtx().mudurId});
+/* Belgenin okulu öğrencinin sınıfına göre belirlenir: 1–4 ilkokul, 5–8 ortaokul. */
+const kademe=r=>{const n=Number(r?.ogrenci?.sinif);return n>=1&&n<=4?'ilkokul':n>=5&&n<=8?'ortaokul':''};
+const okulAdi=r=>(kademe(r)&&global.SchoolIdentity?.okulAdi?.(kademe(r)))||schoolCtx().okul;
+const ciktiCtx=r=>({okulAdi:okulAdi(r),logo:global.SchoolIdentity?.logo?.(kademe(r)||undefined)||''});
+const ekipTazele=o=>C().ekipYenile(S.rec,okulVerisi(),o);
 function newRecord(){
  const s=schoolCtx(),u=user();
  return C().blank({uid:u.uid||'',ad:u.adSoyad||u.ad||u.kullaniciAdi||s.ogretmen,okul:s.okul,mudur:s.mudur,ogretmen:s.ogretmen});
@@ -95,7 +103,7 @@ function showStatus(){
 async function save({silent=false}={}){
  clearTimeout(saveTimer);
  const r=S.rec;if(!r)return false;
- if(!String(r.ogrenci.adSoyad||'').trim()){if(!silent)toast('Kaydetmek için öğrencinin adını yazın.');return false}
+ if(!String(r.ogrenci.adSoyad||'').trim()){if(!silent)toast('Kaydetmek için önce öğrenciyi seçin.');return false}
  try{
   const u=user();
   if(!r.id)r.id=device().newId();
@@ -181,34 +189,51 @@ const optTani=()=>catalog?.tanilar||[];
 const optOlcut=()=>catalog?.olcutler?.length?catalog.olcutler:C().OLCUTLER;
 
 /* 1 · Öğrenci */
-function studentMatches(q){
- const t=C().tr(q).trim();if(t.length<2)return[];
- const cls=rows('siniflar');
- return rows('veliler').filter(v=>C().tr(v.ogrenciAdi).includes(t)).slice(0,8).map(v=>{
-  const c=cls.find(x=>x.id===v.sinifId),ad=String(c?.ad||c?.sinifAdi||v.sinifId||'');
-  return{id:v.id,ad:v.ogrenciAdi||'',no:v.ogrenciNo||'',sinifAd:ad};
- });
+const benimId=()=>String(user().bagliOgretmenId||user().ogretmenId||'');
+const sinifAdi=id=>{const c=rows('siniflar').find(x=>x.id===id);return String(c?.ad||c?.sinifAdi||'')};
+/* Öğretmenin kendi sınıfı ve derse girdiği sınıflar önce gelir. */
+function sinifSecenekleri(){
+ const id=benimId(),k=v=>C().tr(v).replace(/[^a-z0-9ğüşıöç]/g,''),girer=new Set(rows('dersProgrami').filter(p=>id&&String(p.ogretmenId||'')===id).map(p=>k(p.sinif||p.sinifAdi||p.sube)));
+ const l=rows('siniflar').filter(c=>c.ad).map(c=>({id:c.id,ad:c.ad,sira:id&&String(c.sinifOgretmeniId||'')===id?0:girer.has(k(c.ad))?1:2})).sort((a,b)=>String(a.ad).localeCompare(String(b.ad),'tr',{numeric:true}));
+ return{benim:l.filter(x=>x.sira<2).sort((a,b)=>a.sira-b.sira),diger:l.filter(x=>x.sira===2)};
+}
+function studentMatches(){
+ const t=C().tr(S.stQ).trim(),v=rows('veliler').filter(x=>x.ogrenciAdi&&(t?C().tr(`${x.ogrenciAdi} ${x.ogrenciNo||''}`).includes(t):S.stSinif&&x.sinifId===S.stSinif));
+ return v.sort((a,b)=>String(a.ogrenciAdi).localeCompare(String(b.ogrenciAdi),'tr')).slice(0,60).map(x=>({id:x.id,ad:x.ogrenciAdi,no:x.ogrenciNo||'',sinifAd:sinifAdi(x.sinifId)}));
 }
 function studentResults(list){
- return list.length?`<ul class="ka-bep-pickrows">${list.map(s=>`<li><button type="button" data-bep-act="stpick" data-id="${esc(s.id)}"><strong>${esc(s.ad)}</strong><small>${esc(s.sinifAd)}${s.no?' · No '+esc(s.no):''}</small></button></li>`).join('')}</ul>`:'';
+ if(!list.length)return`<p class="ka-bep-empty">${S.stQ||S.stSinif?'Uyan öğrenci yok.':'Sınıfı seçince öğrenciler burada listelenir.'}</p>`;
+ const yil=S.rec.yil,var_=new Map(records().filter(r=>r.yil===yil&&r.id!==S.rec.id).map(r=>[r.ogrenci.id||C().tr(r.ogrenci.adSoyad),r]));
+ return `<ul class="ka-bep-pickrows">${list.map(s=>{const e=var_.get(s.id)||var_.get(C().tr(s.ad));return`<li><button type="button" data-bep-act="stpick" data-id="${esc(s.id)}"><strong>${esc(s.ad)}</strong><small>${esc([s.sinifAd,s.no?`No ${s.no}`:'',e?`${yil} BEP dosyası var`:''].filter(Boolean).join(', '))}</small></button></li>`}).join('')}</ul>`;
+}
+function ogrenciSec(){
+ const l=sinifSecenekleri();if(!S.stSinif&&l.benim.length)S.stSinif=l.benim[0].id;
+ const op=a=>a.map(c=>`<option value="${esc(c.id)}" ${c.id===S.stSinif?'selected':''}>${esc(c.ad)}</option>`).join('');
+ return`<article class="ka-card"><div class="ka-card__body ka-stack">
+  <div class="ka-bep-panel__head"><strong>BEP hangi öğrenci için hazırlanacak?</strong>${S.degis?'<button class="ka-btn ka-btn--secondary" type="button" data-bep-act="st-vazgec">Vazgeç</button>':''}</div>
+  <div class="ka-grid">${field('Sınıf',`<select class="ka-input" data-bep-stsinif><option value="">Seçin</option>${l.benim.length?`<optgroup label="Sınıflarım">${op(l.benim)}</optgroup><optgroup label="Diğer sınıflar">${op(l.diger)}</optgroup>`:op(l.diger)}</select>`)}${field('Ya da adıyla arayın',`<input class="ka-input" type="search" placeholder="Öğrencinin adı veya numarası" value="${esc(S.stQ)}" data-bep-stq autocomplete="off">`)}</div>
+  <div data-bep-stres>${studentResults(studentMatches())}</div>
+  <button class="ka-btn ka-btn--secondary" type="button" data-bep-act="st-elle">Listede yok, elle yazacağım</button>
+ </div></article>`;
 }
 function stepOgrenci(){
  const r=S.rec,o=r.ogrenci;
+ if(S.degis||(!o.adSoyad&&!S.elle))return ogrenciSec();
  const y=Number(r.yil.slice(0,4)),yils=[`${y-1}-${y}`,r.yil,`${y+1}-${y+2}`];
  const sel=gradeOptions().map(g=>`<option value="${g.sinif}" ${String(g.sinif)===o.sinif?'selected':''}>${esc(g.ad)}</option>`).join('');
  return`<article class="ka-card"><div class="ka-card__body ka-stack">
-  <strong>Öğrenci bilgileri</strong>
-  <label class="ka-field"><span class="ka-field__label">Okul listesinden bul (isteğe bağlı)</span><input class="ka-input" type="search" placeholder="Adını yazmaya başlayın" value="${esc(S.stQ)}" data-bep-stq autocomplete="off"></label>
-  <div data-bep-stres>${studentResults(studentMatches(S.stQ))}</div>
+  <div class="ka-bep-panel__head"><strong>Öğrenci bilgileri</strong><button class="ka-btn ka-btn--secondary" type="button" data-bep-act="st-degis">${o.adSoyad?'Başka öğrenci seç':'Listeden seç'}</button></div>
+  ${o.id?'<p class="ka-muted">Bilgiler öğrenci kaydından geldi; yanlış olanı buradan düzeltebilirsiniz.</p>':''}
   <div class="ka-grid">
    ${field('Adı soyadı',input('ogrenci.adSoyad','text','Örn: Ali Yılmaz'))}
    ${field('Sınıfı',`<select class="ka-input" data-bep-f="ogrenci.sinif"><option value="">Seçin</option>${sel}</select>`)}
    ${field('Şubesi',input('ogrenci.sube','text','Örn: A'))}
    ${field('Okul numarası',input('ogrenci.no','text',''))}
    ${field('Doğum tarihi',input('ogrenci.dogum','date'))}
+   ${field('Velisi',input('ogrenci.veli','text','Adı soyadı'))}
    ${field('Eğitim öğretim yılı',`<select class="ka-input" data-bep-f="yil">${yils.map(v=>`<option value="${v}" ${v===r.yil?'selected':''}>${v}</option>`).join('')}</select>`)}
+   ${field('Okul adı',input('okul','text','Okulun adı'))}
   </div>
-  ${field('Okul adı',input('okul','text','Okulun adı'))}
  </div></article>
  <article class="ka-card"><div class="ka-card__body ka-stack">
   <strong>Tanı ve rapor</strong>
@@ -349,9 +374,11 @@ function stepDuzenleme(){
 
 /* 5 · Ekip */
 function stepEkip(){
- const r=S.rec;
- const team=r.ekip.map((x,i)=>`<div class="ka-bep-team"><div class="ka-grid"><input class="ka-input" type="text" value="${esc(x.unvan)}" placeholder="Görevi" data-bep-team="${i}:unvan" aria-label="Görevi"><input class="ka-input" type="text" value="${esc(x.ad)}" placeholder="Adı soyadı" data-bep-team="${i}:ad" aria-label="Adı soyadı"></div><span class="ka-bep-goal__acts"><button type="button" class="ka-bep-x" data-bep-act="team-up" data-i="${i}" aria-label="Yukarı" ${i===0?'disabled':''}>▲</button><button type="button" class="ka-bep-x" data-bep-act="team-down" data-i="${i}" aria-label="Aşağı" ${i===r.ekip.length-1?'disabled':''}>▼</button><button type="button" class="ka-bep-x" data-bep-act="team-rm" data-i="${i}" aria-label="Sil">✕</button></span></div>`).join('');
- return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>BEP geliştirme ekibi</strong><p class="ka-muted">İmza bölümüne bu sırayla yazılır. Veli ve gerekirse öğrenci ekipte yer alır.</p>${team||'<p class="ka-muted">Ekipte kimse yok.</p>'}<button class="ka-btn ka-btn--secondary" type="button" data-bep-act="team-add">＋ Kişi ekle</button></div></article>
+ const r=S.rec,adlar=[...new Set(rows('ogretmenler').filter(t=>t.aktif!==false).map(t=>`${t.ad||''} ${t.soyad||''}`.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+ const team=r.ekip.map((x,i)=>`<div class="ka-bep-team"><div class="ka-grid">${field('Görevi',`<input class="ka-input" type="text" value="${esc(x.unvan)}" data-bep-team="${i}:unvan">`)}${field('Adı soyadı',`<input class="ka-input" type="text" value="${esc(x.ad)}" placeholder="${x.rol==='baskan'||x.rol==='rehber'?'Listeden seçin ya da yazın':'Yazın'}" data-bep-team="${i}:ad" list="bepKisiler" autocomplete="off">`)}</div><span class="ka-bep-goal__acts"><button type="button" class="ka-bep-x" data-bep-act="team-up" data-i="${i}" aria-label="Yukarı" ${i===0?'disabled':''}>▲</button><button type="button" class="ka-bep-x" data-bep-act="team-down" data-i="${i}" aria-label="Aşağı" ${i===r.ekip.length-1?'disabled':''}>▼</button><button type="button" class="ka-bep-x" data-bep-act="team-rm" data-i="${i}" aria-label="${esc(x.unvan||'Kişi')} satırını sil">✕</button></span></div>`).join('');
+ return`<datalist id="bepKisiler">${adlar.map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist>
+ <article class="ka-card"><div class="ka-card__body ka-stack"><div class="ka-bep-panel__head"><strong>BEP geliştirme birimi</strong><button class="ka-btn ka-btn--secondary" type="button" data-bep-act="team-yenile">Kayıtlardan yenile</button></div><p class="ka-muted">Kişiler okul kayıtlarından gelir; dersin öğretmeni, dersi ekleyince eklenir. İmza kutuları bu sırayla basılır.</p>${team||'<p class="ka-muted">Ekipte kimse yok.</p>'}<button class="ka-btn ka-btn--secondary" type="button" data-bep-act="team-add">＋ Kişi ekle</button></div></article>
+ <article class="ka-card"><div class="ka-card__body ka-stack"><strong>Onay</strong><p class="ka-muted">İmzaların altında, sağda “Uygundur” bölümünde yer alır.</p><div class="ka-grid">${field('Onaylayan',input('onay.ad','text','Adı soyadı','list="bepKisiler"'))}${field('Unvanı',input('onay.unvan','text','Okul Müdürü'))}</div></div></article>
  <article class="ka-card"><div class="ka-card__body ka-stack"><strong>Toplantı</strong><div class="ka-grid">${field('BEP toplantı tarihi',input('toplanti.tarih','date'))}${field('Toplantı yeri',input('toplanti.yer','text','Örn: Rehberlik servisi'))}${field('Sonraki değerlendirme',input('toplanti.sonraki','date'))}</div></div></article>`;
 }
 
@@ -361,7 +388,7 @@ function stepCikti(){
  const list=issues.length?`<ul class="ka-bep-issues">${issues.map(x=>`<li><span>${esc(x.ileti)}</span><button type="button" class="ka-btn ka-btn--secondary" data-bep-act="jump" data-step="${x.adim}">${esc(names[x.adim])}</button></li>`).join('')}</ul>`:'<p class="ka-bep-okmsg">Dosya eksiksiz görünüyor.</p>';
  return`<article class="ka-card"><div class="ka-card__body ka-stack"><strong>${esc(C().titleOf(S.rec))}</strong>
   <p class="ka-muted">${sm.ders} ders · ${sm.amac} uzun dönemli amaç · ${sm.kda} kısa dönemli amaç</p>${list}</div></article>
- <article class="ka-card"><div class="ka-card__body ka-stack"><strong>Çıktı al</strong><p class="ka-muted">Belge A4 yatay hazırlanır. İmzalar için ekip bölümü boş bırakılır; yazdırıp ıslak imza ile onaylayın.</p>
+ <article class="ka-card"><div class="ka-card__body ka-stack"><strong>Çıktı al</strong><p class="ka-muted">Belge A4 yatay hazırlanır. Son bölümde ekibin imza kutuları ve okul müdürünün onayı yer alır.</p>
   <div class="ka-bep-actions"><button class="ka-btn" type="button" data-bep-act="print">Yazdır / PDF</button><button class="ka-btn ka-btn--secondary" type="button" data-bep-act="word">Word olarak indir</button><button class="ka-btn ka-btn--secondary" type="button" data-bep-act="save">Kaydet</button></div></div></article>`;
 }
 const STEP_VIEWS={ogrenci:stepOgrenci,performans:stepPerformans,amaclar:stepAmaclar,duzenleme:stepDuzenleme,ekip:stepEkip,cikti:stepCikti};
@@ -448,6 +475,8 @@ function specList(spec){
 function onInput(e){
  if(!inPage(e))return;
  const el=e.target,d=el.dataset;
+ /* Arama kutusundan çıkarken gelen "change" listeyi yeniden çizerse listedeki ilk dokunuş kaybolur; liste zaten yazarken yenilendi. */
+ if(e.type==='change'&&el.type==='search')return;
  if(el.matches('[data-bep-search]')){S.query=el.value;refreshList();return}
  if(!S.rec)return;
  if(d.bepF!==undefined){
@@ -455,13 +484,15 @@ function onInput(e){
   if(d.bepF==='ogrenci.sinif'){setPath(d.bepF,v);S.gradePick=0}
   else setPath(d.bepF,v);
   if(d.bepF==='ogrenci.adSoyad'){const t=mounted.querySelector('.ka-bep-bar__title strong');if(t)t.textContent=v.trim()||'Yeni BEP dosyası'}
+  if(d.bepF.startsWith('onay.'))S.rec.onay.elle=true;
+  if(e.type==='change'&&/^ogrenci\.(sinif|sube|adSoyad|veli)$/.test(d.bepF)){if(d.bepF==='ogrenci.sinif')S.rec.okul=okulAdi(S.rec);ekipTazele()}
   markDirty();if(e.type==='change')refreshNav();return;
  }
  if(d.bepGa!==undefined){const f=findGoal(d.gid);if(f){f.g[d.bepGa]=el.value;markDirty()}return}
  if(el.matches('[data-bep-kda]')){const f=findGoal(d.gid),k=f?.g.kda.find(x=>x.id===d.kid);if(k){k.metin=el.value;markDirty()}return}
  if(el.matches('[data-bep-dp]')){const c=activeCourse();if(c){c.performans=el.value;markDirty()}return}
- if(d.bepTeam!==undefined){const[i,k]=d.bepTeam.split(':'),m=S.rec.ekip[Number(i)];if(m){m[k]=el.value;markDirty()}return}
- if(el.matches('[data-bep-stq]')){S.stQ=el.value;const box=mounted.querySelector('[data-bep-stres]');if(box)box.innerHTML=studentResults(studentMatches(S.stQ));return}
+ if(d.bepTeam!==undefined){const[i,k]=d.bepTeam.split(':'),m=S.rec.ekip[Number(i)];if(m){m[k]=el.value;m.elle=true;markDirty()}return}
+ if(el.matches('[data-bep-stq],[data-bep-stsinif]')){if(el.matches('select'))S.stSinif=el.value;else S.stQ=el.value;const box=mounted.querySelector('[data-bep-stres]');if(box)box.innerHTML=studentResults(studentMatches());return}
  if(el.matches('[data-bep-grade]')){S.gradePick=Number(el.value)||0;const box=mounted.querySelector('[data-bep-courselist]');if(box)box.innerHTML=courseListHtml();return}
  if(el.matches('[data-bep-cq]')){S.courseQ=el.value;const box=mounted.querySelector('[data-bep-courselist]');if(box)box.innerHTML=courseListHtml();return}
  if(el.matches('[data-bep-kq]')){S.kzQ=el.value;const c=activeCourse(),box=mounted.querySelector('[data-bep-kzlist]');if(c&&box)box.innerHTML=kazanimRows(c);return}
@@ -520,7 +551,8 @@ function onClick(e){
 /* ── eylemler ── */
 async function openRec(rec){
  await loadCatalog();
- S.rec=C().normalize(rec);S.view='edit';S.step='ogrenci';S.dirty=false;S.ders=S.rec.dersler[0]?.key||'';S.panel='';S.courseQ='';S.kzQ='';S.units=null;S.open={};S.stQ='';S.gradePick=0;
+ S.rec=C().normalize(rec);S.view='edit';S.step='ogrenci';S.dirty=false;S.ders=S.rec.dersler[0]?.key||'';S.panel='';S.courseQ='';S.kzQ='';S.units=null;S.open={};S.stQ='';S.stSinif='';S.elle=false;S.degis=false;S.gradePick=0;
+ if(S.rec.ogrenci.adSoyad)ekipTazele({bosOlan:true});
  render();global.scrollTo?.(0,0);
 }
 async function closeEdit(){
@@ -531,12 +563,12 @@ async function closeEdit(){
 async function printNow(rec){
  const issues=C().check(rec);
  if(issues.length&&!global.confirm(`Dosyada ${issues.length} eksik var. Yine de yazdırılsın mı?`))return;
- global.BepPrint.print(rec,{okulAdi:schoolCtx().okul});
+ global.BepPrint.print(rec,ciktiCtx(rec));
 }
 async function wordNow(rec){
  const issues=C().check(rec);
  if(issues.length&&!global.confirm(`Dosyada ${issues.length} eksik var. Yine de Word dosyası hazırlansın mı?`))return;
- try{await global.BepPrint.word(rec,{okulAdi:schoolCtx().okul});toast('Word dosyası hazırlandı.')}
+ try{await global.BepPrint.word(rec,ciktiCtx(rec));toast('Word dosyası hazırlandı.')}
  catch(err){toast('Word dosyası hazırlanamadı: '+(err?.message||err))}
 }
 function stepIndex(){return C().ADIMLAR.findIndex(a=>a.id===S.step)}
@@ -569,11 +601,12 @@ const ACTIONS={
  'reload-catalog':async()=>{catalog=null;await loadCatalog();renderBody()},
  'stpick':b=>{
   const v=rows('veliler').find(x=>x.id===b.dataset.id);if(!v)return;
-  const c=rows('siniflar').find(x=>x.id===v.sinifId),ad=String(c?.ad||c?.sinifAdi||v.sinifId||'');
-  const o=S.rec.ogrenci;o.adSoyad=v.ogrenciAdi||o.adSoyad;o.no=v.ogrenciNo||o.no;
-  const g=C().gradeOf(ad);if(g)o.sinif=String(g);
-  const sube=ad.match(/([A-ZÇĞİÖŞÜ])\s*$/i);if(sube)o.sube=sube[1].toLocaleUpperCase('tr');
-  S.stQ='';markDirty();renderBody();
+  const eski=records().find(r=>r.yil===S.rec.yil&&r.id!==S.rec.id&&(r.ogrenci.id===v.id||C().tr(r.ogrenci.adSoyad)===C().tr(v.ogrenciAdi)));
+  if(eski&&!S.rec.id&&global.confirm(`${v.ogrenciAdi} için ${S.rec.yil} yılında hazırlanmış bir BEP dosyası var. O dosya açılsın mı?`))return openRec(eski);
+  const ad=sinifAdi(v.sinifId),o=S.rec.ogrenci,baska=!!o.id&&o.id!==v.id,g=C().gradeOf(ad),sube=ad.match(/([A-ZÇĞİÖŞÜ])\s*$/i);
+  Object.assign(o,{id:v.id,adSoyad:v.ogrenciAdi||'',no:String(v.ogrenciNo||''),veli:v.veliAdi||'',sinif:g?String(g):'',sube:sube?sube[1].toLocaleUpperCase('tr'):'',dogum:C().isoOk(v.dogumTarihi)?v.dogumTarihi:''});
+  if(baska)Object.assign(o,{tani:[],taniNot:'',raporTarihi:'',raporKurum:''});
+  S.rec.okul=okulAdi(S.rec);ekipTazele();S.stQ='';S.degis=false;S.elle=false;markDirty();renderBody();
  },
  'panel':b=>{
   const p=b.dataset.p||'';
@@ -594,14 +627,14 @@ const ACTIONS={
   const course=catalog?C().coursesOf(catalog,grade).find(c=>c.key===key):null;if(!course)return;
   const c=C().addCourse(S.rec,course);
   if(!c){toast('En fazla '+C().LIMIT.ders+' ders eklenebilir.');return}
-  S.ders=c.key;S.panel='kazanim';markDirty();
+  ekipTazele();S.ders=c.key;S.panel='kazanim';markDirty();
   ACTIONS.panel({dataset:{p:'kazanim'}});
  },
  'set-course':b=>{S.ders=b.dataset.key;S.panel='';S.units=null;renderBody()},
  'rm-course':b=>{
   const c=S.rec.dersler.find(x=>x.key===b.dataset.key);if(!c)return;
   if(c.amaclar.length&&!global.confirm(`${c.ad} dersi ve ${c.amaclar.length} amacı çıkarılsın mı?`))return;
-  C().removeCourse(S.rec,c.key);S.ders=S.rec.dersler[0]?.key||'';S.panel='';markDirty();renderBody();
+  C().removeCourse(S.rec,c.key);ekipTazele();S.ders=S.rec.dersler[0]?.key||'';S.panel='';markDirty();renderBody();
  },
  'manual-goal':()=>{
   const c=activeCourse();if(!c)return;
@@ -632,8 +665,12 @@ const ACTIONS={
   const ta=mounted.querySelector(`[data-bep-f="${path}"]`);if(ta)ta.value=val(path);
   markDirty();
  },
- 'team-add':()=>{if(S.rec.ekip.length>=C().LIMIT.ekip){toast('Ekibe en fazla '+C().LIMIT.ekip+' kişi eklenebilir.');return}S.rec.ekip.push({unvan:'',ad:''});markDirty();renderBody()},
- 'team-rm':b=>{S.rec.ekip.splice(Number(b.dataset.i),1);markDirty();renderBody()},
+ 'team-add':()=>{if(S.rec.ekip.length>=C().LIMIT.ekip){toast('Ekibe en fazla '+C().LIMIT.ekip+' kişi eklenebilir.');return}S.rec.ekip.push({unvan:'',ad:'',rol:'',elle:true});markDirty();renderBody()},
+ 'team-yenile':()=>{const elle=S.rec.ekip.some(x=>x.elle)||S.rec.ekipHaric.length;if(elle&&!global.confirm('Elle yaptığınız ekip değişiklikleri silinip kayıtlardaki kişiler getirilsin mi?'))return;S.rec.onay.elle=false;ekipTazele({sifirla:true});markDirty();renderBody();toast('Ekip kayıtlardan yenilendi.')},
+ 'st-elle':()=>{S.elle=true;renderBody();mounted?.querySelector('[data-bep-f="ogrenci.adSoyad"]')?.focus()},
+ 'st-degis':()=>{S.elle=false;S.degis=true;renderBody()},
+ 'st-vazgec':()=>{S.degis=false;renderBody()},
+ 'team-rm':b=>{const [x]=S.rec.ekip.splice(Number(b.dataset.i),1);if(x?.rol)S.rec.ekipHaric=[...new Set([...(S.rec.ekipHaric||[]),x.rol])];markDirty();renderBody()},
  'team-up':b=>{C().moveItem(S.rec.ekip,Number(b.dataset.i),-1);markDirty();renderBody()},
  'team-down':b=>{C().moveItem(S.rec.ekip,Number(b.dataset.i),1);markDirty();renderBody()}
 };

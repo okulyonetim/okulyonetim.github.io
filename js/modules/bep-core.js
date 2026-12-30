@@ -6,15 +6,15 @@
 'use strict';
 if(global.BepCore)return;
 
-const SURUM=2;
-const LIMIT={metin:2000,kisa:160,ders:12,amac:60,kda:12,ekip:10,secenek:30};
+const SURUM=3;
+const LIMIT={metin:2000,kisa:160,ders:12,amac:60,kda:12,ekip:18,secenek:30};
 const OLCUTLER=['%60 (3/5)','%80 (4/5)','%100 (5/5)'];
 const ADIMLAR=[
  {id:'ogrenci',ad:'Öğrenci'},
  {id:'performans',ad:'Performans'},
  {id:'amaclar',ad:'Amaçlar'},
  {id:'duzenleme',ad:'Düzenleme'},
- {id:'ekip',ad:'Ekip'},
+ {id:'ekip',ad:'Ekip ve imza'},
  {id:'cikti',ad:'Çıktı'}
 ];
 const DURUMLAR=[{id:'',ad:'Başlanmadı'},{id:'devam',ad:'Devam ediyor'},{id:'tamam',ad:'Kazandı'}];
@@ -77,22 +77,49 @@ function blank(ctx={}){
  return normalize({
   id:ctx.id||'',sahipUid:ctx.uid||'',olusturanAd:ctx.ad||'',olusturma:now,guncelleme:now,
   yil:schoolYear(),okul:ctx.okul||'',
-  ogrenci:{adSoyad:'',sinif:'',sube:'',no:'',dogum:'',tani:[],taniNot:'',raporTarihi:'',raporKurum:''},
+  ogrenci:{id:'',veli:'',adSoyad:'',sinif:'',sube:'',no:'',dogum:'',tani:[],taniNot:'',raporTarihi:'',raporKurum:''},
   performans:{guclu:'',ilgi:'',gereksinim:'',genel:''},
   duzenleme:{ortam:'',sinav:'',destek:'',davranis:'',aile:''},
   varsayilan:emptyVarsayilan(),
   dersler:[],
-  ekip:ctx.ekip||defaultTeam(ctx.mudur||'',ctx.ogretmen||''),
+  ekip:ctx.ekip||defaultTeam(),onay:{ad:ctx.mudur||'',unvan:'Okul Müdürü'},
   toplanti:{tarih:isoDay(),yer:'',sonraki:''}
  });
 }
-function defaultTeam(mudur='',ogretmen=''){
- return[
-  {unvan:'Okul Müdürü / Müdür Yardımcısı',ad:str(mudur,LIMIT.kisa)},
-  {unvan:'Sınıf / Şube Öğretmeni',ad:str(ogretmen,LIMIT.kisa)},
-  {unvan:'Rehber Öğretmen',ad:''},
-  {unvan:'Veli',ad:''}
- ];
+/* BEP geliştirme birimi. rol: satırın kaynağı (baskan, sinif, ders:<ad>, rehber, veli, ogrenci); elle değiştirilen satır (elle) kendiliğinden yenilenmez. */
+const UNVAN={baskan:'Birim Başkanı (Müdür Yardımcısı)',sinif:'Sınıf Rehber Öğretmeni',rehber:'Rehber Öğretmen',veli:'Veli',ogrenci:'Öğrenci'};
+const SIRA=r=>({baskan:0,sinif:1,rehber:3,veli:4,ogrenci:5})[r]??(String(r).startsWith('ders:')?2:6);
+const defaultTeam=()=>['baskan','sinif','rehber','veli','ogrenci'].map(rol=>({unvan:UNVAN[rol],ad:'',rol}));
+/* 2. sürüme kadar kayıtlarda rol yoktu; ilk hâlindeki görev adlarından tanınır. */
+const ESKI_ROL={'Okul Müdürü / Müdür Yardımcısı':'baskan','Sınıf / Şube Öğretmeni':'sinif','Rehber Öğretmen':'rehber','Veli':'veli'};
+const duz=v=>tr(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const kisiAdi=p=>p?str(`${p.ad||''} ${p.soyad||''}`.trim()||p.adSoyad,LIMIT.kisa):'';
+const dersUyar=(a,b)=>{const x=duz(a),y=duz(b);return!!x&&!!y&&(x===y||Math.min(x.length,y.length)>=5&&(x.includes(y)||y.includes(x)))};
+/* Okul kayıtlarından ekip. okul: {ogretmenler, siniflar, program, ogrenciler, mudurId} */
+function ekipOner(rec,okul={}){
+ const o=rec.ogrenci,l=(okul.ogretmenler||[]).filter(t=>t.aktif!==false),bul=id=>id?l.find(t=>String(t.id)===String(id)):null,ogr=(okul.ogrenciler||[]).find(x=>o.id&&x.id===o.id);
+ const sadeSinif=v=>duz(v).replace(/ /g,''),sinif=(okul.siniflar||[]).find(s=>ogr?s.id===ogr.sinifId:o.sinif&&sadeSinif(s.ad)===sadeSinif(`${o.sinif}${o.sube}`)),ilk=Number(o.sinif)>=1&&Number(o.sinif)<=4;
+ const mudur=bul(okul.mudurId),yard=l.filter(t=>t!==mudur&&/mudur yard/.test(duz(t.unvan))),so=bul(sinif?.sinifOgretmeniId),out=[];
+ out.push({rol:'baskan',unvan:yard.length?UNVAN.baskan:'Birim Başkanı (Okul Müdürü)',ad:yard.length===1?kisiAdi(yard[0]):yard.length?'':kisiAdi(mudur)});
+ out.push({rol:'sinif',unvan:ilk?'Sınıf Öğretmeni':UNVAN.sinif,ad:kisiAdi(so)});
+ /* Dersi okutanlar haftalık programdan; aynı öğretmenin dersleri tek imzada birleşir. */
+ const prog=(okul.program||[]).filter(p=>sinif&&sadeSinif(p.sinif||p.sinifAdi||p.sube)===sadeSinif(sinif.ad)),dersler=new Map();
+ rec.dersler.forEach(c=>{const p=prog.find(x=>dersUyar(x.ders||x.dersAdi||x.brans,c.ad)),t=bul(p?.ogretmenId);if(!t||t===so)return;const k=String(t.id),e=dersler.get(k)||{t,ad:[]};if(!e.ad.includes(c.ad))e.ad.push(c.ad);dersler.set(k,e)});
+ dersler.forEach(({t,ad},k)=>out.push({rol:`ders:${k}`,unvan:`${ad.length>1?`${ad.slice(0,-1).join(', ')} ve ${ad.at(-1)}`:ad[0]} Öğretmeni`,ad:kisiAdi(t)}));
+ const rh=l.filter(t=>/rehber|psikolojik/.test(duz(t.brans)));out.push({rol:'rehber',unvan:UNVAN.rehber,ad:rh.length===1?kisiAdi(rh[0]):''});
+ out.push({rol:'veli',unvan:UNVAN.veli,ad:str(ogr?.veliAdi||o.veli,LIMIT.kisa)},{rol:'ogrenci',unvan:UNVAN.ogrenci,ad:o.adSoyad});
+ return{ekip:out,mudur:kisiAdi(mudur)};
+}
+/* Elle değiştirilen ve silinen satırlara dokunmadan ekibi yeniler. bosOlan: yalnız adı boş satırlar (kayıtlı dosya açılırken). */
+function ekipYenile(rec,okul,{bosOlan=false,sifirla=false}={}){
+ const {ekip,mudur}=ekipOner(rec,okul);if(sifirla){rec.ekip=[];rec.ekipHaric=[]}
+ if(bosOlan)rec.ekip.forEach(x=>{const y=ekip.find(e=>e.rol===x.rol);if(!x.ad&&!x.elle&&y?.ad){x.ad=y.ad;x.unvan=y.unvan}});
+ else{
+  const kalan=rec.ekip.filter(x=>x.elle||!x.rol),haric=new Set([...(rec.ekipHaric||[]),...kalan.map(x=>x.rol)]);
+  rec.ekip=[...kalan,...ekip.filter(x=>!haric.has(x.rol))].map((x,i)=>({x,i})).sort((a,b)=>SIRA(a.x.rol)-SIRA(b.x.rol)||a.i-b.i).map(e=>e.x).slice(0,LIMIT.ekip);
+ }
+ if(mudur&&(!bosOlan&&!rec.onay.elle||!rec.onay.ad))rec.onay={...rec.onay,ad:mudur};
+ return rec;
 }
 function normGoal(a){
  return{
@@ -105,13 +132,13 @@ function normGoal(a){
 }
 function normalize(r){
  r=r&&typeof r==='object'?r:{};
- const o=r.ogrenci||{},p=r.performans||{},d=r.duzenleme||{},v=r.varsayilan||{},t=r.toplanti||{};
+ const on=r.onay||{},o=r.ogrenci||{},p=r.performans||{},d=r.duzenleme||{},v=r.varsayilan||{},t=r.toplanti||{};
  return{
   surum:SURUM,id:str(r.id,60),sahipUid:str(r.sahipUid,80),olusturanAd:str(r.olusturanAd,LIMIT.kisa),
   olusturma:str(r.olusturma,40),guncelleme:str(r.guncelleme,40),
   yil:/^\d{4}-\d{4}$/.test(r.yil||'')?r.yil:schoolYear(),okul:str(r.okul,LIMIT.kisa),
   ogrenci:{
-   adSoyad:str(o.adSoyad,LIMIT.kisa),sinif:gradeOf(o.sinif)?String(gradeOf(o.sinif)):'',sube:str(o.sube,12),no:str(o.no,20),
+   id:str(o.id,80),veli:str(o.veli,LIMIT.kisa),adSoyad:str(o.adSoyad,LIMIT.kisa),sinif:gradeOf(o.sinif)?String(gradeOf(o.sinif)):'',sube:str(o.sube,12),no:str(o.no,20),
    dogum:isoOk(o.dogum)?o.dogum:'',tani:uniq(o.tani),taniNot:str(o.taniNot,600),raporTarihi:isoOk(o.raporTarihi)?o.raporTarihi:'',raporKurum:str(o.raporKurum,LIMIT.kisa)
   },
   performans:{guclu:str(p.guclu),ilgi:str(p.ilgi),gereksinim:str(p.gereksinim),genel:str(p.genel)},
@@ -121,7 +148,8 @@ function normalize(r){
    key:str(x?.key,80),ad:str(x?.ad,LIMIT.kisa),sinif:gradeOf(x?.sinif)?String(gradeOf(x.sinif)):'',kademe:str(x?.kademe,30),dosya:str(x?.dosya,100),
    performans:str(x?.performans,800),amaclar:(Array.isArray(x?.amaclar)?x.amaclar:[]).slice(0,LIMIT.amac).map(normGoal)
   })).filter(x=>x.ad),
-  ekip:(Array.isArray(r.ekip)?r.ekip:[]).slice(0,LIMIT.ekip).map(x=>({unvan:str(x?.unvan,LIMIT.kisa),ad:str(x?.ad,LIMIT.kisa)})).filter(x=>x.unvan||x.ad),
+  ekip:(Array.isArray(r.ekip)?r.ekip:[]).slice(0,LIMIT.ekip).map(x=>({unvan:str(x?.unvan,LIMIT.kisa),ad:str(x?.ad,LIMIT.kisa),rol:str(x?.rol,80)||ESKI_ROL[str(x?.unvan,LIMIT.kisa)]||'',elle:x?.elle===true})).filter(x=>x.unvan||x.ad),
+  ekipHaric:uniq(r.ekipHaric),onay:{ad:str(on.ad,LIMIT.kisa),unvan:str(on.unvan,LIMIT.kisa)||'Okul Müdürü',elle:on.elle===true},
   toplanti:{tarih:isoOk(t.tarih)?t.tarih:'',yer:str(t.yer,LIMIT.kisa),sonraki:isoOk(t.sonraki)?t.sonraki:''}
  };
 }
@@ -175,6 +203,7 @@ function check(rec){
  });
  if(!rec.duzenleme.ortam&&!rec.duzenleme.sinav&&!rec.duzenleme.destek)add('duzenleme','Eğitim ortamı ve sınav düzenlemeleri boş.');
  if(!rec.ekip.some(x=>x.ad))add('ekip','BEP ekibinde adı yazılı kimse yok.');
+ else{const b=rec.ekip.filter(x=>!x.ad&&['baskan','sinif','veli'].includes(x.rol));if(b.length)add('ekip',`Adı yazılmamış: ${b.map(x=>x.unvan).join(', ')}.`)}
  return issues;
 }
 function stepStates(rec){
@@ -205,7 +234,7 @@ global.BepCore={
  SURUM,LIMIT,OLCUTLER,ADIMLAR,DURUMLAR,
  schoolYear,gradeOf,isoOk,isoDay,trDate,tr,rid,
  gradeList,coursesOf,courseKey,unitsOf,filterUnits,
- blank,defaultTeam,normalize,makeGoal,manualGoal,
+ blank,defaultTeam,ekipOner,ekipYenile,normalize,makeGoal,manualGoal,
  addCourse,removeCourse,addGoal,removeGoal,hasGoal,applyDefaults,moveItem,
  check,stepStates,summary,goalCount,kdaCount,titleOf,matches,fileName
 };

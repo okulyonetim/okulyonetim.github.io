@@ -49,8 +49,21 @@ index.kademeler.forEach(k=>k.gruplar.forEach(g=>g.dersler.forEach(d=>{
 /* ── kayıt şeması ── */
 const rec=C.blank({uid:'u1',ad:'Test Öğretmen',okul:'Deneme Okulu',mudur:'Müdür Bey',ogretmen:'Sınıf Hoca'});
 assert.strictEqual(rec.sahipUid,'u1','Kayıt sahibinin uid’i yazılmalı (Firestore kuralı sahipUid ister).');
-assert.strictEqual(rec.ekip[0].ad,'Müdür Bey');
-assert.strictEqual(rec.ekip[1].ad,'Sınıf Hoca');
+assert.strictEqual(rec.onay.ad,'Müdür Bey','Onay satırında okul müdürü.');
+/* ekip okul kayıtlarından gelir */
+{
+  const okul={mudurId:'m',ogretmenler:[{id:'m',ad:'Sedat',soyad:'Kaya',unvan:'Müdür'},{id:'y',ad:'Can',soyad:'Er',unvan:'Müdür Yardımcısı'},{id:'a',ad:'Ece',soyad:'Su',brans:'Türkçe'},{id:'b',ad:'Ali',soyad:'Ak',brans:'Matematik'},{id:'r',ad:'Nil',soyad:'Oy',brans:'Rehberlik'}],siniflar:[{id:'c',ad:'6/A',sinifOgretmeniId:'a'},{id:'d',ad:'3/B',sinifOgretmeniId:'b'}],program:[{sinif:'6-A',ders:'Matematik',ogretmenId:'b'},{sinif:'6/A',ders:'Türkçe',ogretmenId:'a'}],ogrenciler:[{id:'o',sinifId:'c',veliAdi:'Veli Can'}]};
+  const r=C.blank({}),g=(rol,k='ad')=>r.ekip.find(x=>x.rol===rol)?.[k];Object.assign(r.ogrenci,{id:'o',adSoyad:'Öğrenci Bir',sinif:'6',sube:'A'});
+  C.addCourse(r,{key:'t',ad:'Türkçe',sinif:6});C.addCourse(r,{key:'m',ad:'Matematik',sinif:6});C.ekipYenile(r,okul);
+  eq(r.ekip.map(x=>x.ad),['Can Er','Ece Su','Ali Ak','Nil Oy','Veli Can','Öğrenci Bir'],'Sınıf öğretmeni kendi dersinde ikinci kez yazılmaz.');
+  assert.strictEqual(r.ekip[2].unvan,'Matematik Öğretmeni');assert.strictEqual(r.onay.ad,'Sedat Kaya');
+  const e=r.ekip.find(x=>x.rol==='rehber');e.ad='Elle Yazılan';e.elle=true;r.ekipHaric=['ogrenci'];C.removeCourse(r,'m');C.ekipYenile(r,okul);
+  assert.strictEqual(g('rehber'),'Elle Yazılan','Elle değişen satır korunur.');assert(!g('ogrenci')&&!r.ekip.some(x=>x.rol.startsWith('ders:')),'Silinen satır geri gelmez, çıkarılan dersin öğretmeni düşer.');
+  const n=C.normalize(JSON.parse(JSON.stringify(r)));assert(n.ekip.some(x=>x.elle)&&n.ekipHaric.length===1);
+  const eski=C.normalize({ogrenci:{adSoyad:'X',sinif:'3',sube:'B'},ekip:[{unvan:'Okul Müdürü / Müdür Yardımcısı',ad:'Eski Ad'},{unvan:'Sınıf / Şube Öğretmeni',ad:''}]});C.ekipYenile(eski,okul,{bosOlan:true});
+  eq(eski.ekip.map(x=>x.ad),['Eski Ad','Ali Ak'],'Eski dosyada yalnız boş adlar doldurulur.');assert.strictEqual(eski.ekip[1].unvan,'Sınıf Öğretmeni');
+}
+rec.ekip[1].ad='Sınıf Hoca';
 eq(C.normalize({}).dersler,[],'Boş kayıt normalleşmeli.');
 assert.strictEqual(C.normalize({ogrenci:{sinif:'abc'}}).ogrenci.sinif,'','Geçersiz sınıf boşa dönmeli.');
 assert.strictEqual(C.normalize({ogrenci:{dogum:'31/12/2015'}}).ogrenci.dogum,'','Geçersiz tarih boşa dönmeli.');
@@ -85,6 +98,8 @@ assert(issues.some(x=>x.adim==='performans'),'Performans boşken uyarı verilmel
 assert(issues.some(x=>x.adim==='duzenleme'),'Düzenleme boşken uyarı verilmeli.');
 rec.performans.guclu='Görsel öğrenir.';rec.duzenleme.ortam='Ön sıra.';rec.ekip[1].ad='Sınıf Hoca';
 issues=C.check(rec);
+assert(issues.length===1&&/Adı yazılmamış/.test(issues[0].ileti),'Adı boş başkan ve veli tek uyarıda.');
+rec.ekip.forEach(x=>{if(!x.ad)x.ad='Dolu Ad'});issues=C.check(rec);
 assert.strictEqual(issues.length,0,'Eksiksiz dosyada uyarı olmamalı: '+JSON.stringify(issues));
 assert.strictEqual(C.stepStates(rec).cikti,'tamam');
 c.amaclar[0].baslangic='2026-12-01';c.amaclar[0].bitis='2026-10-01';
@@ -100,6 +115,7 @@ assert.strictEqual(model.baslik,'BİREYSELLEŞTİRİLMİŞ EĞİTİM PROGRAMI (B
 eq(model.bloklar.map(b=>b.tur),['kv','metin','amac','metin','imza'],'Belge bölümleri sırayla gelmeli.');
 const html=P.html(model);
 assert(html.includes('Ali Yılmaz')&&html.includes('MAT.3.1.1')&&html.includes('Akran Destekli Öğretim'),'HTML çıktısı öğrenci, kazanım ve yöntemi içermeli.');
+assert(html.includes('bep-imzalar')&&html.includes('UYGUNDUR')&&html.includes('DENEME OKULU'),'İmza kutuları, onay ve büyük harfli okul adı.');
 assert(!/style=/.test(html),'Çıktı satır içi stil taşımamalı (stiller tasarım sistemi dosyasında).');
 const evil=C.normalize({...rec,ogrenci:{...rec.ogrenci,adSoyad:'<script>alert(1)</script>'}});
 assert(!P.html(P.model(evil,{})).includes('<script>'),'HTML çıktısında kaçış yapılmalı.');
