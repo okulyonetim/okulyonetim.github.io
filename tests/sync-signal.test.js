@@ -84,7 +84,7 @@ function makeDb(server,dev){
       let rows=server.rows(col);
       for(const w of where){
         if(w.op==='==')rows=rows.filter(r=>r[w.field]===w.value);
-        else if(w.op==='>')rows=rows.filter(r=>ms(r[w.field])>ms(w.value));
+        else if(w.op==='>')rows=rows.filter(r=>{const x=r[w.field],y=w.value;return(typeof x==='string')===(typeof y==='string')&&(typeof y==='string'?x>y:ms(x)>ms(y))});   /* Firestore farklı türleri karşılaştırmaz */
         else throw new Error('sahte-sorgu-op:'+w.op);
       }
       server.reads+=Math.max(1,rows.length);
@@ -388,7 +388,7 @@ test('modülün yerelden açtığı tip: zamanlı eşitleme (schedule) bayatsa s
   assert.strictEqual(world.errors.length,0,String(world.errors[0]?.stack||''));
 });
 
-test('değişim işareti yoksa (kural yayınlanmamış) süre 10 dk: ön plana dönünce başka cihazdaki değişiklik gelir; işaret varken güvenlik süresi 30 dk',async()=>{
+test('değişim işareti yoksa (kural yayınlanmamış) süre 10 dk: ön plana dönünce başka cihazdaki değişiklik gelir; işaret varken güvenlik süresi 3 saat',async()=>{
   for(const reddet of [true,false]){
     const server=makeServer();seedBasic(server);if(reddet)server.deny.add('oy_senkron');
     const{B}=await twoDevices(server);
@@ -399,7 +399,7 @@ test('değişim işareti yoksa (kural yayınlanmamış) süre 10 dk: ön plana d
     server.seed('oy_periyodikIsler','p1',{isAdi:'Yeni ad',guncellenmeTarihi:new Date(world.now)});   /* başka cihaz sessizce değiştirdi */
     jump(11*60*1000);B.hide();B.show();await advance(6000);
     const ad=B.data('periyodikIsler')[0].isAdi;
-    assert.strictEqual(ad,reddet?'Yeni ad':'Eski ad',reddet?'işaret yokken 10 dk sonra çekilmeli':'işaret açıkken 30 dk güvenlik süresi geçerli (işaret yetkili)');
+    assert.strictEqual(ad,reddet?'Yeni ad':'Eski ad',reddet?'işaret yokken 10 dk sonra çekilmeli':'işaret açıkken 3 saat güvenlik süresi geçerli (işaret yetkili)');
     B.stop();
   }
 });
@@ -463,15 +463,32 @@ test('hesap tercihleri: KaPrefs.remoteListen başka cihazdaki değişikliği get
   assert.strictEqual(gotA.filter(x=>x&&x.menuDuzeniT_ogretmen===5).length,1,'yazan cihaz yerel yankıyı yok saymalı, onaylıyı bir kez almalı');
 });
 
-test('işareti yazmayan eski sürüm (ör. eski APK): işaret açıkken bile 30 dk sonra değişiklik görünür',async()=>{
+test('işareti yazmayan eski sürüm (ör. eski APK): işaret açıkken bile 3 saat sonra değişiklik görünür',async()=>{
   const server=makeServer();seedBasic(server);
   const{B}=await twoDevices(server);
   assert.strictEqual(B.state(),'acik');
   server.seed(COL.duyurular,'d2',{baslik:'Eski APK yazdı',guncellenmeTarihi:new Date(world.now)});   /* değişim işareti yazılmadı */
-  jump(10*60*1000);B.hide();B.show();await advance(6000);
-  assert.strictEqual(ids(B.data('duyurular')),JSON.stringify(['d1']),'10 dk: güvenlik süresi dolmadı, gereksiz okuma yok');
-  jump(25*60*1000);B.hide();B.show();await advance(6000);
-  assert.strictEqual(ids(B.data('duyurular')),JSON.stringify(['d1','d2']),'35 dk: güvenlik süresiyle gelmeli');
+  jump(40*60*1000);B.hide();B.show();await advance(6000);
+  assert.strictEqual(ids(B.data('duyurular')),JSON.stringify(['d1']),'40 dk: güvenlik süresi dolmadı, gereksiz okuma yok');
+  jump(145*60*1000);B.hide();B.show();await advance(6000);
+  assert.strictEqual(ids(B.data('duyurular')),JSON.stringify(['d1','d2']),'3 saat: güvenlik süresiyle gelmeli');
+  assert.strictEqual(world.errors.length,0,String(world.errors[0]?.stack||''));
+});
+
+test('Optik Okuyucu (işaretsiz, metin damgalı) deneme sonucu 30 dk sonra yalnız değişen kayıtla gelir; süresi geçen haber cihazdan düşer',async()=>{
+  const server=makeServer();seedBasic(server);
+  const iso=g=>new Date(world.now-g*DAY).toISOString();
+  const{B}=await twoDevices(server);
+  for(let i=1;i<=5;i++)server.seed('oy_denemeSonuclari','s'+i,{ad:'S'+i,guncellenmeTarihi:new Date(old)});
+  server.seed('oy_haberler','h1',{baslik:'Dokuz günlük',tarih:iso(9),guncellenmeTarihi:new Date(old)});server.seed('oy_haberler','h2',{baslik:'Yeni',tarih:iso(1),guncellenmeTarihi:new Date(old)});
+  B.win.SyncEngine.register('denemeSonuclari','oy_denemeSonuclari');B.win.SyncEngine.register('haberler','oy_haberler');
+  await B.win.SyncEngine.localHydrate(['denemeSonuclari','haberler']);B.win.SyncEngine.schedule(100);await advance(3000);
+  assert.strictEqual(B.data('denemeSonuclari').length,5);assert.strictEqual(B.data('haberler').length,2);
+  jump(DAY*1.5);server.seed('oy_denemeSonuclari','s3',{ad:'Optik',guncellenmeTarihi:new Date(world.now).toISOString()});
+  const mark=server.log.length;B.hide();B.show();await advance(6000);
+  assert.strictEqual(B.data('denemeSonuclari').find(x=>x.id==='s3').ad,'Optik','metin damgalı değişiklik gelmeli');
+  assert.strictEqual(ids(B.data('haberler')),JSON.stringify(['h2']),'10 günü geçen haber düşmeli');
+  assert.ok(B.queries('oy_denemeSonuclari',mark).length>=1);
   assert.strictEqual(world.errors.length,0,String(world.errors[0]?.stack||''));
 });
 

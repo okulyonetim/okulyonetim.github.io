@@ -10,7 +10,7 @@ assert(/flush:flushWrites,retryFailed,status,sync,/.test(core),'SyncEngine.retry
 assert(/if\(dropped\.length\)try\{await deadStore\(u,dropped\)\}/.test(core),'kuyruktan düşen kayıtlar saklanmalı');
 assert(core.includes('function errText(e)')&&core.includes('op.lastError=errText(e)'),'hata kodu (permission-denied, invalid-argument) kayda geçmeli');
 assert(/ttl=signalState==='acik'\?REMOTE_SYNC_TTL:SIGNAL_OFF_TTL/.test(core),'uzun bayatlık süresi yalnız doğrulanmış değişim işaretiyle geçerli olmalı');
-assert(/REMOTE_SYNC_TTL=30\*60\*1000/.test(core),'işaret açıkken güvenlik süresi 30 dk olmalı (işaret yazmayan eski sürümler için)');
+assert(/REMOTE_SYNC_TTL=3\*60\*60\*1000/.test(core),'işaret açıkken güvenlik süresi 3 saat olmalı (işaret yazmayan eski sürümler için)');
 assert(/setInterval\(\(\)=>\{if\(document\.hidden\|\|!navigator\.onLine\|\|!booted\|\|!syncReady\(\)\)return;scheduleSync\(0\)\},60000\)/.test(core),'açık duran ekran için periyodik bayatlık denetimi olmalı');
 assert(core.includes('function signalBlocked()')&&!/signalState==='reddedildi'\)return/.test(core.replace(/function signalBlocked\(\)\{[^\n]*\n/,'')),'reddedilen işaret süreli yeniden denenmeli, kalıcı kapatılmamalı');
 

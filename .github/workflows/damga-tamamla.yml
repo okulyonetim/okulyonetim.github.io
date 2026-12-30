@@ -1,0 +1,27 @@
+name: Eksik damgaları tamamla
+
+# Yalnız elle çalışır (bakım). Önce sayar; "uygula" evet ise eksik guncellenmeTarihi alanlarını ekler.
+on:
+  workflow_dispatch:
+    inputs:
+      uygula:
+        description: 'Yazılsın mı? (evet / hayir)'
+        default: 'hayir'
+
+permissions:
+  contents: read
+
+jobs:
+  damga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: node scripts/damga-tamamla.js
+        env:
+          UYGULA: ${{ inputs.uygula }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

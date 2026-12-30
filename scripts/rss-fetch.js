@@ -3,11 +3,11 @@
    GitHub Actions tarafından her saat çalıştırılır (bkz. .github/workflows/rss-fetch.yml).
 
    Akış:
-     1) 30 günden eski haberleri oy_haberler koleksiyonundan temizler.
+     1) 10 günden eski haberleri oy_haberler koleksiyonundan temizler.
      2) oy_haberKaynaklari koleksiyonundaki AKTİF kaynakları okur
         (Kaynak Yönetimi ekranından admin tarafından dinamik eklenir/silinir).
      3) Her kaynağın RSS/Atom beslemesini çeker ve ayrıştırır.
-     4) Yalnız son 30 güne ait, daha önce eklenmemiş haberleri oy_haberler'e yazar.
+     4) Yalnız son 10 güne ait, daha önce eklenmemiş haberleri oy_haberler'e yazar.
      5) Yeni haberler için, cihazların kategori ve bildirim saati tercihine göre
         (oy_cihazTokenleri.kategoriler, bildirimSaatBaslangic, bildirimSaatBitis)
         FCM push bildirimi gönderir. Kategori tercihi yoksa/boşsa cihaz TÜM
@@ -20,7 +20,8 @@
    ==================================================================== */
 
 const admin = require('firebase-admin');
-const HABER_SAKLAMA_GUNU = 30;
+/* js/core/core.js HABER_SAKLAMA_MS ile aynı süre. */
+const HABER_SAKLAMA_GUNU = 10;
 const BIR_GUN_MS = 24 * 60 * 60 * 1000;
 
 function haberTarihiMs(v){
@@ -243,7 +244,7 @@ async function main(){
   admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
   const db = admin.firestore();
 
-  // Kullanıcının haber saklama politikası: yalnız son 30 gün tutulur.
+  // Kullanıcının haber saklama politikası: yalnız son 10 gün tutulur (30.12.2026).
   // Temizlik kaynak kontrolünden ÖNCE yapılır; aktif kaynak olmasa bile eski
   // kayıtlar bir sonraki saatlik çalışmada cihazlardan da düşecek şekilde silinir.
   await eskiHaberleriTemizle(db);
@@ -342,7 +343,7 @@ async function main(){
         yeniHaberler.push({ kaynak, item: it });
         yeniSayisi++;
       }
-      console.log(`${kaynak.ad}: ${items.length} madde tarandı, ${yeniSayisi} yeni, ${eskiAtlanan} adet 30 günden eski madde atlandı.`);
+      console.log(`${kaynak.ad}: ${items.length} madde tarandı, ${yeniSayisi} yeni, ${eskiAtlanan} adet ${HABER_SAKLAMA_GUNU} günden eski madde atlandı.`);
     }catch(err){
       if(kotaDolduMu(err)) throw err; // kota doluyken diğer kaynakları denemek boşuna
       console.error(`Kaynak hatası (${kaynak.ad}):`, err.message);
@@ -373,12 +374,18 @@ async function main(){
         kategori: kaynak.kategori || 'Genel',
         tarih: item.tarih,
         resimUrl: item.resimUrl || '',
-        manuel: false
+        manuel: false,
+        // Damgasız tek kayıt bile cihazların bütün listeyi baştan indirmesine yol açar.
+        guncellenmeTarihi: admin.firestore.Timestamp.now()
       });
     });
     await batch.commit();
   }
   console.log(`${yeniHaberler.length} yeni haber eklendi.`);
+  // Değişim işareti (js/core/core.js): açık cihazlar yalnız yeni haberleri hemen çeker. Yazılamazsa haberler 3 saatlik kontrolde gelir.
+  try{
+    await db.collection('oy_senkron').doc('degisim').set({ r: { haberler: admin.firestore.FieldValue.increment(1) }, s: { haberler: 'rss' } }, { merge: true });
+  }catch(err){ console.error('Değişim işareti yazılamadı:', err.message); }
 
   await bildirimGonder(db, yeniHaberler, cSnap);
 }

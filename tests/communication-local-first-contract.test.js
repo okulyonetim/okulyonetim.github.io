@@ -70,9 +70,9 @@ assert(communication.includes('if(!isAdmin())throw new Error(\'yetkisiz\')'),'An
 assert(communication.includes('calendarOwn'),'Takvim kayıt sahipliği merkezi servis kontrolünde kalmalı.');
 
 // RSS retention: only the most recent 30 days may be kept/re-imported.
-assert(rss.includes('const HABER_SAKLAMA_GUNU = 30'),'Haber saklama süresi 30 gün olmalı.');
+assert(rss.includes('const HABER_SAKLAMA_GUNU = 10'),'Haber saklama süresi 10 gün olmalı.');
 assert(rss.includes('async function eskiHaberleriTemizle(db)'),'Eski haberleri toplu temizleyen işlev bulunmalı.');
 assert(rss.includes('await eskiHaberleriTemizle(db);'),'Temizlik her RSS çalışmasında kaynak taramasından önce yapılmalı.');
 assert(rss.includes('if(!sonBirAyIcindeMi(it.tarih))'),'30 günden eski feed maddeleri yeniden eklenmemeli.');
 
-console.log('Communication local-first, zengin eski iletişim paritesi ve 30 günlük haber saklama sözleşmesi başarılı.');
+console.log('Communication local-first, zengin eski iletişim paritesi ve 10 günlük haber saklama sözleşmesi başarılı.');
