@@ -20,5 +20,6 @@ assert(!map.includes('MutationObserver'),'Harita runtime DOM gözlemci parity ka
 for(const token of ['.ka-map-duzen{','.ka-map-floating-tools{','.ka-map-katman{','--k-map-1:'])assert(css.includes(token),`Merkezi Harita tasarımı eksik: ${token}`);
 assert(map.includes("global.DeviceData.update('servisler'"),'Harita rota kaydı local-first DeviceData hattında kalmalı.');
 assert(map.includes("PermissionService?.require?.('tools.map','edit')"),'Harita düzenleme yetkisi merkezi PermissionService üzerinde kalmalı.');
+assert(css.includes('.ka-map-panel{max-height:none;overflow:visible}')&&!/\.ka-map-panel\{[^}]*overscroll-behavior/.test(css),'Telefonda servis listesi parmakla kaydırmayı sayfaya iletmeli.');
 assert(cacheVersion(sw)>=872,'Yeni Harita CSS/JS için PWA cache sürümü yükseltilmeli.');
 console.log('Harita açık/koyu premium sayfa redesign sözleşmesi başarılı.');
