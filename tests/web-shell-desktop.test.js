@@ -163,3 +163,7 @@ assert(/aria-label/.test(web)&&/aria-current/.test(web),'Yan menü erişilebilir
 assert(/## Yazı tipi — Inter/.test(docs)&&/## Web arayüzü/.test(docs),'docs/TASARIM-SISTEMI.md yazı tipi ve web arayüzü bölümlerini içermeli.');
 assert(docs.includes('tests/web-shell-desktop.test.js'),'Dokümantasyon bu test dosyasına atıf yapmalı.');
 console.log('Web arayüzü (sol menü + geniş ana sayfa) sözleşmesi başarılı.');
+{
+  const k=require('fs').readFileSync('js/core/web-shell.js','utf8');
+  require('assert')(k.includes('<button type="button" class="ka-web-crumb__group"')&&k.includes("ui()?.openPage?.(c.ust)")&&k.includes("t.onclick=()=>yolAc(t)")&&k.includes("yolKapat();const liste="),'Üst yol: menü adı menüyü, sayfa adı kardeş sayfa listesini açar; sayfa değişince liste kapanır.');
+}

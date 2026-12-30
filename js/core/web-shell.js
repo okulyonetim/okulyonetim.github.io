@@ -31,7 +31,7 @@ function build(){
   const header=$('.ka-app-header',app);
   if(header){
     const crumb=doc.createElement('div');crumb.className='ka-web-crumb';
-    crumb.innerHTML=`<button class="ka-web-crumb__back" type="button" data-ka-shell-back aria-label="Önceki sayfaya dön" title="Geri" hidden>${SVG.back}</button><span class="ka-web-crumb__group" data-ka-web-crumb-group hidden></span><i class="ka-web-crumb__sep" aria-hidden="true" hidden>${SVG.chevron}</i><strong class="ka-web-crumb__title" data-ka-web-crumb-title>Ana Sayfa</strong>`;
+    crumb.innerHTML=`<button class="ka-web-crumb__back" type="button" data-ka-shell-back aria-label="Önceki sayfaya dön" title="Geri" hidden>${SVG.back}</button><button type="button" class="ka-web-crumb__group" data-ka-web-crumb-group hidden></button><i class="ka-web-crumb__sep" aria-hidden="true" hidden>${SVG.chevron}</i><button type="button" class="ka-web-crumb__title" data-ka-web-crumb-title aria-haspopup="menu" aria-expanded="false" disabled><span>Ana Sayfa</span><i aria-hidden="true" hidden>${SVG.chevron}</i></button>`;
     const search=doc.createElement('label');search.className='ka-web-search';
     search.innerHTML=`${SVG.search}<input type="search" class="ka-field-bare" data-ka-web-search placeholder="Sayfa, öğretmen, öğrenci veya personel ara…" autocomplete="off" aria-label="Ara"><kbd aria-hidden="true">Ctrl K</kbd>`;
     const wx=doc.createElement('button');wx.type='button';wx.className='ka-web-wx';wx.hidden=true;wx.setAttribute('data-ka-web-wx','');wx.setAttribute('aria-label','Hava durumu');
@@ -85,20 +85,42 @@ function applyOpen(){
 }
 
 /* ── üst çubuk: kırıntı ── */
+/* Sayfa yolundaki adlar tıklanır: menü adı menüyü açar, sayfa adı aynı menüdeki sayfaların (menüde ise öteki menülerin) listesini gösterir. */
+const menuler=acik=>(nav()?.menus?.()||[]).map(m=>({ad:m.ad,secili:`menu:${m.id}`===acik,ac:()=>ui().openPage(`menu:${m.id}`)}));
+let yolListe=null;
+function yolKapat(odak=false){
+  if(!yolListe)return;yolListe.remove();yolListe=null;doc.removeEventListener('pointerdown',yolDis,true);doc.removeEventListener('keydown',yolTus,true);
+  const t=$('[data-ka-web-crumb-title]');t?.setAttribute('aria-expanded','false');if(odak)t?.focus();
+}
+const yolDis=e=>{if(!yolListe?.contains(e.target)&&!e.target.closest?.('[data-ka-web-crumb-title]'))yolKapat()};
+function yolTus(e){
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return yolKapat(true)}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
+  const l=$$('button',yolListe),i=l.indexOf(doc.activeElement);l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length]?.focus();
+}
+function yolAc(dugme){
+  if(yolListe)return yolKapat();const l=crumbOf(ui()?.currentView?.()).kardes||[];if(l.length<2)return;
+  const k=yolListe=doc.createElement('div');k.className='ka-web-yol';k.setAttribute('role','menu');
+  k.innerHTML=l.map((x,i)=>`<button type="button" role="menuitem" data-i="${i}"${x.secili?' aria-current="page"':''}>${esc(x.ad)}</button>`).join('');
+  const r=dugme.getBoundingClientRect();k.style.left=`${Math.max(8,Math.min(r.left,innerWidth-308))}px`;k.style.top=`${r.bottom+8}px`;
+  k.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=l[Number(b.dataset.i)];yolKapat();if(!x.secili)x.ac()});
+  doc.body.appendChild(k);dugme.setAttribute('aria-expanded','true');doc.addEventListener('pointerdown',yolDis,true);doc.addEventListener('keydown',yolTus,true);
+  ($('[aria-current]',k)||$('button',k))?.focus();
+}
 function crumbOf(view){
   const t=nav();
   if(!view||(view.kind==='route'&&view.name==='dashboard'&&!view.page))return{group:'',title:t?.tab?.('home')?.label||'Ana Sayfa'};
   if(view.kind==='nav'){
     const tab=t?.tab?.(view.bottom)?.label||'';
-    return view.page.startsWith('menu:')&&view.bottom==='tools'?{group:t?.tab?.('tools')?.label||'',title:view.title}:{group:'',title:tab||view.title};
+    return view.page.startsWith('menu:')&&view.bottom==='tools'?{group:t?.tab?.('tools')?.label||'',ust:'tools',title:view.title,kardes:menuler(view.page)}:{group:'',title:tab||view.title};
   }
   if(view.kind==='route'){
     const p=t?.parentOf?.(view.name,view.page)||'';
-    let group='';
-    if(p.startsWith('menu:'))group=t.menu(p.slice(5))?.ad||'';
-    else if(p)group=t.tab(p)?.label||'';
+    let group='',kardes=[];
     const tool=t?.findTool?.(view.name,view.page);
-    return{group,title:tool?.label||view.title||$('#v2ModuleTitle')?.textContent?.trim()||''};
+    if(p.startsWith('menu:')){const m=t.menu(p.slice(5));group=m?.ad||'';kardes=(m?.tools||[]).map(x=>({ad:x.label,secili:x.id===tool?.id,ac:()=>ui().routeModule(x.route,{page:x.page||'',title:x.label})}))}
+    else if(p)group=t.tab(p)?.label||'';
+    return{group,ust:p,kardes,title:tool?.label||view.title||$('#v2ModuleTitle')?.textContent?.trim()||''};
   }
   return{group:'',title:view.title||$('#v2ModuleTitle')?.textContent?.trim()||''};
 }
@@ -106,8 +128,10 @@ function renderCrumb(view){
   const g=$('[data-ka-web-crumb-group]'),t=$('[data-ka-web-crumb-title]'),sep=$('.ka-web-crumb__sep'),back=$('.ka-web-crumb__back');
   if(!t)return;
   const c=crumbOf(view);
-  t.textContent=c.title||'Ana Sayfa';
-  if(g){g.textContent=c.group;g.hidden=!c.group}
+  yolKapat();const liste=(c.kardes||[]).length>1;
+  $('span',t).textContent=c.title||'Ana Sayfa';$('i',t).hidden=!liste;t.disabled=!liste;t.title=liste?'Bu menüdeki öteki sayfalar':'';
+  t.onclick=()=>yolAc(t);
+  if(g){g.textContent=c.group;g.hidden=!c.group;g.disabled=!c.ust;g.title=c.ust?`${c.group} menüsünü aç`:'';g.onclick=()=>c.ust&&ui()?.openPage?.(c.ust)}
   if(sep)sep.hidden=!c.group;
   if(back)back.hidden=!canBackNow;
 }
