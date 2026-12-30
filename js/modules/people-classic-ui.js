@@ -120,6 +120,8 @@ function openPage(next){if(!['teachers','classes','students'].includes(next))ret
 function unmount(){closeDetail();closeModal();stopSubs();if(delegated)canonical.unmount?.();delegated=false;root=null}
 function back(){const modal=document.querySelector('[data-exact-people-modal]');if(modal){modal.remove();return true}if(detail){closeDetail();return true}if(delegated&&canonical.back?.())return true;return false}
 /* helpers: yeni Öğretmenler/Öğrenciler ekranı (people-directory.js) ve raporları aynı kulüp / izin / belge kurallarını buradan okur — kural tek yerde kalır. */
-const helpers={clubBelongsTo,relatedRows,reportRelated,docSummary,teacherOnLeave,leaveRecordActiveOn,leaveDateKey,localDateKey,teacherSchool,teacherClass,dutyPlace};
+/* Diğer Evraklar: seçilen öğretmenin evrakı; öğretmeni seçilmemiş eski kayıtta adı açıklamada ya da evrak adında geçen öğretmenin. */
+function teacherDocs(o){const sade=v=>` ${String(v||'').toLocaleLowerCase('tr').replace(/[^\p{L}\d]+/gu,' ').trim()} `,ad=sade(fullName(o));return arr('digerEvrak').filter(x=>{const sahip=x.ogretmenId||x.personelId;return sahip?sahip===o.id:ad.trim().includes(' ')&&sade(`${x.ogretmen||''} | ${x.aciklama||''} | ${x.evrakAdi||x.baslik||''}`).includes(ad)}).map(x=>({id:x.id,ad:x.evrakAdi||x.baslik||x.ad||'Evrak',tur:x.tur||x.evrakTuru||'',sinif:x.sinif||'',tarih:x.tarih||'',durum:x.teslimEdildi?'Teslim alındı':'Bekliyor',aciklama:x.ogretmenId?x.aciklama||'':''})).sort((a,b)=>String(b.tarih).localeCompare(String(a.tarih)))}
+const helpers={teacherDocs,clubBelongsTo,relatedRows,reportRelated,docSummary,teacherOnLeave,leaveRecordActiveOn,leaveDateKey,localDateKey,teacherSchool,teacherClass,dutyPlace};
 const api={mount,openPage,render,unmount,back,helpers};global.PeopleClassicUI=api;global.PeopleModule=api;
 })(window);

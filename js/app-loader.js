@@ -34,7 +34,7 @@ define('transport',['js/core/report-customizer.js?v=1006','js/modules/report-eng
 define('food',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/food-official-menus.js?v=1','js/modules/food-menu.js?v=1053']);
 define('documents',[FIREBASE_STORAGE_SDK,'js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/dilimiz.js','js/modules/documents.js']);
 define('reports',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/reports.js?v=25']);
-define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=15','js/modules/rubric-settings.js?v=1072','js/modules/rubric-tools.js']);
+define('tools',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/okul-gorevleri.js?v=1','js/modules/tools.js?v=15','js/modules/rubric-settings.js?v=1073','js/modules/rubric-tools.js']);
 define('settings',['js/modules/gunun-sozleri-veri.js?v=1','js/modules/gunun-sozleri.js?v=1','js/modules/settings.js?v=918']);
 define('committees',['js/core/report-customizer.js?v=1006','js/modules/report-engine.js?v=18','js/modules/committees.js?v=11']);
 define('guide',['js/modules/guide-data.js?v=6','js/modules/guide.js?v=2']);

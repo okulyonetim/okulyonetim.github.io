@@ -730,3 +730,5 @@ html[data-tema="canli"]{--yan-ust:#fff}html[data-tema="canli"][data-theme="dark"
 html[data-tema="canli"][data-theme] .ka-app-shell>.ka-web-side{box-shadow:none}
 html[data-tema="canli"] .ka-app-shell>.ka-web-side::after{content:"";display:block;position:absolute;z-index:2;inset:0 auto auto 100%;width:34px;height:34px;border:0;border-radius:0;opacity:1;background:radial-gradient(circle at 100% 100%,transparent 33.5px,var(--yan-ust) 34px);pointer-events:none}
 }
+/* Gizlenen form alanı yeni görünümlerde de gizli kalır (üstteki alan kuralı display veriyor). */
+html[data-yeni][data-theme] :is(#v2ModuleRoot,.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z) [data-alan][hidden]{display:none!important}

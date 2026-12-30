@@ -28,7 +28,7 @@ for(const token of [
   "bepPlani:['Yıllık Ders Planı','BEP Planı']",
   "maarifRapor:['Eyl','Eki','Kas','Ara','Oca','Şub','Mar','Nis','May','Haz']",
   "evrakAdi:String(fd.get('evrakAdi')||'').trim()",
-  "tur:String(fd.get('tur')||'')",
+  "tur:String(fd.get(fd.get('tur')===EVRAK_ELLE",
   "teslimEdildi:fd.has('teslimEdildi')",
   "konu:String(fd.get('konu')||'').trim()",
   "global.CizelgelerService.kayitKaydet",
