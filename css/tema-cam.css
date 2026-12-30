@@ -167,6 +167,8 @@ html[data-tema="cam"] option{background:var(--pp-solid)}
 html[data-tema="cam"][data-theme] :is(.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z){background:var(--cam-pencere)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:var(--cam-kenar)!important}
 html[data-tema="cam"][data-theme] :is(#v2ModuleRoot,.ka-modal):not(#_x):not(#_y) :is(input,select,textarea)::placeholder{color:var(--gl-sub);opacity:1}
 
+/* kaydırınca üst çubuk opak: gökyüzünün en üst rengi, biraz koyultulmuş */
+html[data-tema="cam"][data-theme][data-ust-kaydi]:not(#_x):not(#_y):not(#_z) .ka-app-shell .ka-app-header{background:linear-gradient(rgba(18,24,78,.3),rgba(18,24,78,.3)),var(--ka-system-bar-bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 22px rgba(10,14,56,.3),inset 0 -1px 0 rgba(255,255,255,.16)!important;transition:background var(--ka-dur-150)}
 /* ════ YERLEŞİM: telefonun ana ekranı gibi — simge ızgarası, kare bileşenler, altta simge çubuğu ════ */
 /* bilgisayarda sol menü yok: menü altta simge çubuğudur */
 @media(min-width:1100px){
