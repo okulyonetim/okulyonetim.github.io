@@ -1,9 +1,7 @@
 name: Koruk Asistan Firestore Backup
 
 on:
-  schedule:
-    # 02:00 Türkiye saati (UTC+3)
-    - cron: '0 23 * * *'
+  # Günlük çalışma okul idaresinin isteğiyle kapatıldı (30.12.2026); yedek yalnız elle başlatılır.
   workflow_dispatch:
 
 permissions:
