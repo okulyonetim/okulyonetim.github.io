@@ -1,0 +1,168 @@
+/* KORUK ASİSTAN — CAM TEMASI
+   Seçim: js/core/gorunum.js → html[data-tema="cam"]. Ortak yerleşim css/gorunum-ortak.css'tedir; burada yalnız bu temanın değerleri ve farkları vardır.
+   Zemin: o anki havanın bulanık manzarası (html[data-hava], js/modules/school-live-status.js). Manzara önceden bulanık çizilidir; kartlar backdrop-filter
+   kullanmaz (kaydırma akıcı kalsın), yalnız altından içerik geçen yüzeyler (üst çubuk, menüler, pencereler) bulanıklaştırır.
+   1) belirteçler: açık · koyu   2) manzara   3) üst çubuk ve menüler   4) ana sayfa   5) sayfa başlığı   6) kartlar ve pencereler */
+html[data-tema="cam"]{
+  --ka-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--ka-radius-base:18px;
+  --t-accent-rgb:76,82,226;--t-accent-deep:#3a3fb8;--t-accent-bright:#aab6ff;--t-on-accent:#fff;--t-on-accent-rgb:255,255,255;--t-on-accent-ink:#fff;--t-accent-dim:#3a3fb8;
+  --t-gold-hi-rgb:104,114,246;--t-gold-lo-rgb:70,72,210;--t-gold-hover-hi-rgb:122,132,252;--t-gold-hover-lo-rgb:82,86,224;
+  --t-tint-rgb:76,82,226;--t-accent-text:#3a3fb8;--t-accent-mid:#4c52e2;--t-accent-ink:#3a3fb8;--t-accent-strong:#3a3fb8;
+  --ka-btn-primary-tint-hi-a:1;--ka-btn-primary-tint-lo-a:1;--ka-btn-primary-gloss-a:.2;--ka-btn-primary-smoke-a:0;--ka-btn-primary-ink:#fff;--ka-btn-primary-ink-shadow:none;--ka-btn-primary-edge:rgba(255,255,255,.35);
+  --ka-btn-primary-shadow:0 8px 20px rgba(52,54,180,.3),0 1px 0 rgba(255,255,255,.4) inset;--ka-btn-primary-ring:#3a3fb8;--ka-nav-menu-ring:rgba(255,255,255,.8);
+  --ka-nav-tab-1:58,63,184;--ka-nav-tab-2:58,63,184;--ka-nav-tab-3:58,63,184;--ka-nav-tab-4:58,63,184;
+  --ka-app-bg:#dfe4f6;--ka-system-bar-bg:#3a5cb8;--ka-system-bar-icon-mode:light;--ka-surface:rgba(255,255,255,.7);
+  --ka-text:#171b3f;--ka-text-muted:#434a78;--gl-fg:#171b3f;--gl-sub:#434a78;--gl-dim:#666d98;--ka-border:rgba(60,70,150,.2);--ka-border-strong:rgba(60,70,150,.34);
+  --ka-card-bg:#f4f5fd;--ka-card-raised-bg:#fff;--ka-muted-bg:rgba(255,255,255,.55);--gl-bg:rgba(255,255,255,.72);--gl-field:rgba(255,255,255,.62);--gl-edge:rgba(255,255,255,.7);--gl-sep:rgba(60,70,150,.16);
+  --ka-shadow-rgb:40,46,120;--gl-shadow:0 12px 32px rgba(40,46,120,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5);--gl-blur:none;--gl-blob:0;
+  --ka-input-bg:rgba(255,255,255,.8);--ka-input-border:rgba(60,70,150,.24);--ka-button-secondary-bg:rgba(255,255,255,.72);--ka-button-secondary-border:rgba(60,70,150,.22);
+  --pp-solid:#f3f4fd;--pp-bg:rgba(243,244,253,.96);--pp-bg-solid:#f3f4fd;--pp-edge:rgba(255,255,255,.8);
+  --ka-hero-bg:rgba(255,255,255,.6);--ka-hero-border:rgba(255,255,255,.7);--ka-hero-badge-bg:rgba(76,82,226,.14);--ka-hero-badge-text:#3a3fb8;
+  --ka-live-bg:rgba(255,255,255,.6);--ka-live-border:rgba(255,255,255,.7);--ka-live-surface:rgba(255,255,255,.5);--ka-live-muted:#434a78;--ka-live-accent-soft:rgba(76,82,226,.14);--ka-live-progress-bg:rgba(60,70,150,.2);
+  --ka-weather-bg:rgba(255,255,255,.5);--ka-weather-icon-bg:rgba(255,255,255,.5);--ka-detail-hero-end:#3a3fb8;--ka-nav-bg:rgba(255,255,255,.7);--ka-nav-text:#434a78;
+  --cn-gok:transparent;--cn-gok-2:24,34,100;--cn-golge:.3;
+  /* yalnız bu temanın değerleri */
+  --cam-perde:linear-gradient(180deg,rgba(34,48,120,.46),rgba(34,48,120,.3) 150px,rgba(218,225,251,.5) 38vh,rgba(226,231,251,.66));
+  --cam-cubuk:rgba(48,60,140,.42);--cam-alt:rgba(246,247,255,.88);--cam-dip:rgba(206,212,242,.94);--cam-cam:rgba(255,255,255,.62);--cam-cizgi:rgba(255,255,255,.75);--cam-kenar:0 14px 40px rgba(30,36,110,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5);--cam-pencere:rgba(238,240,252,.9);--cam-secili:#3a3fb8;
+}
+html[data-tema="cam"][data-theme="dark"]{
+  --t-accent-rgb:138,150,255;--t-accent-deep:#6f7cf5;--t-accent-text:#c3ccff;--t-accent-mid:#c3ccff;--t-accent-ink:#c3ccff;--t-accent-strong:#c3ccff;--t-accent-shade:rgba(138,150,255,.2);--t-on-accent:#0d1033;--t-on-accent-rgb:13,16,51;--t-tint-rgb:138,150,255;
+  --t-gold-hi-rgb:104,114,246;--t-gold-lo-rgb:70,72,210;--ka-btn-primary-ring:#c3ccff;--ka-nav-menu-ring:rgba(255,255,255,.4);
+  --ka-nav-tab-1:255,224,138;--ka-nav-tab-2:255,224,138;--ka-nav-tab-3:255,224,138;--ka-nav-tab-4:255,224,138;
+  --ka-app-bg:#1b2150;--ka-system-bar-bg:#24306e;--ka-surface:rgba(255,255,255,.1);--ka-text:#fff;--ka-text-muted:#d3d9f8;--ka-module-muted:#d3d9f8;--gl-sub:#d3d9f8;--gl-dim:#aab2dc;--gl-fg:#fff;
+  --ka-border:rgba(255,255,255,.18);--ka-border-strong:rgba(255,255,255,.3);--ka-card-bg:#2a3064;--ka-card-raised-bg:#343b75;--ka-muted-bg:rgba(255,255,255,.1);--gl-bg:rgba(34,40,92,.52);--gl-field:rgba(255,255,255,.1);--gl-edge:rgba(255,255,255,.2);--gl-sep:rgba(255,255,255,.16);
+  --ka-shadow-rgb:0,0,0;--gl-shadow:0 14px 34px rgba(8,10,40,.28),inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.12);--ka-input-bg:rgba(12,16,52,.42);--ka-input-border:rgba(255,255,255,.22);--ka-button-secondary-bg:rgba(255,255,255,.12);--ka-button-secondary-border:rgba(255,255,255,.22);
+  --pp-solid:#262c60;--pp-bg:rgba(38,44,96,.96);--pp-bg-solid:#262c60;--pp-edge:rgba(255,255,255,.18);--hd-solid:#262c60;--ka-detail-raised:rgba(255,255,255,.1);--ka-detail-header:rgba(255,255,255,.08);--ka-detail-muted:#d3d9f8;--ka-detail-border:rgba(255,255,255,.18);--ka-detail-accent-soft:rgba(138,150,255,.2);
+  --ka-hero-bg:rgba(255,255,255,.1);--ka-hero-border:rgba(255,255,255,.2);--ka-hero-badge-bg:rgba(138,150,255,.24);--ka-hero-badge-text:#dfe4ff;--ka-live-bg:rgba(255,255,255,.1);--ka-live-border:rgba(255,255,255,.2);--ka-live-surface:rgba(255,255,255,.08);--ka-live-muted:#d3d9f8;--ka-live-accent-soft:rgba(138,150,255,.2);--ka-live-progress-bg:rgba(255,255,255,.2);
+  --ka-weather-bg:rgba(255,255,255,.1);--ka-weather-icon-bg:rgba(255,255,255,.12);--ka-nav-bg:rgba(40,46,104,.6);--ka-nav-text:#e4e8ff;
+  --cam-perde:linear-gradient(180deg,rgba(14,18,52,.5),rgba(16,20,58,.56) 40vh,rgba(18,20,62,.66));
+  --cam-cubuk:rgba(30,36,88,.5);--cam-alt:rgba(50,56,122,.86);--cam-dip:rgba(22,26,70,.94);--cam-cam:rgba(44,50,112,.56);--cam-cizgi:rgba(255,255,255,.26);--cam-kenar:0 16px 44px rgba(6,8,36,.42),inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.12);--cam-pencere:rgba(33,38,88,.92);--cam-secili:#ffe08a;
+}
+
+/* ── 2) MANZARA ── */
+html[data-tema="cam"],html[data-tema="cam"][data-hava="sun-day"]{--cam-gok:url("../assets/tema/cam/sun-day-d.webp")}
+html[data-tema="cam"][data-hava="sun-day"]{--ka-system-bar-bg:#4661ad}html[data-tema="cam"][data-theme="dark"][data-hava="sun-day"]{--ka-system-bar-bg:#394e87}
+html[data-tema="cam"][data-hava="sun-night"]{--cam-gok:url("../assets/tema/cam/sun-night-d.webp")}
+html[data-tema="cam"][data-hava="sun-night"]{--ka-system-bar-bg:#2b3883}html[data-tema="cam"][data-theme="dark"][data-hava="sun-night"]{--ka-system-bar-bg:#202860}
+html[data-tema="cam"][data-hava="pc-day"]{--cam-gok:url("../assets/tema/cam/pc-day-d.webp")}
+html[data-tema="cam"][data-hava="pc-day"]{--ka-system-bar-bg:#8083b3}html[data-tema="cam"][data-theme="dark"][data-hava="pc-day"]{--ka-system-bar-bg:#706e8c}
+html[data-tema="cam"][data-hava="pc-night"]{--cam-gok:url("../assets/tema/cam/pc-night-d.webp")}
+html[data-tema="cam"][data-hava="pc-night"]{--ka-system-bar-bg:#425094}html[data-tema="cam"][data-theme="dark"][data-hava="pc-night"]{--ka-system-bar-bg:#363f70}
+html[data-tema="cam"][data-hava="cloud-day"]{--cam-gok:url("../assets/tema/cam/cloud-day-d.webp")}
+html[data-tema="cam"][data-hava="cloud-day"]{--ka-system-bar-bg:#6e71a3}html[data-tema="cam"][data-theme="dark"][data-hava="cloud-day"]{--ka-system-bar-bg:#5e5e7e}
+html[data-tema="cam"][data-hava="cloud-night"]{--cam-gok:url("../assets/tema/cam/cloud-night-d.webp")}
+html[data-tema="cam"][data-hava="cloud-night"]{--ka-system-bar-bg:#3f4984}html[data-tema="cam"][data-theme="dark"][data-hava="cloud-night"]{--ka-system-bar-bg:#333861}
+html[data-tema="cam"][data-hava="rain-day"]{--cam-gok:url("../assets/tema/cam/rain-day-d.webp")}
+html[data-tema="cam"][data-hava="rain-day"]{--ka-system-bar-bg:#565c8f}html[data-tema="cam"][data-theme="dark"][data-hava="rain-day"]{--ka-system-bar-bg:#484a6c}
+html[data-tema="cam"][data-hava="rain-night"]{--cam-gok:url("../assets/tema/cam/rain-night-d.webp")}
+html[data-tema="cam"][data-hava="rain-night"]{--ka-system-bar-bg:#353e79}html[data-tema="cam"][data-theme="dark"][data-hava="rain-night"]{--ka-system-bar-bg:#2a2e56}
+html[data-tema="cam"][data-hava="storm-day"]{--cam-gok:url("../assets/tema/cam/storm-day-d.webp")}
+html[data-tema="cam"][data-hava="storm-day"]{--ka-system-bar-bg:#464b80}html[data-tema="cam"][data-theme="dark"][data-hava="storm-day"]{--ka-system-bar-bg:#393a5e}
+html[data-tema="cam"][data-hava="storm-night"]{--cam-gok:url("../assets/tema/cam/storm-night-d.webp")}
+html[data-tema="cam"][data-hava="storm-night"]{--ka-system-bar-bg:#323c77}html[data-tema="cam"][data-theme="dark"][data-hava="storm-night"]{--ka-system-bar-bg:#272c56}
+html[data-tema="cam"][data-hava="snow-day"]{--cam-gok:url("../assets/tema/cam/snow-day-d.webp")}
+html[data-tema="cam"][data-hava="snow-day"]{--ka-system-bar-bg:#686d9e}html[data-tema="cam"][data-theme="dark"][data-hava="snow-day"]{--ka-system-bar-bg:#595a7a}
+html[data-tema="cam"][data-hava="snow-night"]{--cam-gok:url("../assets/tema/cam/snow-night-d.webp")}
+html[data-tema="cam"][data-hava="snow-night"]{--ka-system-bar-bg:#3c457f}html[data-tema="cam"][data-theme="dark"][data-hava="snow-night"]{--ka-system-bar-bg:#30345c}
+html[data-tema="cam"][data-hava="fog-day"]{--cam-gok:url("../assets/tema/cam/fog-day-d.webp")}
+html[data-tema="cam"][data-hava="fog-day"]{--ka-system-bar-bg:#777caf}html[data-tema="cam"][data-theme="dark"][data-hava="fog-day"]{--ka-system-bar-bg:#666788}
+html[data-tema="cam"][data-hava="fog-night"]{--cam-gok:url("../assets/tema/cam/fog-night-d.webp")}
+html[data-tema="cam"][data-hava="fog-night"]{--ka-system-bar-bg:#464f86}html[data-tema="cam"][data-theme="dark"][data-hava="fog-night"]{--ka-system-bar-bg:#3a3e63}
+@media(min-aspect-ratio:1/1){
+html[data-tema="cam"],html[data-tema="cam"][data-hava="sun-day"]{--cam-gok:url("../assets/tema/cam/sun-day-y.webp")}
+html[data-tema="cam"][data-hava="sun-night"]{--cam-gok:url("../assets/tema/cam/sun-night-y.webp")}
+html[data-tema="cam"][data-hava="pc-day"]{--cam-gok:url("../assets/tema/cam/pc-day-y.webp")}
+html[data-tema="cam"][data-hava="pc-night"]{--cam-gok:url("../assets/tema/cam/pc-night-y.webp")}
+html[data-tema="cam"][data-hava="cloud-day"]{--cam-gok:url("../assets/tema/cam/cloud-day-y.webp")}
+html[data-tema="cam"][data-hava="cloud-night"]{--cam-gok:url("../assets/tema/cam/cloud-night-y.webp")}
+html[data-tema="cam"][data-hava="rain-day"]{--cam-gok:url("../assets/tema/cam/rain-day-y.webp")}
+html[data-tema="cam"][data-hava="rain-night"]{--cam-gok:url("../assets/tema/cam/rain-night-y.webp")}
+html[data-tema="cam"][data-hava="storm-day"]{--cam-gok:url("../assets/tema/cam/storm-day-y.webp")}
+html[data-tema="cam"][data-hava="storm-night"]{--cam-gok:url("../assets/tema/cam/storm-night-y.webp")}
+html[data-tema="cam"][data-hava="snow-day"]{--cam-gok:url("../assets/tema/cam/snow-day-y.webp")}
+html[data-tema="cam"][data-hava="snow-night"]{--cam-gok:url("../assets/tema/cam/snow-night-y.webp")}
+html[data-tema="cam"][data-hava="fog-day"]{--cam-gok:url("../assets/tema/cam/fog-day-y.webp")}
+html[data-tema="cam"][data-hava="fog-night"]{--cam-gok:url("../assets/tema/cam/fog-night-y.webp")}
+}
+html[data-tema="cam"][data-theme]::before{content:"";position:fixed;z-index:-1;inset:0;width:auto;height:auto;border-radius:0;pointer-events:none;background:var(--cam-perde),var(--cam-gok) center/cover no-repeat}
+html[data-tema="cam"][data-theme]::after,html[data-tema="cam"][data-theme] body::before{display:none}
+html[data-tema="cam"]:not(#_x) :is(body,.ka-app-shell,.ka-app-content,#v2ModuleRoot,.ka-home){background:transparent!important}
+
+/* ── 3) ÜST ÇUBUK VE MENÜLER ── */
+html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-shell .ka-app-header{background:var(--cam-cubuk)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:0!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.16)!important}
+html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-header :is(.ka-header-actions :is(button,.ka-header-action),.ka-ust-geri [data-kapak-geri],.ka-web-crumb__back,.ka-web-note,.ka-web-wx){background:rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14)!important;color:#fff!important}
+html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-header :is(.ka-web-crumb,.ka-web-crumb *,.ka-web-wx *){color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media(max-width:1099.98px){
+html[data-tema="cam"][data-ana-sahne]:not([data-kaydi]):not(#_x):not(#_y):not(#_z) .ka-app-shell .ka-app-header{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+/* yüzen alt menü; altından geçen içerik dipte yumuşakça kaybolur */
+html[data-tema="cam"][data-theme]::after{display:block;content:"";position:fixed;z-index:799;inset:auto 0 0;width:auto;height:calc(92px + var(--ka-safe-bottom,0px));border-radius:0;pointer-events:none;background:linear-gradient(180deg,transparent,var(--cam-dip) 78%)}
+html[data-tema="cam"][data-theme]:has(.ka-modal-backdrop)::after{display:none}
+html[data-tema="cam"][data-theme] .ka-app-nav.ka-bottom-nav:not(#_x) .ka-bottom-item{height:100%;padding:0!important;justify-content:center;align-content:center}
+html[data-tema="cam"][data-theme] .ka-app-nav.ka-bottom-nav:not(#_x){left:12px;right:12px;bottom:calc(10px + var(--ka-safe-bottom,0px));width:auto;height:66px;min-height:0;padding:var(--ka-sp-4) var(--ka-sp-8)!important;border-radius:33px!important;background:var(--cam-alt)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--cam-kenar)!important}
+html[data-tema="cam"][data-theme]:not(#_x):not(#_y) .ka-app-nav.ka-bottom-nav .ka-bottom-item{color:var(--ka-nav-text)!important}
+html[data-tema="cam"][data-theme]:not(#_x):not(#_y) .ka-app-nav.ka-bottom-nav .ka-bottom-item:is(.is-active,.active,[aria-current="page"]){color:var(--cam-secili)!important}
+html[data-tema="cam"] .ka-app-content{padding-bottom:calc(var(--ka-bottom-nav-height) + var(--ka-safe-bottom,0px) + 34px)}
+html[data-tema="cam"] #v2ModuleRoot .kh-backtop{bottom:calc(var(--ka-bottom-nav-height,64px) + 26px + var(--ka-safe-bottom,0px))}
+}
+@media(min-width:1100px){
+/* yan menü: kenardan ayrık cam panel; seçili öğe açık cam bir hap */
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side{--gl-fg:var(--ka-text);--gl-field:rgba(255,255,255,.14);--gl-edge:rgba(255,255,255,.2);inset-block:14px;margin:0 0 0 14px;height:calc(100dvh - 28px);border:0;border-radius:30px;overflow:hidden;color:var(--ka-text);background:var(--cam-cam);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);box-shadow:var(--cam-kenar)}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side .ka-web-groups{padding:18px 12px}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink):not(.is-active){color:var(--ka-text)}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink):not(.is-active):hover{background:rgba(255,255,255,.18)}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active{margin-right:0;width:100%;border-radius:18px;color:#171b3f;background:rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(20,24,80,.2)}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-app-shell>.ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active *{color:#171b3f!important}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active:is(::before,::after){display:none}
+html[data-tema="cam"][data-theme]:not(#_x) .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::before,html[data-tema="cam"][data-theme]:not(#_x) .ka-web-side :is(.ka-web-link,.ka-web-sublink).is-active::after{display:none}
+html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-shell .ka-app-header{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-header .ka-web-search{background:var(--cam-cam)!important;box-shadow:var(--cam-kenar)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-header .ka-web-search :is(input,svg,kbd,button,span){color:var(--ka-text)!important}html[data-tema="cam"]:not(#_x):not(#_y):not(#_z) .ka-app-header .ka-web-search input::placeholder{color:var(--ka-text-muted)!important;opacity:1}
+}
+
+/* ── 4) ANA SAYFA: büyük saat, manzaraya karışan okul, cam panelde uygulama simgeleri ── */
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x){background:none!important;border-radius:0!important;text-align:center}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x)::before{background:none}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero .kh-sahne:not(#_x){border-radius:0;-webkit-mask:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent);mask:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent)}
+@media(max-width:1099.98px){html[data-tema="cam"] .ka-form-adim:not([hidden]):not(#_x){margin:0 var(--ka-sp-6) var(--ka-sp-12);border-radius:24px;overflow:hidden;background:var(--cam-alt);box-shadow:var(--cam-kenar)}html[data-tema="cam"] .ka-form-adim:not(#_x) button{background:none}}
+@media(max-width:699.98px){html[data-tema="cam"] .kh-sahne__okul:not(#_x){-webkit-mask:linear-gradient(180deg,transparent,#000 26%);mask:linear-gradient(180deg,transparent,#000 26%)}}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x) .kh-greeting{font-size:var(--ka-fs-17);font-weight:var(--ka-fw-600);max-width:none;text-shadow:0 1px 6px rgba(14,20,70,.55)}html[data-tema="cam"] #v2ModuleRoot .kh-hero .kh-vakit{width:26px;height:26px;vertical-align:middle}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x) .kh-clock{display:block!important;margin:var(--ka-sp-2) 0 0!important;font-size:calc(var(--ka-fs-30) * 2.7)!important;font-weight:500!important;line-height:1!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums;text-shadow:0 4px 22px rgba(14,20,70,.45)}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x) .kh-date{display:block!important;margin:var(--ka-sp-4) 0 0!important;font-size:var(--ka-fs-16)!important;font-weight:var(--ka-fw-600)}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x) .kh-live-stack{text-align:start}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-hero:not(#_x) #khBell:not(#_y):not(#_z){border-radius:26px!important;background:rgba(38,48,120,.5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2),0 10px 26px rgba(14,20,70,.22)!important}
+html[data-tema="cam"][data-theme] #khBell.kh-bell-modern .kh-bell-progress-v2>i>b:not(#_x){--bc:#fff;background:#fff!important}html[data-tema="cam"][data-theme] #khBell.kh-bell-modern:not(#_x) :is(.kh-bell-progress-v2>i::after,.kh-bell-progress-v2 em){border-color:#fff!important}
+/* uygulama simgeleri */
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home .kh-moduller:not(#_x){gap:var(--ka-sp-14) var(--ka-sp-6);padding:var(--ka-sp-18) var(--ka-sp-10)!important;border-radius:32px;background:var(--gl-bg);box-shadow:var(--gl-shadow)}
+html[data-tema="cam"][data-theme]:not(#_x):not(#_y):not(#_z) #v2ModuleRoot .ka-home .kh-modul{min-height:0;padding:0;gap:var(--ka-sp-7);justify-content:flex-start;border-radius:20px;background:none;box-shadow:none;color:var(--gl-fg)!important;text-shadow:none;font-weight:var(--ka-fw-600)}
+html[data-tema="cam"][data-theme]:not(#_x):not(#_y):not(#_z) #v2ModuleRoot .ka-home .kh-modul *{color:var(--gl-fg)!important}
+html[data-tema="cam"][data-theme]:not(#_x) #v2ModuleRoot .ka-home .kh-modul>i{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgb(var(--md-1)),rgb(var(--md-2)));box-shadow:0 8px 16px rgba(var(--md-2),.34),inset 0 1px 0 rgba(255,255,255,.6);transition:transform var(--ka-dur-150)}
+html[data-tema="cam"] #v2ModuleRoot .ka-home .kh-modul>i :is(img,svg){width:42px!important;height:42px!important}html[data-tema="cam"] #v2ModuleRoot .ka-home .kh-modul:active>i{transform:scale(.92)}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home :is(.kh-section,.ka-home-section):not(#_x){border-radius:30px!important}
+@media(min-width:1100px){
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero:not(#_x){grid-template-columns:minmax(0,1fr) 300px;min-height:400px;padding:var(--ka-sp-28) var(--ka-sp-28) 96px!important;text-align:start}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero .kh-sahne:not(#_x){-webkit-mask:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent),linear-gradient(90deg,transparent,#000 16%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent),linear-gradient(90deg,transparent,#000 16%,#000 86%,transparent);mask-composite:intersect}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero:not(#_x) .kh-greeting{font-size:var(--ka-fs-22)}html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero:not(#_x) .kh-clock{font-size:calc(var(--ka-fs-30) * 4)!important}html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero:not(#_x) .kh-date{font-size:var(--ka-fs-20)!important}
+html[data-tema="cam"][data-theme] #v2ModuleRoot .ka-home>.kh-hero+.kh-moduller:not(#_x){padding:var(--ka-sp-20)!important}html[data-tema="cam"][data-theme]:not(#_x) #v2ModuleRoot .ka-home .kh-modul>i{width:74px;height:74px;border-radius:23px}html[data-tema="cam"] #v2ModuleRoot .ka-home .kh-modul>i :is(img,svg){width:52px!important;height:52px!important}
+}
+
+/* ── 5) SAYFA BAŞLIĞI: renkli kapak yerine manzaranın üstünde cam karo ve başlık ── */
+html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x){flex-direction:row-reverse;gap:var(--ka-sp-14);min-height:0;padding:var(--ka-sp-14) var(--ka-sp-14) var(--ka-sp-16);border-radius:0;background:none;overflow:visible}
+html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x)::before,html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x)::after{display:none}
+html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x)>img{width:88px;height:88px;padding:var(--ka-sp-10);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.44),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.22),0 12px 26px rgba(14,20,70,.26);filter:none}
+html[data-tema="cam"][data-theme] .ka-kapak h2:not(#_x){font-size:var(--ka-fs-26);font-weight:var(--ka-fw-800);text-shadow:0 2px 10px rgba(14,20,70,.45)}html[data-tema="cam"][data-theme] .ka-kapak p:not(#_x){text-shadow:0 1px 5px rgba(14,20,70,.5)}
+html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__yildiz:not(#_x){background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__kardes:not(#_x){margin:0 var(--ka-sp-6) var(--ka-sp-10);padding:var(--ka-sp-14) var(--ka-sp-10) var(--ka-sp-12);gap:var(--ka-sp-4);border-radius:30px;background:var(--gl-bg);box-shadow:var(--gl-shadow)}
+html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__kardes:not(#_x) button{justify-content:flex-start;height:auto;padding:var(--ka-sp-6) var(--ka-sp-2);border-radius:20px;color:var(--gl-fg);text-shadow:none;font-weight:var(--ka-fw-600);background:none;box-shadow:none;transform:none}
+html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__kardes:not(#_x) button>:is(img,svg):first-child{width:52px;height:52px;padding:var(--ka-sp-7);border-radius:17px;background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgb(var(--md-1)),rgb(var(--md-2)));box-shadow:0 6px 12px rgba(var(--md-2),.32),inset 0 1px 0 rgba(255,255,255,.6);filter:none}
+html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__kardes:not(#_x) button.is-on{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);font-weight:var(--ka-fw-800)}html[data-tema="cam"][data-theme="light"] .ka-kapak .ka-kapak__kardes:not(#_x) button.is-on{background:#fff;box-shadow:0 6px 16px rgba(40,46,120,.18)}
+
+@media(min-width:1100px){
+html[data-tema="cam"] .ka-kapak:not(#_x){margin:0 var(--ka-web-gap) var(--ka-sp-4)}html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x){min-height:0!important;padding:var(--ka-sp-6) 0 var(--ka-sp-18)!important;gap:var(--ka-sp-20)}html[data-tema="cam"][data-theme] .ka-kapak__ust:not(#_x)>img{width:104px;height:104px}html[data-tema="cam"][data-theme] .ka-kapak h2:not(#_x){font-size:calc(var(--ka-fs-30) * 1.2)}html[data-tema="cam"][data-theme] .ka-kapak .ka-kapak__kardes:not(#_x){margin-inline:0}
+}
+
+/* ── 6) KARTLAR VE PENCERELER ── */
+/* manzara zaten bulanık: kartlarda ayrıca bulanıklaştırma yapılmaz (akıcı kaydırma) */
+html[data-tema="cam"][data-theme]:not(#_x):not(#_y):not(#_z) #v2ModuleRoot :not(#khBell):not(.ka-modal){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-tema="cam"][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-field-bare,.ka-nav-search>input,.ka-search-page input[type="search"]){background:transparent!important}
+html[data-tema="cam"] option{background:var(--pp-solid)}
+html[data-tema="cam"][data-theme] :is(.ka-modal,.ka-rubric-workspace):not(#_x):not(#_y):not(#_z){background:var(--cam-pencere)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:var(--cam-kenar)!important}
+html[data-tema="cam"][data-theme] :is(#v2ModuleRoot,.ka-modal):not(#_x):not(#_y) :is(input,select,textarea)::placeholder{color:var(--gl-sub);opacity:1}

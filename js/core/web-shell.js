@@ -358,7 +358,7 @@ function zeminRengi(x,y){
 }
 let birKare=0,ekDeneme=0;
 function birlestir(){
-  birKare=0;const yan=$('.ka-web-side');if(!yan||!isWeb()||doc.documentElement.dataset.tema==='klasik'||doc.querySelector('.ka-modal-backdrop'))return;
+  birKare=0;const yan=$('.ka-web-side');if(!yan||!isWeb()||/^(klasik|cam)$/.test(doc.documentElement.dataset.tema)||doc.querySelector('.ka-modal-backdrop'))return;
   const sinir=yan.getBoundingClientRect().right,liste=$('.ka-web-nav',yan).getBoundingClientRect();
   $$('.ka-web-link.is-active,.ka-web-sublink.is-active',yan).forEach(el=>{
     const r=el.getBoundingClientRect();if(r.bottom<liste.top||r.top>liste.bottom)return;

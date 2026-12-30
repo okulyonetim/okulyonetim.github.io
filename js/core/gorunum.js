@@ -7,6 +7,7 @@
 if(global.Gorunum)return;
 const TEMALAR=Object.freeze([
  {id:'canli',ad:'Canlı',aciklama:'Okul çizimi, renkli düğmeler, lacivert menü'},
+ {id:'cam',ad:'Cam',aciklama:'Gökyüzü manzarası üstünde cam paneller, büyük saat'},
  {id:'klasik',ad:'Klasik',aciklama:'Alışılmış altın sarısı görünüm'}
 ]);
 const TEMEL='canli',ETKIN='ka-tema-etkin',UZAK='gorunumTema',UZAK_T='gorunumTemaT';
@@ -25,7 +26,7 @@ function uygula(){
  const id=etkin(),kok=global.document.documentElement;
  yaz(ETKIN,id);
  if(kok.getAttribute('data-tema')===id)return;
- kok.setAttribute('data-tema',id);
+ kok.setAttribute('data-tema',id);kok.toggleAttribute('data-yeni',id!=='klasik');
  global.ShellUI?.applyTheme?.(kok.getAttribute('data-theme'),{persist:false});
  try{global.dispatchEvent(new CustomEvent('koruk:tema-changed',{detail:{tema:id}}))}catch(_){}
 }
@@ -66,7 +67,9 @@ function ustRenk(){
  kokEl.toggleAttribute('data-kaydi',kokEl.hasAttribute('data-ana-sahne')&&global.scrollY>(global.document.querySelector('.ka-home>.kh-hero')?.offsetHeight||320)-40);
  const ust=global.document.querySelector('.ka-app-header'),meta=global.document.querySelector('meta[data-ka-theme-color]');if(!ust||!meta)return;
  const c=global.getComputedStyle(ust).backgroundColor,m=c.match(/[\d.]+/g)||[];
- if(m.length>=3&&(m.length<4||Number(m[3])>.95)&&meta.content!==c)meta.content=c;
+ /* Saydam üst çubukta temanın verdiği renk kullanılır. */
+ const renk=m.length>=3&&(m.length<4||Number(m[3])>.95)?c:global.getComputedStyle(kokEl).getPropertyValue('--ka-system-bar-bg').trim();
+ if(renk&&meta.content!==renk)meta.content=renk;
 }
 const ustRenkIste=()=>{if(!bekliyor)bekliyor=global.requestAnimationFrame(ustRenk)};
 if(kokEl&&global.MutationObserver){

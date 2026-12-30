@@ -13,7 +13,7 @@
   </script>
   <meta name="theme-color" content="#ffc400" data-ka-theme-color>
   <script>
-  (()=>{try{let t=localStorage.getItem('ka-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';let g=localStorage.getItem('ka-tema-etkin');document.documentElement.setAttribute('data-tema',g||'canli');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;const m=document.querySelector('meta[data-ka-theme-color]');if(m)m.content=t==='dark'?'#080808':'#f6f6f4'}catch(_){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-tema','canli')}})();
+  (()=>{try{let t=localStorage.getItem('ka-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';let g=localStorage.getItem('ka-tema-etkin');document.documentElement.setAttribute('data-tema',g||'canli');document.documentElement.toggleAttribute('data-yeni',g!=='klasik');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;const m=document.querySelector('meta[data-ka-theme-color]');if(m)m.content=t==='dark'?'#080808':'#f6f6f4'}catch(_){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-tema','canli');document.documentElement.setAttribute('data-yeni','')}})();
   </script>
   <script>
   (()=>{const KEY='ka-theme',root=document.documentElement,apply=(theme,persist=true)=>{const t=theme==='dark'?'dark':'light';root.setAttribute('data-theme',t);root.style.colorScheme=t;if(persist){try{localStorage.setItem('ka-theme',t)}catch(_){}}const meta=document.querySelector('meta[data-ka-theme-color]');if(meta){let c='';try{c=getComputedStyle(root).getPropertyValue('--ka-app-bg').trim()}catch(_){}meta.content=c||(t==='dark'?'#080808':'#f6f6f4')}document.querySelectorAll('[data-ka-theme-toggle]').forEach(btn=>{if(!btn.querySelector('svg'))btn.textContent=t==='dark'?'☀️':'🌙';btn.setAttribute('aria-pressed',t==='dark'?'true':'false');btn.setAttribute('aria-label',t==='dark'?'Açık temaya geç':'Koyu temaya geç');btn.title=t==='dark'?'Açık temaya geç':'Koyu temaya geç'});try{window.dispatchEvent(new CustomEvent('koruk:theme-change',{detail:{theme:t}}))}catch(_){}return t};const initial=root.getAttribute('data-theme')==='dark'?'dark':'light';window.KorukTheme={touched:false,get:()=>root.getAttribute('data-theme')||'light',set:t=>{window.KorukTheme.touched=true;return apply(t,true)},toggle:()=>{window.KorukTheme.touched=true;return apply(root.getAttribute('data-theme')==='dark'?'light':'dark',true)}};document.addEventListener('DOMContentLoaded',()=>{apply(initial,false);document.addEventListener('click',e=>{if(e.__kaTheme)return;const btn=e.target.closest?.('[data-ka-theme-toggle]');if(!btn)return;e.__kaTheme=1;e.preventDefault();e.stopPropagation();const sh=window.ShellUI;if(sh&&typeof sh.toggleTheme==='function')sh.toggleTheme();else window.KorukTheme.toggle()},{capture:true})},{once:true})})();
@@ -29,7 +29,7 @@
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/design-system.css?v=1267">
+  <link rel="stylesheet" href="css/design-system.css?v=1268">
   <link rel="stylesheet" href="css/v3/v3.css?v=3">
   <script src="js/v3/theme.js?v=1"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
@@ -42,7 +42,7 @@
   <script src="js/core/report-image-native-fix.js?v=4" defer></script>
   <script src="js/core/core.js?v=1052" defer></script>
   <script src="js/core/school-identity.js?v=2" defer></script>
-  <script src="js/core/gorunum.js?v=2" defer></script>
+  <script src="js/core/gorunum.js?v=3" defer></script>
   <script src="js/core/read-optimized-sync.js?v=10" defer></script>
   <script src="js/core/platform/widget-adapter.js" defer></script>
   <script src="js/core/app-nav.js?v=46" defer></script>
@@ -51,7 +51,7 @@
   <script src="js/v3/scene-skin.js?v=4" defer></script>
   <script src="js/v3/nav.js?v=1" defer></script>
   <script src="js/core/shell-ui.js?v=1189" defer></script>
-  <script src="js/core/web-shell.js?v=14" defer></script>
+  <script src="js/core/web-shell.js?v=15" defer></script>
   <script src="js/core/sayfa-kapak.js?v=7" defer></script>
   <script src="js/core/sayfa-form.js?v=2" defer></script>
   <script src="js/core/permission-gate.js?v=2" defer></script>
