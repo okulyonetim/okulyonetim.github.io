@@ -5,7 +5,7 @@ const src=fs.readFileSync('js/modules/payroll-change.js','utf8');
  * Maaş Değişikliği formu seçilen kişinin TC'sini her iki kayıt türünden de almalı. */
 function yukle(veri){
   const win={AppStore:{data:t=>veri[t]||[]},toast(){},addEventListener(){}};win.window=win;
-  vm.runInContext(src,vm.createContext({window:win,console,Date,String,Array,Number,Math,JSON,Object,RegExp,Set,Map,requestAnimationFrame:()=>{},document:{}}));
+  vm.runInContext(src,vm.createContext({window:win,console,Date,String,Array,Number,Math,JSON,Object,RegExp,Set,Map,setTimeout(){},clearTimeout(){},requestAnimationFrame:()=>{},document:{}}));
   return win.PayrollChangeModule;
 }
 function ekle(M,secim){

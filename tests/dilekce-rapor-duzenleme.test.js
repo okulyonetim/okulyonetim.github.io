@@ -41,7 +41,7 @@ test('Dilekçe Oluştur: tarih ve konu sayfa üzerinde düzenlenir, çıktı ön
   assert.ok(!m.paper({...s,konu:''},false).includes('Konu:'),'çıktıda boş konu satırı basılmaz');
 });
 
-test('Dilekçe & İzinler: kayıt aynı A4 dilekçeye dönüşür; JSON öznitelik ve salt okunur önizleme yok',()=>{
+test('İzin Dilekçeleri: kayıt aynı A4 dilekçeye dönüşür; JSON öznitelik ve salt okunur önizleme yok',()=>{
   assert.ok(!/data-dilekce-yazdir/.test(mg),'JSON taşıyan tek tırnaklı öznitelik kesme işaretinde bozuluyordu');
   assert.ok(!/dilekceOnizleme|data-dilekce-preview/.test(mg),'salt okunur alan listesi önizlemesi kalkmalı');
   assert.match(mg,/DilekceModule\.print\(dilekceBelgeVerisi\(d\)\)/);
@@ -98,10 +98,8 @@ test('Gezi çıktıları özelleştirme penceresini atlar ve düzenlenebilir ön
   assert.match(src,/pv\.addEventListener\('focusout'/);
 });
 
-test('İzin ve diploma dilekçesi çıktıları başlıksız, özelleştirmesiz ve düzenlenebilir açılır; sabit okul adı yok',()=>{
-  const par=read('js/modules/classic-personnel-parity.js'),doc=read('js/modules/personnel-documents.js');
-  assert.match(par,/baslikGoster:false,okulAdi:' ',ozellestirilebilir:false,duzenle:true/);
-  assert.ok(!par.includes("'KORUK İLK-ORTAOKULU'"));
+test('Diploma dilekçesi çıktıları başlıksız, özelleştirmesiz ve düzenlenebilir açılır; sabit okul adı yok',()=>{
+  const doc=read('js/modules/personnel-documents.js');
   assert.match(doc,/ozellestirilebilir:false,duzenle:true/);
 });
 

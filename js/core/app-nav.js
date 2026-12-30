@@ -261,7 +261,7 @@ const KATALOG=[
  ['personel','Personel İşleri','briefcase','indigo',[
   ['staff-leaves','İzin İşlemleri','calendar','İzin kayıtları ve talepleri','management','staff-leaves',{y:1}],
   ['puantaj','Puantaj & İmza Sirküsü','clock','Aylık puantaj ve imza','management','puantaj',{y:1}],
-  ['dilekce-izin','Dilekçe & İzinler','doc','İzin ve dilekçe formları','management','dilekce',{y:1}],
+  ['dilekce-izin','İzin Dilekçeleri','doc','Öğretmen ve personel için izin dilekçesi','management','dilekce',{y:1}],
   ['attendance','Personel Devamsızlık Çizelgesi','calendar','Personel devamsızlık çizelgesi','tools','attendance',{y:1}],
   ['payroll','Maaş Değişikliği','wallet','Maaş değişikliği bildirimi','payroll','',{y:1}],
   ['ek-ders','Ek Ders İşlemleri','wallet','Ek ders ücret onay belgeleri, ek ders ve maaş Excel dosyaları','ek-ders','',{y:1}],

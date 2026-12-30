@@ -504,7 +504,7 @@ html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .transport-module-na
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-page-head,.ka-guidance-page-head)[data-kapakli]{display:block!important}html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-kapakli="bos"]{display:none!important}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-kapakli] .ka-badge{display:none}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-announcement-toolbar{display:block!important}
-html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-payroll-actions{display:flex!important;align-items:center;height:auto!important;min-height:0!important}html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-payroll-actions button{flex:1 1 0;min-height:54px;height:54px}
+html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-payroll-overview{border:0;border-radius:26px;background:var(--gl-bg);box-shadow:var(--gl-shadow)}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-committees-page,.ka-map-search-wrap,.ka-card__body)>:is(.ka-grid>input.ka-input,input[type="search"]),html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-committees-page .ka-input[data-q]{min-height:56px;border:0!important;border-radius:28px!important;background-color:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-card .ka-card__body>input[type="search"]{background-color:var(--gl-field)!important;box-shadow:none!important}
 /* sınıf oturma planı: sınıf kutuları */

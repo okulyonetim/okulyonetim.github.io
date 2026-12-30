@@ -44,7 +44,7 @@ assert(!/DeviceData\s*\.\s*(?:add|set|update|remove|persist)\s*\(/.test(personne
 assert(!/createElement\(\s*['"]style['"]\s*\)/.test(personnel),'Classic Management paritesi runtime tema/style katmanı oluşturmamalı.');
 for(const label of [
   'Personel İşleri',
-  'Sürekli işçi, hizmetli ve diğer personel kayıtları &amp; dilekçe sistemi',
+  'Sürekli işçi, hizmetli ve diğer personel kayıtları',
   '+ Yeni Personel',
   '🔍 Ad, TC veya görev ile ara...',
   'TC kaydı yok',
@@ -81,20 +81,9 @@ assert(management.includes('CUMARTESİ ÇALIŞMASI')&&management.includes('PAZAR
 assert(!personnel.includes('decoratePuantaj')&&!personnel.includes('puantajTablosu'),'Classic görünüm ikinci bir puantaj sahibi oluşturmamalı.');
 
 // Eski dilekçe modülünün üç resmi belge türü A4/contenteditable önizleme ile geri gelmeli.
-for(const token of [
-  "['personelIzin','Personel İzin Dilekçesi']",
-  "['diplomaKayit','Diploma Kayıt Örneği Talep Dilekçesi']",
-  "['diplomaKayitCevap','Diploma Kayıt Örneği (Okul Cevabı)']",
-  'Resmi Dilekçe Oluştur',
-  'A4 önizleme alanı doğrudan düzenlenebilir.',
-  'contenteditable="true"',
-  'Diploma Kayıt Örneği',
-  'Gereğini olurlarınıza arz ederim.',
-  "global.ReportEngine.printReport",
-  '⬇ HTML İndir',
-  "global.AppLoader.loadScript('js/modules/report-engine.js')"
-]) assert(personnel.includes(token),`Resmi dilekçe classic belge paritesi eksik: ${token}`);
-assert(!personnel.includes("device().add('dilekceler'")&&!personnel.includes("device().update('dilekceler'"),'Classic resmi dilekçe üreticisi eski belge davranışı gibi salt üretim/çıktı olmalı; yeni veri deposu kurmamalı.');
+/* İzin dilekçesi tek yerdedir (management.js dilekcePenceresi); ikinci "resmi dilekçe" penceresi yoktur, diploma belgeleri kendi sayfalarındadır. */
+assert(!/openOfficialPetition|decorateDilekce/.test(personnel),'İzin Dilekçeleri sayfasına ikinci bir dilekçe penceresi eklenmemeli.');
+assert(management.includes("['teacher','Öğretmenler'],['staff','Personel']].map(([t,ad])=>kisiler[t].length?`<optgroup"),'Dilekçe kişi listesinde öğretmenler de olmalı.');
 
 assert(live.includes("loadScript?.('js/modules/classic-personnel-parity.js')"),'Classic Management paritesi dashboard sonrası lazy yüklenmeli.');
 assert(sw.includes("'./js/modules/classic-personnel-parity.js'"),'Classic Management paritesi offline uygulama kabuğunda bulunmalı.');

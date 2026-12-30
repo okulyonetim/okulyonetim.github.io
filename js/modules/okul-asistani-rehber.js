@@ -84,7 +84,7 @@ const SAYFALAR={
 'map':'harita; okulun konumu; yol tarifi; köy haritası',
 'staff-leaves':'izin işlemleri; öğretmene izin yaz; izin gir; izin kaydet; rapor gir; sağlık raporu işle; raporlu öğretmen; mazeret izni; yıllık izin; izin kayıtları; refakat izni',
 'puantaj':'puantaj; imza sirküsü; işçi puantajı; aylık puantaj; imza çizelgesi personel; işkur puantaj',
-'dilekce-izin':'izin dilekçesi; izin almak; izin talebi; izin dilekçesi yaz; hizmetli izin dilekçesi',
+'dilekce-izin':'izin dilekçesi; öğretmen izin dilekçesi; izin almak; izin talebi; izin dilekçesi yaz; hizmetli izin dilekçesi',
 'attendance':'personel devamsızlık çizelgesi; öğretmen devamsızlık çizelgesi; aylık devam çizelgesi; öğretmen devam takip',
 'payroll':'maaş değişikliği; maaş değişikliği bildirimi; maaş; bordro değişikliği; aile yardımı değişikliği',
 'ek-ders':'ek ders; ek ders onayı; ek ders ücreti; ek ders çizelgesi; ek ders excel',

@@ -157,7 +157,7 @@ jobs:
       - name: Verify V2 payroll change form
         run: node tests/payroll-change-v2-smoke.test.js
       - name: Verify school assistant
-        run: node tests/okul-asistani.test.js && node tests/okul-asistani-soru.test.js && node tests/okul-asistani-rehber.test.js
+        run: node tests/okul-asistani.test.js && node tests/okul-asistani-soru.test.js && node tests/okul-asistani-rehber.test.js && node tests/izin-dilekcesi-maas.test.js
       - name: Verify V2 legislation engine
         run: node tests/legislation-engine-v2-smoke.test.js
       - name: Verify consolidated map adapter
