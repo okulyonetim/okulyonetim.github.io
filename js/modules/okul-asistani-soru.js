@@ -1,8 +1,9 @@
 /* Koruk Asistan — Okul Asistanı "Bana sorun": soruyu cihazdaki okul verisinden yanıtlar (yalnız mantık).
  * Ağ çağrısı yoktur; soru ve okul verisi cihazdan çıkmaz, internetsiz çalışır.
  * yanitla(soru, veri) → {baslik, satirlar:[{ad,alt,simge,git:[modul,sayfa,ad,kayitId]|sayfa}], bos?, ac?}
+ * adimlar: "nasıl" sorusunda sayfanın yapılış adımları. v.acik: açık sayfanın kimliği; "burada ne yapabilirim" ve sayfası belirsiz sorular ona göre yanıtlanır.
  * ac: istenen sayfa kesin; ekran düğme beklemeden açar. Sayfa eşlemesi okul-asistani-rehber.js'tedir. */
-(function(kok,kur){const a=kur(typeof module==='object'&&module.exports?require('./okul-asistani-rehber.js'):kok.OkulAsistaniRehber);if(typeof module==='object'&&module.exports)module.exports=a;else kok.OkulAsistaniSoru=a})(typeof window!=='undefined'?window:globalThis,function(R){
+(function(kok,kur){const a=kur(typeof module==='object'&&module.exports?require('./okul-asistani-rehber.js'):kok.OkulAsistaniRehber,typeof module==='object'&&module.exports?require('./okul-asistani-yardim.js'):kok.OkulAsistaniYardim);if(typeof module==='object'&&module.exports)module.exports=a;else kok.OkulAsistaniSoru=a})(typeof window!=='undefined'?window:globalThis,function(R,Y){
 'use strict';
 const norm=v=>String(v||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/['’]/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -41,11 +42,15 @@ function yanitla(soru,v){
     bilgiS=/\b(kim|kimler|kac|kacta|hangi|neler|ne zaman|ne var|var mi|nerede)\b/.test(q)&&!/\bnasil|nereden|sayfa|goster\w*\b/.test(q),
     goturS=/\b(ac|acar|acsana|acarmisin|acabilir|gotur\w*|yonlendir\w*|gidelim|gitmek|git)\b/.test(q)&&!/\b(ne zaman|kacta)\b/.test(q),
     isS=/\b(olustur|hazirla|yazdir|cikar|ekle|duzenle|kaydet|degis|yukle|indir|doldur|puanla|taratmak|birlestir)\w*|\b(yap(ma|aca|mak|mam|iyor|ari|abil|il)|gir(ece|iyor|mek|mem|eri|ebil|il)|yaz(aca|mak|mam|iyor|ari)|al(aca|mak|mam)|at(mak|aca)|gonder|tut(aca|mak)|ver(ece|mek))\w*|\b(lazim|gerek\w*|istiyor\w*|nasil|nereden|nereye|sayfa\w*)\b/.test(q);
+  const adimla=(id,baslik,sat=[])=>{const y=Y?.bul(id,v.suz?.(id));return y?.adimlar.length?{...donus(baslik||y.ne,sat),adimlar:y.adimlar}:null},nasilS=/\bnasil\b|\bne ise yarar|\bnedir\b/.test(q);
+  /* Açık sayfa hakkında: "bu sayfa ne işe yarar", "burada ne yapabilirim", "yardım" */
+  if(v.acik&&(/^(yardim( et| lazim)?|nasil( yapilir| yapiyorum| yapacagim| kullanilir| kullanacagim)?|ne yapabilirim|ne yapacagim|bu ne(dir)?)$/.test(q)||/\b(bu (sayfa|ekran|bolum|menu)\w*|burada\w*|burasi|buranin)\b/.test(q)&&/\b(ne\w*|nasil|yardim|anlat\w*|yap\w*|yarar|kullan\w*)\b/.test(q))){const y=adimla(v.acik);if(y)return y}
   function sayfaYaniti(){
     const e=sayfalar[0];if(!e)return null;const l=sayfalar.filter(x=>x.izin&&x.puan>=e.puan*.72),sat=x=>({ad:x.ad,alt:x.alt,simge:x.simge||'1f4c2',sayfa:x.id,...(sinif?{sinif}:{})}),kesin=e.puan>=.62&&(sayfalar[1]?.puan||0)<=e.puan*.86;
     if(!e.izin&&e.puan>=.5&&(kesin||!l.length))return donus(`${e.ad} sayfası hesabınıza açık değil. Bu işi okul yönetimi yapıyor.`,l.slice(0,3).map(sat));
     if(!l.length)return null;
     if(kesin&&(goturS||(isS&&!/\bnasil\b/.test(q))))return{...donus(`${e.ad} sayfasını açıyorum.`,[sat(e)]),ac:true};
+    if(nasilS&&(kesin||l.length===1)){const y=adimla(l[0].id,v.acik===l[0].id?'Bu sayfada şöyle yapılır:':`${l[0].ad} sayfasında şöyle yapılır:`,v.acik===l[0].id?[]:[sat(l[0])]);if(y)return y}
     return donus(kesin||l.length===1?'Bunu şu sayfada yapabilirsiniz:':'Şu sayfalar işinizi görebilir:',(kesin?l.slice(0,1):l.slice(0,4)).map(sat));
   }
 
@@ -139,6 +144,7 @@ function yanitla(soru,v){
   /* sayfa */
   if(sayfalar[0]?.puan>=(kimin||bilgiS?.6:.4)){const y=sayfaYaniti();if(y)return y}
   if(kimin)return donus(kimin.ad,[{ad:kimin.ad,alt:kimin.brans||'Öğretmen',simge:'1f469-200d-1f3eb',ogretmen:kimin.id}]);
+  if(v.acik){const y=adimla(v.acik,isS||nasilS?'Bu sayfada şunlar yapılır:':'Buna yanıtım yok; bu sayfada şunlar yapılır:');if(y)return{...y,bos:true}}
   return donus('Bunu henüz bilmiyorum. Nöbet, ders programı, yazılı, kazanım, yemek, öğrenci, eksik evraklarınızı sorabilir ya da yapmak istediğiniz işi yazabilirsiniz.',[],true);
 }
 return{yanitla,zaman,norm};

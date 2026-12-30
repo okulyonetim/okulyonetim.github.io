@@ -4,6 +4,7 @@
 'use strict';
 g.OkulAsistaniVeri=Object.freeze({
 YENILIKLER:[
+  {id:'asistan-sayfa',tarih:'2026-12-30',kime:'',sayfa:'',simge:'1f4e2',ad:'Artık her sayfadayım',metin:'Takıldığınız sayfada bana dokunun; ne yapılacağını adım adım göstereyim.'},
   {id:'maas-form',tarih:'2026-12-30',kime:'idareci',sayfa:'payroll',simge:'1f4bc',ad:'Maaş Değişikliği yenilendi',metin:'Personel sayıları kayıtlardan gelir, bütün başlıklar düzenlenebilir.'},
   {id:'izin-dilekce',tarih:'2026-12-30',kime:'',sayfa:'dilekce-izin',simge:'270f',ad:'İzin dilekçesi hazırlayın',metin:'Öğretmenler de izin dilekçesini buradan hazırlayıp yazdırabilir.'},
   {id:'izin-pencere',tarih:'2026-12-30',kime:'idareci',sayfa:'staff-leaves',simge:'1f4c6',ad:'İzin İşlemleri yenilendi',metin:'Bütün izinler tek listede; ekleme ve düzenleme tek pencerede.'},

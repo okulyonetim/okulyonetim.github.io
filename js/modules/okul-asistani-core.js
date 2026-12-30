@@ -15,6 +15,7 @@ const KONULAR=[
   ['evrak','Evrak ve raporlar','Kulüp, zümre, ŞÖK, rehberlik, Maarif, yıllık plan'],
   ['oturma','Sınıf oturma planı','Sınıfınızın planı yoksa'],
   ['yenilik','Yenilikler','Uygulamaya eklenenleri haber verir'],
+  ['sayfa','Diğer sayfalarda görün','Açık sayfayla ilgili bilgi ve yardım veririm; kapalıyken yalnız ana sayfadayım'],
   ['kesif','Sayfa önerileri','Bekleyen iş yokken, haftada en fazla iki kez'],
   ['idare','İdare özeti','Gün sonunda tamamlanmayan işler']
 ];

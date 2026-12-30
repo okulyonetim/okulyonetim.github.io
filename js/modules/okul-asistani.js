@@ -1,10 +1,11 @@
 /* Koruk Asistan — Okul Asistanı: köşedeki baykuş ve hatırlatma balonu.
+ * Ana sayfa dışında da köşede durur: dokununca açık sayfanın ya da menünün bilgisini, bekleyen işlerini ve yapılış adımlarını gösterir (okul-asistani-yardim.js).
  * Ne söyleneceğine okul-asistani-core.js karar verir; burada veri toplanır, balon çizilir, yanıt saklanır.
  * Yanıtlar kullanıcının kendi tercih belgesinde (KaPrefs → oy_kullaniciTercihleri) durur; telefonda "Yazdım" denen konu bilgisayarda da sorulmaz. */
 (function(global){
 'use strict';
 if(global.OkulAsistani)return;
-const C=global.OkulAsistaniCore,Q=global.OkulAsistaniSoru,R=global.OkulAsistaniRehber,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
+const C=global.OkulAsistaniCore,Q=global.OkulAsistaniSoru,R=global.OkulAsistaniRehber,Y_=global.OkulAsistaniYardim,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=t=>{const v=global.AppStore?.data?.(t);return Array.isArray(v)?v:[]};
 const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
@@ -81,6 +82,25 @@ function ctx(){
 /* Ders zili çalarken yalnız o saatte dersi olmayan rahatsız edilebilir. */
 const derste=c=>c.st.mode==='lesson'&&c.dersler.some(d=>d.saat===Number(c.st.period));
 const anaSayfa=()=>!!document.querySelector('#v2ModuleRoot [data-dashboard-module]');
+/* Açık yer: {id, ad} bir sayfa ya da {menu, ad, sayfalar} bir menü; ana sayfada null. */
+let gorunum=null;
+function yer(){
+  const v=gorunum,n=global.AppNav;if(!v||anaSayfa()||!n)return null;
+  if(v.kind==='nav'){const m=String(v.page||'').startsWith('menu:')?n.menu?.(v.page.slice(5)):null;return{menu:v.page,ad:m?.ad||v.title||'Menü',sayfalar:m?.tools||[]}}
+  if(v.kind==='search')return{id:'search',ad:'Arama'};
+  if(v.kind!=='route')return null;
+  const a=v.name==='settings'&&v.page?`settings:${v.page}`:'';if(a&&R.AYARLAR[a])return{id:a,ad:R.AYARLAR[a][0]};
+  const t=n.findTool?.(v.name,v.page)||n.findTool?.(v.name,'');return t&&Y_?.bul(t.id)?{id:t.id,ad:t.label}:null;
+}
+const suz=id=>({yonetim:rol()==='idareci'||user().admin===true,metin:id&&yer()?.id===id?document.getElementById('v2ModuleRoot')?.innerText||'':''});
+const sayfadaAcik=()=>!!S&&!S.kapali.includes('sayfa')&&!!yer();
+const gorunsun=()=>!!user().uid&&(anaSayfa()||sayfadaAcik());
+/* Bu sayfalarla ilgili bekleyen işler: asistanın kendi konuları ve hatırlatma kayıtları. */
+function sayfaIsleri(idler){
+  const s=new Set(idler);if(!s.size||!saatlik)return[]; /* okul verisi hazır olmadan iş saymaz */const c=ctx(),l=C.adaylar({...c,evraklar:[]}).filter(a=>(Y_.KONU[a.konu]||[]).some(k=>s.has(k))).map(a=>({ad:a.baslik,alt:a.bilgi?.ad||'',simge:a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6',aday:a}));
+  c.evraklar.forEach(r=>{const t=global.AppNav?.findTool?.(r.module,r.page);if(t&&s.has(t.id))l.push({ad:r.baslik,alt:r.gunFarki<0?`${-r.gunFarki} gün geçti`:r.gunFarki===0?'Bugün son gün':`${r.gunFarki} gün kaldı`,simge:'1f4c2',calis:r.git})});
+  return l;
+}
 function musait(){
   if(document.hidden||!user().uid||!document.getElementById('app')||document.getElementById('app').hidden)return false;
   if(document.querySelector('.ka-modal-backdrop,.ka-notification-popover,[aria-modal="true"]:not([hidden]),.ka-report-customizer-backdrop')||document.fullscreenElement)return false;
@@ -104,7 +124,7 @@ function soruVeri(){
     /* İzin türü yalnız idareye söylenir. */
     izinliler:gun=>arr('ogretmenler').filter(o=>izinli(o.id,gun)).map(o=>({ad:adSoyad(o),alt:rol()==='idareci'?arr('ogretmenIzinleri').find(x=>x.ogretmenId===o.id&&String(x.baslangic||'')<=gun&&gun<=String(x.bitis||x.baslangic||''))?.tur||'':''})),
     kazanim:x=>{try{return global.DashboardModule?.teacherLessonOutcomes?.({sinif:x.sinif,ders:x.ders})?.items||[]}catch(e){uyari(e);return[]}},
-    yonetici:rol()==='idareci',eksikler:eksikIsler,
+    yonetici:rol()==='idareci',eksikler:eksikIsler,acik:yer()?.id||'',suz,
     hava:(()=>{const l=String(global.SchoolLiveStatus?.weatherCard?.()?.label||'').split('. Ayrıntı')[0];return/derece/.test(l)?`${l}.`:''})(),
     adlar:Object.fromEntries((nav?.catalog?.()||[]).map(t=>[t.id,t.label])),sayfa:sayfaBilgisi};
 }
@@ -125,12 +145,13 @@ function eksikIsler(id){
     belirli:arr('belirliGunler').filter(b=>(b.ogretmenIdler||[]).map(String).includes(id)).map(b=>({id:b.id,ad:b.ad||'Etkinlik',bas:String(b.tarihBaslangic||'').slice(0,10),bit:String(b.tarihBitis||'').slice(0,10),yapildi:!!(b.kontroller||[])[0],teslim:!!b.ogretmenTeslim?.[id]}))});
 }
 const ORNEK={ogretmen:['Eksik evraklarım neler?','Ne zaman nöbetçiyim?','Sınıf listesi oluştur'],idareci:['Hangi öğretmenlerin eksiği var?','Bugün kim nöbetçi?','Sınıf listesi oluştur']};
-const soruKutusu=(ornek=true)=>`<form class="ka-asistan__sor" data-as-sor><input type="search" name="soru" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Sorunuz" placeholder="Bana sorun…"><button type="submit" class="ka-btn">Sor</button></form>${ornek?`<div class="ka-asistan__ornek">${ORNEK[rol()].map(x=>`<button type="button" data-as="ornek">${esc(x)}</button>`).join('')}</div>`:''}`;
+const soruKutusu=(ornek=true,yerel='')=>`<form class="ka-asistan__sor" data-as-sor><input type="search" name="soru" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Sorunuz" placeholder="${yerel||'Bana sorun…'}"><button type="submit" class="ka-btn">Sor</button></form>${ornek?`<div class="ka-asistan__ornek">${ORNEK[rol()].map(x=>`<button type="button" data-as="ornek">${esc(x)}</button>`).join('')}</div>`:''}`;
+const adimHtml=l=>l?.length?`<ol class="ka-asistan__adim">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'';
 function sor(metin){
   const t=String(metin||'').trim();if(!t||!Q)return;clearTimeout(zaman);acik=null;panelAcik=true;
   let y;try{y=Q.yanitla(t,soruVeri())}catch(e){uyari(e);y={baslik:'Buna şu an bakamadım. Başka türlü sorar mısınız?',satirlar:[]}}
   sor.satirlar=y.satirlar;const ic=s=>`${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span>`;
-  goster(`${kapatD}<p class="ka-asistan__soru">${esc(t)}</p><h3>${esc(y.baslik)}</h3>${y.satirlar.length?`<div class="ka-asistan__liste">${y.satirlar.map((s,i)=>s.git||s.sayfa||s.ogrenci||s.ogretmen||s.calis||s.soru||s.yazili||s.analiz||s.hava?`<button type="button" class="ka-asistan__satir" data-as="yanit" data-i="${i}">${ic(s)}<i aria-hidden="true">›</i></button>`:`<div class="ka-asistan__bilgi">${ic(s)}</div>`).join('')}</div>`:''}${soruKutusu(!!y.bos)}`,'is-panel');
+  goster(`${kapatD}<p class="ka-asistan__soru">${esc(t)}</p><h3>${esc(y.baslik)}</h3>${adimHtml(y.adimlar)}${y.satirlar.length?`<div class="ka-asistan__liste">${y.satirlar.map((s,i)=>s.git||s.sayfa||s.ogrenci||s.ogretmen||s.calis||s.soru||s.yazili||s.analiz||s.hava?`<button type="button" class="ka-asistan__satir" data-as="yanit" data-i="${i}">${ic(s)}<i aria-hidden="true">›</i></button>`:`<div class="ka-asistan__bilgi">${ic(s)}</div>`).join('')}</div>`:''}${soruKutusu(!!y.bos&&!y.adimlar)}`,'is-panel');
   kap.querySelector('.ka-asistan__balon').scrollTop=0;
   if(y.ac)zaman=setTimeout(()=>yanitAc(y.satirlar[0]).catch(e=>{uyari(e);global.toast?.('Sayfa açılamadı. Lütfen yeniden deneyin.')}),900);
 }
@@ -174,9 +195,35 @@ function soyle(a,kendi=false){
 }
 function kucul(){
   clearTimeout(zaman);if(acik||panelAcik){Y.son=Date.now();yerelYaz()}acik=null;panelAcik=false;const k=kapsayici();k.className='ka-asistan';k.querySelector('.ka-asistan__baykus').setAttribute('aria-expanded','false');
-  const b=k.querySelector('.ka-asistan__balon');b.hidden=true;b.innerHTML='';k.hidden=!(anaSayfa()&&user().uid);
+  const b=k.querySelector('.ka-asistan__balon');b.hidden=true;b.innerHTML='';konumla();
+}
+/* Ana sayfada sağ alttadır; öteki sayfalarda telefonda sol alta geçer, kaydırınca kenara çekilir. Rozet: bu sayfada bekleyen iş sayısı. */
+function konumla(){
+  const k=kapsayici(),y=yer();k.hidden=!gorunsun();k.classList.toggle('is-sayfa',!!y);
+  const b=k.querySelector('.ka-asistan__baykus');let n=0;if(!k.hidden&&y&&!acik&&!panelAcik)try{n=sayfaIsleri(y.id?[y.id]:y.sayfalar.map(t=>t.id)).length}catch(e){uyari(e)}
+  if(n)b.dataset.sayi=n;else delete b.dataset.sayi;b.setAttribute('aria-label',y?`Okul asistanı: ${y.ad} hakkında yardım${n?`, ${n} bekleyen iş`:''}`:'Okul asistanını aç');
 }
 function yanitla(metin){acik=null;panelAcik=false;goster(`<h3>${esc(C.hitapli(metin,hitap()))}</h3>`,'is-yanit');clearTimeout(zaman);zaman=setTimeout(kucul,2200)}
+/* Açık sayfanın ya da menünün paneli */
+function sayfaPaneli(y){
+  clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
+  const isler=sayfaIsleri(y.id?[y.id]:y.sayfalar.map(t=>t.id)).slice(0,4),satir=(s,i,as)=>`<button type="button" class="ka-asistan__satir" data-as="${as}" data-i="${i}">${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
+  sayfaPaneli.isler=isler;let ic='',ornek=[];
+  const isHtml=isler.length?`<h4>${isler.length===1?'Bekleyen işiniz':'Bekleyen işleriniz'}</h4><div class="ka-asistan__liste">${isler.map((s,i)=>satir(s,i,'sayfais')).join('')}</div>`:'';
+  if(y.id){
+    const h=Y_.bul(y.id,suz(y.id)),canli=h[rol()];let c=null;if(canli)try{c=Q?.yanitla(canli,soruVeri())}catch(e){uyari(e)}
+    if(c&&!c.bos&&!c.adimlar){sor.satirlar=c.satirlar.filter(s=>s.sayfa!==y.id).slice(0,4);ic+=`<div class="ka-asistan__canli"><b>${esc(c.baslik)}</b>${sor.satirlar.length?`<ul>${sor.satirlar.map(s=>`<li>${esc(s.ad)}${s.alt?`<small>${esc(s.alt)}</small>`:''}</li>`).join('')}</ul>`:''}</div>`}
+    ic=`<p class="ka-asistan__soru">${esc(y.ad)}</p><h3>${esc(h.ne)}</h3>${ic}${isHtml}${h.adimlar.length?`<h4>Nasıl yapılır?</h4>${adimHtml(h.adimlar)}`:''}`;
+  }else{
+    const l=y.sayfalar.filter(t=>Y_.bul(t.id)).slice(0,12);
+    ic=`<p class="ka-asistan__soru">${esc(y.ad)}</p><h3>${l.length?'Bu menüde şunları yapabilirsiniz:':'Aradığınız işi yazın, sayfasını bulayım.'}</h3>${isHtml}${l.length?`<div class="ka-asistan__liste">${l.map(t=>`<button type="button" class="ka-asistan__satir" data-as="menusayfa" data-id="${esc(t.id)}"><span><b>${esc(t.label)}</b><small>${esc(Y_.bul(t.id).ne)}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`:''}`;
+  }
+  goster(`${kapatD}${ic}${soruKutusu(false,y.id?'Bu sayfayla ilgili sorun…':'Ne yapmak istiyorsunuz?')}<div class="ka-asistan__alt">${kilavuzVar(y)?'<button type="button" class="ka-asistan__ayar" data-as="kilavuz">Ekran görüntülü anlatım</button>':''}<button type="button" class="ka-asistan__ayar" data-as="bugun">Bugünkü işlerim</button><button type="button" class="ka-asistan__ayar" data-as="gizle">Diğer sayfalarda görünme</button></div>`,'is-panel');
+  kap.querySelector('.ka-asistan__balon').scrollTop=0;
+}
+/* Kılavuzda ekran görüntülü anlatımı olan sayfalar (guide-data.js eslesme). */
+const KILAVUZ=new Set(['teachers','students','classes','written','trial','student-attendance','homework','grades','schedule','duty','food','food-audit','announcements','calendar','notes','evrak','committees','reports','settings','guide','about']);
+const kilavuzVar=y=>!!y.id&&(KILAVUZ.has(y.id)||y.id.startsWith('settings:'))&&!!global.ShellUI?.openGuideHelp;
 function panel(){
   clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
   const l=C.adaylar(ctx()).filter(a=>a.konu!=='kesif'),k=C.adaylar({...ctx(),kapali:C.KONULAR.map(x=>x[0]).filter(x=>x!=='kesif')})[0];panel.liste=k?[...l,k]:l;
@@ -209,7 +256,12 @@ async function uygula(a,d){
 function tikla(e){
   const b=e.target.closest('[data-as]');if(!b)return;const i=Number(b.dataset.i);
   const calis=p=>Promise.resolve(p).catch(x=>{uyari(x);global.toast?.('İşlem tamamlanamadı. Lütfen yeniden deneyin.')});
-  if(b.dataset.as==='panel')return panelAcik||acik?kucul():panel();
+  if(b.dataset.as==='panel'){if(panelAcik||acik)return kucul();if(kap.classList.contains('is-kenarda'))kap.classList.remove('is-kenarda');const y=yer();return y?sayfaPaneli(y):panel()}
+  if(b.dataset.as==='bugun')return panel();
+  if(b.dataset.as==='kilavuz'){kucul();return calis(global.ShellUI.openGuideHelp())}
+  if(b.dataset.as==='gizle'){konuAyarla('sayfa',false);kucul();return global.toast?.('Artık yalnız ana sayfada görüneceğim. Ayarlar, Okul asistanı bölümünden geri açabilirsiniz.',{sure:6000})}
+  if(b.dataset.as==='menusayfa')return calis(sayfaAc(b.dataset.id));
+  if(b.dataset.as==='sayfais'){const s=sayfaPaneli.isler[i];if(s.aday)return soyle(s.aday,true);kucul();return calis(s.calis?.())}
   if(b.dataset.as==='kapat'){if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}
   if(b.dataset.as==='ayar')return calis(git('settings',{page:'reminders',title:'Okul asistanı'}));
   if(b.dataset.as==='ornek')return sor(b.textContent);
@@ -228,7 +280,7 @@ function bak(){
   yukle();dinle();gunHazir();const k=kapsayici();
   /* Pencere açılırsa balon çekilir, kapanınca konu yeniden söylenebilir. */
   if(acik||panelAcik){if(!musait()){const a=acik;kucul();if(a)Y.son=0}return}
-  if(!k.classList.contains('is-yanit'))k.hidden=!anaSayfa();
+  if(!k.classList.contains('is-yanit'))konumla();
   if(k.classList.contains('is-yanit')||!musait()||!global.DashboardModule)return;
   ekHazirla();const c=ctx(),a=C.sec(C.adaylar(c),{derste:derste(c),anaSayfa:anaSayfa(),sonGosterim:Y.son,bugunSayi:Y.n,haftaKesif:Y.kesif,now:c.now});
   if(a)soyle(a);
@@ -239,13 +291,19 @@ let saatlik=0;
 function basla(){if(!saatlik)saatlik=setInterval(()=>bakIste(0),30000);bakIste(1500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&saatlik)bakIste(1200)});
 global.addEventListener('koruk:shell-route',e=>{
-  if(!user().uid)return;yukle();const v=e.detail?.view,t=v?.kind==='route'?global.AppNav?.findTool?.(v.name,v.page):null;
+  const v=e.detail?.view;gorunum=v||null;if(!user().uid)return;yukle();const t=v?.kind==='route'?global.AppNav?.findTool?.(v.name,v.page):null;
   if(t&&!S.acilan.includes(t.id)){S.acilan=[...S.acilan,t.id];yaz()}
-  if(panelAcik)kucul();if(kap&&!acik)kap.hidden=v?.name!=='dashboard';if(saatlik)bakIste(900);
+  if(panelAcik)kucul();kap?.classList.remove('is-kenarda');if(kap&&!acik)kap.hidden=true; /* yeni sayfa çizilince konumla() yeniden gösterir */if(saatlik)bakIste(900);else setTimeout(()=>{if(!saatlik&&!acik&&!panelAcik)konumla()},900);
 });
+/* Aşağı kaydırırken içeriğin önünden çekilir, yukarı kaydırınca döner. */
+let sonKonum=new WeakMap();
+document.addEventListener('scroll',e=>{
+  if(!kap||kap.hidden||acik||panelAcik||!kap.classList.contains('is-sayfa'))return;const h=e.target===document?document.scrollingElement:e.target;if(!h||kap.contains(h)||h.scrollHeight-h.clientHeight<80)return;
+  const y=h.scrollTop,f=y-(sonKonum.get(h)??0);if(Math.abs(f)<12)return;sonKonum.set(h,y);kap.classList.toggle('is-kenarda',f>0&&y>60);
+},{capture:true,passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(acik||panelAcik))kucul()});
 /* Ayarlar > Okul asistanı */
 const konular=()=>{yukle();return C.KONULAR.filter(([id])=>id!=='idare'||rol()==='idareci').map(([id,ad,alt])=>({id,ad,alt,acik:!S.kapali.includes(id)}))};
-function konuAyarla(id,ac){yukle();S.kapali=ac?S.kapali.filter(x=>x!==id):[...new Set([...S.kapali,id])];S.kt=Date.now();yaz();if(!ac&&acik?.konu===id)kucul()}
+function konuAyarla(id,ac){yukle();S.kapali=ac?S.kapali.filter(x=>x!==id):[...new Set([...S.kapali,id])];S.kt=Date.now();yaz();if(!ac&&acik?.konu===id)kucul();else if(id==='sayfa'&&kap&&!acik&&!panelAcik)konumla()}
 global.OkulAsistani={basla,bak,sor,panel,kucul,konular,konuAyarla,geri(){if(!acik&&!panelAcik)return false;kucul();return true}};
 })(window);

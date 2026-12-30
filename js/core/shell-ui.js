@@ -238,6 +238,9 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     const pv=navView(parent);
     if(pv&&!sameView(navStack[navStack.length-1],pv))rememberView(pv);
   }
+  /* Tutanak, gezi, sınav analizi gibi kendi başına çizilen sayfalar yükleyicide kayıtlı değildir: önceki modül kapatılmazsa
+     arkadan gelen veriyle yeniden çizilip bu sayfanın (ve yazılanların) üstüne biner. */
+  if(!global.AppLoader?.list?.().some(m=>m.name===name))suspendModuleForShellSurface();
   if(name==='parentmeeting'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
@@ -1049,6 +1052,6 @@ function bindBottom(){document.addEventListener('click',e=>{const btn=e.target.c
 function hydrateHeader(){updateNotificationBadge();syncThemeButton()}
 function onRoleChanged(){renderBottomNav()}
 function init(){installBuiltInPageRoutes();installBackNavigation();observeVisibility();takeThemeOwnership();bindHeader();bindBottom();renderBottomNav();syncShellBack();window.addEventListener('koruk:tema-changed',renderBottomNav);hydrateHeader();hydrateTheme();window.addEventListener('koruk:app-ready',()=>{installBackNavigation();takeThemeOwnership();syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});window.addEventListener('koruk:nav-role-changed',onRoleChanged);for(const ev of ['koruk:permissions-changed','koruk:app-config-changed','koruk:nav-layout-changed'])window.addEventListener(ev,renderBottomNav);global.AppStore?.subscribe?.('session.user',()=>{syncVisibilityClasses();hydrateHeader();hydrateTheme();renderBottomNav()});global.AppStore?.subscribe?.('data.ogretmenler',()=>{hydrateHeader();renderBottomNav()});for(const type of ['hatirlaticilar','sinavlar','denemeSinavlari','gorevler','konusmalar','duyurular'])global.AppStore?.subscribe?.('data.'+type,hydrateHeader)}
-global.ShellUI={acilHazirla,acilGorevleri,init,home,back,openTab,openPage,routeModule,kayitAc,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
+global.ShellUI={acilHazirla,acilGorevleri,init,home,back,openTab,openPage,routeModule,kayitAc,registerPageRoute,renderProfile,renderSearch,openQuickNote,openNotifications,openGuideHelp,toggleTheme,applyTheme,syncVisibilityClasses,pageAllowed,canOpen:(name,page)=>moduleAllowed(name)&&pageAllowed(name,page||''),webMode,currentView,profileInfo};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);

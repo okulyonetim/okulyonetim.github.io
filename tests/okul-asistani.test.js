@@ -57,5 +57,5 @@ assert(!/db\.collection|onSnapshot|localStorage/.test(ui)&&ui.includes('KaPrefs?
 assert(dash.includes('OkulAsistani?.basla()')&&!dash.includes('openReminderPopup'),'Eski hatırlatma penceresi kalmamalı.');
 assert(kural.includes("hasOnly(['defterDolduruldu', 'guncellenmeTarihi', 'updatedAt'])")&&kural.includes("hasOnly(['ogretmenTeslim', 'guncellenmeTarihi', 'updatedAt'])"),'Öğretmen kendi defter ve teslim işaretini yazabilmeli.');
 const w={};new Function('window',fs.readFileSync('js/modules/okul-asistani-veri.js','utf8'))(w);
-[...w.OkulAsistaniVeri.YENILIKLER,...w.OkulAsistaniVeri.ONERILER].forEach(x=>{assert(nav.includes(`['${x.sayfa}',`),`Menüde olmayan sayfa: ${x.sayfa}`);assert(fs.existsSync(`assets/tema/simge/${x.simge}.webp`),`Simge yok: ${x.simge}`)});
+[...w.OkulAsistaniVeri.YENILIKLER,...w.OkulAsistaniVeri.ONERILER].forEach(x=>{assert(!x.sayfa||nav.includes(`['${x.sayfa}',`),`Menüde olmayan sayfa: ${x.sayfa}`);assert(fs.existsSync(`assets/tema/simge/${x.simge}.webp`),`Simge yok: ${x.simge}`)});
 console.log('okul-asistani: OK');
