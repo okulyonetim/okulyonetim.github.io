@@ -4,7 +4,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm');
  * Sıralamadan önce dilimlenirse kayıt sırasındaki eski haberler şeride girer, yeni haberler görünmez. */
 const dash=fs.readFileSync('js/modules/dashboard.js','utf8'),comm=fs.readFileSync('js/modules/communication.js','utf8');
 assert(dash.includes(".filter(x=>x&&x.aktif!==false).sort((a,b)=>newsStamp(b).localeCompare(newsStamp(a))).slice(0,10)"),'Şerit önce tarihe göre sıralamalı, sonra ilk 10\'u almalı.');
-assert(comm.includes("String(b.tarih||b.eklenmeTarihi||'').localeCompare(String(a.tarih||a.eklenmeTarihi||''))"),'Haberler sayfasının sıralama anahtarı (tarih, yoksa eklenme tarihi) değişirse şerit de güncellenmeli.');
+assert(comm.includes('const v=x?.tarih||x?.eklenmeTarihi')&&comm.includes('(b.d?.getTime()||0)-(a.d?.getTime()||0)'),'Haberler sayfasının sıralama anahtarı (tarih, yoksa eklenme tarihi) değişirse şerit de güncellenmeli.');
 
 /* newsStamp gerçek kaynaktan çalıştırılır: yayın tarihi önce, yoksa eklenme tarihi; Timestamp nesnesi ISO'ya çevrilir */
 const src=/function newsStamp\(x\)\{[^\n]*\}/.exec(dash)?.[0];assert(src,'newsStamp bulunamadı');

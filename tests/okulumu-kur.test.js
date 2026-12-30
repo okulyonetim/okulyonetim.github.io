@@ -179,7 +179,7 @@ function build(initial={}){
     assert.strictEqual(ranges.length,1);
     assert.strictEqual(ranges[0].baslangicTarihi,today);assert.strictEqual(ranges[0].bitisTarihi,today);
     assert.strictEqual(h.saved.at(-1).v.tatilAraliklariVersion,1);
-    assert.deepStrictEqual(h.saved.at(-1).v.donemler.length,1,'Tatil kaydı ders saatlerini bozmamalı.');
+    assert(!('donemler' in h.saved.at(-1).v)&&settingsSrc.includes("tatilAraliklariVersion:1,guncellenmeTarihi:new Date().toISOString()},{merge:true})"),'Tatil kaydı ders saatlerine dokunmamalı (yalnız tatil alanları, merge ile).');
     // Aynı gün için ikinci basış: zaten tatilde uyarısı, yeni kayıt yok
     h.ctx.SettingsModule.openPage('holiday','Tatil Modu');
     const before=h.saved.length;
