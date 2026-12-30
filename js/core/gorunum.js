@@ -59,5 +59,19 @@ global.document?.addEventListener?.('DOMContentLoaded',()=>{
  global.AppStore?.subscribe?.('data.appConfig',uygula);
  global.AppStore?.subscribe?.('session.user',dinle);
 },{once:true});
+/* Telefonda durum çubuğu üst başlıkla aynı renktedir. Ana sayfada başlık gökyüzünün rengini alır; sahne geçilince temanın kendi rengine döner (css: [data-kaydi]). */
+const kokEl=global.document?.documentElement;let bekliyor=0;
+function ustRenk(){
+ bekliyor=0;if(!(global.innerWidth<1100))return;
+ kokEl.toggleAttribute('data-kaydi',kokEl.hasAttribute('data-ana-sahne')&&global.scrollY>(global.document.querySelector('.ka-home>.kh-hero')?.offsetHeight||320)-40);
+ const ust=global.document.querySelector('.ka-app-header'),meta=global.document.querySelector('meta[data-ka-theme-color]');if(!ust||!meta)return;
+ const c=global.getComputedStyle(ust).backgroundColor,m=c.match(/[\d.]+/g)||[];
+ if(m.length>=3&&(m.length<4||Number(m[3])>.95)&&meta.content!==c)meta.content=c;
+}
+const ustRenkIste=()=>{if(!bekliyor)bekliyor=global.requestAnimationFrame(ustRenk)};
+if(kokEl&&global.MutationObserver){
+ new global.MutationObserver(ustRenkIste).observe(kokEl,{attributes:true,attributeFilter:['data-theme','data-tema','data-kapak-ton','data-ana-sahne','data-hava','data-kaydi']});
+ global.addEventListener('scroll',ustRenkIste,{passive:true});global.addEventListener('koruk:theme-changed',ustRenkIste);
+}
 global.Gorunum=Object.freeze({TEMALAR,TEMEL,secim,etkin,okulVarsayilani,sec,okulDegisebilir,okulIcinSec,uygula,uzakGeldi});
 })(window);
