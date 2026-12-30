@@ -295,6 +295,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   if(name==='tahta'){
     try{
       if(!global.TahtaServis)await global.AppLoader?.loadScript?.('js/core/tahta-servis.js');
+      if(!global.TahtaOrtak)await global.AppLoader?.loadScript?.('tahta/ortak.js');
       if(!global.TahtaModule?.open)await global.AppLoader?.loadScript?.('js/modules/tahta.js');
       if(!global.TahtaModule?.open)throw new Error('Tahtaya Gönder yüklenemedi.');
       setBottomActive(bottom);setTitle('Tahtaya Gönder');
@@ -1054,7 +1055,7 @@ function visibleShellModule(){
   return '';
 }
 function rearmBrowserBack(){if(!browserBackBound)return;if(history.state?.kaShellGuard!=='active')history.pushState({kaShellGuard:'active'},'')}
-async function handleAppBack({fromPop=false}={}){let handled=closeTransientForBack()||global.OkulAsistani?.geri?.()===true;const current=navStack[navStack.length-1];
+async function handleAppBack({fromPop=false}={}){let handled=closeTransientForBack()||global.OkulAsistani?.geri?.()===true||global.TahtaModule?.geri?.()===true;const current=navStack[navStack.length-1];
 if(!handled&&current?.kind==='route'&&current.name==='tools'&&['homework','grades'].includes(current.page)&&global.GradebookPage?.page){if(global.GradebookPage.close?.()===false)return true}
 if(!handled&&current?.kind==='route'&&current.name==='settings'&&current.page!=='data'&&global.SettingsModule?.currentPage?.()!=='home'){handled=global.SettingsModule?.back?.()===true}
 if(!handled&&navStack.length>1){navStack.pop();handled=await restoreView(navStack[navStack.length-1])}

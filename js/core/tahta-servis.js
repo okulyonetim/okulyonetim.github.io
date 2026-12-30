@@ -1,5 +1,6 @@
 /* Koruk Asistan — Tahtaya Gönder servisi (telefon tarafı)
- * Ders kaydı oy_tahta/{kod}: {sahipUid, acilis, ogeler:[{id,tur,ad,url,yol,boyut}], acik, komut:{n,t,v}, sinif:{ad,liste}, tahta:{a,s,t,p,k,b}}.
+ * Ders kaydı oy_tahta/{kod}: {sahipUid, acilis, ogeler:[{id,tur,ad,url,yol,boyut}], acik, komut:{n,t,v}, sinif:{ad,liste}, imza:{x,y}, tahta:{a,s,t,p,k,b}}.
+ * Çizim, yakınlaştırma ve sayfa komutları bağlantı varsa tahta/ortak.js'teki canlı kanaldan gider; imza o kanalın açık anahtarıdır.
  * Anlık olması gerektiği için cihaz kuyruğu yerine doğrudan Firestore'a yazılır; ders bitince kayıt ve gönderilen dosyalar silinir.
  * Dökümanlar'dan açılan belgelerde "yol" yazılmaz: ders bitince silinmez. */
 (function(global){

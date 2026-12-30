@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2a349f">
 <title>Koruk Asistan, Tahta</title>
 <link rel="icon" href="../assets/icon-32.png">
-<link rel="stylesheet" href="tahta.css?v=1">
+<link rel="stylesheet" href="tahta.css?v=2">
 </head>
 <body>
 <main id="acilis" class="acilis">
@@ -19,21 +19,23 @@
  <footer><span id="durum" class="durum">Hazırlanıyor</span><span>Tahtada giriş yapmanız gerekmez</span></footer>
 </main>
 <main id="ders" class="ders" hidden>
- <div id="sahne" class="sahne"><div id="kagit" class="kagit"></div></div>
+ <div id="sahne" class="sahne"></div>
  <div id="perde" class="perde" hidden><button type="button" data-is="perde">Perdeyi aç</button></div>
  <div id="sure" class="sure" hidden role="timer"><small>Kalan süre</small><b></b><button type="button" data-is="sureKapat" aria-label="Süreyi kapat">×</button></div>
  <div id="kura" class="kura" hidden><small></small><strong></strong><div><button type="button" data-is="kura">Yeniden seç</button><button type="button" data-is="kuraKapat">Kapat</button></div></div>
  <div id="panel" class="panel" hidden></div>
  <nav class="arac" aria-label="Tahta araçları">
   <div><button type="button" data-is="geri" aria-label="Önceki sayfa" class="ok"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="sayfa" class="sayfa"></span><button type="button" data-is="ileri" aria-label="Sonraki sayfa" class="ok"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="arac__orta"><button type="button" data-is="kalem" aria-pressed="false">Kalem</button><button type="button" data-is="silgi" aria-pressed="false">Silgi</button><button type="button" data-is="temizle">Temizle</button><button type="button" data-is="uzak" aria-label="Uzaklaştır" class="ok">−</button><button type="button" data-is="yakin" aria-label="Yakınlaştır" class="ok">+</button><button type="button" data-is="perde">Perde</button><button type="button" data-is="sureAc">Süre</button><button type="button" data-is="kura" id="kuraDugme" hidden>Öğrenci seç</button></div>
-  <div><button type="button" data-is="kodGoster" id="kodKucuk"></button><button type="button" data-is="tam">Tam ekran</button><button type="button" data-is="bitir" class="kirmizi">Dersi bitir</button></div>
+  <div class="arac__orta" id="araclar"><button type="button" data-arac="el" data-ikon="el">Taşı</button><button type="button" data-arac="kalem" data-ikon="kalem">Kalem</button><button type="button" data-arac="silgi" data-ikon="silgi">Silgi</button><button type="button" data-arac="sekil" data-ikon="sekil">Şekil</button><button type="button" data-arac="yazi" data-ikon="yazi">Yazı</button><button type="button" data-is="geriAl" data-ikon="geri">Geri al</button><button type="button" data-is="yinele" data-ikon="ileri">Yinele</button><button type="button" data-is="uzak" aria-label="Uzaklaştır" class="ok">−</button><button type="button" data-is="sigdir" id="oran" aria-label="Sayfayı sığdır" class="oran">%100</button><button type="button" data-is="yakin" aria-label="Yakınlaştır" class="ok">+</button></div>
+  <div><button type="button" data-is="perde">Perde</button><button type="button" data-is="sureAc">Süre</button><button type="button" data-is="kura" id="kuraDugme" hidden>Öğrenci seç</button></div>
+  <div><button type="button" data-is="kodGoster" id="kodKucuk"></button><button type="button" data-is="tam" data-ikon="tam" class="ok" aria-label="Tam ekran"></button><button type="button" data-is="bitir" class="kirmizi">Dersi bitir</button></div>
  </nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../assets/vendor/karekod/qrcode.js"></script>
 <script src="../assets/vendor/pdf/pdf.min.js"></script>
-<script src="tahta.js?v=1"></script>
+<script src="ortak.js?v=1"></script>
+<script src="tahta.js?v=4"></script>
 </body>
 </html>
