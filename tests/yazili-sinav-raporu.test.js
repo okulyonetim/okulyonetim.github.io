@@ -13,7 +13,7 @@ const data={
  ogretmenler:[{id:'o1',ad:'Ayşe',soyad:'Kaya'},{id:'o2',ad:'Mehmet',soyad:'Demir'},{id:'m1',ad:'bilal',soyad:'baykar'}],
  okulBilgileri:[{id:'ayarlar',okulAdi:'Koruk İlk - Ortaokulu',mudurId:'m1'}]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const make=new Function('arr','esc','teacherName','date','today','scheduleSchoolInfo','scheduleAcademicYear',src.slice(bas,son)+';return{writtenReportRows,writtenReportDoc,writtenPrincipalName}');
+const make=new Function('arr','esc','teacherName','date','today','scheduleSchoolInfo','scheduleAcademicYear',src.match(/const WRITTEN_DONEM=.*\nconst writtenDonem=.*\n/)[0]+src.slice(bas,son)+';return{writtenReportRows,writtenReportDoc,writtenPrincipalName}');
 const R=make(t=>data[t]||[],esc,id=>{const o=data.ogretmenler.find(x=>x.id===id);return o?`${o.ad} ${o.soyad}`:'—'},v=>v?String(v).split('-').reverse().join('.'):'—',()=>'2026-10-28',()=>({okulAdi:'Koruk İlk - Ortaokulu'}),()=>'2026-2027');
 const ids=f=>R.writtenReportRows(f).map(x=>x.id).join('');
 assert.strictEqual(ids({}),'cbade','Tarih sırası (eskiden yeniye), aynı gün ders saatine göre; tarihsiz sona.');
@@ -54,5 +54,5 @@ assert(/\.kwr-tablo thead\{display:table-header-group\}/.test(kwr),'Başlık sat
 const mm=c=>Number((kwr.match(new RegExp('\\.'+c+'\\{width:([\\d.]+)mm\\}'))||[])[1]);
 assert(mm('kwr-c-tarih')>=22&&mm('kwr-c-sira')>=11,'Tarih (gg.aa.yyyy) ve Sıra sütunları tek satıra sığacak genişlikte.');
 assert(/\.kwr-tablo \.kwr-nw\{[^}]*white-space:nowrap/.test(kwr),'Tarih hücresi tek satırda kalır.');
-assert(loader.includes('academic.js?v=903')&&sw.includes('academic.js?v=903'),'academic.js sürümü yenilenmeli.');
+assert(loader.includes('academic.js?v=904')&&sw.includes('academic.js?v=904'),'academic.js sürümü yenilenmeli.');
 console.log('yazili-sinav-raporu: OK');
