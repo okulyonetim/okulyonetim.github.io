@@ -5,11 +5,19 @@ const map=fs.readFileSync('js/modules/map-ui.js','utf8');
 const tools=fs.readFileSync('js/modules/tools.js','utf8');
 const css=require('./helpers/design-css.js')();
 const sw=fs.readFileSync('service-worker.js','utf8');
-for(const token of ['data-map-workspace','ka-map-hero','ULAŞIM &amp; GÜZERGÂH','Güzergâh Haritası','Yer adı ara (örn: Koruk Köyü)...','ka-map-canvas-wrap','mapFavoriteCount','mapRouteCount','Servise Kaydet','ka-map-hint'])assert(map.includes(token),`Yeni Harita görünümü eksik: ${token}`);
+for(const token of ['data-map-workspace','ka-map-hero','Servis güzergâhları','data-map-layer','Uydu','World_Imagery','tahmin(s)','Güzergâhı düzenle'])assert(map.includes(token),`Harita sayfası eksik: ${token}`);
+assert(!/cartocdn|api[_-]?key=/i.test(map),'Harita kaynakları anahtarsız olmalı.');
+/* çekirdek: yol çözme, yer adları, yol tarifi */
+{const w={window:null,console,localStorage:null,document:{}};w.window=w;require('vm').runInNewContext(map,w);const C=w.HaritaCekirdek,eq=(a,b,m)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(a)),b,m);
+eq(C.coz('_p~iF~ps|U_ulLnnqC'),[[38.5,-120.2],[40.7,-120.95]],'Sıkıştırılmış yol çözülür.');
+eq(C.yerAdlari({guzergah:'Aydınlar - Balıbey / Koruk'}),['Aydınlar','Balıbey','Koruk']);
+eq(C.duraklar({guzergahKoordinatlar:[{lat:38,lng:42,ad:'A'},{lat:null,lng:1},{lat:'38.1',lng:'42.1'}]}),[{lat:38,lng:42,ad:'A'},{lat:38.1,lng:42.1,ad:'Durak 2'}],'Bozuk durak haritayı düşürmez.');
+assert(/origin=38\.000000,42\.000000&destination=39/.test(C.yolTarifi([{lat:38,lng:42},{lat:39,lng:43}])));}
+assert(map.includes("d.no!==no"),'Geç gelen eski yol yanıtı yenisinin üstüne yazamaz.');assert(map.includes("'transport.services.edit','edit'"),'Güzergâh kaydı taşıma yetkisi ister (Firestore kuralı).');
 for(const token of ["global.HaritaUI.mount(content)","content.querySelector('[data-map-workspace]')","previous==='map'&&page!=='map'","global.HaritaUI?.unmount?.()","ka-tools-map-active"])assert(tools.includes(token),`Tools→Harita canonical lifecycle eksik: ${token}`);
 assert(!map.includes('data-tools-tab'),'Emekli Harita tab köprüsü geri dönmemeli.');
 assert(!map.includes('MutationObserver'),'Harita runtime DOM gözlemci parity katmanı kullanmamalı.');
-for(const token of ['/* Harita — premium rota çalışma alanı v1 */','.ka-map-hero{','.ka-map-lists-grid{','.ka-map-floating-tools{','[data-theme="dark"] .ka-map-hero{'])assert(css.includes(token),`Merkezi Harita tasarımı eksik: ${token}`);
+for(const token of ['.ka-map-duzen{','.ka-map-floating-tools{','.ka-map-katman{','--k-map-1:'])assert(css.includes(token),`Merkezi Harita tasarımı eksik: ${token}`);
 assert(map.includes("global.DeviceData.update('servisler'"),'Harita rota kaydı local-first DeviceData hattında kalmalı.');
 assert(map.includes("PermissionService?.require?.('tools.map','edit')"),'Harita düzenleme yetkisi merkezi PermissionService üzerinde kalmalı.');
 assert(cacheVersion(sw)>=872,'Yeni Harita CSS/JS için PWA cache sürümü yükseltilmeli.');

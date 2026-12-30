@@ -503,7 +503,7 @@ html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-cizelge-page
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) [data-kapakli] .ka-badge{display:none}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-announcement-toolbar{display:block!important}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-payroll-overview{border:0;border-radius:26px;background:var(--gl-bg);box-shadow:var(--gl-shadow)}
-html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-committees-page,.ka-map-search-wrap,.ka-card__body)>:is(.ka-grid>input.ka-input,input[type="search"]),html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-committees-page .ka-input[data-q]{min-height:56px;border:0!important;border-radius:28px!important;background-color:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
+html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) :is(.ka-committees-page,.ka-card__body)>:is(.ka-grid>input.ka-input,input[type="search"]),html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-committees-page .ka-input[data-q]{min-height:56px;border:0!important;border-radius:28px!important;background-color:var(--gl-bg)!important;box-shadow:var(--gl-shadow)!important}
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-card .ka-card__body>input[type="search"]{background-color:var(--gl-field)!important;box-shadow:none!important}
 /* sınıf oturma planı: sınıf kutuları */
 html[data-yeni][data-theme] #v2ModuleRoot:not(#_x):not(#_y) .ka-stack:has(>.ka-list-card [data-class-seat-open]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ka-sp-12)}
