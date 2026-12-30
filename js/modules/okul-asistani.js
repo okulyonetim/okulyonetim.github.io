@@ -262,7 +262,9 @@ function tikla(e){
   if(b.dataset.as==='panel'){if(panelAcik||acik)return kucul();if(kap.classList.contains('is-kenarda'))kap.classList.remove('is-kenarda');const y=yer();return y?sayfaPaneli(y):panel()}
   if(b.dataset.as==='bugun')return panel();
   if(b.dataset.as==='kilavuz'){kucul();return calis(global.ShellUI.openGuideHelp())}
-  if(b.dataset.as==='gizle'){konuAyarla('sayfa',false);kucul();return global.toast?.('Artık yalnız ana sayfada görüneceğim. Ayarlar, Okul asistanı bölümünden geri açabilirsiniz.',{sure:6000})}
+  if(b.dataset.as==='gizle')return goster(`${kapatD}<h3>Diğer sayfalarda görünmeyeyim mi?</h3><p class="ka-asistan__soru">Ana sayfada kalırım, hatırlatmalar sürer.</p><div class="ka-asistan__dugmeler"><button type="button" class="ka-btn" data-as="gizleme">Vazgeç</button><button type="button" class="ka-btn ka-btn--secondary" data-as="gizleOnay">Evet, görünme</button></div>`,'is-panel');
+  if(b.dataset.as==='gizleme')return kucul();
+  if(b.dataset.as==='gizleOnay'){konuAyarla('sayfa',false);kucul();return global.toast?.('Artık yalnız ana sayfada görüneceğim. Ayarlar, Okul asistanı bölümünden geri açabilirsiniz.',{sure:6000})}
   if(b.dataset.as==='menusayfa')return calis(sayfaAc(b.dataset.id));
   if(b.dataset.as==='sayfais'){const s=sayfaPaneli.isler[i];if(s.aday)return soyle(s.aday,true);kucul();return calis(s.calis?.())}
   if(b.dataset.as==='kapat'){if(acik)sonrayaBirak(acik.id);if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}

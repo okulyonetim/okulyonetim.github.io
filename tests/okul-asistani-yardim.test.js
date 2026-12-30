@@ -24,7 +24,7 @@ test('açık sayfa hakkında sorular o sayfanın adımlarıyla yanıtlanır',()=
 });
 test('asistan sayfalarda görünür, kapatılabilir; bağlantılar tamam',()=>{
  const a=oku('js/modules/okul-asistani.js'),css=oku('css/design-system.css');assert.ok(C.KONULAR.some(x=>x[0]==='sayfa'));
- assert.match(a,/S\.kapali\.includes\('sayfa'\)/);assert.match(a,/!s\.size\|\|!saatlik/);assert.match(css,/\.ka-asistan\.is-sayfa\.is-kenarda/);
+ assert.match(a,/S\.kapali\.includes\('sayfa'\)/);assert.match(a,/dataset\.as==='gizleOnay'\)\{konuAyarla\('sayfa',false\)/,'Kapatmadan önce onay sorulur.');assert.match(a,/!s\.size\|\|!saatlik/);assert.match(css,/\.ka-asistan\.is-sayfa\.is-kenarda/);
  for(const f of['js/app-loader.js','service-worker.js'])assert.ok(oku(f).includes('js/modules/okul-asistani-yardim.js?v='),f);assert.match(oku('js/core/shell-ui.js'),/openNotifications,openGuideHelp/);
 });
 test('yükleyicide kayıtlı olmayan sayfa açılırken önceki modül kapatılır',()=>{const s=oku('js/core/shell-ui.js'),i=s.indexOf('list?.().some(m=>m.name===name))suspendModuleForShellSurface()');assert.ok(i>0&&i<s.indexOf("if(name==='tutanak'){"))});
