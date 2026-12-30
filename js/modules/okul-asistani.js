@@ -20,7 +20,7 @@ const resim=k=>`<img src="assets/tema/simge/${k}.webp?v=2" alt="" width="40" hei
 /* ── kişisel durum: kapatılan konular, verilen yanıtlar, açılmış sayfalar ── */
 let S=null,sahip='',dinleme=null,yazma=0;
 const anahtar=()=>`asistan:${user().uid||'-'}`;
-const bos=()=>({gun:{iso:'',b:[]},k:{},kapali:[],kt:0,acilan:[]});
+const bos=()=>({gun:{iso:'',b:[],s:[]},k:{},kapali:[],kt:0,acilan:[]});
 let Y=null; /* yalnız bu cihaz: son gösterim, günlük sayı, kısa ertelemeler */
 function yukle(){
   const uid=user().uid||'';if(S&&sahip===uid)return;
@@ -31,8 +31,8 @@ function yukle(){
 function dinle(){if(!dinleme&&S)dinleme=global.KaPrefs?.remoteListen?.(v=>birlestir(v?.asistan))||null}
 function birlestir(r){
   if(!r||!S)return;let degisti=false;
-  if(r.gun?.iso===S.gun.iso){const b=[...new Set([...S.gun.b,...(r.gun.b||[])])];if(b.length>S.gun.b.length){S.gun.b=b;degisti=true}}
-  else if(r.gun?.iso>S.gun.iso){S.gun={iso:r.gun.iso,b:[...(r.gun.b||[])]};degisti=true}
+  if(r.gun?.iso===S.gun.iso){const b=[...new Set([...S.gun.b,...(r.gun.b||[])])];if(b.length>S.gun.b.length){S.gun.b=b;degisti=true}const s=[...new Set([...(S.gun.s||[]),...(r.gun.s||[])])];if(s.length>(S.gun.s||[]).length){S.gun.s=s;degisti=true}}
+  else if(r.gun?.iso>S.gun.iso){S.gun={iso:r.gun.iso,b:[...(r.gun.b||[])],s:[...(r.gun.s||[])]};degisti=true}
   Object.entries(r.k||{}).forEach(([k,v])=>{if(S.k[k]===undefined||(S.k[k]!==0&&(v===0||v>S.k[k]))){S.k[k]=v;degisti=true}});
   if((r.kt||0)>S.kt){S.kapali=[...(r.kapali||[])];S.kt=r.kt;degisti=true}
   const a=[...new Set([...S.acilan,...(r.acilan||[])])];if(a.length>S.acilan.length){S.acilan=a;degisti=true}
@@ -41,10 +41,13 @@ function birlestir(r){
 function yerelYaz(){global.KaPrefs?.set(anahtar(),JSON.stringify(S));global.KaPrefs?.set(anahtar()+':cihaz',JSON.stringify(Y))}
 function yaz(){yerelYaz();clearTimeout(yazma);const uid=sahip;yazma=setTimeout(()=>{if((user().uid||'')===uid)global.KaPrefs?.remoteSet?.({asistan:S})},1200)}
 const bugun=()=>C.iso(new Date());
-function gunHazir(){const g=bugun();if(S.gun.iso!==g)S.gun={iso:g,b:[]};if(Y.gun!==g){Y.gun=g;Y.n=0;Y.e={}}const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);const h=C.iso(d);if(Y.hafta!==h){Y.hafta=h;Y.kesif=0}}
+function gunHazir(){const g=bugun();if(S.gun.iso!==g)S.gun={iso:g,b:[],s:[]};if(Y.gun!==g){Y.gun=g;Y.n=0;Y.e={}}const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);const h=C.iso(d);if(Y.hafta!==h){Y.hafta=h;Y.kesif=0}}
 function durum(id){if(S.gun.b.includes(id)||S.k[id]===0)return'bitti';return Math.max(Number(S.k[id])||0,Number(Y.e[id])||0)>Date.now()?'bekle':''}
 function bitir(id,gunluk){gunHazir();if(gunluk||/^(kaz|nobet|evrak|idare):/.test(id)){if(!S.gun.b.includes(id))S.gun.b=[...S.gun.b,id]}else S.k[id]=0;yaz()}
 /* Aynı gün içindeki erteleme yalnız cihazda, daha uzunu hesapta tutulur. */
+/* "Sonra" ya da × ile kapatılan konu gün boyunca rozette sayılır; hesapta tutulduğu için telefonda ve bilgisayarda aynıdır. */
+function sonrayaBirak(id){gunHazir();if(!(S.gun.s||[]).includes(id))S.gun.s=[...(S.gun.s||[]),id];yaz()}
+const ertelenenler=()=>saatlik?C.ertelenenler(C.adaylar(ctx()),S.gun.s):[];
 function ertele(id,sure){if(sure<20*3600000){Y.e[id]=Date.now()+sure;yerelYaz()}else{S.k[id]=Date.now()+sure;yaz()}}
 
 /* ── veri ── */
@@ -197,19 +200,19 @@ function kucul(){
   clearTimeout(zaman);if(acik||panelAcik){Y.son=Date.now();yerelYaz()}acik=null;panelAcik=false;const k=kapsayici();k.className='ka-asistan';k.querySelector('.ka-asistan__baykus').setAttribute('aria-expanded','false');
   const b=k.querySelector('.ka-asistan__balon');b.hidden=true;b.innerHTML='';konumla();
 }
-/* Ana sayfada sağ alttadır; öteki sayfalarda telefonda sol alta geçer, kaydırınca kenara çekilir. Rozet: bu sayfada bekleyen iş sayısı. */
+/* Ana sayfada sağ alttadır; öteki sayfalarda telefonda sol alta geçer, kaydırınca kenara çekilir. Kırmızı rozet: bugün ertelenip henüz tamamlanmayan iş sayısı. */
 function konumla(){
   const k=kapsayici(),y=yer();k.hidden=!gorunsun();k.classList.toggle('is-sayfa',!!y);
-  const b=k.querySelector('.ka-asistan__baykus');let n=0;if(!k.hidden&&y&&!acik&&!panelAcik)try{n=sayfaIsleri(y.id?[y.id]:y.sayfalar.map(t=>t.id)).length}catch(e){uyari(e)}
-  if(n)b.dataset.sayi=n;else delete b.dataset.sayi;b.setAttribute('aria-label',y?`Okul asistanı: ${y.ad} hakkında yardım${n?`, ${n} bekleyen iş`:''}`:'Okul asistanını aç');
+  const b=k.querySelector('.ka-asistan__baykus');let n=0;if(!k.hidden&&!acik&&!panelAcik)try{n=ertelenenler().length}catch(e){uyari(e)}
+  if(n)b.dataset.sayi=n;else delete b.dataset.sayi;b.setAttribute('aria-label',`${y?`Okul asistanı: ${y.ad} hakkında yardım`:'Okul asistanını aç'}${n?`, ertelediğiniz ${n} iş`:''}`);
 }
 function yanitla(metin){acik=null;panelAcik=false;goster(`<h3>${esc(C.hitapli(metin,hitap()))}</h3>`,'is-yanit');clearTimeout(zaman);zaman=setTimeout(kucul,2200)}
 /* Açık sayfanın ya da menünün paneli */
 function sayfaPaneli(y){
   clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
-  const isler=sayfaIsleri(y.id?[y.id]:y.sayfalar.map(t=>t.id)).slice(0,4),satir=(s,i,as)=>`<button type="button" class="ka-asistan__satir" data-as="${as}" data-i="${i}">${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
-  sayfaPaneli.isler=isler;let ic='',ornek=[];
-  const isHtml=isler.length?`<h4>${isler.length===1?'Bekleyen işiniz':'Bekleyen işleriniz'}</h4><div class="ka-asistan__liste">${isler.map((s,i)=>satir(s,i,'sayfais')).join('')}</div>`:'';
+  const isler=sayfaIsleri(y.id?[y.id]:y.sayfalar.map(t=>t.id)).slice(0,4),var_=new Set(isler.map(x=>x.aday?.id)),geri=ertelenenler().filter(a=>!var_.has(a.id)).map(a=>({ad:a.baslik,alt:a.bilgi?.ad||'',simge:a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6',aday:a})),satir=(s,i,as)=>`<button type="button" class="ka-asistan__satir" data-as="${as}" data-i="${i}">${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
+  sayfaPaneli.isler=[...isler,...geri];let ic='';
+  const isHtml=isler.length?`<h4>${isler.length===1?'Bekleyen işiniz':'Bekleyen işleriniz'}</h4><div class="ka-asistan__liste">${isler.map((s,i)=>satir(s,i,'sayfais')).join('')}</div>`:'',geriHtml=geri.length?`<h4>Bugün ertelediğiniz</h4><div class="ka-asistan__liste">${geri.map((s,i)=>satir(s,isler.length+i,'sayfais')).join('')}</div>`:'';
   if(y.id){
     const h=Y_.bul(y.id,suz(y.id)),canli=h[rol()];let c=null;if(canli)try{c=Q?.yanitla(canli,soruVeri())}catch(e){uyari(e)}
     if(c&&!c.bos&&!c.adimlar){sor.satirlar=c.satirlar.filter(s=>s.sayfa!==y.id).slice(0,4);ic+=`<div class="ka-asistan__canli"><b>${esc(c.baslik)}</b>${sor.satirlar.length?`<ul>${sor.satirlar.map(s=>`<li>${esc(s.ad)}${s.alt?`<small>${esc(s.alt)}</small>`:''}</li>`).join('')}</ul>`:''}</div>`}
@@ -218,7 +221,7 @@ function sayfaPaneli(y){
     const l=y.sayfalar.filter(t=>Y_.bul(t.id)).slice(0,12);
     ic=`<p class="ka-asistan__soru">${esc(y.ad)}</p><h3>${l.length?'Bu menüde şunları yapabilirsiniz:':'Aradığınız işi yazın, sayfasını bulayım.'}</h3>${isHtml}${l.length?`<div class="ka-asistan__liste">${l.map(t=>`<button type="button" class="ka-asistan__satir" data-as="menusayfa" data-id="${esc(t.id)}"><span><b>${esc(t.label)}</b><small>${esc(Y_.bul(t.id).ne)}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`:''}`;
   }
-  goster(`${kapatD}${ic}${soruKutusu(false,y.id?'Bu sayfayla ilgili sorun…':'Ne yapmak istiyorsunuz?')}<div class="ka-asistan__alt">${kilavuzVar(y)?'<button type="button" class="ka-asistan__ayar" data-as="kilavuz">Ekran görüntülü anlatım</button>':''}<button type="button" class="ka-asistan__ayar" data-as="bugun">Bugünkü işlerim</button><button type="button" class="ka-asistan__ayar" data-as="gizle">Diğer sayfalarda görünme</button></div>`,'is-panel');
+  goster(`${kapatD}${ic}${geriHtml}${soruKutusu(false,y.id?'Bu sayfayla ilgili sorun…':'Ne yapmak istiyorsunuz?')}<div class="ka-asistan__alt">${kilavuzVar(y)?'<button type="button" class="ka-asistan__ayar" data-as="kilavuz">Ekran görüntülü anlatım</button>':''}<button type="button" class="ka-asistan__ayar" data-as="bugun">Bugünkü işlerim</button><button type="button" class="ka-asistan__ayar" data-as="gizle">Diğer sayfalarda görünme</button></div>`,'is-panel');
   kap.querySelector('.ka-asistan__balon').scrollTop=0;
 }
 /* Kılavuzda ekran görüntülü anlatımı olan sayfalar (guide-data.js eslesme). */
@@ -226,8 +229,8 @@ const KILAVUZ=new Set(['teachers','students','classes','written','trial','studen
 const kilavuzVar=y=>!!y.id&&(KILAVUZ.has(y.id)||y.id.startsWith('settings:'))&&!!global.ShellUI?.openGuideHelp;
 function panel(){
   clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
-  const l=C.adaylar(ctx()).filter(a=>a.konu!=='kesif'),k=C.adaylar({...ctx(),kapali:C.KONULAR.map(x=>x[0]).filter(x=>x!=='kesif')})[0];panel.liste=k?[...l,k]:l;
-  const satir=(a,i)=>`<button type="button" class="ka-asistan__satir" data-as="aday" data-i="${i}">${resim(a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6')}<span><b>${esc(a.konu==='kesif'?a.bilgi.ad:a.baslik)}</b>${a.konu==='kesif'?`<small>${esc(a.bilgi.alt)}</small>`:a.bilgi?`<small>${esc(a.bilgi.ad)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
+  const tum=C.adaylar(ctx()).filter(a=>a.konu!=='kesif'),e=new Set(ertelenenler().map(a=>a.id)),l=[...tum.filter(a=>e.has(a.id)),...tum.filter(a=>!e.has(a.id))],k=C.adaylar({...ctx(),kapali:C.KONULAR.map(x=>x[0]).filter(x=>x!=='kesif')})[0];panel.liste=k?[...l,k]:l;
+  const satir=(a,i)=>`<button type="button" class="ka-asistan__satir" data-as="aday" data-i="${i}">${resim(a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6')}<span><b>${esc(a.konu==='kesif'?a.bilgi.ad:a.baslik)}</b>${a.konu==='kesif'?`<small>${esc(a.bilgi.alt)}</small>`:a.bilgi||e.has(a.id)?`<small>${esc([e.has(a.id)?'Ertelediniz':'',a.bilgi?.ad].filter(Boolean).join(', '))}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
   goster(`${kapatD}<h3>${esc(C.hitapli(l.length?'Bugün sizin için bunlar var:':'Bekleyen bir işiniz yok.',hitap()))}</h3>${l.length?`<div class="ka-asistan__liste">${l.map(satir).join('')}</div>`:''}${k?`<h4>İlginizi çekebilir</h4><div class="ka-asistan__liste">${satir(k,l.length)}</div>`:''}${soruKutusu()}<button type="button" class="ka-asistan__ayar" data-as="ayar">Neleri hatırlatacağımı seçin</button>`,'is-panel');
 }
 
@@ -240,11 +243,11 @@ async function uygula(a,d){
   const id=d.anahtar||a.id;
   switch(d.is){
     case'bitti':bitir(id,a.gunluk);return yanitla(d.yanit||'Tamamdır.');
-    case'sonra':ertele(a.id,d.sure);return yanitla('Tamam, sonra hatırlatırım.');
+    case'sonra':ertele(a.id,d.sure);if(/^Sonra/.test(d.ad))sonrayaBirak(a.id);return yanitla('Tamam, sonra hatırlatırım.');
     case'sonraKonu':for(let i=0;i<Math.ceil(d.sure/86400000);i++){const g=new Date();g.setDate(g.getDate()+i);ertele(`${a.konu}:${C.iso(g)}`,d.sure)}return yanitla('Tamam, birkaç gün sormam.');
     case'defter':{const n=arr('nobetAtamalari').find(x=>x.id===d.atama);try{await global.DutyBookService.toggle(n,true);bitir(a.id);return yanitla(d.yanit)}catch(e){uyari(e);return yanitla('Şu an kaydedemedim, birazdan yeniden sorarım.')}}
     case'teslim':try{await global.DeviceData.update('belirliGunler',global.COL.belirliGunler,d.kayit,{ogretmenTeslim:{...(arr('belirliGunler').find(x=>x.id===d.kayit)?.ogretmenTeslim||{}),[tid()]:bugun()}});bitir(a.id);return yanitla(d.yanit)}catch(e){uyari(e);return yanitla('Şu an bildiremedim, birazdan yeniden sorarım.')}
-    case'secimHepsi':case'secimSecili':{const l=d.is==='secimHepsi'?a.secim.map(x=>x.id):[...kap.querySelectorAll('.ka-asistan__secim input:checked')].map(x=>x.value);if(!l.length)return global.toast?.('Önce yazdığınız dersleri işaretleyin.');l.forEach(x=>bitir(x,true));if(l.length<a.secim.length)ertele(a.id,3600000);return yanitla(d.yanit)}
+    case'secimHepsi':case'secimSecili':{const l=d.is==='secimHepsi'?a.secim.map(x=>x.id):[...kap.querySelectorAll('.ka-asistan__secim input:checked')].map(x=>x.value);if(!l.length)return global.toast?.('Önce yazdığınız dersleri işaretleyin.');l.forEach(x=>bitir(x,true));if(l.length<a.secim.length){ertele(a.id,3600000);sonrayaBirak(a.id)}return yanitla(d.yanit)}
     case'git':if(d.bitir)bitir(a.id,a.gunluk);else ertele(a.id,d.sure||86400000);return git(d.git[0],{page:d.git[1],title:d.git[2]});
     case'sayfa':bitir(a.id,a.gunluk);return sayfaAc(d.sayfa);
     case'yazili':ertele(a.id,3600000);await git('academic',{page:'written',title:'Yazılı Sınavlar'});return global.AcademicModule?.yeniYazili?.(d.on);
@@ -262,7 +265,7 @@ function tikla(e){
   if(b.dataset.as==='gizle'){konuAyarla('sayfa',false);kucul();return global.toast?.('Artık yalnız ana sayfada görüneceğim. Ayarlar, Okul asistanı bölümünden geri açabilirsiniz.',{sure:6000})}
   if(b.dataset.as==='menusayfa')return calis(sayfaAc(b.dataset.id));
   if(b.dataset.as==='sayfais'){const s=sayfaPaneli.isler[i];if(s.aday)return soyle(s.aday,true);kucul();return calis(s.calis?.())}
-  if(b.dataset.as==='kapat'){if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}
+  if(b.dataset.as==='kapat'){if(acik)sonrayaBirak(acik.id);if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}
   if(b.dataset.as==='ayar')return calis(git('settings',{page:'reminders',title:'Okul asistanı'}));
   if(b.dataset.as==='ornek')return sor(b.textContent);
   if(b.dataset.as==='yanit')return calis(yanitAc(sor.satirlar[i]));

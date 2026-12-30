@@ -160,5 +160,10 @@ function sec(liste,s){
     return true;
   })||null;
 }
-return{hitapli,KONULAR,ANLIK,adaylar,eksikler,sec,bloklar,eksikYazililar,haftaAktif,yaziliOlur,sinifKey,dersKey,iso,aralik,gunAy,okulYili,donemi,fark};
+/* Bugün "Sonra" denen ve hâlâ tamamlanmamış konular (baykuşun kırmızı rozeti). Bir grubun tek satırı ertelendiyse grup sayılır; kazanımda gün içindeki soru kimliği değişebilir. */
+function ertelenenler(liste,idler){
+  const l=idler||[],kaz=x=>/^kazg?:/.test(x);
+  return l.length?liste.filter(a=>a.konu!=='kesif'&&a.konu!=='yenilik'&&l.some(x=>x===a.id||x.startsWith(`${a.id}:`)||a.id.startsWith(`${x}:`)||kaz(x)&&kaz(a.id))):[];
+}
+return{hitapli,KONULAR,ANLIK,adaylar,ertelenenler,eksikler,sec,bloklar,eksikYazililar,haftaAktif,yaziliOlur,sinifKey,dersKey,iso,aralik,gunAy,okulYili,donemi,fark};
 });

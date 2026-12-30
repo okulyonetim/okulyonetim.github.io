@@ -59,3 +59,10 @@ assert(kural.includes("hasOnly(['defterDolduruldu', 'guncellenmeTarihi', 'update
 const w={};new Function('window',fs.readFileSync('js/modules/okul-asistani-veri.js','utf8'))(w);
 [...w.OkulAsistaniVeri.YENILIKLER,...w.OkulAsistaniVeri.ONERILER].forEach(x=>{assert(!x.sayfa||nav.includes(`['${x.sayfa}',`),`Menüde olmayan sayfa: ${x.sayfa}`);assert(fs.existsSync(`assets/tema/simge/${x.simge}.webp`),`Simge yok: ${x.simge}`)});
 console.log('okul-asistani: OK');
+
+/* rozet: bugün ertelenen ve hâlâ tamamlanmayan konular */
+{
+  const l=[{id:'defter:n1',konu:'defter'},{id:'yazili:2026-2027:1-1',konu:'yazili'},{id:'kazg:2026-10-14',konu:'kazanimGun'},{id:'kesif:gezi',konu:'kesif'}],e=(...x)=>C.ertelenenler(l,x).map(a=>a.id);
+  assert.deepStrictEqual(e(),[]);assert.deepStrictEqual(e('defter:n1','defter:eski'),['defter:n1'],'Tamamlanan (listeden düşen) sayılmaz.');
+  assert.deepStrictEqual(e('yazili:2026-2027:1-1:6a|matematik'),['yazili:2026-2027:1-1']);assert.deepStrictEqual(e('kaz:2026-10-14:1'),['kazg:2026-10-14']);assert.deepStrictEqual(e('kesif:gezi'),[]);
+}

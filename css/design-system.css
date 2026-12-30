@@ -555,7 +555,7 @@ body:has(.kh-backtop.is-visible) .ka-asistan:not(.is-acik){margin-bottom:var(--k
 .ka-asistan__canli{margin-top:var(--ka-sp-10);padding:var(--ka-sp-10) var(--ka-sp-12);border-radius:var(--ka-r-6);background:color-mix(in srgb,var(--ka-primary) 11%,transparent)}.ka-asistan__canli ul{display:grid;gap:var(--ka-sp-6);margin:var(--ka-sp-8) 0 0;padding:0;list-style:none;font-size:var(--ka-fs-14)}
 .ka-asistan__alt{display:flex;flex-wrap:wrap;gap:0 var(--ka-sp-16)}
 /* Ana sayfa dışında: küçük durur, telefonda sol alttadır (sağ alt, sayfanın "Ekle" düğmesine aittir). */
-.ka-asistan.is-sayfa:not(.is-acik) .ka-asistan__baykus{position:relative;width:var(--ka-ic-48);height:var(--ka-ic-48)}
+.ka-asistan__baykus{position:relative}.ka-asistan.is-sayfa:not(.is-acik) .ka-asistan__baykus{width:var(--ka-ic-48);height:var(--ka-ic-48)}
 .ka-asistan__baykus[data-sayi]::after{content:attr(data-sayi);position:absolute;top:calc(var(--ka-sp-2) * -1);right:calc(var(--ka-sp-4) * -1);display:grid;place-items:center;min-width:var(--ka-sp-20);height:var(--ka-sp-20);padding:0 var(--ka-sp-4);box-sizing:border-box;border-radius:var(--ka-radius-pill);background:var(--ka-danger);color:var(--ka-text-inverse);font-size:var(--ka-fs-12);font-weight:var(--ka-fw-800)}
 .ka-asistan.is-acik .ka-asistan__baykus::after{display:none}
 .ka-asistan.is-sayfa:not(.is-acik){transition:transform var(--ka-dur-220) var(--ka-ease-1),opacity var(--ka-dur-220) var(--ka-ease-1)}
