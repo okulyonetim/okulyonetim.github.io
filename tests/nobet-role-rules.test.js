@@ -45,6 +45,8 @@ async function main(){
 
     // Nöbetçi öğretmen yalnız kendi atamasındaki defter işaretini değiştirebilir.
     await assertSucceeds(updateDoc(doc(teacher,'oy_nobetAtamalari','a1'),{defterDolduruldu:true}));
+    // Uygulama her güncellemeye zaman bilgisi ekler; bu alanlar kaydı reddettirmemeli.
+    await assertSucceeds(updateDoc(doc(teacher,'oy_nobetAtamalari','a1'),{defterDolduruldu:false,guncellenmeTarihi:new Date(),updatedAt:new Date()}));
     await assertFails(updateDoc(doc(teacher,'oy_nobetAtamalari','a1'),{yerId:'y2'}));
     await assertFails(updateDoc(doc(teacher,'oy_nobetAtamalari','a2'),{defterDolduruldu:true}));
 

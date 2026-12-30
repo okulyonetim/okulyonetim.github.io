@@ -45,7 +45,17 @@ async function main(){
       for(const [koleksiyon] of CASES){
         await setDoc(doc(db,koleksiyon,'r1'),{ad:'Mevcut kayıt',kontroller:{}});
       }
+      await setDoc(doc(db,'oy_kullanicilar','gorevliUid'),{uid:'gorevliUid',admin:false,aktif:true,rolId:'rol-viewer',bagliOgretmenId:'ogr1'});
+      await setDoc(doc(db,'oy_belirliGunler','g1'),{ad:'Kızılay Haftası',ogretmenIdler:['ogr1','ogr2'],kontroller:[false]});
+      await setDoc(doc(db,'oy_belirliGunler','g2'),{ad:'Başkasının',ogretmenIdler:['ogr2'],kontroller:[false]});
     });
+
+    // Görevli öğretmen yalnız kendi teslim bildirimini yazabilir.
+    const gorevli = testEnv.authenticatedContext('gorevliUid').firestore(), zaman = {guncellenmeTarihi:new Date(),updatedAt:new Date()};
+    await assertSucceeds(updateDoc(doc(gorevli,'oy_belirliGunler','g1'),{ogretmenTeslim:{ogr1:'2026-12-30'},...zaman}));
+    await assertFails(updateDoc(doc(gorevli,'oy_belirliGunler','g1'),{ogretmenTeslim:{ogr1:'2026-12-30',ogr2:'2026-12-30'},...zaman}));
+    await assertFails(updateDoc(doc(gorevli,'oy_belirliGunler','g1'),{kontroller:[true]}));
+    await assertFails(updateDoc(doc(gorevli,'oy_belirliGunler','g2'),{ogretmenTeslim:{ogr1:'2026-12-30'},...zaman}));
 
     const editor = testEnv.authenticatedContext('editorUid').firestore();
     const viewer = testEnv.authenticatedContext('viewerUid').firestore();

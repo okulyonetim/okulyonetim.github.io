@@ -447,7 +447,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.YillikPlanCore)await global.AppLoader?.loadScript?.('js/modules/yillik-plan-core.js?v=7');
       if(!global.SinavAnaliziCore)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi-core.js?v=6');
-      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=10');
+      if(!global.SinavAnaliziModule?.open)await global.AppLoader?.loadScript?.('js/modules/sinav-analizi.js?v=12');
       setBottomActive(bottom);setTitle('Sınav Analizi');
       if(!global.SinavAnaliziModule?.open?.())throw new Error('Sınav Analizi açılamadı.');
       if(remember)rememberView({kind:'route',name,bottom,page,title:'Sınav Analizi'});
@@ -697,7 +697,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     global.AppLoader?.setActiveModule?.(name);
     setTitle(title||meta.label||name);
     try{
-      await global.AppLoader?.loadScript?.('js/modules/rubric-settings.js?v=1073');
+      await global.AppLoader?.loadScript?.('js/modules/rubric-settings.js?v=1075');
       await global.AppLoader?.loadScript?.('js/modules/rubric-tools.js');
       await global.AppLoader?.loadScript?.('js/modules/rubric-tools-engine.js');
       if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;
@@ -1024,7 +1024,7 @@ function visibleShellModule(){
   return '';
 }
 function rearmBrowserBack(){if(!browserBackBound)return;if(history.state?.kaShellGuard!=='active')history.pushState({kaShellGuard:'active'},'')}
-async function handleAppBack({fromPop=false}={}){let handled=closeTransientForBack();const current=navStack[navStack.length-1];
+async function handleAppBack({fromPop=false}={}){let handled=closeTransientForBack()||global.OkulAsistani?.geri?.()===true;const current=navStack[navStack.length-1];
 if(!handled&&current?.kind==='route'&&current.name==='tools'&&['homework','grades'].includes(current.page)&&global.GradebookPage?.page){if(global.GradebookPage.close?.()===false)return true}
 if(!handled&&current?.kind==='route'&&current.name==='settings'&&current.page!=='data'&&global.SettingsModule?.currentPage?.()!=='home'){handled=global.SettingsModule?.back?.()===true}
 if(!handled&&navStack.length>1){navStack.pop();handled=await restoreView(navStack[navStack.length-1])}

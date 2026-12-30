@@ -1,0 +1,182 @@
+/* Koruk Asistan — Okul Asistanı: köşedeki baykuş ve hatırlatma balonu.
+ * Ne söyleneceğine okul-asistani-core.js karar verir; burada veri toplanır, balon çizilir, yanıt saklanır.
+ * Yanıtlar kullanıcının kendi tercih belgesinde (KaPrefs → oy_kullaniciTercihleri) durur; telefonda "Yazdım" denen konu bilgisayarda da sorulmaz. */
+(function(global){
+'use strict';
+if(global.OkulAsistani)return;
+const C=global.OkulAsistaniCore,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=t=>{const v=global.AppStore?.data?.(t);return Array.isArray(v)?v:[]};
+const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
+const tid=()=>String(user().bagliOgretmenId||user().ogretmenId||'');
+const rol=()=>global.AppNav?.role?.()==='idareci'?'idareci':'ogretmen';
+const uyari=e=>console.warn('[Okul asistanı]',e?.message||e);
+const adSoyad=o=>`${o?.ad||''} ${o?.soyad||''}`.trim()||o?.adSoyad||'';
+const resim=k=>`<img src="assets/tema/simge/${k}.webp?v=2" alt="" width="40" height="40" loading="lazy">`;
+
+/* ── kişisel durum: kapatılan konular, verilen yanıtlar, açılmış sayfalar ── */
+let S=null,sahip='',dinleme=null,yazma=0;
+const anahtar=()=>`asistan:${user().uid||'-'}`;
+const bos=()=>({gun:{iso:'',b:[]},k:{},kapali:[],kt:0,acilan:[]});
+let Y=null; /* yalnız bu cihaz: son gösterim, günlük sayı, kısa ertelemeler */
+function yukle(){
+  const uid=user().uid||'';if(S&&sahip===uid)return;
+  sahip=uid;const oku=(k,d)=>{try{return{...d,...JSON.parse(global.KaPrefs?.get(k,'')||'{}')}}catch(_){return d}};
+  S=oku(anahtar(),bos());Y=oku(anahtar()+':cihaz',{son:0,gun:'',n:0,hafta:'',kesif:0,e:{}});
+  try{dinleme?.()}catch(_){}dinleme=null;
+}
+function dinle(){if(!dinleme&&S)dinleme=global.KaPrefs?.remoteListen?.(v=>birlestir(v?.asistan))||null}
+function birlestir(r){
+  if(!r||!S)return;let degisti=false;
+  if(r.gun?.iso===S.gun.iso){const b=[...new Set([...S.gun.b,...(r.gun.b||[])])];if(b.length>S.gun.b.length){S.gun.b=b;degisti=true}}
+  else if(r.gun?.iso>S.gun.iso){S.gun={iso:r.gun.iso,b:[...(r.gun.b||[])]};degisti=true}
+  Object.entries(r.k||{}).forEach(([k,v])=>{if(S.k[k]===undefined||(S.k[k]!==0&&(v===0||v>S.k[k]))){S.k[k]=v;degisti=true}});
+  if((r.kt||0)>S.kt){S.kapali=[...(r.kapali||[])];S.kt=r.kt;degisti=true}
+  const a=[...new Set([...S.acilan,...(r.acilan||[])])];if(a.length>S.acilan.length){S.acilan=a;degisti=true}
+  if(degisti){yerelYaz();if(acik&&durum(acik.id)==='bitti')kucul();else bakIste()}
+}
+function yerelYaz(){global.KaPrefs?.set(anahtar(),JSON.stringify(S));global.KaPrefs?.set(anahtar()+':cihaz',JSON.stringify(Y))}
+function yaz(){yerelYaz();clearTimeout(yazma);const uid=sahip;yazma=setTimeout(()=>{if((user().uid||'')===uid)global.KaPrefs?.remoteSet?.({asistan:S})},1200)}
+const bugun=()=>C.iso(new Date());
+function gunHazir(){const g=bugun();if(S.gun.iso!==g)S.gun={iso:g,b:[]};if(Y.gun!==g){Y.gun=g;Y.n=0;Y.e={}}const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);const h=C.iso(d);if(Y.hafta!==h){Y.hafta=h;Y.kesif=0}}
+function durum(id){if(S.gun.b.includes(id)||S.k[id]===0)return'bitti';return Math.max(Number(S.k[id])||0,Number(Y.e[id])||0)>Date.now()?'bekle':''}
+function bitir(id,gunluk){gunHazir();if(gunluk||/^(kaz|nobet|evrak|idare):/.test(id)){if(!S.gun.b.includes(id))S.gun.b=[...S.gun.b,id]}else S.k[id]=0;yaz()}
+/* Aynı gün içindeki erteleme yalnız cihazda, daha uzunu hesapta tutulur. */
+function ertele(id,sure){if(sure<20*3600000){Y.e[id]=Date.now()+sure;yerelYaz()}else{S.k[id]=Date.now()+sure;yaz()}}
+
+/* ── veri ── */
+const sinifAd=x=>x?.sinif||x?.sinifAdi||x?.sube||'',dersAd=x=>x?.ders||x?.dersAdi||x?.brans||'';
+const ders=x=>({saat:Number(x.saat??x.dersSaati)||0,sinif:sinifAd(x),ders:dersAd(x),ham:x});
+const GUNLER=['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'];
+const yerAdi=n=>n.yerAdi||arr('nobetYerleri').find(y=>y.id===n.yerId)?.ad||'';
+const izinli=(id,g)=>!!id&&[...arr('ogretmenIzinleri'),...arr('personelIzinler')].some(x=>{if(x.ogretmenId!==id&&x.personelId!==id)return false;const a=String(x.baslangic||x.baslangicTarihi||'').slice(0,10),b=String(x.bitis||x.bitisTarihi||a).slice(0,10);return a&&a<=g&&g<=b});
+let ekVeri=''; /* oturma planları ve sınav analizleri günde bir kez çekilir */
+async function ekHazirla(){
+  const k=`${user().uid}|${bugun()}`,SE=global.SyncEngine,COL=global.COL;if(ekVeri===k||!SE||!COL||!user().uid)return;ekVeri=k;
+  const id=tid(),l=[];
+  if(id&&arr('siniflar').some(s=>String(s.sinifOgretmeniId||'')===id)&&COL.sinifOturma){SE.register('sinifOturma',COL.sinifOturma);l.push('sinifOturma')}
+  if(id&&COL.sinavAnalizleri){const uid=user().uid;SE.register('sinavAnalizleri',COL.sinavAnalizleri,{query:q=>q.where('sahipUid','==',uid)});l.push('sinavAnalizleri')}
+  if(!l.length)return;
+  try{await SE.localHydrate(l);if(navigator.onLine){await SE.sync?.(l,{force:true,full:true});l.forEach(t=>hazir.add(t))}}catch(e){uyari(e)}
+  bakIste();
+}
+const hazir=new Set();
+function ctx(){
+  const now=new Date(),g=bugun(),id=tid(),u=user(),st=global.SchoolLiveStatus?.status?.(now)||{mode:'empty',segments:[]},prog=arr('dersProgrami'),benim=id?prog.filter(x=>String(x.ogretmenId||'')===id).map(ders):[],bugunku=prog.length?new Set(prog.filter(x=>C.dersKey(x.gun)===GUNLER[now.getDay()])):new Set(),nobet=arr('nobetAtamalari'),idareci=rol()==='idareci',ayar=arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')||{};
+  const sinifim=id?arr('siniflar').filter(s=>String(s.sinifOgretmeniId||'')===id).map(s=>({id:s.id,ad:s.ad||'',ogrenci:arr('veliler').filter(v=>v.sinifId===s.id).length})):[];
+  const belirli=arr('belirliGunler');
+  return{now,st,tid:id,rol:rol(),admin:u.admin===true,izinli:izinli(id,g),durum,kapali:S.kapali,acilan:S.acilan,
+    nobetler:id?nobet.filter(n=>String(n.ogretmenId||'')===id).map(n=>({id:n.id,tarih:String(n.tarih||'').slice(0,10),yer:yerAdi(n),dolu:!!n.defterDolduruldu})):[],
+    nobetArkadas:nobet.filter(n=>String(n.tarih||'').slice(0,10)===g&&String(n.ogretmenId||'')!==id&&n.ogretmenAdSoyad).map(n=>`${n.ogretmenAdSoyad}${yerAdi(n)?` (${yerAdi(n)})`:''}`),
+    dersler:benim.filter(d=>bugunku.has(d.ham)&&d.saat),tumDersler:benim,
+    kazanim:b=>{try{return global.DashboardModule?.teacherLessonOutcomes?.({sinif:b.sinif,ders:b.ders})?.items?.slice(0,1)||[]}catch(e){uyari(e);return[]}},
+    haftalar:Array.isArray(ayar.yaziliHaftalari)?ayar.yaziliHaftalari:[],sinavlar:arr('sinavlar'),analizler:hazir.has('sinavAnalizleri')?arr('sinavAnalizleri'):null,oturma:hazir.has('sinifOturma')?new Set(arr('sinifOturma').map(x=>String(x.id))):null,sinifim,
+    belirli:id?belirli.filter(b=>(b.ogretmenIdler||[]).map(String).includes(id)).map(b=>({id:b.id,ad:b.ad||'Etkinlik',bas:String(b.tarihBaslangic||'').slice(0,10),bit:String(b.tarihBitis||'').slice(0,10),yapildi:!!(b.kontroller||[])[0],teslim:!!b.ogretmenTeslim?.[id]})):[],
+    evraklar:(global.DashboardModule?.collectReminders?.()||[]).filter(r=>!['nobet','sinav','belirliGunler'].includes(r.kaynak)),
+    idare:idareci?{defter:nobet.filter(n=>String(n.tarih||'').slice(0,10)===g&&!n.defterDolduruldu&&n.ogretmenAdSoyad).map(n=>n.ogretmenAdSoyad),dersler:u.admin===true?prog.map(ders):null,teslim:belirli.filter(b=>!(b.kontroller||[])[0]&&Object.keys(b.ogretmenTeslim||{}).length).map(b=>b.ad||'Etkinlik')}:null,
+    yenilikler:V.YENILIKLER,oneriler:V.ONERILER,acilir:id2=>{const n=global.AppNav,t=n?.tool?.(id2);return!!t&&n.toolAllowed?.(t)!==false}};
+}
+/* Ders zili çalarken yalnız o saatte dersi olmayan rahatsız edilebilir. */
+const derste=c=>c.st.mode==='lesson'&&c.dersler.some(d=>d.saat===Number(c.st.period));
+const anaSayfa=()=>!!document.querySelector('#v2ModuleRoot [data-dashboard-module]');
+function musait(){
+  if(document.hidden||!user().uid||!document.getElementById('app')||document.getElementById('app').hidden)return false;
+  if(document.querySelector('.ka-modal-backdrop,.ka-notification-popover,[aria-modal="true"]:not([hidden]),.ka-report-customizer-backdrop')||document.fullscreenElement)return false;
+  const a=document.activeElement;return!(a&&a!==document.body&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&!kap?.contains(a));
+}
+
+/* ── ekran ── */
+let kap=null,acik=null,panelAcik=false,zaman=0,istek=0;
+function kapsayici(){
+  if(kap?.isConnected)return kap;
+  kap=document.createElement('aside');kap.id='okulAsistani';kap.className='ka-asistan';kap.hidden=true;kap.setAttribute('aria-label','Okul asistanı');
+  kap.innerHTML='<button type="button" class="ka-asistan__baykus" data-as="panel" aria-label="Okul asistanını aç" aria-expanded="false"></button><div class="ka-asistan__balon" role="status" aria-live="polite" hidden></div>';
+  kap.addEventListener('click',tikla);document.body.appendChild(kap);return kap;
+}
+function goster(html,sinif=''){
+  const k=kapsayici(),b=k.querySelector('.ka-asistan__balon');k.hidden=false;k.className=`ka-asistan is-acik ${sinif}`;b.hidden=false;b.innerHTML=html;
+  k.querySelector('.ka-asistan__baykus').setAttribute('aria-expanded','true');
+  b.classList.remove('is-gel');void b.offsetWidth;b.classList.add('is-gel');
+}
+const kapatD='<button type="button" class="ka-asistan__kapat" data-as="kapat" aria-label="Kapat">×</button>';
+function balonHtml(a){
+  const satir=(s,i)=>`<button type="button" class="ka-asistan__satir" data-as="satir" data-i="${i}">${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
+  return`${kapatD}<h3>${esc(a.baslik)}</h3>${a.bilgi?`<div class="ka-asistan__bilgi">${resim(a.bilgi.simge)}<span><b>${esc(a.bilgi.ad)}</b>${a.bilgi.alt?`<small>${esc(a.bilgi.alt)}</small>`:''}</span></div>`:''}${a.satirlar?`<div class="ka-asistan__liste">${a.satirlar.map(satir).join('')}</div>`:''}${a.secim?`<div class="ka-asistan__liste">${a.secim.map(s=>`<label class="ka-asistan__secim"><input type="checkbox" value="${esc(s.id)}"><span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span></label>`).join('')}</div>`:''}<div class="ka-asistan__dugmeler">${a.dugmeler.map((d,i)=>`<button type="button" class="ka-btn${i?' ka-btn--secondary':''}" data-as="dugme" data-i="${i}">${esc(d.ad)}</button>`).join('')}</div>`;
+}
+function soyle(a,kendi=false){
+  clearTimeout(zaman);acik=a;panelAcik=false;goster(balonHtml(a));
+  if(!kendi){gunHazir();Y.son=Date.now();if(!C.ANLIK.has(a.konu))Y.n++;if(a.konu==='kesif')Y.kesif++;yerelYaz()}
+}
+function kucul(){
+  clearTimeout(zaman);if(acik||panelAcik){Y.son=Date.now();yerelYaz()}acik=null;panelAcik=false;const k=kapsayici();k.className='ka-asistan';k.querySelector('.ka-asistan__baykus').setAttribute('aria-expanded','false');
+  const b=k.querySelector('.ka-asistan__balon');b.hidden=true;b.innerHTML='';k.hidden=!(anaSayfa()&&user().uid);
+}
+function yanitla(metin){acik=null;panelAcik=false;goster(`<h3>${esc(metin)}</h3>`,'is-yanit');clearTimeout(zaman);zaman=setTimeout(kucul,2200)}
+function panel(){
+  clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
+  const l=C.adaylar(ctx()).filter(a=>a.konu!=='kesif'),k=C.adaylar({...ctx(),kapali:C.KONULAR.map(x=>x[0]).filter(x=>x!=='kesif')})[0];panel.liste=k?[...l,k]:l;
+  const satir=(a,i)=>`<button type="button" class="ka-asistan__satir" data-as="aday" data-i="${i}">${resim(a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6')}<span><b>${esc(a.konu==='kesif'?a.bilgi.ad:a.baslik)}</b>${a.konu==='kesif'?`<small>${esc(a.bilgi.alt)}</small>`:a.bilgi?`<small>${esc(a.bilgi.ad)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
+  goster(`${kapatD}<h3>${l.length?'Bugün sizin için':'Bekleyen bir işiniz yok.'}</h3>${l.length?`<div class="ka-asistan__liste">${l.map(satir).join('')}</div>`:''}${k?`<h4>İlginizi çekebilir</h4><div class="ka-asistan__liste">${satir(k,l.length)}</div>`:''}<button type="button" class="ka-asistan__ayar" data-as="ayar">Neleri hatırlatacağımı seçin</button>`,'is-panel');
+}
+
+/* ── yanıtlar ── */
+const git=async(modul,secenek)=>{kucul();return global.ShellUI?.routeModule?.(modul,secenek)};
+const sayfaAc=id=>{const t=global.AppNav?.tool?.(id);if(t)return git(t.route,{page:t.page||'',title:t.label})};
+async function uygula(a,d){
+  const id=d.anahtar||a.id;
+  switch(d.is){
+    case'bitti':bitir(id,a.gunluk);return yanitla(d.yanit||'Tamamdır.');
+    case'sonra':ertele(a.id,d.sure);return yanitla('Tamam, sonra hatırlatırım.');
+    case'sonraKonu':for(let i=0;i<Math.ceil(d.sure/86400000);i++){const g=new Date();g.setDate(g.getDate()+i);ertele(`${a.konu}:${C.iso(g)}`,d.sure)}return yanitla('Tamam, birkaç gün sormam.');
+    case'defter':{const n=arr('nobetAtamalari').find(x=>x.id===d.atama);try{await global.DutyBookService.toggle(n,true);bitir(a.id);return yanitla(d.yanit)}catch(e){uyari(e);return yanitla('Şu an kaydedemedim, birazdan yeniden sorarım.')}}
+    case'teslim':try{await global.DeviceData.update('belirliGunler',global.COL.belirliGunler,d.kayit,{ogretmenTeslim:{...(arr('belirliGunler').find(x=>x.id===d.kayit)?.ogretmenTeslim||{}),[tid()]:bugun()}});bitir(a.id);return yanitla(d.yanit)}catch(e){uyari(e);return yanitla('Şu an bildiremedim, birazdan yeniden sorarım.')}
+    case'secimHepsi':case'secimSecili':{const l=d.is==='secimHepsi'?a.secim.map(x=>x.id):[...kap.querySelectorAll('.ka-asistan__secim input:checked')].map(x=>x.value);if(!l.length)return global.toast?.('Önce yazdığınız dersleri işaretleyin.');l.forEach(x=>bitir(x,true));if(l.length<a.secim.length)ertele(a.id,3600000);return yanitla(d.yanit)}
+    case'git':if(d.bitir)bitir(a.id,a.gunluk);else ertele(a.id,d.sure||86400000);return git(d.git[0],{page:d.git[1],title:d.git[2]});
+    case'sayfa':bitir(a.id,a.gunluk);return sayfaAc(d.sayfa);
+    case'yazili':ertele(a.id,3600000);await git('academic',{page:'written',title:'Yazılı Sınavlar'});return global.AcademicModule?.yeniYazili?.(d.on);
+    case'hafta':ertele(a.id,86400000);await git('academic',{page:'written',title:'Yazılı Sınavlar'});return global.AcademicModule?.yaziliHaftasi?.();
+    case'analiz':ertele(a.id,d.sure);await sayfaAc('sinav-analizi');return global.SinavAnaliziModule?.sec?.(d.on);
+    case'oturma':ertele(a.id,d.sure);await sayfaAc('class-seats');return global.TransportModule?.openClassSeating?.(d.sinif);
+  }
+}
+function tikla(e){
+  const b=e.target.closest('[data-as]');if(!b)return;const i=Number(b.dataset.i);
+  const calis=p=>Promise.resolve(p).catch(x=>{uyari(x);global.toast?.('İşlem tamamlanamadı. Lütfen yeniden deneyin.')});
+  if(b.dataset.as==='panel')return panelAcik||acik?kucul():panel();
+  if(b.dataset.as==='kapat'){if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}
+  if(b.dataset.as==='ayar')return calis(git('settings',{page:'reminders',title:'Okul asistanı'}));
+  if(b.dataset.as==='aday')return soyle(panel.liste[i],true);
+  if(!acik)return;
+  if(b.dataset.as==='dugme')return calis(uygula(acik,acik.dugmeler[i]));
+  const s=acik.satirlar[i];if(s.aday)return soyle(s.aday,true);
+  if(s.is==='evrak'){bitir(acik.id,true);kucul();return s.evrak.git?.()}
+  if(s.is==='git')return calis(git(s.git[0],{page:s.git[1],title:s.git[2]}));
+}
+
+/* ── zamanlama ── */
+function bak(){
+  if(!user().uid)return kap&&(kap.hidden=true);
+  yukle();dinle();gunHazir();const k=kapsayici();
+  /* Pencere açılırsa balon çekilir, kapanınca konu yeniden söylenebilir. */
+  if(acik||panelAcik){if(!musait()){const a=acik;kucul();if(a)Y.son=0}return}
+  if(!k.classList.contains('is-yanit'))k.hidden=!anaSayfa();
+  if(k.classList.contains('is-yanit')||!musait()||!global.DashboardModule)return;
+  ekHazirla();const c=ctx(),a=C.sec(C.adaylar(c),{derste:derste(c),anaSayfa:anaSayfa(),sonGosterim:Y.son,bugunSayi:Y.n,haftaKesif:Y.kesif,now:c.now});
+  if(a)soyle(a);
+}
+function bakIste(sure=600){clearTimeout(istek);istek=setTimeout(()=>{try{bak()}catch(e){uyari(e)}},sure)}
+let saatlik=0;
+/* Ana sayfa verisi hazır olunca dashboard.js çağırır. */
+function basla(){if(!saatlik)saatlik=setInterval(()=>bakIste(0),30000);bakIste(1500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&saatlik)bakIste(1200)});
+global.addEventListener('koruk:shell-route',e=>{
+  if(!user().uid)return;yukle();const v=e.detail?.view,t=v?.kind==='route'?global.AppNav?.findTool?.(v.name,v.page):null;
+  if(t&&!S.acilan.includes(t.id)){S.acilan=[...S.acilan,t.id];yaz()}
+  if(panelAcik)kucul();if(kap&&!acik)kap.hidden=v?.name!=='dashboard';if(saatlik)bakIste(900);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(acik||panelAcik))kucul()});
+/* Ayarlar > Okul asistanı */
+const konular=()=>{yukle();return C.KONULAR.filter(([id])=>id!=='idare'||rol()==='idareci').map(([id,ad,alt])=>({id,ad,alt,acik:!S.kapali.includes(id)}))};
+function konuAyarla(id,ac){yukle();S.kapali=ac?S.kapali.filter(x=>x!==id):[...new Set([...S.kapali,id])];S.kt=Date.now();yaz();if(!ac&&acik?.konu===id)kucul()}
+global.OkulAsistani={basla,bak,panel,kucul,konular,konuAyarla,geri(){if(!acik&&!panelAcik)return false;kucul();return true}};
+})(window);

@@ -6,7 +6,7 @@ test('çizelge koleksiyonlarında arayüzün "cizelgeler" takma adı kurallarda 
   const aliases=loader.match(/const LEGACY_PERMISSION_ALIASES=\{([\s\S]*?)\};/)[1];
   for(const k of KOLEKSIYONLAR){
     assert.match(aliases,new RegExp(`'${k}':\\['cizelgeler'\\]`),`${k} arayüzde cizelgeler anahtarına bağlı değil; kural eşlemesi güncellenmeli`);
-    assert.ok(new RegExp(`match /oy_${k}/\\{id\\} \\{[^}]*allow create, update, delete: if cizelgeDuzenleyebilir\\('${k}'\\);`).test(rules),`oy_${k} yazma kuralı cizelgeDuzenleyebilir kullanmalı`);
+    assert.ok(new RegExp(`match /oy_${k}/\\{id\\} \\{[^}]*allow create, (?:update, )?delete: if cizelgeDuzenleyebilir\\('${k}'\\);`).test(rules),`oy_${k} yazma kuralı cizelgeDuzenleyebilir kullanmalı`);
     assert.ok(!rules.includes(`moduluDuzenleyebilir('${k}')`),`oy_${k} yalnız koleksiyon anahtarına bakmamalı`);
   }
 });

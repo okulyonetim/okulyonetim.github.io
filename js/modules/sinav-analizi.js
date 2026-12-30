@@ -345,5 +345,13 @@ function open(t='genel'){
  return ok;
 }
 
-global.SinavAnaliziModule={open,render,yazdir,raporGovdesi,kaydet};
+/* Okul asistanı: sınıf, ders ve yazılı seçili gelir. */
+async function sec(v){
+ await hazirla().catch(e=>console.warn('[Sınav analizi]',e?.message||e));if(!S||!kok())return false;
+ const c=siniflar().find(x=>P.key(x.ad)===P.key(v?.sinifAd));if(!c)return false;
+ kaydet();S.sinifId=c.id;S.ders=dersler().find(x=>P.dersAnahtari(x)===P.dersAnahtari(v.ders))||'';S.donem=v.donem||S.donem;S.yazili=v.yazili||S.yazili;
+ if(S.ders)yukle();render();return true;
+}
+
+global.SinavAnaliziModule={sec,open,render,yazdir,raporGovdesi,kaydet};
 })(window);

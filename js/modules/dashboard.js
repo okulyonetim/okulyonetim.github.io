@@ -6,7 +6,7 @@
  */
 (function(){
 'use strict';if(window.DashboardModule)return;
-let mounted=false,mountPromise=null,unsubs=[],reminderShown=false,trialTimer=null,calendarSelectedDay='',backTopHandler=null,renderFrame=0,renderTimer=0,scrollIdleTimer=null,scrolling=false,pendingRender=false,lastLiveRenderKey='',panoTab='';
+let mounted=false,mountPromise=null,unsubs=[],trialTimer=null,calendarSelectedDay='',backTopHandler=null,renderFrame=0,renderTimer=0,scrollIdleTimer=null,scrolling=false,pendingRender=false,lastLiveRenderKey='',panoTab='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=t=>{const v=window.AppStore?.data?.(t);return Array.isArray(v)?v:[]};
 const opt=(card,key)=>window.AppConfig?.option?.(card,key);
@@ -500,7 +500,7 @@ const REMINDER_DEFS={siniflar:'siniflar',kurulKomisyonlar:'kurulKomisyonlar',evr
 const MONTH_NAMES=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const MONTHLY={sosyalKulupler:{aylar:['Eki','Kas','Ara','Oca','Şub','Mar','Nis','May','Haz'],start:2,label:'Sosyal Kulüp Aylık Rapor',teacherField:'ogretmenIdler'},rehberlik:{aylar:['Eki','Kas','Ara','Oca','Şub','Mar','Nis','May','Haz'],start:1,label:'Rehberlik Aylık Rapor',teacherField:'ogretmenId'},maarifRapor:{aylar:['Eyl','Eki','Kas','Ara','Oca','Şub','Mar','Nis','May','Haz'],start:0,label:'Maarif Model Aylık Rapor',teacherField:'ogretmenId'}};
 const ONE_OFF=[{type:'sosyalKulupler',field:'yillikPlanTarihi',index:0,label:'Sosyal Kulüp — Yıllık Plan',teacherField:'ogretmenIdler'},{type:'sosyalKulupler',field:'toplumHizmetiTarihi',index:1,label:'Sosyal Kulüp — Toplum Hizmeti Planı',teacherField:'ogretmenIdler'},{type:'rehberlik',field:'yillikPlanTarihi',index:0,label:'Rehberlik — Yıllık Çalışma Planı',teacherField:'ogretmenId'},{type:'bepPlani',field:'yillikDersPlaniTarihi',index:0,label:'Yıllık Ders Planı',teacherField:'ogretmenId',flag:'yillikPlanVar'},{type:'bepPlani',field:'bepPlaniTarihi',index:1,label:'BEP Planı',teacherField:'ogretmenId',flag:'bepPlanVar'}];
-function reminderSettings(){return{gunSayisi:3,erteleSaat:4,...(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')||arr('hatirlatmaAyarlari')[0]||{})}}
+function reminderSettings(){return{gunSayisi:3,...(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')||arr('hatirlatmaAyarlari')[0]||{})}}
 function dayDiff(iso){if(!iso)return 99999;const a=new Date(isoToday()+'T00:00:00'),b=new Date(String(iso).slice(0,10)+'T00:00:00');return Number.isNaN(b.getTime())?99999:Math.round((b-a)/86400000)}
 function nextMonthFirstWeek(year,month0){let m=month0+1,y=year;if(m>11){m=0;y++}return`${y}-${String(m+1).padStart(2,'0')}-07`}
 function academicMonthDeadline(shortName){const idx=MONTH_NAMES.indexOf(shortName);if(idx<0)return null;const now=new Date();let iso=nextMonthFirstWeek(now.getFullYear(),idx);if(new Date(iso+'T00:00:00')>now)iso=nextMonthFirstWeek(now.getFullYear()-1,idx);return iso}
@@ -538,66 +538,6 @@ async function periodicAutoGenerate(){
 }
 function collectRemindersRaw(daysOverride=null){const id=teacherId(),days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3);if(!id)return scanPeriodic(days).sort((a,b)=>a.gunFarki-b.gunFarki);return[...scanTasks(id,days),...scanDocuments(id,days),...scanDuty(id),...scanMonthly(id,days),...scanPeriods(id,days),...scanOneOff(id,days),...scanSpecialDays(id,days),...scanExams(id,days),...scanChecklists(id,days),...scanPeriodic(days)].filter(x=>Number.isFinite(x.gunFarki)).sort((a,b)=>a.gunFarki-b.gunFarki)}
 function collectReminders(daysOverride=null){const days=Number.isFinite(Number(daysOverride))?Math.max(0,Number(daysOverride)):(Number(reminderSettings().gunSayisi)||3),list=collectRemindersRaw(daysOverride);return window.KorukTeacherReminderAcademicYear?.normalizeList?.(list,days)||list}
-function holidayMode(){return window.SchoolLiveStatus?.status?.()?.mode==='holiday'}
-async function reminderSnoozed(){const u=user().uid;if(!u||!window.KorukLocalFirst)return false;const until=await KorukLocalFirst.meta(u,'reminderSnoozeUntil');return Number(until||0)>Date.now()}
-async function snoozeReminders(){const hours=Number(reminderSettings().erteleSaat)||4,u=user().uid;if(u&&window.KorukLocalFirst)await KorukLocalFirst.meta(u,'reminderSnoozeUntil',Date.now()+hours*3600000);closeReminderPopup()}
-function closeReminderPopup(){const ov=document.getElementById('dashboardReminderModal');if(!ov)return;if(ov._reminderKeyHandler)document.removeEventListener('keydown',ov._reminderKeyHandler);ov.remove()}
-const REMINDER_KIND_META=Object.freeze({
-  gorev:{icon:'✅',label:'Görev',tone:'task'},
-  evrak:{icon:'📄',label:'Evrak',tone:'document'},
-  nobet:{icon:'🛡️',label:'Nöbet',tone:'duty'},
-  sosyalKulupler:{icon:'👥',label:'Sosyal Kulüp',tone:'club'},
-  rehberlik:{icon:'🧭',label:'Rehberlik',tone:'guidance'},
-  maarifRapor:{icon:'📊',label:'Maarif Raporu',tone:'report'},
-  zumre:{icon:'👥',label:'Zümre',tone:'meeting'},
-  sok:{icon:'🏫',label:'ŞÖK',tone:'meeting'},
-  bepPlani:{icon:'📋',label:'BEP Planı',tone:'plan'},
-  belirliGunler:{icon:'📅',label:'Belirli Gün',tone:'calendar'},
-  kontrolListesi:{icon:'☑️',label:'Kontrol Listesi',tone:'checklist'},
-  sinav:{icon:'📝',label:'Sınav',tone:'exam'},
-  periyodik:{icon:'🔁',label:'Aylık İş',tone:'task'}
-});
-function reminderKind(r){return REMINDER_KIND_META[r?.kaynak]||{icon:'🔔',label:'Hatırlatma',tone:'default'}}
-function reminderSummary(items){return{overdue:items.filter(x=>x.gunFarki<0).length,today:items.filter(x=>x.gunFarki===0).length,upcoming:items.filter(x=>x.gunFarki>0).length}}
-function reminderStatus(r){if(r.gunFarki<0)return{label:`${Math.abs(r.gunFarki)} gün gecikti`,cls:'ka-badge--danger',state:'is-overdue'};if(r.gunFarki===0)return{label:'Bugün son gün',cls:'ka-badge--warning',state:'is-today'};return{label:`${r.gunFarki} gün kaldı`,cls:'',state:'is-upcoming'}}
-function reminderChevron(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'}
-function reminderCloseIcon(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'}
-function openReminderPopup(items){
-  closeReminderPopup();
-  const settings=reminderSettings(),hours=Number(settings.erteleSaat)||4,summary=reminderSummary(items),ov=document.createElement('div');
-  ov.id='dashboardReminderModal';
-  ov.className='ka-modal-backdrop';
-  ov.classList.add('ka-reminder-backdrop');
-  ov.innerHTML=`<section class="ka-modal ka-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="dashboardReminderTitle" aria-describedby="dashboardReminderDescription">
-    <header class="ka-reminder-head">
-      <span class="ka-reminder-head__mark">${bellSvg('bell')}</span>
-      <div class="ka-reminder-head__copy"><small>ÖĞRETMEN HATIRLATMALARI</small><h2 id="dashboardReminderTitle">Hatırlatmalarınız</h2><p id="dashboardReminderDescription"><b>${esc(firstName())}</b>, ${items.length} işlemi gözden geçirmeniz gerekiyor.</p></div>
-      <button class="ka-reminder-close" type="button" data-reminder-close aria-label="Hatırlatmaları kapat">${reminderCloseIcon()}</button>
-    </header>
-    <div class="ka-reminder-summary" aria-label="Hatırlatma özeti">
-      <div class="is-overdue"><span>!</span><small>Geciken</small><strong>${summary.overdue}</strong></div>
-      <div class="is-today"><span>●</span><small>Bugün</small><strong>${summary.today}</strong></div>
-      <div class="is-upcoming"><span>→</span><small>Yaklaşan</small><strong>${summary.upcoming}</strong></div>
-    </div>
-    <div class="ka-reminder-list-head"><div><strong>Yapılacaklar</strong><small>Öncelikli olanlar listenin üstünde</small></div><b>${items.length}</b></div>
-    <div class="ka-reminder-list" role="list">${items.map((r,i)=>{const status=reminderStatus(r),kind=reminderKind(r);return`<button class="ka-reminder-item ka-reminder-item--${kind.tone} ${status.state}" type="button" data-reminder-index="${i}" role="listitem"><span class="ka-reminder-item__icon" aria-hidden="true">${kind.icon}</span><span class="ka-reminder-item__copy"><small>${esc(kind.label)}</small><strong>${esc(r.baslik)}</strong>${r.altBaslik?`<span>${esc(r.altBaslik)}</span>`:''}</span><span class="ka-reminder-item__side"><b>${esc(status.label)}</b><i>${reminderChevron()}</i></span></button>`}).join('')}</div>
-    <footer class="ka-reminder-footer">
-      <button class="ka-reminder-snooze" type="button" data-reminder-snooze>${bellSvg('clock')}<span><strong>${hours} saat sonra</strong><small>Tekrar hatırlat</small></span></button>
-      <button class="ka-btn ka-reminder-done" type="button" data-reminder-ok><span>✓</span> Tamam, gördüm</button>
-    </footer>
-  </section>`;
-  document.body.appendChild(ov);
-  const close=()=>closeReminderPopup();
-  ov.querySelector('[data-reminder-close]').onclick=close;
-  ov.querySelector('[data-reminder-ok]').onclick=close;
-  ov.querySelector('[data-reminder-snooze]').onclick=snoozeReminders;
-  ov.querySelectorAll('[data-reminder-index]').forEach(btn=>btn.onclick=()=>{const r=items[Number(btn.dataset.reminderIndex)];closeReminderPopup();r?.git?.()});
-  ov.addEventListener('click',e=>{if(e.target===ov)close()});
-  ov._reminderKeyHandler=e=>{if(e.key==='Escape')close()};
-  document.addEventListener('keydown',ov._reminderKeyHandler);
-  requestAnimationFrame(()=>ov.querySelector('[data-reminder-index]')?.focus({preventScroll:true}));
-}
-async function maybeShowReminders(){if(reminderShown||holidayMode()||await reminderSnoozed())return;const items=collectReminders();if(!items.length)return;reminderShown=true;openReminderPopup(items)}
 async function prepareFoodData(){
  if(!window.SyncEngine||!window.COL?.yemekMenuleri)return;
  try{
@@ -644,9 +584,9 @@ function queueRender(){
 function subscribe(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];const base=['data.yemekMenuleri','data.ogretmenler','data.dersProgrami','data.siniflar','data.veliler','data.servisler','data.hatirlaticilar','data.gorevler','data.sinavlar','data.denemeSinavlari','data.duyurular','data.haberler','data.anketler','data.nobetAtamalari','data.nobetYerleri','data.ogretmenIzinleri','data.notlar','data.yillikPlanTanimlari','data.ogretmenYillikPlanSecimleri','data.okulBilgileri','data.appConfig','data.toplantiCizelgesi','data.belirliGunler','data.ogretmenIzinleri','session.user'],paths=[...new Set([...base,...Object.keys(REMINDER_DEFS).map(t=>'data.'+t)])];paths.forEach(p=>{const u=window.AppStore?.subscribe?.(p,queueRender);if(u)unsubs.push(u)})}
 function liveRenderKey(live){return[ live?.mode||'',live?.remainingDays??'',live?.openingDate||'' ].join('|')}
 const liveTickHandler=e=>{const live=e?.detail||window.SchoolLiveStatus?.status?.()||{},key=liveRenderKey(live);if(key!==lastLiveRenderKey){lastLiveRenderKey=key;queueRender();return}refreshHeroLive(live)};
-function mount(root=document.getElementById('v2ModuleRoot')){if(!root)return Promise.resolve(false);if(mounted&&root.querySelector('[data-dashboard-module]'))return mountPromise||Promise.resolve(true);if(mountPromise)return mountPromise;mounted=true;mountPromise=(async()=>{root.innerHTML=shell();bindPresentation(root);await prepareFoodData();await prepareReminderData();if(!mounted)return false;subscribe();render();clearInterval(trialTimer);trialTimer=setInterval(()=>{refreshTrialTimers();refreshExamCountdowns()},1000);startCarousels();window.removeEventListener('koruk:school-live-tick',liveTickHandler);window.addEventListener('koruk:school-live-tick',liveTickHandler);if(backTopHandler)window.removeEventListener('scroll',backTopHandler);backTopHandler=()=>{document.querySelector('[data-dash-backtop]')?.classList.toggle('is-visible',window.scrollY>520);scrolling=true;clearTimeout(scrollIdleTimer);scrollIdleTimer=setTimeout(()=>{scrolling=false;if(pendingRender){pendingRender=false;queueRender()}},150)};window.addEventListener('scroll',backTopHandler,{passive:true});document.querySelector('[data-dash-backtop]')?.classList.toggle('is-visible',window.scrollY>520);requestAnimationFrame(()=>maybeShowReminders());[0,6000,25000].forEach(t=>setTimeout(periodicAutoGenerate,t));return true})().finally(()=>{mountPromise=null});return mountPromise}
+function mount(root=document.getElementById('v2ModuleRoot')){if(!root)return Promise.resolve(false);if(mounted&&root.querySelector('[data-dashboard-module]'))return mountPromise||Promise.resolve(true);if(mountPromise)return mountPromise;mounted=true;mountPromise=(async()=>{root.innerHTML=shell();bindPresentation(root);await prepareFoodData();await prepareReminderData();if(!mounted)return false;subscribe();render();clearInterval(trialTimer);trialTimer=setInterval(()=>{refreshTrialTimers();refreshExamCountdowns()},1000);startCarousels();window.removeEventListener('koruk:school-live-tick',liveTickHandler);window.addEventListener('koruk:school-live-tick',liveTickHandler);if(backTopHandler)window.removeEventListener('scroll',backTopHandler);backTopHandler=()=>{document.querySelector('[data-dash-backtop]')?.classList.toggle('is-visible',window.scrollY>520);scrolling=true;clearTimeout(scrollIdleTimer);scrollIdleTimer=setTimeout(()=>{scrolling=false;if(pendingRender){pendingRender=false;queueRender()}},150)};window.addEventListener('scroll',backTopHandler,{passive:true});document.querySelector('[data-dash-backtop]')?.classList.toggle('is-visible',window.scrollY>520);window.OkulAsistani?.basla();[0,6000,25000].forEach(t=>setTimeout(periodicAutoGenerate,t));return true})().finally(()=>{mountPromise=null});return mountPromise}
 function unmount(){mounted=false;mountPromise=null;if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0;if(renderTimer)clearTimeout(renderTimer);renderTimer=0;clearInterval(trialTimer);trialTimer=null;stopCarousels();if(backTopHandler)window.removeEventListener('scroll',backTopHandler);backTopHandler=null;clearTimeout(scrollIdleTimer);scrollIdleTimer=null;scrolling=false;pendingRender=false;lastLiveRenderKey='';window.removeEventListener('koruk:school-live-tick',liveTickHandler);closeReminderPopup();unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
-window.DashboardModule={yemekGorseli,mount,unmount,render,trialBoardHtml,trialBoardKey,refreshTrialTimers,collectReminders,maybeShowReminders,prepareReminderData,meetingUpcomingRows};
+window.DashboardModule={yemekGorseli,mount,unmount,render,trialBoardHtml,trialBoardKey,refreshTrialTimers,collectReminders,teacherLessonOutcomes,prepareReminderData,meetingUpcomingRows};
 window.uygulamaBaslat=function(){window.AppLoader?.load?.('dashboard').then(()=>mount()).catch(e=>console.warn('[Dashboard]',e?.message||e))};
 window.addEventListener('koruk:module-ready',e=>{if(e.detail?.name==='dashboard')mount()});
 for(const ev of ['koruk:app-config-changed','koruk:nav-role-changed','koruk:permissions-changed'])window.addEventListener(ev,()=>{if(mounted)requestAnimationFrame(render)});

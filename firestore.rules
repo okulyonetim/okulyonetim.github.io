@@ -320,7 +320,7 @@ service cloud.firestore {
       allow update: if moduluDuzenleyebilir('nobet') || (girisYapmis()
         && kendiOgretmenIdsi() != null
         && kendiOgretmenIdsi() == resource.data.ogretmenId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['defterDolduruldu'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['defterDolduruldu', 'guncellenmeTarihi', 'updatedAt'])
         && request.resource.data.defterDolduruldu is bool);
     }
 
@@ -407,7 +407,13 @@ service cloud.firestore {
 
     match /oy_belirliGunler/{id} {
       allow read: if girisYapmis();
-      allow create, update, delete: if cizelgeDuzenleyebilir('belirliGunler');
+      allow create, delete: if cizelgeDuzenleyebilir('belirliGunler');
+      /* Görevli öğretmen yalnız kendi "dosyayı verdim" bildirimini yazabilir. */
+      allow update: if cizelgeDuzenleyebilir('belirliGunler') || (girisYapmis()
+        && kendiOgretmenIdsi() != null
+        && kendiOgretmenIdsi() in resource.data.get('ogretmenIdler', [])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ogretmenTeslim', 'guncellenmeTarihi', 'updatedAt'])
+        && request.resource.data.get('ogretmenTeslim', {}).diff(resource.data.get('ogretmenTeslim', {})).affectedKeys().hasOnly([kendiOgretmenIdsi()]));
     }
 
     match /oy_zumre/{id} {
