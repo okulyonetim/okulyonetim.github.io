@@ -29,3 +29,7 @@ for(const token of ['global.OgretmenListeUI={','open:openUI','render:renderUI','
 }
 
 console.log('Öğrenci Listesi Oluşturucu: gerçek koleksiyon + local-first + sütun/şablon/A4/Excel + lifecycle sözleşmesi başarılı.');
+{
+  const l=require('fs').readFileSync('js/app-loader.js','utf8');
+  require('assert')(l.includes("${kutu('leftFooter')}${kutu('rightFooter')}")&&l.includes("'Düzenleyen\\nMüdür Yardımcısı'")&&l.includes("'Onaylayan\\nOkul Müdürü'")&&/\.tl-imza\{display:flex;justify-content:space-between/.test(l),'Öğretmen listesi: solda düzenleyen müdür yardımcısı, sağda onaylayan okul müdürü.');
+}
