@@ -1,7 +1,7 @@
 /* Koruk Asistan — Görünüm teması (Canlı, Klasik …)
  * Açık/koyu ayarından (data-theme, ShellUI) bağımsızdır: tema html[data-tema] ile seçilir, stilleri css/tema-<id>.css dosyasındadır.
  * Etkin tema: kişinin kendi seçimi → okulun varsayılanı (AppConfig.temaVarsayilan, yönetici belirler) → 'canli'.
- * Kişisel seçim cihazda ve hesabın tercih belgesinde (KaPrefs → oy_kullaniciTercihleri/{uid}) tutulur; başka cihazda hemen görünür. */
+ * Kişisel seçim her cihazda ayrıdır; yeni açılan cihaz son seçimle başlar. Kişi "her cihazda aynı tema"yı açarsa seçim hesap belgesiyle (KaPrefs → oy_kullaniciTercihleri/{uid}) bütün cihazlarda hemen değişir. */
 (function(global){
 'use strict';
 if(global.Gorunum)return;
@@ -11,7 +11,7 @@ const TEMALAR=Object.freeze([
  {id:'zarif',ad:'Zarif',aciklama:'Beyaz zemin, zümrüt yeşili, ince çizgiler'},
  {id:'klasik',ad:'Klasik',aciklama:'Alışılmış altın sarısı görünüm'}
 ]);
-const TEMEL='canli',ETKIN='ka-tema-etkin',UZAK='gorunumTema',UZAK_T='gorunumTemaT';
+const TEMEL='canli',ETKIN='ka-tema-etkin',UZAK='gorunumTema',UZAK_T='gorunumTemaT',UZAK_O='gorunumOrtak';
 const gecerli=id=>TEMALAR.some(t=>t.id===id);
 const user=()=>global.AppStore?.get?.('session.user')||global.AKTIF_KULLANICI||{};
 const oku=k=>{try{return global.localStorage.getItem(k)}catch(_){return null}};
@@ -44,10 +44,19 @@ async function okulIcinSec(id){
  await global.AppConfig.save({temaVarsayilan:gecerli(id)?id:TEMEL});
  uygula();
 }
+/* Her cihazda aynı tema: açılınca bu cihazın teması diğerlerine de geçer. */
+const ortakAnahtar=()=>`ka-tema-ortak:${user().uid||'-'}`;
+const ortak=()=>oku(ortakAnahtar())==='1';
+function ortakSec(acik){
+ yaz(ortakAnahtar(),acik?'1':'0');
+ const o={id:etkin(),t:Date.now()};if(acik)yaz(anahtar(),JSON.stringify(o));
+ return global.KaPrefs?.remoteSet?.(acik?{[UZAK_O]:true,[UZAK]:o.id,[UZAK_T]:o.t}:{[UZAK_O]:false});
+}
 function uzakGeldi(x){
  if(!x)return;
+ yaz(ortakAnahtar(),x[UZAK_O]===true?'1':'0');
  const y=kayit(),t=Number(x[UZAK_T])||0;
- if(t>y.t){yaz(anahtar(),JSON.stringify({id:gecerli(x[UZAK])?x[UZAK]:'',t}));uygula()}
+ if(t>y.t&&(ortak()||!y.t)){yaz(anahtar(),JSON.stringify({id:gecerli(x[UZAK])?x[UZAK]:'',t}));uygula()}
  else if(y.t>t)global.KaPrefs?.remoteSet?.({[UZAK]:y.id,[UZAK_T]:y.t});
 }
 let dinlenen='';
@@ -77,5 +86,5 @@ if(kokEl&&global.MutationObserver){
  new global.MutationObserver(ustRenkIste).observe(kokEl,{attributes:true,attributeFilter:['data-theme','data-tema','data-kapak-ton','data-ana-sahne','data-hava','data-kaydi']});
  global.addEventListener('scroll',ustRenkIste,{passive:true});global.addEventListener('koruk:theme-changed',ustRenkIste);
 }
-global.Gorunum=Object.freeze({TEMALAR,TEMEL,secim,etkin,okulVarsayilani,sec,okulDegisebilir,okulIcinSec,uygula,uzakGeldi});
+global.Gorunum=Object.freeze({TEMALAR,TEMEL,secim,etkin,okulVarsayilani,sec,okulDegisebilir,okulIcinSec,ortak,ortakSec,uygula,uzakGeldi});
 })(window);
