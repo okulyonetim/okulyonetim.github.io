@@ -36,5 +36,5 @@ console.log('Kontrol listesi görevli kaynağı regresyon testi başarılı.');
 /* aynı kaynak: pano hatırlatmaları ve Evrak Teslim */
 assert(fs.readFileSync('js/modules/dashboard.js','utf8').includes('const G=window.OkulGorevleri;return G?G.kapsar(G.normalize(item),id):true'),'Pano hatırlatmaları kontrol listesi hedefini okul-gorevleri.js ile çözmeli.');
 assert(/kademeFiiliListesi/.test(fs.readFileSync('js/modules/dashboard.js','utf8'))===false,'Tanımsız kademeFiiliListesi kullanılmamalı.');
-assert(fs.readFileSync('js/modules/evrak-teslim.js','utf8').includes('global.OkulGorevleri?.setler?.()'),'Evrak Teslim kimden kümeleri okul-gorevleri.js’ten gelmeli.');
+assert(fs.readFileSync('js/modules/evrak-teslim.js','utf8').includes('global.OkulGorevleri'),'Evrak Teslim kimden kümeleri okul-gorevleri.js’ten gelmeli.');
 console.log('Pano + Evrak Teslim aynı kaynak: OK');

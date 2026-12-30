@@ -29,7 +29,7 @@ assert(src.includes('function print(){if(!canView())'),'Rapor çıktısı görü
 assert(src.includes("ReportEngine.printReport('Maaş Değişikliği Bildirim Formu'"),'Çıktı merkezi ReportEngine kullanmalı.');
 assert(src.includes("yon:'yatay'"),'Maaş formu A4 yatay çıktı üretmeli.');
 for(const token of ['ka-payroll-report__identity','ka-payroll-report__summary','ka-payroll-report__promotion','MAAŞ DEĞİŞİKLİĞİ YAPILACAK PERSONELİN','7 Günü Geçen Kesinti Yapılacak Gün Sayısı','ka-payroll-report__approval','Olur/Kurum Yetkilisinin','principalName(reportSchool())']) assert(src.includes(token),`Referans resmî maaş raporu sözleşmesi eksik: ${token}`);
-for(const option of ['baslikGoster:false','logoGoster:false','tarihGoster:false','compact:true','kenarBosluk:8','fontSize:7']) assert(src.includes(option),`Referans şablona özel baskı ayarı eksik: ${option}`);
+for(const option of ['baslikGoster:false','logoGoster:false','tarihGoster:false','compact:true','kenarBosluk:15','fontSize:7']) assert(src.includes(option),`Referans şablona özel baskı ayarı eksik: ${option}`);
 for(const selector of ['.ka-report .ka-payroll-report__title','.ka-report .ka-payroll-report__section-title th','.ka-report .ka-payroll-report__approval','.ka-report .ka-payroll-report__approval dl div','.ka-report .ka-payroll-report__approval dt::after']) assert(css.includes(selector),`Maaş raporu hizalama stili eksik: ${selector}`);
 assert(css.includes('.ka-report .ka-payroll-report__section tbody td{text-align:center!important;vertical-align:middle!important}'),'Maaş raporundaki personel bilgi hücreleri yatay ve dikey ortalanmalı.');
 assert(src.includes("data-document-form='payroll'")||src.includes("dataset.documentForm='payroll'"),'Documents ekranına maaş formu girişi eklenmeli.');

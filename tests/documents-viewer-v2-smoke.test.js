@@ -50,14 +50,15 @@ assert(!documents.includes('DocumentsPdfTools')&&!documents.includes('launchPdfT
 assert(!documents.includes('data-pdf-images')&&!documents.includes('function openEditor(i)'),'Eski Resimden PDF düzenleyicisi Documents içinde kalmamalı.');
 assert(shell.includes("registerPageRoute('pdf-images'")&&shell.includes('js/modules/belge-tarayici.js'),'Resimden PDF menü sayfası Belge Tarayıcı modülünü yüklemeli.');
 
-// Evrak tracking remains local-first with the real model.
-assert(documents.includes("PermissionService?.can?.('documents.tracking','read')"),'Evrak görüntüleme merkezi yetkiyi kullanmalı.');
-assert(documents.includes("PermissionService?.can?.('documents.tracking.edit','edit')"),'Evrak yazma merkezi yetkiyi kullanmalı.');
-assert(documents.includes("device().add('evrak',COL.evrak")&&documents.includes("device().update('evrak',COL.evrak")&&documents.includes("device().remove('evrak',COL.evrak"),'Evrak CRUD DeviceData kapısında kalmalı.');
-assert(documents.includes("SyncEngine.register('evrak',COL.evrak)")&&documents.includes("SyncEngine.localHydrate(['evrak'])"),'Evrak önce cihazdan hydrate edilmeli.');
-assert(documents.includes("const TUR=['Gelen Evrak','Giden Evrak','İç Yazışma','Tutanak','Diğer']"),'Gerçek evrak türleri korunmalı.');
-assert(documents.includes("const DURUM=['Beklemede','İşlemde','Tamamlandı','Arşivlendi']"),'Gerçek evrak durumları korunmalı.');
-for(const field of ['evrakAdi','tur','tarih','durum','sorumluOgretmenIdler','dosyaLinki','aciklama']) assert(documents.includes(field),`Evrak alanı korunmalı: ${field}`);
+// Evrak tracking remains local-first with the real model (evrak-takip.js).
+const takip=fs.readFileSync('js/modules/evrak-takip.js','utf8');
+assert(takip.includes("PermissionService?.can?.('documents.tracking','read')"),'Evrak görüntüleme merkezi yetkiyi kullanmalı.');
+assert(takip.includes("PermissionService?.can?.('documents.tracking.edit','edit')"),'Evrak yazma merkezi yetkiyi kullanmalı.');
+assert(takip.includes("device().add('evrak',COL.evrak")&&takip.includes("device().update('evrak',COL.evrak")&&takip.includes("device().remove('evrak',COL.evrak"),'Evrak CRUD DeviceData kapısında kalmalı.');
+assert(takip.includes('SE.register(k,t[k])')&&takip.includes('await SE.localHydrate(n)'),'Evrak önce cihazdan hydrate edilmeli.');
+assert(takip.includes("const TUR=['Gelen Evrak','Giden Evrak','İç Yazışma','Tutanak','Diğer']"),'Gerçek evrak türleri korunmalı.');
+assert(takip.includes("const DURUM=['Beklemede','İşlemde','Tamamlandı','Arşivlendi']"),'Gerçek evrak durumları korunmalı.');
+for(const field of ['evrakAdi','tur','tarih','durum','sorumluOgretmenIdler','dosyaLinki','aciklama']) assert(takip.includes(field),`Evrak alanı korunmalı: ${field}`);
 assert(loader.includes("['documents.tracking','Evrak Takibi','section']")&&loader.includes("['documents.tracking.edit','Evrak Takibi düzenleme','action']"),'Evrak izinleri merkezi katalogda olmalı.');
 
 console.log('Documents canonical workspace + viewer + compact shell ownership + Evrak local-first sözleşmesi başarılı.');

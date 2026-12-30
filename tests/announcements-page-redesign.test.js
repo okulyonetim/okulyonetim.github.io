@@ -16,6 +16,6 @@ assert(!modalBlock.includes('style='),'Duyuru modalı inline style üretmemeli.'
 for(const token of ['.ka-announcement-card{','.ka-announcement-toolbar{','.ka-announcement-modal{','[data-theme="dark"]'])assert(css.includes(token),`Merkezi design-system duyuru stili eksik: ${token}`);
 const docShell=documents.slice(documents.indexOf('function shell(){'),documents.indexOf('\nfunction renderToolbar()',documents.indexOf('function shell(){')));
 assert(!docShell.includes('data-document-form="teblig"'),'Dokümanlar ana sayfasında Tebliğ-Tebellüğ hızlı butonu kalmamalı.');
-assert(documents.includes('data-teblig-field="tarihIso"'),'Tebliğ-Tebellüğ canonical form motoru menü rotası için korunmalı.');
+assert(!/teblig/i.test(documents),'Tebliğ-Tebellüğ kendi modülündedir (teblig.js).');
 assert(!communication.includes('.collection('),'Communication doğrudan Firestore kullanmamalı.');
 console.log('Duyurular canonical redesign + Dokümanlar Tebliğ hızlı giriş kaldırma sözleşmesi başarılı.');

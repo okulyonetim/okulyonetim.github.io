@@ -155,12 +155,12 @@ function applySubpage(name,page,title,detay=''){
   }
   if(name==='documents'&&page==='dilimiz'&&global.DocumentsModule?.openDilimiz){
     global.DocumentsModule.openDilimiz({shell:true});
-    requestAnimationFrame(()=>{const shell=root.querySelector('[data-documents-module]');if(shell){const head=shell.querySelector(':scope > .ka-row'),search=shell.querySelector('#documentsSearch')?.closest('.ka-field'),formButton=shell.querySelector('[data-document-form="teblig"]')?.closest('.ka-row');if(head)head.hidden=true;if(search)search.hidden=true;if(formButton)formButton.hidden=true}});
+    requestAnimationFrame(()=>{const shell=root.querySelector('[data-documents-module]');if(shell){const head=shell.querySelector(':scope > .ka-row'),search=shell.querySelector('#documentsSearch')?.closest('.ka-field');if(head)head.hidden=true;if(search)search.hidden=true;}});
     if(title)setTitle(title);return true;
   }
-  if(name==='documents'&&page==='teblig'&&global.DocumentsModule?.openTeblig){
-    global.DocumentsModule.openTeblig({shell:true});
-    requestAnimationFrame(()=>{const shell=root.querySelector('[data-documents-module]');if(shell){const head=shell.querySelector(':scope > .ka-row'),search=shell.querySelector('#documentsSearch')?.closest('.ka-field'),formButton=shell.querySelector('[data-document-form="teblig"]')?.closest('.ka-row');if(head)head.hidden=true;if(search)search.hidden=true;if(formButton)formButton.hidden=true}});
+  if(name==='documents'&&page==='teblig'&&global.TebligPage?.open){
+    global.DocumentsModule?.unmount?.();
+    Promise.resolve(global.TebligPage.open(root)).catch(e=>{console.error('[Shell/teblig]',e);global.toast?.('Tebliğ sayfası açılamadı.');});
     if(title)setTitle(title);return true;
   }
   if(name==='academic'&&['schedule','written','trial','results','plans','calendar'].includes(page)){
@@ -512,7 +512,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.MaarifOyunVeri)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-veri.js?v=1');
       if(!global.MaarifOyunPlan)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun-plan.js?v=1');
-      if(!global.MaarifOyunModule?.open)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun.js?v=6');
+      if(!global.MaarifOyunModule?.open)await global.AppLoader?.loadScript?.('js/modules/maarif-oyun.js?v=7');
       if(!global.MaarifOyunModule?.open)throw new Error('Maarif’in Kalbinde Oyun modülü yüklenemedi.');
       const ad=(global.MaarifOyunVeri.SAYFALAR[page]||global.MaarifOyunVeri.SAYFALAR.nedir).ad;
       setBottomActive(bottom);setTitle(ad);
@@ -544,7 +544,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
   }
   if(name==='ogretmen-dosyasi'){
     try{
-      if(!global.OgretmenDosyasi?.open)await global.AppLoader?.loadScript?.('js/modules/ogretmen-dosyasi.js?v=8');
+      if(!global.OgretmenDosyasi?.open)await global.AppLoader?.loadScript?.('js/modules/ogretmen-dosyasi.js?v=9');
       if(!global.OgretmenDosyasi?.open)throw new Error('Öğretmen Dosyası modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Öğretmen Dosyası');
       if(!await global.OgretmenDosyasi.open())throw new Error('Öğretmen Dosyası açılamadı.');

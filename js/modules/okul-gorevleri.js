@@ -4,7 +4,7 @@
  *  kulüp danışmanları → Sosyal Kulüpler · belirli gün/hafta görevlileri → Belirli Gün ve Haftalar
  *  idareciler → Okul Bilgileri (müdür) + öğretmen unvanı · kademe ve branş → öğretmen kartı · kurul/komisyon → üyeleri
  * Sınıf öğretmeni ya da kulüp danışmanı değişince görev kendiliğinden yeni kişiye geçer.
- * Kullananlar: tools.js (Kontrol Listeleri), dashboard.js (hatırlatmalar), evrak-teslim.js (imza çizelgesi).
+ * Kullananlar: tools.js (Kontrol Listeleri), dashboard.js (hatırlatmalar), muhatap-secici.js (evrak teslimi, tebliğ, evrak takibi).
  * Hedef: {gruplar:['rehber','brans:Matematik','kurul:<id>'], ekle:[öğretmenId], haric:[öğretmenId], adlar:{id:ad}}
  *  gruplar birleşimi + ekle − haric = görevli öğretmenler. adlar yalnız silinmiş kişilerin adını göstermek içindir. */
 (function(global){
@@ -37,6 +37,7 @@ const GRUPLAR=[
  {key:'rehber',ad:'Sınıf rehber öğretmenleri',kisa:'Sınıf rehber öğretmeni',kaynak:'Sınıflar → sınıf öğretmeni'},
  {key:'rehber-ilkokul',ad:'Sınıf öğretmenleri (1–4. sınıflar)',kisa:'Sınıf öğretmeni',kaynak:'Sınıflar → sınıf öğretmeni',kademe:1},
  {key:'rehber-ortaokul',ad:'Sınıf rehber öğretmenleri (5–8. sınıflar)',kisa:'Sınıf rehber öğretmeni',kaynak:'Sınıflar → sınıf öğretmeni',kademe:1},
+ {key:'okuloncesi',ad:'Okul öncesi öğretmenleri',kisa:'Okul öncesi öğretmeni',kaynak:'Öğretmen kartı → branş',kademe:1},
  {key:'zumre',ad:'Zümre başkanları',kisa:'Zümre başkanı',kaynak:'Kurul ve Komisyonlar → Zümre Başkanları Kurulu'},
  {key:'kulup',ad:'Kulüp danışman öğretmenleri',kisa:'Kulüp danışmanı',kaynak:'Sosyal Kulüpler'},
  {key:'belirli',ad:'Belirli gün ve hafta görevlileri',kisa:'Belirli gün görevlisi',kaynak:'Belirli Gün ve Haftalar'},
@@ -75,6 +76,7 @@ function hesapla(key){
  const map=new Map(),om=ogretmenMap();
  if(key==='herkes'){aktifOgretmenler().forEach(t=>ekle(map,t.id));return map}
  if(key==='ilkokul'||key==='ortaokul'){aktifOgretmenler().forEach(t=>{if(ogretmenKademeleri(t).has(key))ekle(map,t.id)});return map}
+ if(key==='okuloncesi'){aktifOgretmenler().forEach(t=>{if(/okul oncesi|ana ?sinifi/.test(norm(t.brans)))ekle(map,t.id)});return map}
  if(key==='rehber'||key==='rehber-ilkokul'||key==='rehber-ortaokul'){
   const want=key==='rehber'?'':key.slice(7);
   rows('siniflar').slice().sort((a,b)=>sinifAdi(a).localeCompare(sinifAdi(b),'tr',{numeric:true})).forEach(c=>{const tid=sinifOgretmeni(c);if(!tid)return;if(want&&kademeOf(duzeyOf(sinifAdi(c)||c.seviye))!==want)return;ekle(map,tid,sinifAdi(c))});
@@ -191,8 +193,6 @@ function oner(metin){
  return'';
 }
 
-/* Evrak Teslim imza çizelgesi için kimden kümeleri. */
-function setler(){const s=k=>new Set(uyeler(k).keys());return{rehber:s('rehber'),zumre:s('zumre'),kulup:s('kulup'),belirli:s('belirli')}}
 
-global.OkulGorevleri={GRUPLAR,KAYNAKLAR,gruplar,grupAdi,grupKisa,grupKaynak,uyeler,normalize,cozumle,kapsar,nedenler,etiket,bosGruplar,uyumlu,oner,setler,ad,ogretmenler:()=>aktifOgretmenler().slice(),egitimYili,norm};
+global.OkulGorevleri={GRUPLAR,KAYNAKLAR,gruplar,grupAdi,grupKisa,grupKaynak,uyeler,normalize,cozumle,kapsar,nedenler,etiket,bosGruplar,uyumlu,oner,ad,kademeleri:id=>{const t=ogretmenMap().get(String(id));return t?[...ogretmenKademeleri(t)]:[]},ortakOkul,idareciMi:id=>idareciMi(ogretmenMap().get(String(id))),ogretmenler:()=>aktifOgretmenler().slice(),egitimYili,norm};
 })(window);

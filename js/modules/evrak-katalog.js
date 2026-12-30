@@ -8,7 +8,9 @@
 if(global.EvrakKatalog)return;
 
 const DONEMLER=[['basi','Sene Başı'],['donem1','1. Dönem Sonu'],['sonu','Sene Sonu']];
-const KIMDEN=[['herkes','Herkes'],['rehber','Sınıf rehber öğretmenleri'],['zumre','Zümre başkanları'],['kulup','Kulüp danışman öğretmenler'],['belirli','Belirli gün/hafta görevlileri']];
+/* Varsayılan muhatap: okul-gorevleri.js grup anahtarı. İlkokulda (4. sınıf dahil) yazılı sınav ve puan yoktur, dönem sonunda öğretmen görüşlü gelişim raporu verilir;
+ * yazılı, puan, proje notu, takdir-teşekkür ve şube öğretmenler kurulu işleri bu yüzden yalnız ortaokuldan istenir. */
+const KIMDEN=[['herkes','Tüm öğretmenler'],['ilkokul','İlkokul öğretmenleri'],['ortaokul','Ortaokul öğretmenleri'],['rehber','Sınıf rehber öğretmenleri'],['rehber-ilkokul','Sınıf öğretmenleri (1–4. sınıflar)'],['rehber-ortaokul','Sınıf rehber öğretmenleri (5–8. sınıflar)'],['zumre','Zümre başkanları'],['kulup','Kulüp danışman öğretmenleri'],['belirli','Belirli gün/hafta görevlileri'],['okuloncesi','Okul öncesi öğretmenleri']];
 const GRUPLAR={idari:'Genel (İdari) Evraklar',rehberlik:'Rehberlik Dosyası',kulup:'Kulüp Dosyası',ozel:'Eklediğiniz Maddeler'};
 /* Her dönemin evrak listesi ayrıdır. Satır: [grup, ad (çizelge sütunu), yazı metni (tebliğ yazısındaki madde), varsayılan kimden, ek]
  * ek: { f: hazır form anahtarları (FORMLAR), a: uygulama içindeki ilgili sayfaların kimliği (AppNav; tek kimlik ya da liste) }; sıra, çıktıdaki sütun sırasıdır. */
@@ -25,14 +27,14 @@ const BASI=[
  ["idari","Maarif Aylık Raporları (Öğrenme Çıktıları)",null,null,{a:"form-maarif"}],
  ["idari","Günlük Planlar"],
  ["idari","Dersine Girilen Sınıfların Güncel Öğrenci Listesi (e-Okul)",null,null,{a:"student-list"}],
- ["idari","Şube Öğretmenler Kurulu Toplantı Tutanakları",null,"rehber",{a:"form-sok"}],
+ ["idari","Şube Öğretmenler Kurulu Toplantı Tutanakları",null,"rehber-ortaokul",{a:"form-sok"}],
  ["idari","Zümre Öğretmenler Kurulu Toplantı Tutanakları (1. ve 2. Dönem)",null,"zumre",{a:"form-zumre"}],
  ["idari","İl / İlçe Zümre Toplantı Tutanakları",null,"zumre",{a:"form-zumre"}],
  ["idari","Veli Toplantısı Evrakları",null,null,{a:"veli-toplantisi"}],
- ["idari","Sınav Analizleri"],
+ ["idari","Sınav Analizleri",null,"ortaokul"],
  ["idari","Kazanım Değerlendirme Ölçekleri"],
- ["idari","Proje / Performans / Ders İçi Katılım Değerlendirme Ölçeği",null,null,{f:["proje-degerlendirme"],a:"project"}],
- ["idari","Proje Ödevleri Dağıtım Listesi",null,null,{f:["proje-dagitim","proje-secim"]}],
+ ["idari","Proje / Performans / Ders İçi Katılım Değerlendirme Ölçeği",null,"ortaokul",{f:["proje-degerlendirme"],a:"project"}],
+ ["idari","Proje Ödevleri Dağıtım Listesi",null,"ortaokul",{f:["proje-dagitim","proje-secim"]}],
  ["idari","Gezi İzin Belgesi ve Gezi Planı",null,null,{a:"gezi"}],
  ["idari","Sınıf Oturma Planı ve Ödev Çizelgesi",null,null,{a:["class-seats","homework"]}],
  ["idari","Sosyal Kulüp Dosyası (danışman öğretmenler)",null,"kulup",{a:"form-kulup"}],
@@ -41,7 +43,7 @@ const BASI=[
  ["idari","Öğrenci Ürün Dosyası Örnekleri"],
  ["idari","Öğrenci Performans Çizelgesi",null,null,{a:"grades"}],
  ["idari","BEP’li Öğrenci Dosyası (varsa)",null,null,{a:"bep-hazirla"}],
- ["idari","Yazılı Kâğıtları ve Puanlanmış Cevap Anahtarı",null,null,{f:["yazili-teslim"],a:"yazili-teslim"}],
+ ["idari","Yazılı Kâğıtları ve Puanlanmış Cevap Anahtarı",null,"ortaokul",{f:["yazili-teslim"],a:"yazili-teslim"}],
  ["idari","Ders Kesim Raporu",null,null,{a:"ders-kesim"}],
  ["idari","Aday Öğretmen Çalışmaları / Performans Değerlendirme Formları"],
  ["idari","Belirli Gün ve Haftalar Çizelgesi / Program Akışları",null,"belirli",{a:"form-belirli"}],
@@ -78,72 +80,74 @@ const BASI=[
  ["idari","Maarif'in Kalbinde Oyun Yıllık Planı",null,null,{f:["oyun-ilkokul","oyun-ortaokul"],a:["oyun-ilkokul","oyun-ortaokul"]}]
 ];
 const DONEM1=[
- ["idari","Her dersten iki yazılı notunu e-Okul'a işle","Her dersten iki yazılı sınav notunun e-Okul'a işlenmesi"],
- ["idari","Sınav analizlerini hazırla ve teslim et","Sınav analizlerinin hazırlanarak teslim edilmesi"],
- ["idari","Ders ve etkinliklere katılım puanlarını ver","Ders ve etkinliklere katılım puanlarının verilmesi"],
+ ["idari","Her dersten iki yazılı notunu e-Okul'a işle","Her dersten iki yazılı sınav notunun e-Okul'a işlenmesi","ortaokul"],
+ ["idari","Sınav analizlerini hazırla ve teslim et","Sınav analizlerinin hazırlanarak teslim edilmesi","ortaokul"],
+ ["idari","Ders ve etkinliklere katılım puanlarını ver","Ders ve etkinliklere katılım puanlarının verilmesi","ortaokul"],
  ["idari","Kazanım değerlendirme ölçeklerini dosyana koy","Kazanım değerlendirme ölçeklerinin öğretmen dosyasına konulması"],
- ["idari","Puanların e-Okul'daki karşılığını kontrol et","Puanların e-Okul'daki karşılığının kontrol edilmesi"],
- ["rehberlik","Not girişinin özel kurallarını uygula","Not girişine ilişkin özel kurallara uyulması"],
- ["idari","Mazeretli öğrencilerin sınavlarını tamamla","Mazeretli öğrencilerin sınavlarının tamamlanması"],
+ ["idari","Puanların e-Okul'daki karşılığını kontrol et","Puanların e-Okul'daki karşılığının kontrol edilmesi","ortaokul"],
+ ["rehberlik","Not girişinin özel kurallarını uygula","Not girişine ilişkin özel kurallara uyulması","ortaokul"],
+ ["idari","Mazeretli öğrencilerin sınavlarını tamamla","Mazeretli öğrencilerin sınavlarının tamamlanması","ortaokul"],
  ["idari","Maarif aylık raporlarını tamamla ve teslim et","Maarif aylık raporlarının tamamlanarak teslim edilmesi",null,{a:"form-maarif"}],
  ["idari","Yıllık planın birinci dönem işlenişini kontrol et","Yıllık planın birinci dönem işlenişinin kontrol edilmesi"],
- ["rehberlik","Karne bilgileri — öğretmen görüşünü doldur","Karne bilgileri öğretmen görüşü bölümünün doldurulması"],
+ ["rehberlik","Karne bilgileri — öğretmen görüşünü doldur","Karne bilgileri öğretmen görüşü bölümünün doldurulması","rehber"],
  ["idari","Gelişim düzeyleri ve sosyal-duygusal öğrenme becerilerini gir","Gelişim düzeyleri ile sosyal-duygusal öğrenme becerilerinin girilmesi"],
- ["rehberlik","Davranış notlarını gir","Davranış notlarının girilmesi"],
- ["idari","Sınıf kitaplığını oluştur, okunan kitapları gir","Sınıf kitaplığının oluşturulması ve okunan kitapların girilmesi"],
+ ["rehberlik","Davranış notlarını gir","Davranış notlarının girilmesi","rehber"],
+ ["idari","Sınıf kitaplığını oluştur, okunan kitapları gir","Sınıf kitaplığının oluşturulması ve okunan kitapların girilmesi","rehber"],
  ["kulup","Sosyal etkinlik girişlerini tamamla","Sosyal etkinlik girişlerinin tamamlanması"],
- ["idari","Öğretmen puan çizelgesini kontrol et ve imzala","Öğretmen puan çizelgesinin kontrol edilerek imzalanması"],
+ ["idari","Öğretmen puan çizelgesini kontrol et ve imzala","Öğretmen puan çizelgesinin kontrol edilerek imzalanması","ortaokul"],
  ["idari","Ders defterini ve sınıf defterini kapat","Ders defteri ile sınıf defterinin kapatılması"],
  ["idari","Devamsızlık girişlerini kapat","Devamsızlık girişlerinin tamamlanarak kapatılması"],
  ["idari","Nöbet defterini kontrol et","Nöbet defterinin kontrol edilmesi"],
- ["idari","Yazılı kâğıtlarını teslim tutanağıyla teslim et","Yazılı sınav kâğıtlarının teslim tutanağıyla teslim edilmesi",null,{f:["yazili-teslim"],a:"yazili-teslim"}],
- ["rehberlik","Takdir / teşekkür ve onur belgesi durumunu kontrol et","Takdir, teşekkür ve onur belgesi durumlarının kontrol edilmesi"],
- ["idari","Dönem sonu şube öğretmenler kurulu (ŞÖK) toplantısına katıl","Dönem sonu şube öğretmenler kurulu toplantısına katılım sağlanması","rehber",{a:"form-sok"}],
+ ["idari","Yazılı kâğıtlarını teslim tutanağıyla teslim et","Yazılı sınav kâğıtlarının teslim tutanağıyla teslim edilmesi","ortaokul",{f:["yazili-teslim"],a:"yazili-teslim"}],
+ ["rehberlik","Takdir / teşekkür ve onur belgesi durumunu kontrol et","Takdir, teşekkür ve onur belgesi durumlarının kontrol edilmesi","rehber-ortaokul"],
+ ["idari","Dönem sonu şube öğretmenler kurulu (ŞÖK) toplantısına katıl","Dönem sonu şube öğretmenler kurulu toplantısına katılım sağlanması","rehber-ortaokul",{a:"form-sok"}],
  ["idari","Dönem sonu zümre toplantısına katıl","Dönem sonu zümre öğretmenler kurulu toplantısına katılım sağlanması","zumre",{a:"form-zumre"}],
- ["rehberlik","Dönem sonu veli toplantısını yap","Dönem sonu veli toplantısının yapılması"],
- ["rehberlik","Sınıf rehberlik dönem sonu faaliyet raporunu teslim et","Sınıf rehberlik dönem sonu faaliyet raporunun teslim edilmesi",null,{a:"sinif-rehberlik"}],
+ ["rehberlik","Dönem sonu veli toplantısını yap","Dönem sonu veli toplantısının yapılması","rehber"],
+ ["rehberlik","Sınıf rehberlik dönem sonu faaliyet raporunu teslim et","Sınıf rehberlik dönem sonu faaliyet raporunun teslim edilmesi","rehber",{a:"sinif-rehberlik"}],
  ["kulup","Kulüp dönem sonu faaliyet ve aylık raporlarını teslim et","Öğrenci kulübü dönem sonu faaliyet raporu ile aylık raporların teslim edilmesi",null,{a:"form-kulup"}],
  ["idari","Ders dışı egzersiz çalışmalarının dönem kaydını tamamla","Ders dışı egzersiz çalışmalarına ait dönem kayıtlarının tamamlanması"],
  ["idari","Dönem içinde yapılan gezilerin evrakını dosyala","Dönem içinde yapılan gezilere ait evrakın dosyalanması",null,{a:"gezi"}],
  ["idari","Kurul, komisyon ve belirli gün-hafta işlerini tamamla","Kurul, komisyon ve belirli gün ve haftalara ilişkin görevlerin tamamlanması","belirli",{a:"form-belirli"}],
- ["idari","Anasınıfı gelişim / beceri edinme formlarını doldur","Anasınıfı gelişim ve beceri edinme formlarının doldurulması"],
- ["idari","İkinci dönem için oturma planını ve ödev çizelgesini yenile","İkinci dönem için oturma planı ile ödev çizelgesinin yenilenmesi",null,{a:["class-seats","homework"]}],
+ ["idari","Anasınıfı gelişim / beceri edinme formlarını doldur","Anasınıfı gelişim ve beceri edinme formlarının doldurulması","okuloncesi"],
+ ["idari","İkinci dönem için oturma planını ve ödev çizelgesini yenile","İkinci dönem için oturma planı ile ödev çizelgesinin yenilenmesi","rehber",{a:["class-seats","homework"]}],
  ["idari","Gerekirse tutanak tut, dilekçe yaz","Gerekli durumlarda tutanak tutulması ve dilekçe yazılması",null,{a:"tutanak"}],
  ["idari","Yarıyıl tatili izin işlemlerini kontrol et","Yarıyıl tatiline ilişkin izin işlemlerinin kontrol edilmesi"],
- ["idari","Öğretmen dosyasını idareye teslim et","Öğretmen dosyasının okul idaresine teslim edilmesi"]
+ ["idari","Öğretmen dosyasını idareye teslim et","Öğretmen dosyasının okul idaresine teslim edilmesi"],
+ ["rehberlik","Gelişim raporlarını ve öğrenci gelişim dosyalarını tamamla","Öğrenci gelişim raporları ile gelişim dosyalarının tamamlanması","rehber-ilkokul"]
 ];
 const SONU=[
- ["idari","İkinci dönem yazılı ve katılım notlarını tamamla","İkinci dönem yazılı ve katılım notlarının tamamlanması"],
- ["idari","Sınav analizlerini hazırla ve teslim et","Sınav analizlerinin hazırlanarak teslim edilmesi"],
- ["idari","Proje notunu gir","Proje notunun girilmesi"],
- ["idari","Proje ve katılım değerlendirme ölçeklerini idareye teslim et","Proje ve katılım değerlendirme ölçeklerinin idareye teslim edilmesi",null,{f:["proje-degerlendirme"],a:"project"}],
+ ["idari","İkinci dönem yazılı ve katılım notlarını tamamla","İkinci dönem yazılı ve katılım notlarının tamamlanması","ortaokul"],
+ ["idari","Sınav analizlerini hazırla ve teslim et","Sınav analizlerinin hazırlanarak teslim edilmesi","ortaokul"],
+ ["idari","Proje notunu gir","Proje notunun girilmesi","ortaokul"],
+ ["idari","Proje ve katılım değerlendirme ölçeklerini idareye teslim et","Proje ve katılım değerlendirme ölçeklerinin idareye teslim edilmesi","ortaokul",{f:["proje-degerlendirme"],a:"project"}],
  ["idari","Maarif aylık raporlarının yıl sonu dosyasını tamamla","Maarif aylık raporlarının yıl sonu dosyasının tamamlanması",null,{a:"form-maarif"}],
- ["rehberlik","Karne bilgileri — öğretmen görüşünü doldur","Karne bilgileri öğretmen görüşü bölümünün doldurulması"],
- ["rehberlik","Yıl sonu davranış notlarını gir","Yıl sonu davranış notlarının girilmesi"],
+ ["rehberlik","Karne bilgileri — öğretmen görüşünü doldur","Karne bilgileri öğretmen görüşü bölümünün doldurulması","rehber"],
+ ["rehberlik","Yıl sonu davranış notlarını gir","Yıl sonu davranış notlarının girilmesi","rehber"],
  ["idari","Gelişim düzeyi ile sosyal-duygusal öğrenme becerisi girişlerini tamamla","Gelişim düzeyi ile sosyal-duygusal öğrenme becerisi girişlerinin tamamlanması"],
- ["kulup","Sınıf kitaplığı ve sosyal etkinlik girişlerini yıl sonuna göre kapat","Sınıf kitaplığı ve sosyal etkinlik girişlerinin yıl sonuna göre kapatılması"],
+ ["kulup","Sınıf kitaplığı ve sosyal etkinlik girişlerini yıl sonuna göre kapat","Sınıf kitaplığı ve sosyal etkinlik girişlerinin yıl sonuna göre kapatılması","rehber"],
  ["idari","Ders kesim raporunu hazırla","Ders kesim raporunun hazırlanması",null,{a:"ders-kesim"}],
  ["idari","BEP'li öğrenciler için değerlendirme / ilerleme raporunu hazırla","BEP'li öğrenciler için değerlendirme ve ilerleme raporunun hazırlanması",null,{a:"bep-hazirla"}],
- ["idari","Öğretmen puan çizelgesini kontrol et ve imzala","Öğretmen puan çizelgesinin kontrol edilerek imzalanması"],
- ["idari","Sene sonu şube öğretmenler kurulu (ŞÖK) toplantısına katıl","Sene sonu şube öğretmenler kurulu toplantısına katılım sağlanması","rehber",{a:"form-sok"}],
+ ["idari","Öğretmen puan çizelgesini kontrol et ve imzala","Öğretmen puan çizelgesinin kontrol edilerek imzalanması","ortaokul"],
+ ["idari","Sene sonu şube öğretmenler kurulu (ŞÖK) toplantısına katıl","Sene sonu şube öğretmenler kurulu toplantısına katılım sağlanması","rehber-ortaokul",{a:"form-sok"}],
  ["idari","Yıl sonu zümre toplantısına katıl","Yıl sonu zümre öğretmenler kurulu toplantısına katılım sağlanması","zumre",{a:"form-zumre"}],
- ["rehberlik","Rehberlik yıl sonu faaliyet raporunu teslim et","Rehberlik yıl sonu faaliyet raporunun teslim edilmesi",null,{a:"sinif-rehberlik"}],
+ ["rehberlik","Rehberlik yıl sonu faaliyet raporunu teslim et","Rehberlik yıl sonu faaliyet raporunun teslim edilmesi","rehber",{a:"sinif-rehberlik"}],
  ["kulup","Kulüp yıl sonu faaliyet raporunu ve aylık raporları teslim et","Öğrenci kulübü yıl sonu faaliyet raporu ile aylık raporların teslim edilmesi",null,{a:"form-kulup"}],
  ["idari","Ders dışı egzersiz bitiş raporunu teslim et","Ders dışı egzersiz bitiş raporunun teslim edilmesi"],
  ["idari","Yıl içi gezilerin evrakını dosyala","Yıl içinde yapılan gezilere ait evrakın dosyalanması",null,{a:"gezi"}],
  ["idari","Belirli gün ve hafta görevlerinin dosyasını tamamla","Belirli gün ve haftalara ilişkin görevlerin dosyasının tamamlanması","belirli",{a:"form-belirli"}],
  ["idari","Sınıf defterlerini ve nöbet defterini kapat","Sınıf defterleri ile nöbet defterinin kapatılması"],
- ["idari","Yazılı kâğıtlarını teslim tutanağıyla teslim et","Yazılı sınav kâğıtlarının teslim tutanağıyla teslim edilmesi",null,{f:["yazili-teslim"],a:"yazili-teslim"}],
- ["rehberlik","Takdir / teşekkür belgelerini karneyle birlikte ver","Takdir ve teşekkür belgelerinin karneyle birlikte verilmesi"],
- ["rehberlik","Karne işlemlerini tamamla, mühür ve imzayı yaptır","Karne işlemlerinin tamamlanarak mühür ve imzanın yaptırılması"],
- ["idari","Anasınıfı yıl sonu beceri edinim raporlarını hazırla","Anasınıfı yıl sonu beceri edinim raporlarının hazırlanması"],
+ ["idari","Yazılı kâğıtlarını teslim tutanağıyla teslim et","Yazılı sınav kâğıtlarının teslim tutanağıyla teslim edilmesi","ortaokul",{f:["yazili-teslim"],a:"yazili-teslim"}],
+ ["rehberlik","Takdir / teşekkür belgelerini karneyle birlikte ver","Takdir ve teşekkür belgelerinin karneyle birlikte verilmesi","rehber-ortaokul"],
+ ["rehberlik","Karne işlemlerini tamamla, mühür ve imzayı yaptır","Karne işlemlerinin tamamlanarak mühür ve imzanın yaptırılması","rehber"],
+ ["idari","Anasınıfı yıl sonu beceri edinim raporlarını hazırla","Anasınıfı yıl sonu beceri edinim raporlarının hazırlanması","okuloncesi"],
  ["idari","Yaz tatili izin ve görev işlemlerini kontrol et","Yaz tatiline ilişkin izin ve görev işlemlerinin kontrol edilmesi"],
- ["idari","Öğretmen dosyasını idareye teslim et","Öğretmen dosyasının okul idaresine teslim edilmesi"]
+ ["idari","Öğretmen dosyasını idareye teslim et","Öğretmen dosyasının okul idaresine teslim edilmesi"],
+ ["rehberlik","Yıl sonu gelişim raporlarını ve öğrenci gelişim dosyalarını tamamla","Yıl sonu öğrenci gelişim raporları ile gelişim dosyalarının tamamlanması","rehber-ilkokul"]
 ];
 
-/* Sene başında rehberlik evrakı sınıf rehber öğretmenlerinden, dönem ve yıl sonunda herkesten istenir. */
-const katalogYap=(donem,onek,rows,rehberVarsayilan)=>rows.map((x,i)=>({id:onek+String(i+1).padStart(2,'0'),donem,grup:x[0],ad:x[1],yazi:x[2]||x[1],kimden:x[3]||(x[0]==='kulup'?'kulup':x[0]==='rehberlik'&&rehberVarsayilan?'rehber':'herkes'),formlar:x[4]?.f||[],araclar:[].concat(x[4]?.a||[])}));
-const KATALOG=[...katalogYap('basi','b',BASI,true),...katalogYap('donem1','d',DONEM1,false),...katalogYap('sonu','s',SONU,false)];
+/* Muhatabı yazılmamış kulüp evrakı danışmanlardan, rehberlik evrakı sınıf rehber öğretmenlerinden, kalanı herkesten istenir. */
+const katalogYap=(donem,onek,rows)=>rows.map((x,i)=>({id:onek+String(i+1).padStart(2,'0'),donem,grup:x[0],ad:x[1],yazi:x[2]||x[1],kimden:x[3]||(x[0]==='kulup'?'kulup':x[0]==='rehberlik'?'rehber':'herkes'),formlar:x[4]?.f||[],araclar:[].concat(x[4]?.a||[])}));
+const KATALOG=[...katalogYap('basi','b',BASI),...katalogYap('donem1','d',DONEM1),...katalogYap('sonu','s',SONU)];
 
 /* Hazır form dosyaları (assets/ogretmen-dosyasi/). docx = alanları doldurulup indirilen Word şablonu ({{OKUL}}, {{AD_SOYAD}} …),
  * pdf = olduğu gibi indirilen belge, satir = şablondaki tekrarlanan satırların uygulamadaki kaynağı (saatler = Ayarlar › Ders Saatleri), yil = yalnız o eğitim-öğretim yılında geçerli (tarihleri yıla özgü formlar). */

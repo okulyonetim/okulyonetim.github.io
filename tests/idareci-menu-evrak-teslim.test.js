@@ -60,11 +60,12 @@ const ev=load('js/modules/evrak-teslim.js',{EvrakKatalog:katalogWin.EvrakKatalog
 const page=ev.EvrakTeslimPage;
 assert(page&&Array.isArray(page.KATALOG),'EvrakTeslimPage.KATALOG açık olmalı.');
 const per={};page.KATALOG.forEach(e=>{(per[e.donem]=per[e.donem]||[]).push(e)});
-assert.deepStrictEqual([per.basi.length,per.donem1.length,per.sonu.length],[63,33,26],'Sene başı 63, 1. dönem sonu 33, sene sonu 26 evrak içermeli.');
+assert.deepStrictEqual([per.basi.length,per.donem1.length,per.sonu.length],[63,34,27],'Sene başı 63, 1. dönem sonu 34, sene sonu 27 evrak içermeli.');
 assert.strictEqual(new Set(page.KATALOG.map(e=>e.id)).size,page.KATALOG.length,'Evrak kimlikleri tüm dönemlerde benzersiz olmalı.');
 [...per.donem1,...per.sonu].forEach(e=>assert(e.yazi&&e.yazi!==e.ad,`${e.id}: tebliğ yazısı için ayrı yazı metni olmalı.`));
-assert(per.donem1.find(e=>/ŞÖK/.test(e.ad)).kimden==='rehber'&&per.sonu.find(e=>/zümre/.test(e.ad)).kimden==='zumre','ŞÖK sınıf rehberlerinden, zümre toplantısı zümre başkanlarından istenmeli.');
-assert(per.donem1.filter(e=>e.grup==='rehberlik').every(e=>e.kimden==='herkes'),'Dönem sonu rehberlik evrakları herkesten istenir.');
+assert(per.donem1.find(e=>/ŞÖK/.test(e.ad)).kimden==='rehber-ortaokul'&&per.sonu.find(e=>/zümre/.test(e.ad)).kimden==='zumre','ŞÖK ortaokul sınıf rehberlerinden, zümre toplantısı zümre başkanlarından istenmeli.');
+assert(per.donem1.filter(e=>/yazılı|puan/i.test(e.ad)&&e.grup==='idari').every(e=>e.kimden==='ortaokul'),'Yazılı ve puan işleri ilkokuldan istenmez.');
+[...per.donem1,...per.sonu].filter(e=>/gelişim rapor/i.test(e.ad)).forEach(e=>assert.strictEqual(e.kimden,'rehber-ilkokul'));
 
 /* ── çok sayfalı araç şeridi ── */
 assert(fs.readFileSync('js/core/shell-ui.js','utf8').includes('replaceNext'),'routeModule replace seçeneğini desteklemeli.');

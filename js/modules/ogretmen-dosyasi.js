@@ -293,7 +293,7 @@ function baglan(){
 /* ── hazırlık ve açılış ── */
 async function ensureDeps(){
  const L=global.AppLoader;
- if(!global.EvrakKatalog)await L?.loadScript?.('js/modules/evrak-katalog.js?v=10');
+ if(!global.EvrakKatalog)await L?.loadScript?.('js/modules/evrak-katalog.js?v=11');
  if(!global.OgretmenDosyasiCore)await L?.loadScript?.('js/modules/ogretmen-dosyasi-core.js?v=5');
  if(!global.OgretmenDosyasiSet)await L?.loadScript?.('js/modules/ogretmen-dosyasi-set.js?v=1');
  if(!K()||!C()||!global.OgretmenDosyasiSet)throw new Error('Öğretmen Dosyası bileşenleri yüklenemedi.');

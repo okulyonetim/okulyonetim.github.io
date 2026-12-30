@@ -42,14 +42,14 @@ function alanlariIsaretle(kok){
   }
  }
 }
-const BASLIK='h2,h3,h4,legend,summary strong,summary b,summary,.ka-card__header,strong';
+const BASLIK='h2,h3,h4,legend,summary strong,summary b,summary:not(:has(strong,b)),.ka-card__header,strong';
 function bolumleriBul(kok){
  const s=$$('.ka-card,details',kok).filter(k=>gorunur(k)&&!k.parentElement.closest('.ka-card,details')&&!k.closest('table'));
  const l=s.map(k=>{const b=[...k.querySelectorAll(BASLIK)].find(x=>gorunur(x)&&metin(x)&&!x.closest('button,label,table'));return{k,b,ad:metin(b).replace(/^[^\p{L}\d]+/u,'').replace(/^\d+\s*[.)·]\s*/,'').replace(/\s*[·(].*$/,'').slice(0,48)}}).filter(x=>x.b&&x.ad);
  return l.length>=2&&l.length<=EN_COK&&l.some(x=>$('.ka-field,textarea',x.k))?l:[];
 }
 const doluMu=g=>g.tagName==='SELECT'?!!g.value:!!String(g.value||'').trim();
-const durum=k=>{const a=$$(DENETIM,k).filter(g=>!g.disabled&&!g.readOnly);return{n:a.length,d:a.filter(doluMu).length}};
+const durum=k=>{const a=$$(DENETIM,k).filter(g=>!g.disabled&&!g.readOnly&&!g.hasAttribute('data-form-disi'));return{n:a.length,d:a.filter(doluMu).length}};
 /* Eylem düğmesi: sayfada tek (ya da üstte ve altta iki kez aynı yazıyla) duran Kaydet ve Yazdır. Birden çok belge basan sayfalarda yerinde kalır. */
 function eylemBul(kok){
  const d=$$('button',kok).filter(b=>!b.closest('[hidden],table,li,details .ka-stack,[class*="belge__"],.dlk-ek,.ka-modal')),yazi=b=>metin(b).replace(/^[^\p{L}\d]+/u,''),sec=re=>{const l=d.filter(b=>re.test(yazi(b)));if(!l.length)return[];const ayni=l.filter(b=>yazi(b)===yazi(l[0]));return ayni.length<=2?ayni:[]};
