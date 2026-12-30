@@ -249,6 +249,27 @@ service cloud.firestore {
         && (resource.data.olusturanUid == request.auth.uid || adminMi() || yoneticiMi());
     }
 
+    // Tahtaya Gönder: akıllı tahta giriş yapmaz, kaydı yalnız 6 haneli koduyla (belge kimliği) tek tek okuyabilir; listeleyemez.
+    // Tahta kayda yalnız "tahta" durum alanını yazar. Dersi öğretmen açar, değiştirir ve siler.
+    function tahtaDurumuMu(t) {
+      return t is map && t.keys().hasOnly(['a', 's', 't', 'p', 'k', 'b'])
+        && t.get('a', '') is string && t.get('a', '').size() < 60
+        && t.get('k', '') is string && t.get('k', '').size() <= 60
+        && t.get('s', 0) is int && t.get('t', 0) is int
+        && t.get('p', false) is bool && t.get('b', false) is bool;
+    }
+    match /oy_tahta/{kod} {
+      allow get: if true;
+      allow list: if girisYapmis() && resource.data.sahipUid == request.auth.uid;
+      allow create: if girisYapmis() && kod.matches('^[A-Z2-9]{6}$')
+        && request.resource.data.sahipUid == request.auth.uid;
+      allow update: if (girisYapmis() && resource.data.sahipUid == request.auth.uid
+          && request.resource.data.sahipUid == request.auth.uid)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tahta'])
+          && tahtaDurumuMu(request.resource.data.tahta));
+      allow delete: if girisYapmis() && resource.data.sahipUid == request.auth.uid;
+    }
+
     match /oy_tutanaklar/{id} {
       allow read: if girisYapmis();
       allow create: if girisYapmis() && request.resource.data.olusturanUid == request.auth.uid;

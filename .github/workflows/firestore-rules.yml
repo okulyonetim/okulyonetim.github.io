@@ -42,6 +42,7 @@ on:
       - 'tests/kullanici-tercihleri-owner-rules.test.js'
       - 'tests/senkron-signal-rules.test.js'
       - 'tests/ogretmen-liste-owner-rules.test.js'
+      - 'tests/tahta-rules.test.js'
       - 'tests/storage-rules.test.js'
       - '.github/workflows/firestore-rules.yml'
   pull_request:
@@ -83,6 +84,7 @@ on:
       - 'tests/kullanici-tercihleri-owner-rules.test.js'
       - 'tests/senkron-signal-rules.test.js'
       - 'tests/ogretmen-liste-owner-rules.test.js'
+      - 'tests/tahta-rules.test.js'
       - 'tests/storage-rules.test.js'
       - '.github/workflows/firestore-rules.yml'
   workflow_dispatch:
@@ -145,4 +147,5 @@ jobs:
           node tests/kullanici-tercihleri-owner-rules.test.js &&
           node tests/senkron-signal-rules.test.js &&
           node tests/ogretmen-liste-owner-rules.test.js &&
+          node tests/tahta-rules.test.js &&
           node tests/storage-rules.test.js"
