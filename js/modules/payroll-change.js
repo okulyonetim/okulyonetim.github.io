@@ -16,7 +16,7 @@ function roster(){
  return [...teachers,...staff].filter(x=>x.ad).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
 }
 const BOLUMLER=['B','C','D','E','F','G','H'];
-function blank(ay,yil){const d=new Date();return{ay:ay||MONTHS[d.getMonth()],yil:yil||d.getFullYear(),personelHaric:false,elle:{},tarih:'',B:[],C:[],D:[],E:[],F:[],G:[],H:[]};}
+function blank(ay,yil){const d=new Date();return{ay:ay||MONTHS[d.getMonth()],yil:yil||d.getFullYear(),elle:{},tarih:'',B:[],C:[],D:[],E:[],F:[],G:[],H:[]};}
 
 /* ── saklama: her ay ayrı kayıt; telefon ve bilgisayar aynı formu görür ── */
 const iki=n=>String(n).padStart(2,'0'),ayNo=s=>MONTHS.indexOf(s.ay)+1;
@@ -33,7 +33,7 @@ function formuSakla(){const{ay,yil,...x}=state;BOLUMLER.forEach(b=>{x[b]=x[b].ma
 function ayAc(ay,yil){
  state=blank(ay,yil);const k=oku(anahtar(yil,ayNo(state)));if(!k)return state;
  const kisi=new Map(roster().map(x=>[x.id,x]));
- state.personelHaric=!!k.personelHaric;state.elle=k.elle&&typeof k.elle==='object'?{...k.elle}:{};state.tarih=k.tarih||'';
+ state.elle=k.elle&&typeof k.elle==='object'?{...k.elle}:{};state.tarih=k.tarih||'';
  BOLUMLER.forEach(b=>{state[b]=(Array.isArray(k[b])?k[b]:[]).map(x=>({...x,tc:kisi.get(x.kaynakId)?.tc||''}))});return state;
 }
 function dinle(){
@@ -54,29 +54,32 @@ function dinle(){
 
 /* ── A bölümü: sayılar kayıtlardan ── */
 const HESAP=['gecenAyPersonelSayisi','buAyGiren','buAyCikan','aylikSizIzinde'];
-const kadro=s=>roster().filter(x=>!s.personelHaric||x.tur==='ogretmen');
+/* Sayıya öğretmenler ve idareciler girer; yardımcı personel (hizmetli, memur, işçi…) sayılmaz. İdareciler öğretmen kaydındadır; personel listesine müdür unvanıyla yazılmış olan da sayılır. */
+const idareci=g=>/müdür/i.test(String(g||'').toLocaleLowerCase('tr'));
+const sayilir=x=>(x.tur||x.kaynakTuru)==='ogretmen'||idareci(x.gorev);
+const kadro=()=>roster().filter(sayilir);
 const izinBas=x=>String(x.baslangic||x.baslangicTarihi||'').slice(0,10),izinBit=x=>String(x.bitis||x.bitisTarihi||izinBas(x)).slice(0,10);
 const ayAralik=s=>{const m=ayNo(s);return{bas:`${s.yil}-${iki(m)}-01`,bit:`${s.yil}-${iki(m)}-${iki(new Date(s.yil,m,0).getDate())}`}};
 /* Seçilen aya denk gelen izinler: [{kisi, x}] */
-function ayIzinleri(s,uyar){const a=ayAralik(s),k=new Map(kadro(s).map(x=>[x.id,x]));return[...rows('ogretmenIzinleri').map(x=>({kisi:k.get('o_'+x.ogretmenId),x})),...rows('personelIzinler').map(x=>({kisi:k.get('p_'+x.personelId),x}))].filter(({kisi,x})=>kisi&&izinBas(x)&&izinBas(x)<=a.bit&&izinBit(x)>=a.bas&&uyar.test(`${x.tur||''} ${x.izinTuru||''}`.toLocaleLowerCase('tr')))}
+function ayIzinleri(s,uyar,l=kadro()){const a=ayAralik(s),k=new Map(l.map(x=>[x.id,x]));return[...rows('ogretmenIzinleri').map(x=>({kisi:k.get('o_'+x.ogretmenId),x})),...rows('personelIzinler').map(x=>({kisi:k.get('p_'+x.personelId),x}))].filter(({kisi,x})=>kisi&&izinBas(x)&&izinBas(x)<=a.bit&&izinBit(x)>=a.bas&&uyar.test(`${x.tur||''} ${x.izinTuru||''}`.toLocaleLowerCase('tr')))}
 const sayiVar=v=>v!==''&&v!=null&&Number.isFinite(Number(v));
 function sayilar(s=ensure()){
- const l=kadro(s),icinde=new Set(l.map(x=>x.id)),say=b=>s[b].filter(x=>!s.personelHaric||x.kaynakTuru==='ogretmen').length;
+ const l=kadro(),icinde=new Set(l.map(x=>x.id)),say=b=>s[b].filter(sayilir).length;
  const izinli=[...new Map(ayIzinleri(s,/ücretsiz|aylıksız/).filter(z=>!s.B.some(x=>x.kaynakId===z.kisi.id)).map(z=>[z.kisi.id,z.kisi.ad])).values()];
  const giren=say('C'),cikan=say('B'),onceki=oncekiAy(s);
  /* Geçen ayın formu varsa onun ay sonu sayısı; yoksa bugünkü kadrodan bu ay gelenler çıkarılır, kaydı silinmiş ayrılanlar eklenir. */
- const ayrilanKayitsiz=s.B.filter(x=>(!s.personelHaric||x.kaynakTuru==='ogretmen')&&!icinde.has(x.kaynakId)).length,girenKayitli=s.C.filter(x=>icinde.has(x.kaynakId)).length;
+ const ayrilanKayitsiz=s.B.filter(x=>sayilir(x)&&!icinde.has(x.kaynakId)).length,girenKayitli=s.C.filter(x=>icinde.has(x.kaynakId)).length;
  const hesap={gecenAyPersonelSayisi:onceki??Math.max(0,l.length-girenKayitli+ayrilanKayitsiz),buAyGiren:giren,buAyCikan:cikan,aylikSizIzinde:izinli.length};
  const son={};HESAP.forEach(k=>{son[k]=sayiVar(s.elle[k])?Number(s.elle[k]):hesap[k]});
- const ogretmen=l.filter(x=>x.tur==='ogretmen').length,personel=l.length-ogretmen;
+ const yonetici=l.filter(x=>idareci(x.gorev)).length,ogretmen=l.length-yonetici;
  return{...son,odeme:son.gecenAyPersonelSayisi+son.buAyGiren-son.buAyCikan-son.aylikSizIzinde,hesap,
-  kaynak:{gecenAyPersonelSayisi:onceki!=null?'Geçen ayın formundan':`Kayıtlardan: ${ogretmen} öğretmen${personel?`, ${personel} personel`:''}`,buAyGiren:giren?'C bölümüne eklediklerinizden':'C bölümüne kişi ekleyince artar',buAyCikan:cikan?'B bölümüne eklediklerinizden':'B bölümüne kişi ekleyince artar',aylikSizIzinde:izinli.length?izinli.join(', '):'İzin kayıtlarında ücretsiz izinli yok'}};
+  kaynak:{gecenAyPersonelSayisi:onceki!=null?'Geçen ayın formundan':`Kayıtlardan: ${ogretmen} öğretmen${yonetici?`, ${yonetici} idareci`:''}`,buAyGiren:giren?'C bölümüne eklediklerinizden':'C bölümüne kişi ekleyince artar',buAyCikan:cikan?'B bölümüne eklediklerinizden':'B bölümüne kişi ekleyince artar',aylikSizIzinde:izinli.length?izinli.join(', '):'İzin kayıtlarında ücretsiz izinli yok'}};
 }
 let derinlik=0;
 function oncekiAy(s){
  if(derinlik>0)return null;const m=ayNo(s),yil=m===1?s.yil-1:s.yil,ay=m===1?12:m-1,k=oku(anahtar(yil,ay));if(!k)return null;
- const o={...blank(MONTHS[ay-1],yil),personelHaric:!!k.personelHaric,elle:k.elle||{}};BOLUMLER.forEach(b=>{o[b]=Array.isArray(k[b])?k[b]:[]});
- if(o.personelHaric!==s.personelHaric||!sayiVar(o.elle.gecenAyPersonelSayisi))return null;
+ const o={...blank(MONTHS[ay-1],yil),elle:k.elle||{}};BOLUMLER.forEach(b=>{o[b]=Array.isArray(k[b])?k[b]:[]});
+ if(!sayiVar(o.elle.gecenAyPersonelSayisi))return null;
  derinlik++;try{const x=sayilar(o);return x.gecenAyPersonelSayisi+x.buAyGiren-x.buAyCikan}finally{derinlik--}
 }
 
@@ -105,7 +108,7 @@ function personCard(section,i,x,fields){return `<article class="ka-payroll-perso
 function oneriler(section){
  const s=ensure(),var_=new Set(s[section].map(x=>x.kaynakId)),a=ayAralik(s),out=[];
  if(section==='D'&&global.TerfiCore)rows('ogretmenler').filter(o=>o.aktif!==false).forEach(o=>{const r=global.TerfiCore.sonraki(o);if(r.durum==='var'&&r.tarih>=a.bas&&r.tarih<=a.bit&&!var_.has('o_'+o.id))out.push({id:'o_'+o.id,alt:`${trDate(r.tarih)}: ${global.TerfiCore.etiket(r)}`,deger:{eskiDerece:r.mevcut.derece,eskiKademe:r.mevcut.kademe,yeniDerece:r.sonra.derece,yeniKademe:r.sonra.kademe,terfiTarihi:r.tarih}})});
- if(section==='G'){const g=new Map();ayIzinleri(s,/rapor|hastal|sağlık|istirahat/).filter(z=>!var_.has(z.kisi.id)&&!/refakat/i.test(z.x.tur||'')).sort((x,y)=>izinBas(x.x).localeCompare(izinBas(y.x))).forEach(z=>{if(!g.has(z.kisi.id))g.set(z.kisi.id,z.x)});g.forEach((x,id)=>out.push({id,alt:`${trDate(izinBas(x))} – ${trDate(izinBit(x))} raporlu`,deger:{baslama:izinBas(x),bitis:izinBit(x)}}))}
+ if(section==='G'){const g=new Map();ayIzinleri(s,/rapor|hastal|sağlık|istirahat/,roster()).filter(z=>!var_.has(z.kisi.id)&&!/refakat/i.test(z.x.tur||'')).sort((x,y)=>izinBas(x.x).localeCompare(izinBas(y.x))).forEach(z=>{if(!g.has(z.kisi.id))g.set(z.kisi.id,z.x)});g.forEach((x,id)=>out.push({id,alt:`${trDate(izinBas(x))} – ${trDate(izinBit(x))} raporlu`,deger:{baslama:izinBas(x),bitis:izinBit(x)}}))}
  const k=new Map(roster().map(x=>[x.id,x]));return out.map(o=>({...o,kisi:k.get(o.id)})).filter(o=>o.kisi);
 }
 const metinAlan=(ad,k,varsayilan)=>field(ad,`<input type="text" value="${esc(M(k,varsayilan))}" data-payroll-metin="${esc(k)}" data-varsayilan="${esc(varsayilan)}" ${kapali()}>`);
@@ -124,13 +127,12 @@ function sayiSatiri(isaret,ad,k,n){const elle=sayiVar(ensure().elle[k]);return `
 function render(root=document.getElementById('v2ModuleRoot')){
  if(!root)return false;
  if(!canView()){root.innerHTML='<div class="ka-empty">Bu formu görüntüleme yetkiniz yok.</div>';global.toast?.('Bu formu görüntüleme yetkiniz yok.');return false}
- const s=ensure(),n=sayilar(s),personelVar=rows('personel').some(p=>p.aktif!==false);
+ const s=ensure(),n=sayilar(s);
  root.innerHTML=`<section class="ka-payroll-page" data-payroll-v2>
   <header class="ka-payroll-header"><button type="button" data-payroll-back aria-label="Geri">‹</button><div><h2>Maaş Değişikliği</h2><p>${esc(s.ay)} ${esc(s.yil)} · Bildirim Formu</p></div><button type="button" data-payroll-print>Yazdır</button></header>
   <main class="ka-payroll-content">
    <article class="ka-payroll-overview"><div class="ka-payroll-period">${field('Ay',`<select data-payroll-root="ay" ${kapali()}>${MONTHS.map(m=>`<option ${m===s.ay?'selected':''}>${m}</option>`).join('')}</select>`)}${field('Yıl',`<input type="number" inputmode="numeric" value="${s.yil}" data-payroll-root="yil" ${kapali()}>`)}</div>
-    <div class="ka-payroll-metrics"><h3>${esc('A) Personel sayısı')}</h3>${sayiSatiri('','Geçen ay','gecenAyPersonelSayisi',n)}${sayiSatiri('+','Bu ay giren','buAyGiren',n)}${sayiSatiri('−','Bu ay çıkan','buAyCikan',n)}${sayiSatiri('−','Aylıksız izinde','aylikSizIzinde',n)}<div class="ka-payroll-total"><span>Ödeme yapılacak personel</span><strong>${n.odeme}</strong></div></div>
-    ${personelVar?`<label class="ka-payroll-check"><input type="checkbox" data-payroll-personel ${s.personelHaric?'':'checked'} ${kapali()}><span>Öğretmen dışındaki personeli de say</span></label>`:''}</article>
+    <div class="ka-payroll-metrics"><h3>${esc('A) Personel sayısı')}</h3>${sayiSatiri('','Geçen ay','gecenAyPersonelSayisi',n)}${sayiSatiri('+','Bu ay giren','buAyGiren',n)}${sayiSatiri('−','Bu ay çıkan','buAyCikan',n)}${sayiSatiri('−','Aylıksız izinde','aylikSizIzinde',n)}<div class="ka-payroll-total"><span>Ödeme yapılacak personel</span><strong>${n.odeme}</strong></div></div></article>
    <div class="ka-payroll-sections">${baslikKarti()}${Object.keys(SECTION_META).map(sectionCard).join('')}</div>
    <footer class="ka-payroll-actions"><button class="ka-btn ka-btn--secondary" type="button" data-payroll-reset ${kapali()}>Bu ayı temizle</button><button class="ka-btn" type="button" data-payroll-print>Önizle / Yazdır</button></footer>
   </main>
@@ -145,7 +147,6 @@ function bind(root){
  her('[data-payroll-root]',el=>el.onchange=()=>{const yil=Number(root.querySelector('[data-payroll-root="yil"]').value)||state.yil,ay=root.querySelector('[data-payroll-root="ay"]').value;ayAc(ay,Math.min(2100,Math.max(2000,yil)));render(root)});
  her('[data-payroll-sayi]',el=>el.onchange=()=>{const k=el.dataset.payrollSayi,v=el.value.trim();if(v===''||Number(v)===sayilar().hesap[k])delete state.elle[k];else state.elle[k]=Math.max(0,Math.round(Number(v)||0));yenile()});
  her('[data-payroll-kayit]',b=>b.onclick=()=>{delete state.elle[b.dataset.payrollKayit];yenile()});
- her('[data-payroll-personel]',el=>el.onchange=()=>{state.personelHaric=!el.checked;yenile()});
  her('[data-payroll-metin]',el=>el.onchange=()=>{const k=el.dataset.payrollMetin,v=el.value.trim();if(!v||v===el.dataset.varsayilan){delete metin[k];el.value=el.dataset.varsayilan}else metin[k]=v;kaydet(METIN,metin)});
  her('[data-payroll-tarih]',el=>el.onchange=()=>{state.tarih=el.value===bugunIso()?'':el.value;formuSakla()});
  her('[data-payroll-field]',el=>el.onchange=()=>setPath(el.dataset.payrollField,el.value));
