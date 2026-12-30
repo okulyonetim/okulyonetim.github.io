@@ -7,7 +7,7 @@ const communication=fs.readFileSync('js/modules/communication.js','utf8');
 const documents=fs.readFileSync('js/modules/documents.js','utf8');
 assert(!html.includes('firebase-storage-compat.js'),'Firebase Storage SDK ilk HTML açılışında preload edilmemeli.');
 assert(loader.includes("const FIREBASE_STORAGE_SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js'"),'Storage SDK merkezi AppLoader capability olarak tanımlanmalı.');
-assert(/define\('communication',\['js\/modules\/communication\.js(?:\?v=\d+)?','js\/modules\/assistant\.js'\]\)/.test(loader),'İletişim açılışı Storage SDK yükünü taşımamalı.');
+assert(/define\('communication',\['js\/modules\/communication\.js(?:\?v=\d+)?'\]\)/.test(loader),'İletişim açılışı Storage SDK yükünü taşımamalı.');
 assert(!/define\('communication',\[FIREBASE_STORAGE_SDK/.test(loader),'Communication bundle Storage SDK ile eager başlamamalı.');
 assert(loader.includes("if(name==='academic'||name==='documents')window.firebaseStorageHazirla?.();"),'Storage başlangıç hazırlığı yalnız gerçekten eager Storage kullanan modüllerde kalmalı.');
 assert(communication.includes("const COMMUNICATION_STORAGE_SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js'")&&communication.includes('async function communicationStorageHazirla()'),'Communication kendi dosya işlemlerinde Storage capabilitysini lazy hazırlamalı.');

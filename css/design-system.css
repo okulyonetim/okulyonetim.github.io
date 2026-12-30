@@ -518,12 +518,19 @@ html.ka-guide-lock{overflow:hidden}
    Köşedeki baykuş ve tek konuluk hatırlatma balonu. Yüzey belirteçleri bildirimle (toast) aynıdır, bütün temalara uyar. */
 .ka-asistan{position:fixed;z-index:1100;right:var(--ka-sp-12);bottom:calc(var(--ka-bottom-nav-height,72px) + var(--ka-safe-bottom,0px) + var(--ka-sp-12));display:grid;justify-items:end;pointer-events:none;color:var(--gl-fg)}
 .ka-asistan[hidden]{display:none}.ka-asistan>*{pointer-events:auto}
-.ka-asistan__baykus{width:var(--ka-ic-56);height:var(--ka-ic-56);padding:0;border:0;background:url("../assets/tema/asistan/normal.webp") center/contain no-repeat;filter:drop-shadow(0 var(--ka-sp-3) var(--ka-sp-4) var(--gl-sub));cursor:pointer;transition:transform var(--ka-dur-220) var(--ka-ease-1)}
+.ka-asistan__baykus{width:var(--ka-ic-56);height:var(--ka-ic-56);padding:0;border:0;background:none;filter:drop-shadow(0 var(--ka-sp-3) var(--ka-sp-4) var(--gl-sub));cursor:pointer;transition:transform var(--ka-dur-220) var(--ka-ease-1)}
+/* 8 karelik şerit: 0 açık, 1 göz kırpma, 2 sola bakış, 3 sağa bakış, 4–6 kanat sallama, 7 kanat ve göz kırpma. */
+.ka-asistan__baykus>span{display:block;width:100%;height:100%;background:url("../assets/tema/asistan/baykus.webp") 0 0/800% 100% no-repeat;transform-origin:50% 92%;animation:ka-baykus-dur calc(var(--ka-dur-220) * 41) step-end infinite,ka-baykus-soluk calc(var(--ka-dur-220) * 15) ease-in-out infinite}
+.ka-asistan.is-acik .ka-asistan__baykus>span{animation:ka-baykus-selam calc(var(--ka-dur-220) * 27) step-end infinite,ka-baykus-sallan calc(var(--ka-dur-220) * 14) ease-in-out infinite}
+@keyframes ka-baykus-dur{0%,24%,46%,66%,70%,92%{background-position-x:0%}22%,68%,90%{background-position-x:14.2857%}38%{background-position-x:28.5714%}56%{background-position-x:42.8571%}}
+@keyframes ka-baykus-selam{0%,8%,16%,24%{background-position-x:57.1429%}2%,6%,10%,14%,18%,22%,26%{background-position-x:71.4286%}4%,12%,20%{background-position-x:85.7143%}28%{background-position-x:100%}31%,46%,62%,78%,86%{background-position-x:0%}44%,84%{background-position-x:14.2857%}52%{background-position-x:28.5714%}68%{background-position-x:42.8571%}}
+@keyframes ka-baykus-soluk{50%{transform:scale(1.03,.98)}}
+@keyframes ka-baykus-sallan{0%,100%{transform:rotate(-2.5deg)}25%{transform:translateY(-4%) rotate(0)}50%{transform:rotate(2.5deg)}75%{transform:translateY(-4%) rotate(0)}}
 .ka-asistan__baykus:hover{transform:translateY(calc(var(--ka-sp-3) * -1))}.ka-asistan__baykus:focus-visible{outline:var(--ka-ring-w) solid var(--ka-primary);outline-offset:var(--ka-sp-2);border-radius:var(--ka-r-6)}
 /* yukarı çık düğmesi görünürken baykuş onun üstünde durur */
 body:has(.kh-backtop.is-visible) .ka-asistan:not(.is-acik){margin-bottom:var(--ka-ic-56)}
 .ka-asistan.is-acik{left:var(--ka-sp-12);justify-items:start}
-.ka-asistan.is-acik .ka-asistan__baykus{width:calc(var(--ka-sp-16) * 6);height:calc(var(--ka-sp-16) * 6);margin-left:var(--ka-sp-14);background-image:url("../assets/tema/asistan/selam.webp")}
+.ka-asistan.is-acik .ka-asistan__baykus{width:calc(var(--ka-sp-16) * 6);height:calc(var(--ka-sp-16) * 6);margin-left:var(--ka-sp-14)}
 .ka-asistan__balon{position:relative;box-sizing:border-box;width:100%;max-height:min(62dvh,calc(var(--ka-sp-16) * 34));overflow:auto;overscroll-behavior:contain;padding:var(--ka-sp-16);border-radius:var(--ka-r-8);background:var(--pp-bg-solid);border:var(--ka-border-w) solid var(--pp-edge);box-shadow:var(--pp-shadow)}
 .ka-asistan__balon[hidden]{display:none}.ka-asistan__balon.is-gel{animation:ka-asistan-gel var(--ka-dur-220) var(--ka-ease-1) both}
 @keyframes ka-asistan-gel{from{opacity:0;transform:translateY(var(--ka-sp-12))}}
@@ -537,6 +544,10 @@ body:has(.kh-backtop.is-visible) .ka-asistan:not(.is-acik){margin-bottom:var(--k
 .ka-asistan img{flex:none;width:var(--ka-ic-38);height:var(--ka-ic-38);object-fit:contain}.ka-asistan__satir i{flex:none;color:var(--gl-sub);font-style:normal;font-size:var(--ka-fs-20)}
 .ka-asistan__secim input{flex:none;width:var(--ka-sp-20);height:var(--ka-sp-20);accent-color:var(--ka-primary)}
 .ka-asistan__dugmeler{display:flex;flex-wrap:wrap;gap:var(--ka-sp-8);margin-top:var(--ka-sp-12)}.ka-asistan__dugmeler .ka-btn{min-height:44px}
+.ka-asistan__sor{display:flex;gap:var(--ka-sp-8);margin-top:var(--ka-sp-14)}.ka-asistan__sor input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 var(--ka-sp-14);border:var(--ka-border-w) solid var(--pp-edge);border-radius:var(--ka-r-6);background:color-mix(in srgb,var(--ka-primary) 7%,transparent);color:var(--gl-fg);font:inherit;font-size:var(--ka-fs-16)}.ka-asistan__sor input::placeholder{color:var(--gl-sub);opacity:1}.ka-asistan__sor input:focus-visible{outline:var(--ka-ring-w) solid var(--ka-primary);outline-offset:var(--ka-sp-2)}.ka-asistan__sor .ka-btn{flex:none;min-height:44px}
+.ka-asistan__ornek{display:flex;flex-wrap:wrap;gap:var(--ka-sp-6);margin-top:var(--ka-sp-8)}.ka-asistan__ornek button{min-height:38px;padding:0 var(--ka-sp-12);border:var(--ka-border-w) solid var(--pp-edge);border-radius:var(--ka-radius-pill);background:none;color:var(--gl-fg);font:inherit;font-size:var(--ka-fs-13);cursor:pointer}
+.ka-asistan__soru{margin:0 0 var(--ka-sp-6);padding-inline-end:var(--ka-sp-32);color:var(--gl-sub);font-size:var(--ka-fs-14)}
+.ka-asistan__liste .ka-asistan__bilgi{margin-top:0}
 .ka-asistan__ayar{margin-top:var(--ka-sp-10);padding:var(--ka-sp-10) 0;border:0;background:none;color:var(--gl-sub);font:inherit;font-size:var(--ka-fs-13);text-decoration:underline;cursor:pointer}
 .ka-asistan-konular{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--ka-sp-14)}.ka-asistan-konular :is(b,small){display:block}
 .ka-written-haftasi{margin:0;color:var(--ka-text-muted);font-size:var(--ka-fs-14)}.ka-written-haftasi b{color:var(--ka-text)}

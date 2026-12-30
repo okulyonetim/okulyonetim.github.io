@@ -1,0 +1,114 @@
+/* Koruk Asistan — Okul Asistanı "Bana sorun": soruyu cihazdaki okul verisinden yanıtlar (yalnız mantık).
+ * Ağ çağrısı yoktur; soru ve okul verisi cihazdan çıkmaz, internetsiz çalışır.
+ * yanitla(soru, veri) → {baslik, satirlar:[{ad,alt,simge,git:[modul,sayfa,ad,kayitId]|sayfa}], bos?} */
+(function(kok,kur){const a=kur();if(typeof module==='object'&&module.exports)module.exports=a;else kok.OkulAsistaniSoru=a})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const norm=v=>String(v||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/['’]/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ekle=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const tarih=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const uzun=v=>{const d=tarih(v);return d?`${d.getDate()} ${AY[d.getMonth()]} ${GUN[d.getDay()]}`:'Tarih yok'};
+const sinifKey=v=>norm(v).replace(/ /g,'');
+/* "Bahçe" / "bahcede", "Matematik" / "matematikten", "matematiğe": sözcük, aranan sözcükle başlıyorsa ek almış sayılır. */
+const gecer=(q,ad)=>{const a=norm(ad).split(' ').filter(x=>x.length>1);if(!a.length)return false;const w=q.split(' ');const yum={k:'g',t:'d',p:'b'};return a.every(x=>{const v=yum[x.at(-1)]?x.slice(0,-1)+yum[x.at(-1)]:x;return w.some(y=>y===x||(x.length>=3&&(y.startsWith(x)||(x.length>=4&&v!==x&&y.startsWith(v)))&&y.length-x.length<=6))})};
+
+/* zaman: {bas, bit, ad} — soruda geçmiyorsa null */
+function zaman(q,now){
+  const t=n=>iso(ekle(now,n)),g=(now.getDay()+6)%7,w=q.split(' '),haftaya=/haftaya|gelecek hafta|onumuzdeki hafta|sonraki hafta/.test(q);
+  if(/\b(obur gun|ertesi gun)/.test(q))return{bas:t(2),bit:t(2),ad:'Öbür gün'};
+  if(/\byarin/.test(q))return{bas:t(1),bit:t(1),ad:'Yarın'};
+  if(/\bbugun|\bsu an|\bsimdi/.test(q))return{bas:t(0),bit:t(0),ad:'Bugün'};
+  const i=GUN.map(norm).findIndex(x=>w.some(y=>y===x||(y.startsWith(x)&&!(x==='pazar'&&y.startsWith('pazartesi'))&&!(x==='cuma'&&y.startsWith('cumartesi'))&&y.length-x.length<=4)));
+  if(i>=0){const n=(i-now.getDay()+7)%7+(haftaya&&(i-now.getDay()+7)%7+g<7?7:0);return{bas:t(n),bit:t(n),ad:GUN[i]}}
+  if(haftaya)return{bas:t(7-g),bit:t(13-g),ad:'Gelecek hafta'};
+  if(/\bbu hafta/.test(q))return{bas:t(0),bit:t(6-g),ad:'Bu hafta'};
+  if(/\bbu ay/.test(q))return{bas:t(0),bit:iso(new Date(now.getFullYear(),now.getMonth()+1,0)),ad:'Bu ay'};
+  return null;
+}
+function sinifBul(q,siniflar){const m=[...q.matchAll(/\b(\d{1,2}) ?([a-z])\b/g)].map(x=>x[1]+x[2]);return siniflar.find(s=>m.includes(sinifKey(s.ad)))||siniflar.filter(s=>norm(s.ad).length>3).find(s=>gecer(q,s.ad))||null}
+/* Önce ad ve soyad birlikte; olmazsa yalnız adı tek kişiye uyan. */
+function kisiBul(q,l){const tam=l.filter(o=>norm(o.ad).includes(' ')&&gecer(q,o.ad));if(tam.length)return tam;const w=q.split(' ');const tek=l.filter(o=>norm(o.ad).split(' ').some(x=>x.length>=3&&w.some(y=>y===x||(y.startsWith(x)&&/^(in|un|nin|nun|a|e|ya|ye|i|u|yi|yu|dan|den|da|de)$/.test(y.slice(x.length))))));return tek}
+
+function yanitla(soru,v){
+  const q=norm(soru);if(!q)return null;
+  const now=v.now,bugun=iso(now),z=zaman(q,now),sinif=sinifBul(q,v.siniflar),dersler=[...new Set(v.program.map(p=>p.ders).filter(Boolean))].sort((a,b)=>b.length-a.length),ders=dersler.find(d=>gecer(q,d))||null,ogr=kisiBul(q,v.ogretmenler),ben=/\b(ben|benim|bana)\b|\w+(im|um)\b|miyim|muyum|yim\b|yum\b|deyim/.test(q),kimin=ogr.length===1?ogr[0]:null;
+  const araligi=(x,a)=>x>=a.bas&&x<=a.bit,donus=(baslik,satirlar=[],bos=false)=>({baslik,satirlar,bos}),adi=id=>v.ogretmenler.find(o=>o.id===id)?.ad||'',kendi=v.ogretmenler.find(o=>o.id===v.tid)||null;
+
+  /* sınıf öğretmeni */
+  if(sinif&&/(sinif|rehber|sube)[a-z]* (rehber )?ogretmen/.test(q))return donus(sinif.ogretmenId&&adi(sinif.ogretmenId)?`${sinif.ad} sınıfının öğretmeni ${adi(sinif.ogretmenId)}.`:`${sinif.ad} sınıfına öğretmen atanmamış.`);
+
+  /* nöbet */
+  if(/nobet/.test(q)){
+    const git=['management','duty','Nöbet Programı'],kisi=kimin||(!/\bkim|kimler/.test(q)&&(ben||!z)?kendi:null),a=z||{bas:bugun,bit:iso(ekle(now,45)),ad:''};
+    if(kisi){
+      const l=v.nobetler.filter(n=>n.ogretmenId===kisi.id&&araligi(n.tarih,a)).sort((x,y)=>x.tarih.localeCompare(y.tarih)),siz=kisi===kendi;
+      if(!l.length)return donus(`${a.ad?`${a.ad} `:'Önümüzdeki günlerde '}${siz?'nöbetiniz':`${kisi.ad} için nöbet`} yok.`.replace(/^./,x=>x.toLocaleUpperCase('tr')));
+      return donus(siz?(l.length===1?`Nöbetiniz ${uzun(l[0].tarih)} günü.`:'Nöbet günleriniz:'):`${kisi.ad} nöbet günleri:`,l.slice(0,6).map(n=>({ad:uzun(n.tarih),alt:n.yer,simge:'1f6e1',git})));
+    }
+    const g=z||{bas:bugun,bit:bugun,ad:'Bugün'},l=v.nobetler.filter(n=>araligi(n.tarih,g)).sort((x,y)=>x.tarih.localeCompare(y.tarih));
+    return l.length?donus(`${g.ad} nöbetçiler:`,l.slice(0,8).map(n=>({ad:n.ad||adi(n.ogretmenId),alt:[n.yer,g.bas!==g.bit?uzun(n.tarih):''].filter(Boolean).join(', '),simge:'1f6e1',git}))):donus(`${g.ad} için nöbet kaydı yok.`);
+  }
+
+  /* yemek */
+  if(/yemek|\bmenu/.test(q)&&!/tarif/.test(q)){const g=z&&z.bas===z.bit?z:{bas:bugun,ad:'Bugün'},l=v.yemek(g.bas);return l.length?donus(`${g.ad} yemekte: ${l.join(', ')}.`):donus(`${g.ad} için yemek menüsü girilmemiş.`)}
+
+  /* izinliler */
+  if(/izinli|raporlu/.test(q)){const g=z&&z.bas===z.bit?z:{bas:bugun,ad:'Bugün'},l=v.izinliler(g.bas);return l.length?donus(`${g.ad} izinli olanlar:`,l.map(x=>({ad:x.ad,alt:x.alt||'',simge:'1f3d6'}))):donus(`${g.ad} izinli öğretmen yok.`)}
+
+  /* yazılılar */
+  if(/yazili|sinav/.test(q)&&!/analiz|sonuc|teslim|tutanak|deneme|gozetmen/.test(q)){
+    const a=z||{bas:bugun,bit:iso(ekle(now,200)),ad:''},l=v.sinavlar.filter(s=>s.tarih&&araligi(s.tarih,a)&&(!sinif||s.siniflar.some(x=>sinifKey(x)===sinifKey(sinif.ad)))&&(!ders||norm(s.ders)===norm(ders))).sort((x,y)=>x.tarih.localeCompare(y.tarih)),ne=[sinif?.ad,ders].filter(Boolean).join(' ');
+    if(!l.length)return donus(`${[a.ad,ne].filter(Boolean).join(', ')||'Önümüzdeki günler'} için girilmiş yazılı tarihi yok.`,[{ad:'Yazılı Sınavlar',alt:'Takvimi açın',simge:'1f4dd',sayfa:'written'}]);
+    return donus(l.length===1?`${l[0].siniflar.join(', ')} ${l[0].ders} yazılısı ${uzun(l[0].tarih)} günü.`:`${ne?`${ne} yazılıları`:'Yaklaşan yazılılar'}:`,l.slice(0,6).map(s=>({ad:`${s.siniflar.join(', ')} ${s.ders}`,alt:[uzun(s.tarih),s.saat?`${s.saat}. ders`:''].filter(Boolean).join(', '),simge:'1f4dd',git:['academic','written','Yazılı Sınavlar',s.id]})));
+  }
+
+  /* kazanım */
+  if(/kazanim|\bkonu(su|lar|muz)?\b|ogrenme cikti/.test(q)){
+    const g=z?.bas||bugun,l=sinif||ders?[...new Map(v.program.filter(p=>(!sinif||sinifKey(p.sinif)===sinifKey(sinif.ad))&&(!ders||p.ders===ders)&&(sinif&&ders||!v.tid||p.ogretmenId===v.tid)).map(p=>[`${p.sinif}|${p.ders}`,p])).values()]:[...new Map(v.program.filter(p=>p.ogretmenId===v.tid&&p.gun===tarih(g).getDay()).map(p=>[`${p.sinif}|${p.ders}`,p])).values()];
+    const r=l.slice(0,5).map(p=>({ad:`${p.sinif} ${p.ders}`,alt:v.kazanim(p).join(' ')||'Bu hafta için kazanım bulunamadı.',simge:'1f4d6',sayfa:'plans'}));
+    return r.length?donus('Bu haftanın kazanımları:',r):donus('Bu soru için ders bulamadım. Sınıfı ve dersi yazarsanız bakarım.');
+  }
+
+  /* tatil */
+  if(/tatil/.test(q)){const l=v.tatiller.filter(t=>t.tarih>=bugun).sort((a,b)=>a.tarih.localeCompare(b.tarih)),o=[];l.forEach(t=>{const s=o.at(-1);if(s&&s.ad===t.ad&&(tarih(t.tarih)-tarih(s.bit))/864e5<=3)s.bit=t.tarih;else o.push({ad:t.ad,bas:t.tarih,bit:t.tarih})});return o.length?donus('Yaklaşan tatiller:',o.slice(0,4).map(t=>({ad:t.ad||'Tatil',alt:t.bas===t.bit?uzun(t.bas):`${uzun(t.bas)} – ${uzun(t.bit)}`,simge:'1f3d6'}))):donus('Girilmiş yaklaşan tatil yok.')}
+
+  /* belirli günler */
+  if(/belirli gun|etkinlik/.test(q)){const l=v.belirli.filter(b=>(b.bit||b.bas)>=bugun&&(!ben||b.ogretmenler.includes(v.tid))).sort((a,b)=>a.bas.localeCompare(b.bas));return l.length?donus(ben?'Görevli olduğunuz etkinlikler:':'Yaklaşan belirli gün ve haftalar:',l.slice(0,5).map(b=>({ad:b.ad,alt:uzun(b.bas),simge:'1f389',git:['tools','form-belirli','Belirli Günler ve Haftalar']}))):donus('Yaklaşan etkinlik yok.')}
+
+  /* zil saatleri */
+  if(/\bzil|kacta|saat kac|ders saat|teneffus/.test(q)&&!sinif&&!kimin){const n=q.match(/\b(\d)\b/),l=n?v.saatler.filter(s=>s.saat===+n[1]):v.saatler;if(l.length)return n?donus(`${l[0].saat}. ders ${l[0].bas} ile ${l[0].bit} arasında.`):donus(`Dersler ${l[0].bas} ile başlıyor, ${l.at(-1).bit} ile bitiyor.`,l.map(s=>({ad:`${s.saat}. ders`,alt:`${s.bas} – ${s.bit}`,simge:'23f0'})))}
+
+  /* bu sınıfın bu dersine kim giriyor */
+  if(sinif&&(ders&&/\bkim|ogretmen/.test(q))){const k=[...new Set(v.program.filter(p=>sinifKey(p.sinif)===sinifKey(sinif.ad)&&p.ders===ders).map(p=>adi(p.ogretmenId)).filter(Boolean))];return donus(k.length?`${sinif.ad} ${ders} dersine ${k.join(', ')} giriyor.`:`${sinif.ad} sınıfının programında ${ders} dersi yok.`)}
+
+  /* öğrenci sayısı */
+  if(/kac ogrenci|mevcudu?|ogrenci sayisi/.test(q)&&v.ogrenciler){const n=sinif?v.ogrenciler.filter(o=>o.sinifId===sinif.id).length:v.ogrenciler.length;return donus(sinif?`${sinif.ad} sınıfında ${n} öğrenci var.`:`Okulda ${n} öğrenci kayıtlı.`)}
+
+  /* ders programı */
+  if(/\bders|\bprogram|\bbos\b|hangi sinif|nerede|girecek|giriyor/.test(q)&&(sinif||kimin||ben||z||/su an|simdi/.test(q))&&!/deftere|kesim|liste|saatleri sayfa/.test(q)){
+    const g=z&&z.bas===z.bit?z:{bas:bugun,ad:'Bugün'},gun=tarih(g.bas).getDay(),git=['academic','schedule','Ders Programı'],saat=s=>{const x=v.saatler.find(y=>y.saat===s);return x?`${x.bas} – ${x.bit}`:''};
+    if(sinif&&!kimin){const l=v.program.filter(p=>sinifKey(p.sinif)===sinifKey(sinif.ad)&&p.gun===gun).sort((a,b)=>a.saat-b.saat);return l.length?donus(`${sinif.ad} sınıfının ${g.ad.toLocaleLowerCase('tr')} dersleri:`,l.map(p=>({ad:`${p.saat}. ders ${p.ders}`,alt:[adi(p.ogretmenId),saat(p.saat)].filter(Boolean).join(', '),simge:'1f4c5',git}))):donus(`${sinif.ad} sınıfının ${g.ad.toLocaleLowerCase('tr')} dersi yok.`)}
+    const k=kimin||kendi;if(k){
+      const l=v.program.filter(p=>p.ogretmenId===k.id&&p.gun===gun).sort((a,b)=>a.saat-b.saat),siz=k===kendi;
+      if(/su an|simdi|nerede/.test(q)&&v.simdi){const p=l.find(x=>x.saat===v.simdi);return donus(p?`${siz?'Şu an dersiniz':`${k.ad} şu an`} ${p.sinif} sınıfında: ${p.ders}.`:`${siz?'Şu an dersiniz yok':`${k.ad} şu an derste değil`}.`)}
+      if(/\bbos\b/.test(q)){const b=v.saatler.filter(s=>!l.some(p=>p.saat===s.saat));return donus(b.length?`${g.ad} boş ${siz?'saatleriniz':'saatleri'}:`:`${g.ad} boş saat yok.`,b.map(s=>({ad:`${s.saat}. ders`,alt:`${s.bas} – ${s.bit}`,simge:'23f0'})))}
+      return l.length?donus(`${g.ad} ${siz?`${l.length} dersiniz var`:`${k.ad} dersleri`}:`,l.map(p=>({ad:`${p.saat}. ders ${p.sinif} ${p.ders}`,alt:saat(p.saat),simge:'1f4c5',git}))):donus(`${g.ad} ${siz?'dersiniz':`${k.ad} dersi`} yok.`);
+    }
+  }
+
+  /* öğrenci: adıyla ya da numarasıyla */
+  if(v.ogrenciler){
+    const no=/\b(no|numara\w*|nolu)\b/.test(q)&&q.match(/\b(\d{1,5})\b/)?.[1],l=no?v.ogrenciler.filter(o=>String(o.no)===no):v.ogrenciler.filter(o=>norm(o.ad).includes(' ')&&gecer(q,o.ad));
+    if(l.length)return donus(l.length===1?`${l[0].ad}, ${l[0].sinif||'sınıfı yok'} sınıfında${l[0].no?`, okul numarası ${l[0].no}`:''}.`:'Bu öğrencileri buldum:',l.slice(0,6).map(o=>({ad:o.ad,alt:[o.sinif,o.no?`No ${o.no}`:''].filter(Boolean).join(', '),simge:'1f9d2',ogrenci:o.id})));
+  }
+
+  /* sayfa */
+  const DOLGU=new Set('nasil nerede nereden nasıl hangi ne neden icin bir bu su ve ile mi mu misin musun yapabilirim yapilir yaparim yapacagim olusturabilirim olustururum hazirlarim hazirlayabilirim bulabilirim bulurum acarim istiyorum lazim gerek var sayfa sayfasi sayfasini ac goster bana ben benim girebilirim girerim eklerim ekleyebilirim alabilirim yazdirabilirim yazdiririm'.split(' '));
+  const w=q.split(' ').filter(x=>x.length>1&&!DOLGU.has(x)),dene=[w.join(' '),...w.map(x=>x.replace(/(larini|lerini|larimi|lerimi|larim|lerim|lari|leri|lar|ler|sini|sinin|ini|unu|imi|umu|yi|yu|i|u)$/,'')).filter(x=>x.length>2)];
+  for(const d of [dene[0],dene.slice(1).join(' '),...dene.slice(1)]){if(!d)continue;const l=v.ara(d);if(l.length)return donus(l.length===1?'Bu sayfa işinizi görür:':'Şu sayfalar işinizi görebilir:',l.slice(0,4).map(t=>({ad:t.ad,alt:t.alt,simge:'1f4c2',sayfa:t.id})))}
+  if(kimin)return donus(kimin.ad,[{ad:kimin.ad,alt:kimin.brans||'Öğretmen',simge:'1f469-200d-1f3eb',ogretmen:kimin.id}]);
+  return donus('Bunu henüz bilmiyorum. Nöbet, ders programı, yazılı, kazanım, yemek, öğrenci ya da bir sayfa adı sorabilirsiniz.',[],true);
+}
+return{yanitla,zaman,norm};
+});

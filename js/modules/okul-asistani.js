@@ -4,12 +4,14 @@
 (function(global){
 'use strict';
 if(global.OkulAsistani)return;
-const C=global.OkulAsistaniCore,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
+const C=global.OkulAsistaniCore,Q=global.OkulAsistaniSoru,V=global.OkulAsistaniVeri||{YENILIKLER:[],ONERILER:[]};if(!C)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=t=>{const v=global.AppStore?.data?.(t);return Array.isArray(v)?v:[]};
 const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
 const tid=()=>String(user().bagliOgretmenId||user().ogretmenId||'');
 const rol=()=>global.AppNav?.role?.()==='idareci'?'idareci':'ogretmen';
+/* Karşılama kartındaki hitapla aynı: "Sedat Bey", "Fatma Hanım". */
+const hitap=()=>{try{return global.DashboardModule?.hitap?.()||''}catch(_){return''}};
 const uyari=e=>console.warn('[Okul asistanı]',e?.message||e);
 const adSoyad=o=>`${o?.ad||''} ${o?.soyad||''}`.trim()||o?.adSoyad||'';
 const resim=k=>`<img src="assets/tema/simge/${k}.webp?v=2" alt="" width="40" height="40" loading="lazy">`;
@@ -85,13 +87,48 @@ function musait(){
   const a=document.activeElement;return!(a&&a!==document.body&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&!kap?.contains(a));
 }
 
+/* "Bana sorun": bütün bilgi cihazdaki AppStore'dan; hiçbir yere gönderilmez. */
+function soruVeri(){
+  const now=new Date(),st=global.SchoolLiveStatus?.status?.(now)||{},nav=global.AppNav,g=GUNLER,hm=s=>`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}`,sinif=new Map(arr('siniflar').map(x=>[x.id,x.ad||''])),ogrenciAcik=global.PermissionService?.can?.('people.students','read')!==false;
+  return{now,tid:tid(),simdi:st.mode==='lesson'?Number(st.period):0,
+    saatler:(global.SchoolLiveStatus?.schedule?.()||[]).filter(x=>x.type==='lesson').map(x=>({saat:Number(x.period),bas:hm(x.start),bit:hm(x.end)})),
+    ogretmenler:arr('ogretmenler').map(o=>({id:o.id,ad:adSoyad(o),brans:o.brans||''})).filter(o=>o.ad),
+    siniflar:arr('siniflar').map(x=>({id:x.id,ad:x.ad||'',ogretmenId:x.sinifOgretmeniId||''})).filter(x=>x.ad),
+    program:arr('dersProgrami').map(x=>({ogretmenId:x.ogretmenId||'',gun:g.indexOf(C.dersKey(x.gun)),saat:Number(x.saat??x.dersSaati)||0,sinif:sinifAd(x),ders:dersAd(x)})),
+    nobetler:arr('nobetAtamalari').map(n=>({tarih:String(n.tarih||'').slice(0,10),ogretmenId:n.ogretmenId||'',ad:n.ogretmenAdSoyad||'',yer:yerAdi(n)})),
+    sinavlar:arr('sinavlar').map(x=>({id:x.id,ders:x.ders||'',siniflar:String(x.siniflar||x.sinif||'').split(',').map(y=>y.trim()).filter(Boolean),tarih:String(x.tarih||'').slice(0,10),saat:x.dersSaati||''})),
+    ogrenciler:ogrenciAcik?arr('veliler').map(o=>({id:o.id,ad:o.ogrenciAdi||'',no:o.ogrenciNo||'',sinifId:o.sinifId||'',sinif:sinif.get(o.sinifId)||''})).filter(o=>o.ad):null,
+    belirli:arr('belirliGunler').map(b=>({ad:b.ad||'Etkinlik',bas:String(b.tarihBaslangic||'').slice(0,10),bit:String(b.tarihBitis||'').slice(0,10),ogretmenler:b.ogretmenIdler||[]})).filter(b=>b.bas),
+    tatiller:arr('resmiTatiller').map(t=>({tarih:String(t.tarih||'').slice(0,10),ad:String(t.ad||t.aciklama||'').trim()})),
+    yemek:gun=>global.DashboardModule?.gunYemegi?.(gun)||[],
+    /* İzin türü yalnız idareye söylenir. */
+    izinliler:gun=>arr('ogretmenler').filter(o=>izinli(o.id,gun)).map(o=>({ad:adSoyad(o),alt:rol()==='idareci'?arr('ogretmenIzinleri').find(x=>x.ogretmenId===o.id&&String(x.baslangic||'')<=gun&&gun<=String(x.bitis||x.baslangic||''))?.tur||'':''})),
+    kazanim:x=>{try{return global.DashboardModule?.teacherLessonOutcomes?.({sinif:x.sinif,ders:x.ders})?.items||[]}catch(e){uyari(e);return[]}},
+    ara:x=>(nav?.search?.(x)||[]).map(t=>({id:t.id,ad:t.label,alt:t.sub||''}))};
+}
+const ORNEK={ogretmen:['Ne zaman nöbetçiyim?','Yarın hangi derslerim var?','Bugün yemekte ne var?'],idareci:['Bugün kim nöbetçi?','Bugün kim izinli?','Bugün yemekte ne var?']};
+const soruKutusu=(ornek=true)=>`<form class="ka-asistan__sor" data-as-sor><input type="search" name="soru" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Sorunuz" placeholder="Bana sorun…"><button type="submit" class="ka-btn">Sor</button></form>${ornek?`<div class="ka-asistan__ornek">${ORNEK[rol()].map(x=>`<button type="button" data-as="ornek">${esc(x)}</button>`).join('')}</div>`:''}`;
+function sor(metin){
+  const t=String(metin||'').trim();if(!t||!Q)return;clearTimeout(zaman);acik=null;panelAcik=true;
+  let y;try{y=Q.yanitla(t,soruVeri())}catch(e){uyari(e);y={baslik:'Buna şu an bakamadım. Başka türlü sorar mısınız?',satirlar:[]}}
+  sor.satirlar=y.satirlar;const ic=s=>`${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span>`;
+  goster(`${kapatD}<p class="ka-asistan__soru">${esc(t)}</p><h3>${esc(y.baslik)}</h3>${y.satirlar.length?`<div class="ka-asistan__liste">${y.satirlar.map((s,i)=>s.git||s.sayfa||s.ogrenci||s.ogretmen?`<button type="button" class="ka-asistan__satir" data-as="yanit" data-i="${i}">${ic(s)}<i aria-hidden="true">›</i></button>`:`<div class="ka-asistan__bilgi">${ic(s)}</div>`).join('')}</div>`:''}${soruKutusu(!!y.bos)}`,'is-panel');
+  kap.querySelector('.ka-asistan__balon').scrollTop=0;
+}
+async function yanitAc(s){
+  if(s.sayfa)return sayfaAc(s.sayfa);
+  if(s.git){const[modul,page,title,id]=s.git;kucul();return id?global.ShellUI?.kayitAc?.({module:modul,page,routeTitle:title,id}):git(modul,{page,title})}
+  if(s.ogrenci){await git('people',{page:'students',title:'Öğrenciler'});return global.PeopleModule?.openStudent?.(s.ogrenci)}
+  if(s.ogretmen){await git('people',{page:'teachers',title:'Öğretmenler'});return global.PeopleModule?.openTeacherDetail?.(s.ogretmen)}
+}
+
 /* ── ekran ── */
 let kap=null,acik=null,panelAcik=false,zaman=0,istek=0;
 function kapsayici(){
   if(kap?.isConnected)return kap;
   kap=document.createElement('aside');kap.id='okulAsistani';kap.className='ka-asistan';kap.hidden=true;kap.setAttribute('aria-label','Okul asistanı');
-  kap.innerHTML='<button type="button" class="ka-asistan__baykus" data-as="panel" aria-label="Okul asistanını aç" aria-expanded="false"></button><div class="ka-asistan__balon" role="status" aria-live="polite" hidden></div>';
-  kap.addEventListener('click',tikla);document.body.appendChild(kap);return kap;
+  kap.innerHTML='<button type="button" class="ka-asistan__baykus" data-as="panel" aria-label="Okul asistanını aç" aria-expanded="false"><span></span></button><div class="ka-asistan__balon" role="status" aria-live="polite" hidden></div>';
+  kap.addEventListener('click',tikla);kap.addEventListener('submit',e=>{const f=e.target.closest('[data-as-sor]');if(!f)return;e.preventDefault();sor(f.elements.soru.value)});document.body.appendChild(kap);return kap;
 }
 function goster(html,sinif=''){
   const k=kapsayici(),b=k.querySelector('.ka-asistan__balon');k.hidden=false;k.className=`ka-asistan is-acik ${sinif}`;b.hidden=false;b.innerHTML=html;
@@ -101,7 +138,7 @@ function goster(html,sinif=''){
 const kapatD='<button type="button" class="ka-asistan__kapat" data-as="kapat" aria-label="Kapat">×</button>';
 function balonHtml(a){
   const satir=(s,i)=>`<button type="button" class="ka-asistan__satir" data-as="satir" data-i="${i}">${resim(s.simge||'1f4c2')}<span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
-  return`${kapatD}<h3>${esc(a.baslik)}</h3>${a.bilgi?`<div class="ka-asistan__bilgi">${resim(a.bilgi.simge)}<span><b>${esc(a.bilgi.ad)}</b>${a.bilgi.alt?`<small>${esc(a.bilgi.alt)}</small>`:''}</span></div>`:''}${a.satirlar?`<div class="ka-asistan__liste">${a.satirlar.map(satir).join('')}</div>`:''}${a.secim?`<div class="ka-asistan__liste">${a.secim.map(s=>`<label class="ka-asistan__secim"><input type="checkbox" value="${esc(s.id)}"><span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span></label>`).join('')}</div>`:''}<div class="ka-asistan__dugmeler">${a.dugmeler.map((d,i)=>`<button type="button" class="ka-btn${i?' ka-btn--secondary':''}" data-as="dugme" data-i="${i}">${esc(d.ad)}</button>`).join('')}</div>`;
+  return`${kapatD}<h3>${esc(C.hitapli(a.baslik,hitap(),a.ozel))}</h3>${a.bilgi?`<div class="ka-asistan__bilgi">${resim(a.bilgi.simge)}<span><b>${esc(a.bilgi.ad)}</b>${a.bilgi.alt?`<small>${esc(a.bilgi.alt)}</small>`:''}</span></div>`:''}${a.satirlar?`<div class="ka-asistan__liste">${a.satirlar.map(satir).join('')}</div>`:''}${a.secim?`<div class="ka-asistan__liste">${a.secim.map(s=>`<label class="ka-asistan__secim"><input type="checkbox" value="${esc(s.id)}"><span><b>${esc(s.ad)}</b>${s.alt?`<small>${esc(s.alt)}</small>`:''}</span></label>`).join('')}</div>`:''}<div class="ka-asistan__dugmeler">${a.dugmeler.map((d,i)=>`<button type="button" class="ka-btn${i?' ka-btn--secondary':''}" data-as="dugme" data-i="${i}">${esc(d.ad)}</button>`).join('')}</div>`;
 }
 function soyle(a,kendi=false){
   clearTimeout(zaman);acik=a;panelAcik=false;goster(balonHtml(a));
@@ -111,12 +148,12 @@ function kucul(){
   clearTimeout(zaman);if(acik||panelAcik){Y.son=Date.now();yerelYaz()}acik=null;panelAcik=false;const k=kapsayici();k.className='ka-asistan';k.querySelector('.ka-asistan__baykus').setAttribute('aria-expanded','false');
   const b=k.querySelector('.ka-asistan__balon');b.hidden=true;b.innerHTML='';k.hidden=!(anaSayfa()&&user().uid);
 }
-function yanitla(metin){acik=null;panelAcik=false;goster(`<h3>${esc(metin)}</h3>`,'is-yanit');clearTimeout(zaman);zaman=setTimeout(kucul,2200)}
+function yanitla(metin){acik=null;panelAcik=false;goster(`<h3>${esc(C.hitapli(metin,hitap()))}</h3>`,'is-yanit');clearTimeout(zaman);zaman=setTimeout(kucul,2200)}
 function panel(){
   clearTimeout(zaman);acik=null;panelAcik=true;gunHazir();ekHazirla();
   const l=C.adaylar(ctx()).filter(a=>a.konu!=='kesif'),k=C.adaylar({...ctx(),kapali:C.KONULAR.map(x=>x[0]).filter(x=>x!=='kesif')})[0];panel.liste=k?[...l,k]:l;
   const satir=(a,i)=>`<button type="button" class="ka-asistan__satir" data-as="aday" data-i="${i}">${resim(a.bilgi?.simge||a.satirlar?.[0]?.simge||'1f4d6')}<span><b>${esc(a.konu==='kesif'?a.bilgi.ad:a.baslik)}</b>${a.konu==='kesif'?`<small>${esc(a.bilgi.alt)}</small>`:a.bilgi?`<small>${esc(a.bilgi.ad)}</small>`:''}</span><i aria-hidden="true">›</i></button>`;
-  goster(`${kapatD}<h3>${l.length?'Bugün sizin için':'Bekleyen bir işiniz yok.'}</h3>${l.length?`<div class="ka-asistan__liste">${l.map(satir).join('')}</div>`:''}${k?`<h4>İlginizi çekebilir</h4><div class="ka-asistan__liste">${satir(k,l.length)}</div>`:''}<button type="button" class="ka-asistan__ayar" data-as="ayar">Neleri hatırlatacağımı seçin</button>`,'is-panel');
+  goster(`${kapatD}<h3>${esc(C.hitapli(l.length?'Bugün sizin için bunlar var:':'Bekleyen bir işiniz yok.',hitap()))}</h3>${l.length?`<div class="ka-asistan__liste">${l.map(satir).join('')}</div>`:''}${k?`<h4>İlginizi çekebilir</h4><div class="ka-asistan__liste">${satir(k,l.length)}</div>`:''}${soruKutusu()}<button type="button" class="ka-asistan__ayar" data-as="ayar">Neleri hatırlatacağımı seçin</button>`,'is-panel');
 }
 
 /* ── yanıtlar ── */
@@ -145,6 +182,8 @@ function tikla(e){
   if(b.dataset.as==='panel')return panelAcik||acik?kucul():panel();
   if(b.dataset.as==='kapat'){if(acik)ertele(acik.id,(Number(arr('hatirlatmaAyarlari').find(x=>x.id==='ayarlar')?.erteleSaat)||4)*3600000);return kucul()}
   if(b.dataset.as==='ayar')return calis(git('settings',{page:'reminders',title:'Okul asistanı'}));
+  if(b.dataset.as==='ornek')return sor(b.textContent);
+  if(b.dataset.as==='yanit')return calis(yanitAc(sor.satirlar[i]));
   if(b.dataset.as==='aday')return soyle(panel.liste[i],true);
   if(!acik)return;
   if(b.dataset.as==='dugme')return calis(uygula(acik,acik.dugmeler[i]));
@@ -178,5 +217,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(acik||panelAcik))k
 /* Ayarlar > Okul asistanı */
 const konular=()=>{yukle();return C.KONULAR.filter(([id])=>id!=='idare'||rol()==='idareci').map(([id,ad,alt])=>({id,ad,alt,acik:!S.kapali.includes(id)}))};
 function konuAyarla(id,ac){yukle();S.kapali=ac?S.kapali.filter(x=>x!==id):[...new Set([...S.kapali,id])];S.kt=Date.now();yaz();if(!ac&&acik?.konu===id)kucul()}
-global.OkulAsistani={basla,bak,panel,kucul,konular,konuAyarla,geri(){if(!acik&&!panelAcik)return false;kucul();return true}};
+global.OkulAsistani={basla,bak,sor,panel,kucul,konular,konuAyarla,geri(){if(!acik&&!panelAcik)return false;kucul();return true}};
 })(window);
