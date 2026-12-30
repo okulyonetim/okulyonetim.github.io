@@ -16,6 +16,7 @@ const SAYFALAR={
 'diploma-response':'diploma okul dilekçesi; diploma kayıt cevabı; diploma cevap yazısı',
 'sinif-rehberlik':'sınıf rehberlik; sınıf rehberlik planı; rehberlik yıllık planı; sınıf risk haritası; risk haritası; rehberlik dönem sonu raporu; rehberlik kazanımları; rehberlik aylık raporu',
 'form-rehberlik':'rehberlik raporları takibi; rehberlik çalışma raporları; rehberlik raporu teslim takibi',
+'mal-bildirim':'mal bildirimi; mal beyanı; mal bildirim formu; mal beyannamesi; mal varlığı bildirimi',
 'bep-hazirla':'bep; bep dosyası; bep planı hazırla; bireyselleştirilmiş eğitim programı; kaynaştırma öğrencisi; özel eğitim öğrencisi planı',
 'written':'yazılı sınavlar; yazılı tarihi gir; yazılı takvimi; yazılı ekle; sınav tarihi; sınav takvimi; yazılı haftası; yazılı programı',
 'yazili-teslim':'yazılı kağıdı teslim tutanağı; yazılı kağıtlarını teslim; sınav kağıdı teslim',

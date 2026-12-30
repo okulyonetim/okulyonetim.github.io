@@ -4,6 +4,8 @@
 'use strict';
 g.OkulAsistaniVeri=Object.freeze({
 YENILIKLER:[
+  {id:'mal-bildirim',tarih:'2026-12-30',kime:'',sayfa:'mal-bildirim',simge:'1f3e0',ad:'Mal Bildirim Formu',metin:'Bilgileriniz dolu gelir; tek kâğıda önlü arkalı yazdırın.'},
+  {id:'harita-yeni',tarih:'2026-12-30',kime:'idareci',sayfa:'map',simge:'1f5fa',ad:'Harita yenilendi',metin:'Servis güzergâhları kendiliğinden çiziliyor; uydu görünümü de var.'},
   {id:'asistan-sayfa',tarih:'2026-12-30',kime:'',sayfa:'',simge:'1f4e2',ad:'Artık her sayfadayım',metin:'Takıldığınız sayfada bana dokunun; ne yapılacağını adım adım göstereyim.'},
   {id:'maas-form',tarih:'2026-12-30',kime:'idareci',sayfa:'payroll',simge:'1f4bc',ad:'Maaş Değişikliği yenilendi',metin:'Personel sayıları kayıtlardan gelir, bütün başlıklar düzenlenebilir.'},
   {id:'izin-dilekce',tarih:'2026-12-30',kime:'',sayfa:'dilekce-izin',simge:'270f',ad:'İzin dilekçesi hazırlayın',metin:'Öğretmenler de izin dilekçesini buradan hazırlayıp yazdırabilir.'},

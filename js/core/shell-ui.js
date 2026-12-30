@@ -292,6 +292,19 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='mal-bildirim'){
+    try{
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
+      if(!global.MalBildirimModule?.open)await global.AppLoader?.loadScript?.('js/modules/mal-bildirim.js');
+      if(!global.MalBildirimModule?.open)throw new Error('Mal bildirim formu yüklenemedi.');
+      setBottomActive(bottom);setTitle('Mal Bildirim Formu');
+      global.MalBildirimModule.open();if(remember)rememberView({kind:'route',name,bottom,page,title:'Mal Bildirim Formu'});
+    }catch(e){
+      console.error('[Shell/mal-bildirim]',e);global.toast?.('Mal bildirim formu açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='bep-hazirla'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
