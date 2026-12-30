@@ -358,7 +358,7 @@ function zeminRengi(x,y){
 }
 let birKare=0,ekDeneme=0;
 function birlestir(){
-  birKare=0;const yan=$('.ka-web-side');if(!yan||!isWeb()||/^(klasik|cam)$/.test(doc.documentElement.dataset.tema)||doc.querySelector('.ka-modal-backdrop'))return;
+  birKare=0;const yan=$('.ka-web-side');if(!yan||!isWeb()||/^(klasik|cam|zarif)$/.test(doc.documentElement.dataset.tema)||doc.querySelector('.ka-modal-backdrop'))return;
   const sinir=yan.getBoundingClientRect().right,liste=$('.ka-web-nav',yan).getBoundingClientRect();
   $$('.ka-web-link.is-active,.ka-web-sublink.is-active',yan).forEach(el=>{
     const r=el.getBoundingClientRect();if(r.bottom<liste.top||r.top>liste.bottom)return;
@@ -372,8 +372,15 @@ function birlestir(){
   });
 }
 function birlestirSirala(){if(!birKare)birKare=requestAnimationFrame(birlestir)}
+/* Menü yatay duran temalarda (Cam, Zarif): fare tekerleği menüyü kaydırır, açık sayfanın düğmesi görünür kalır. */
+function yatayMenu(yan){
+  const l=$('.ka-web-nav',yan);if(!l)return;
+  l.addEventListener('wheel',e=>{if(l.scrollWidth>l.clientWidth+4&&!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&l.clientHeight<140){l.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  let son=null;new MutationObserver(()=>{const a=$('.ka-web-link.is-active,.ka-web-group.has-active>.ka-web-link',yan);if(!a||a===son||l.clientHeight>=140)return;son=a;const p=a.getBoundingClientRect(),q=l.getBoundingClientRect();if(p.left<q.left+30||p.right>q.right-30)l.scrollLeft+=p.left+p.width/2-(q.left+q.width/2)}).observe(yan,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+}
 function birlesmeyiIzle(){
   const yan=$('.ka-web-side'),kok=doc.getElementById('v2ModuleRoot');
+  yatayMenu(yan);
   global.addEventListener('scroll',birlestirSirala,{passive:true});global.addEventListener('resize',birlestirSirala,{passive:true});
   $('.ka-web-nav',yan)?.addEventListener('scroll',birlestirSirala,{passive:true});
   new MutationObserver(birlestirSirala).observe(yan,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-expanded']});

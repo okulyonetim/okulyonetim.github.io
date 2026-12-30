@@ -8,6 +8,7 @@ if(global.Gorunum)return;
 const TEMALAR=Object.freeze([
  {id:'canli',ad:'Canlı',aciklama:'Okul çizimi, renkli düğmeler, lacivert menü'},
  {id:'cam',ad:'Cam',aciklama:'Gökyüzü manzarası üstünde cam paneller, büyük saat'},
+ {id:'zarif',ad:'Zarif',aciklama:'Beyaz zemin, zümrüt yeşili, ince çizgiler'},
  {id:'klasik',ad:'Klasik',aciklama:'Alışılmış altın sarısı görünüm'}
 ]);
 const TEMEL='canli',ETKIN='ka-tema-etkin',UZAK='gorunumTema',UZAK_T='gorunumTemaT';
