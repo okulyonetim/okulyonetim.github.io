@@ -72,11 +72,11 @@ function menuHtml(id){
     const t=nav().tool(tid);
     if(!t)return '';
     const closed=!nav().toolAllowed(t);
-    return `<div class="ka-ne-row">${H.gico(t.glyph,t.tone,40,nav().simge(t.id))}<span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${closed?'Bu hesapta açık değil':esc(t.sub||'')}</small></span><span class="ka-ne-acts">${ibtn('item-move','chevu','Yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('item-move','chevd','Aşağı al',i===m.ids.length-1,`data-i="${i}" data-d="1"`)}${ibtn('item-del','x','Menüden çıkar',false,`data-id="${esc(tid)}"`)}</span></div>`;
+    return `<div class="ka-ne-row"><button type="button" class="ka-ne-simgedugme" data-nav-page-go="simge-sec:s:${esc(t.id)}" aria-label="${esc(t.label)} simgesini değiştir">${H.gico(t.glyph,t.tone,40,nav().simge(t.id))}</button><span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${closed?'Bu hesapta açık değil':esc(t.sub||'')}</small></span><span class="ka-ne-acts">${ibtn('item-move','chevu','Yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('item-move','chevd','Aşağı al',i===m.ids.length-1,`data-i="${i}" data-d="1"`)}${ibtn('item-del','x','Menüden çıkar',false,`data-id="${esc(tid)}"`)}</span></div>`;
   }).join('');
   return H.pageRoot(`menu-edit:${m.id}`,H.head(m.ad,'Adı, simgesi, rengi ve sayfaları')
     +`<article class="ka-ne-card"><label class="ka-ne-label" for="neName">Menü adı</label><input id="neName" class="ka-ne-input" type="text" maxlength="${nav().MENU_NAME_MAX}" value="${esc(m.ad)}" data-ne-name autocomplete="off"><span class="ka-ne-label">Simge</span>${nav().yeniGorunum()?`<button type="button" class="ka-ne-main ka-ne-simgesec" data-nav-page-go="simge-sec:m:${esc(m.id)}">${simgeResmi(`m:${m.id}`,48)}<span class="ka-ne-copy"><strong>Simgeyi değiştir</strong><small>Geniş paletten seçin</small></span>${H.chevron()}</button>`:`<div class="ka-ne-chips">${icons}</div>`}<span class="ka-ne-label">Renk</span><div class="ka-ne-chips">${tones}</div></article>`
-    +`<div class="ka-nav-section"><h3>Sayfalar<span>${m.ids.length}</span></h3>${H.rowCard(rows||H.emptyState('Bu menüde sayfa yok. Aşağıdan sayfa ekleyin.'))}<button type="button" class="ka-btn ka-btn--primary ka-ne-wide" data-nav-page-go="menu-add:${esc(m.id)}">${H.ic('plus',18)}<span>Sayfa ekle</span></button></div>`
+    +`<div class="ka-nav-section"><h3>Sayfalar<span>${m.ids.length}</span></h3>${rows?'<p class="ka-nav-hint">Bir sayfanın simgesini değiştirmek için simgesine dokunun.</p>':''}${H.rowCard(rows||H.emptyState('Bu menüde sayfa yok. Aşağıdan sayfa ekleyin.'))}<button type="button" class="ka-btn ka-btn--primary ka-ne-wide" data-nav-page-go="menu-add:${esc(m.id)}">${H.ic('plus',18)}<span>Sayfa ekle</span></button></div>`
     +`<button type="button" class="ka-btn ka-btn--secondary ka-ne-wide ka-ne-danger" data-ne="menu-del" data-id="${esc(m.id)}">${H.ic('x',18)}<span>Menüyü sil</span></button>`);
 }
 
@@ -95,9 +95,9 @@ function simgelerHtml(){
   const H=h(),L=read(),satir=(a,ad,alt)=>`<div data-ne-hay="${esc(fold(`${ad} ${alt}`))}"><button type="button" class="ka-nav-row ka-nav-row__main" data-nav-page-go="simge-sec:${esc(a)}">${simgeResmi(a)}<span class="ka-nav-row__copy"><strong>${esc(ad)}</strong><small>${esc(alt)}</small></span>${H.chevron()}</button></div>`;
   const bolum=(ad,ic)=>ic?`<div class="ka-nav-section"><h3>${esc(ad)}</h3>${H.rowCard(ic)}</div>`:'';
   const bos=nav().inNoMenu(role());
-  return H.pageRoot('simgeler',H.head('Simgeler','Simgesini değiştirmek istediğiniz sayfaya ya da menüye dokunun')+kimeHtml()+klasikNotu()+filterBox('Sayfa ya da menü ara')
-    +bolum('Menüler',L.menus.map(m=>satir(`m:${m.id}`,m.ad,'Menü')).join(''))
-    +L.menus.map(m=>bolum(m.ad,m.ids.map(id=>nav().tool(id)).filter(t=>t&&nav().toolAllowed(t)).map(t=>satir(`s:${t.id}`,t.label,m.ad)).join(''))).join('')
+  return H.pageRoot('simgeler',H.head('Simgeler','Simgesini değiştirmek istediğiniz sayfaya ya da menüye dokunun')+'<p class="ka-nav-hint">Her menünün altında kendi sayfaları sıralanır. Simgesini değiştirmek istediğinize dokunun.</p>'+kimeHtml()+klasikNotu()+filterBox('Sayfa ya da menü ara')
+    /* her menü kendi simgesi, hemen altında da sayfaları */
+    +L.menus.map(m=>bolum(m.ad,satir(`m:${m.id}`,m.ad,'Menünün kendi simgesi')+m.ids.map(id=>nav().tool(id)).filter(t=>t&&nav().toolAllowed(t)).map(t=>satir(`s:${t.id}`,t.label,m.ad)).join(''))).join('')
     +bolum('Menüsüz sayfalar',bos.map(t=>satir(`s:${t.id}`,t.label,'Menüsüz')).join('')));
 }
 function simgeSecHtml(a){
@@ -116,7 +116,7 @@ async function paletCiz(a){
 }
 function simgeYaz(kod){
   if(busy)return;const a=currentMenuId(),kime=simgeHerkes();busy=true;
-  nav().simgeSec(a,kod,{herkes:kime}).then(()=>{toast(kod?(kime?'Simge herkes için değişti.':'Simge değişti.'):'İlk simgesine döndü.');if(kod)ui()?.back?.()},()=>toast('Kaydedilemedi. Yönetici yetkisi ve bağlantı gerekir.')).finally(()=>{busy=false});
+  nav().simgeSec(a,kod,{herkes:kime}).then(()=>{toast(kod?(kime?'Simge herkes için değişti.':'Simge değişti.'):'İlk simgesine döndü.');if(kod){ui()?.back?.();setTimeout(()=>$$('[data-nav-page-go]',$('#v2ModuleRoot')).find(b=>b.dataset.navPageGo===`simge-sec:${a}`)?.scrollIntoView({block:'center'}),350)}},()=>toast('Kaydedilemedi. Yönetici yetkisi ve bağlantı gerekir.')).finally(()=>{busy=false});
 }
 
 /* ── Menüye sayfa ekle (işaretlenen sayfa bu menüye taşınır; bir sayfa tek menüde durur) ── */
