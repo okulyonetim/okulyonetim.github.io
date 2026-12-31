@@ -228,6 +228,7 @@ function renderMe(){
   const list=rowCard(
     row('data-nav-profile','Profilim','Fotoğraf, iletişim bilgileri','user','blue')
     +row('data-nav-page-go="menu-edit"','Menüyü düzenle','Alt menü, menüler ve içindeki sayfalar','sliders','violet')
+    +row('data-nav-page-go="simgeler"','Simgeleri değiştir','Sayfa ve menü simgelerini geniş paletten seçin','grid','amber')
     +(r==='idareci'&&teacherId()&&!nav().tabs().some(t=>t.key==='program')?row('data-nav-page-go="program"','Ders programım','Derse giriyorsanız ders ve nöbetleriniz','calendar','teal'):'')
     +tool('notes')
     +`<button type="button" class="ka-nav-row ka-nav-row__main" data-nav-theme>${ico(dark?'moon':'sun','violet',40,20)}<span class="ka-nav-row__copy"><strong>Koyu görünüm</strong><small data-nav-theme-label>${dark?'Açık':'Kapalı'}</small></span><span class="ka-nav-toggle${dark?' is-on':''}" aria-hidden="true"><i></i></span></button>`

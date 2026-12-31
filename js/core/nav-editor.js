@@ -44,11 +44,12 @@ function homeHtml(){
   }).join('');
   const orphan=nav().inNoMenu(role()).length;
   const pinned=new Set(L.bar.filter(k=>k.startsWith('menu:')).map(k=>k.slice(5)));
-  const menus=L.menus.map((m,i)=>`<div class="ka-ne-row">${H.ico(m.icon,m.tone,40,20)}<button type="button" class="ka-ne-main" data-nav-page-go="menu-edit:${esc(m.id)}"><span class="ka-ne-copy"><strong>${esc(m.ad)}</strong><small>${m.ids.length} sayfa${pinned.has(m.id)?' · alt menüde':''}</small></span>${H.chevron()}</button><span class="ka-ne-acts">${ibtn('menu-move','chevu','Menüyü yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('menu-move','chevd','Menüyü aşağı al',i===L.menus.length-1,`data-i="${i}" data-d="1"`)}</span></div>`).join('');
+  const menus=L.menus.map((m,i)=>`<div class="ka-ne-row">${H.ico(m.icon,m.tone,40,20,nav().menuSimge(m.id))}<button type="button" class="ka-ne-main" data-nav-page-go="menu-edit:${esc(m.id)}"><span class="ka-ne-copy"><strong>${esc(m.ad)}</strong><small>${m.ids.length} sayfa${pinned.has(m.id)?' · alt menüde':''}</small></span>${H.chevron()}</button><span class="ka-ne-acts">${ibtn('menu-move','chevu','Menüyü yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('menu-move','chevd','Menüyü aşağı al',i===L.menus.length-1,`data-i="${i}" data-d="1"`)}</span></div>`).join('');
   return H.pageRoot('menu-edit',H.head('Menüyü düzenle','Alt menüyü ve menülerinizi kendiniz belirleyin')
     +`<div class="ka-nav-section"><h3>Alt menü<span>5 yuva</span></h3><p class="ka-nav-hint">Ekranın altındaki beş düğmeyi seçin. Her yuvaya bir menü ya da tek bir sayfa koyabilirsiniz. Beş yuvanın hepsini değiştirebilirsiniz; yalnız “Menü” ya da “Ben”den biri alt menüde kalmalıdır, profil, çıkış ve menü düzenine onlardan ulaşılır.${(document.documentElement?.getAttribute?.('data-tema')||'klasik')!=='klasik'?' <b>Bu temada</b> Ana Sayfa, Ara ve Modüller sabittir; 2. ve 4. düğmeye, bu listedeki ilk iki sayfa ya da menü gelir (Ana Sayfa, Menü ve Ben sayılmaz).':''}</p>${H.rowCard(slots)}</div>`
     +`<div class="ka-nav-section"><h3>Menülerim<span>${L.menus.length}</span></h3>${H.rowCard(menus||H.emptyState('Henüz menü yok.'))}<button type="button" class="ka-btn ka-btn--primary ka-ne-wide" data-ne="menu-new">${H.ic('plus',18)}<span>Yeni menü oluştur</span></button></div>`
     +(orphan?`<div class="ka-nav-section"><p class="ka-nav-hint">${orphan} sayfa hiçbir menüde değil. Bunlar Menü ekranında klasörlerin altında A'dan Z'ye listelenir; bir menüye eklediğinizde oradan kalkar.</p><button type="button" class="ka-btn ka-btn--secondary ka-ne-wide" data-ne="orphans">${H.ic('plus',18)}<span>Hepsini uygun menüye ekle</span></button></div>`:'')
+    +`<button type="button" class="ka-btn ka-btn--secondary ka-ne-wide" data-nav-page-go="simgeler">${H.ic('grid',18)}<span>Simgeleri değiştir</span></button>`
     +(L.custom?`<button type="button" class="ka-btn ka-btn--secondary ka-ne-wide" data-ne="reset">${H.ic('swap',18)}<span>${okul?'Okulun varsayılan düzenine dön':'Varsayılan düzene dön'}</span></button>`:`<p class="ka-nav-hint">Şu an ${okul?'okulun varsayılan düzenini':'varsayılan düzeni'} kullanıyorsunuz.</p>`)
     +(nav().canPublishDefault()?defaultHtml(okul):''));
 }
@@ -71,12 +72,51 @@ function menuHtml(id){
     const t=nav().tool(tid);
     if(!t)return '';
     const closed=!nav().toolAllowed(t);
-    return `<div class="ka-ne-row">${H.gico(t.glyph,t.tone,40)}<span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${closed?'Bu hesapta açık değil':esc(t.sub||'')}</small></span><span class="ka-ne-acts">${ibtn('item-move','chevu','Yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('item-move','chevd','Aşağı al',i===m.ids.length-1,`data-i="${i}" data-d="1"`)}${ibtn('item-del','x','Menüden çıkar',false,`data-id="${esc(tid)}"`)}</span></div>`;
+    return `<div class="ka-ne-row">${H.gico(t.glyph,t.tone,40,nav().simge(t.id))}<span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${closed?'Bu hesapta açık değil':esc(t.sub||'')}</small></span><span class="ka-ne-acts">${ibtn('item-move','chevu','Yukarı al',i===0,`data-i="${i}" data-d="-1"`)}${ibtn('item-move','chevd','Aşağı al',i===m.ids.length-1,`data-i="${i}" data-d="1"`)}${ibtn('item-del','x','Menüden çıkar',false,`data-id="${esc(tid)}"`)}</span></div>`;
   }).join('');
   return H.pageRoot(`menu-edit:${m.id}`,H.head(m.ad,'Adı, simgesi, rengi ve sayfaları')
-    +`<article class="ka-ne-card"><label class="ka-ne-label" for="neName">Menü adı</label><input id="neName" class="ka-ne-input" type="text" maxlength="${nav().MENU_NAME_MAX}" value="${esc(m.ad)}" data-ne-name autocomplete="off"><span class="ka-ne-label">Simge</span><div class="ka-ne-chips">${icons}</div><span class="ka-ne-label">Renk</span><div class="ka-ne-chips">${tones}</div></article>`
+    +`<article class="ka-ne-card"><label class="ka-ne-label" for="neName">Menü adı</label><input id="neName" class="ka-ne-input" type="text" maxlength="${nav().MENU_NAME_MAX}" value="${esc(m.ad)}" data-ne-name autocomplete="off"><span class="ka-ne-label">Simge</span>${nav().yeniGorunum()?`<button type="button" class="ka-ne-main ka-ne-simgesec" data-nav-page-go="simge-sec:m:${esc(m.id)}">${simgeResmi(`m:${m.id}`,48)}<span class="ka-ne-copy"><strong>Simgeyi değiştir</strong><small>Geniş paletten seçin</small></span>${H.chevron()}</button>`:`<div class="ka-ne-chips">${icons}</div>`}<span class="ka-ne-label">Renk</span><div class="ka-ne-chips">${tones}</div></article>`
     +`<div class="ka-nav-section"><h3>Sayfalar<span>${m.ids.length}</span></h3>${H.rowCard(rows||H.emptyState('Bu menüde sayfa yok. Aşağıdan sayfa ekleyin.'))}<button type="button" class="ka-btn ka-btn--primary ka-ne-wide" data-nav-page-go="menu-add:${esc(m.id)}">${H.ic('plus',18)}<span>Sayfa ekle</span></button></div>`
     +`<button type="button" class="ka-btn ka-btn--secondary ka-ne-wide ka-ne-danger" data-ne="menu-del" data-id="${esc(m.id)}">${H.ic('x',18)}<span>Menüyü sil</span></button>`);
+}
+
+/* ── Simgeler: sayfa ve menü simgelerini paletten seçme ── */
+let herkes=true;   /* yalnız yöneticide geçerli */
+const simgeHerkes=()=>herkes&&nav().canPublishDefault();
+const simgeResmi=(a,px=40)=>`<img class="ka-ne-simge" src="${esc(nav().simgeYolu(nav().simgeKod(a))||nav().simgeYolu('1f4c4'))}" alt="" width="${px}" height="${px}" loading="lazy">`;
+function simgeAdi(a){const id=a.slice(2);return a.startsWith('m:')?read().menus.find(m=>m.id===id)?.ad||nav().menuTree().find(m=>m.id===id)?.ad||'':nav().tool(id)?.label||''}
+function kimeHtml(){
+  if(!nav().canPublishDefault())return '';
+  const b=(v,ad)=>`<button type="button" class="ka-btn ${herkes===v?'ka-btn--primary':'ka-btn--secondary'} ka-btn--sm" data-ne="simge-kime" data-v="${v?1:0}" aria-pressed="${herkes===v}">${ad}</button>`;
+  return `<div class="ka-ne-kime" role="group" aria-label="Kimin için"><span>Değişiklik</span>${b(true,'Herkes için')}${b(false,'Yalnız benim için')}</div>`;
+}
+const klasikNotu=()=>nav().yeniGorunum()?'':'<p class="ka-nav-hint">Klasik temada menülerde çizgi simgeler görünür. Seçtiğiniz renkli simgeler diğer temalarda kullanılır.</p>';
+function simgelerHtml(){
+  const H=h(),L=read(),satir=(a,ad,alt)=>`<div data-ne-hay="${esc(fold(`${ad} ${alt}`))}"><button type="button" class="ka-nav-row ka-nav-row__main" data-nav-page-go="simge-sec:${esc(a)}">${simgeResmi(a)}<span class="ka-nav-row__copy"><strong>${esc(ad)}</strong><small>${esc(alt)}</small></span>${H.chevron()}</button></div>`;
+  const bolum=(ad,ic)=>ic?`<div class="ka-nav-section"><h3>${esc(ad)}</h3>${H.rowCard(ic)}</div>`:'';
+  const bos=nav().inNoMenu(role());
+  return H.pageRoot('simgeler',H.head('Simgeler','Simgesini değiştirmek istediğiniz sayfaya ya da menüye dokunun')+kimeHtml()+klasikNotu()+filterBox('Sayfa ya da menü ara')
+    +bolum('Menüler',L.menus.map(m=>satir(`m:${m.id}`,m.ad,'Menü')).join(''))
+    +L.menus.map(m=>bolum(m.ad,m.ids.map(id=>nav().tool(id)).filter(t=>t&&nav().toolAllowed(t)).map(t=>satir(`s:${t.id}`,t.label,m.ad)).join(''))).join('')
+    +bolum('Menüsüz sayfalar',bos.map(t=>satir(`s:${t.id}`,t.label,'Menüsüz')).join('')));
+}
+function simgeSecHtml(a){
+  const ad=simgeAdi(a),H=h();if(!/^[sm]:/.test(a)||!ad)return null;
+  setTimeout(()=>paletCiz(a),0);
+  return H.pageRoot(`simge-sec:${a}`,H.head(ad,a.startsWith('m:')?'Menü simgesi':'Sayfa simgesi')+kimeHtml()+klasikNotu()
+    +`<div class="ka-ne-secili">${simgeResmi(a,72)}<span><strong>${esc(ad)}</strong><small>Şu anki simgesi. Yenisine dokununca hemen değişir.</small></span><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-ne="simge-geri">İlk simgesine dön</button></div>`
+    +filterBox('Simge ara: kitap, takvim, servis, yemek')+`<div class="ka-ne-palet" data-ne-palet><p class="ka-nav-hint">Simgeler hazırlanıyor…</p></div>`);
+}
+async function paletCiz(a){
+  try{if(!global.SimgePaleti)await global.AppLoader?.loadScript?.('js/core/simge-paleti.js')}catch(_){}
+  const yer=$('[data-ne-palet]',$('#v2ModuleRoot')||document);if(!yer)return;
+  if(!global.SimgePaleti){yer.innerHTML='<p class="ka-nav-hint">Simgeler yüklenemedi. Bağlantınızı kontrol edip sayfayı yeniden açın.</p>';return}
+  const su=nav().simgeKod(a);
+  yer.innerHTML=global.SimgePaleti.map(([ad,l])=>`<section><h3>${esc(ad)}</h3><div class="ka-ne-izgara">${l.map(([k,s])=>`<button type="button" class="ka-ne-sec${k===su?' is-on':''}" data-ne="simge-al" data-v="${k}" data-ne-hay="${esc(fold(`${s} ${ad}`))}" aria-pressed="${k===su}" aria-label="${esc(s)}"><img src="${nav().simgeYolu(k)}" alt="" width="46" height="46" loading="lazy" decoding="async"></button>`).join('')}</div></section>`).join('')+'<p class="ka-nav-hint" data-ne-yok hidden>Bu sözcükle simge bulunamadı.</p>';
+}
+function simgeYaz(kod){
+  if(busy)return;const a=currentMenuId(),kime=simgeHerkes();busy=true;
+  nav().simgeSec(a,kod,{herkes:kime}).then(()=>{toast(kod?(kime?'Simge herkes için değişti.':'Simge değişti.'):'İlk simgesine döndü.');if(kod)ui()?.back?.()},()=>toast('Kaydedilemedi. Yönetici yetkisi ve bağlantı gerekir.')).finally(()=>{busy=false});
 }
 
 /* ── Menüye sayfa ekle (işaretlenen sayfa bu menüye taşınır; bir sayfa tek menüde durur) ── */
@@ -89,7 +129,7 @@ function addHtml(id){
   const L=read(),m=L.menus.find(x=>x.id===id),H=h();
   if(!m)return null;
   const have=new Set(m.ids);
-  const rows=nav().allTools().map((t,i)=>`<label class="ka-ne-check${i===0?' is-first':''}" data-ne-hay="${esc(fold(`${t.label} ${t.sub}`))}"><input type="checkbox" data-ne-add="${esc(t.id)}"${have.has(t.id)?' checked':''}>${H.gico(t.glyph,t.tone,40)}<span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${esc(rowSub(t,L,m.id))}</small></span></label>`).join('');
+  const rows=nav().allTools().map((t,i)=>`<label class="ka-ne-check${i===0?' is-first':''}" data-ne-hay="${esc(fold(`${t.label} ${t.sub}`))}"><input type="checkbox" data-ne-add="${esc(t.id)}"${have.has(t.id)?' checked':''}>${H.gico(t.glyph,t.tone,40,nav().simge(t.id))}<span class="ka-ne-copy"><strong>${esc(t.label)}</strong><small>${esc(rowSub(t,L,m.id))}</small></span></label>`).join('');
   return H.pageRoot(`menu-add:${m.id}`,H.head('Sayfa ekle',`${m.ad} menüsü`)+filterBox('Sayfa ara')
     +`<p class="ka-nav-hint"><b data-ne-count>${m.ids.length}</b> sayfa seçili. İşaretlediğiniz sayfa bu menüye taşınır, başka menüdeyse oradan çıkar. İşareti kaldırırsanız sayfa menüsüz kalır ve Menü ekranında listelenir.</p>`
     +`<div class="ka-nav-rowcard" data-ne-list>${rows}</div><button type="button" class="ka-btn ka-btn--primary ka-ne-wide" data-ne="back">Bitti</button>`);
@@ -172,6 +212,9 @@ function onClick(e){
   else if(act==='unpublish'){
     if(global.confirm?.(`${nav().roleLabel(role())} arayüzünün okul varsayılanı kaldırılsın mı? Kendi düzenini kaydetmemiş herkes uygulamanın kendi düzenine döner.`))defaultAction(nav().clearDefault(role()),'Okul varsayılanı kaldırıldı.');
   }
+  else if(act==='simge-kime'){herkes=btn.dataset.v==='1';$$('[data-ne=simge-kime]',root).forEach(b=>{const on=b===btn;b.setAttribute('aria-pressed',String(on));b.classList.toggle('ka-btn--primary',on);b.classList.toggle('ka-btn--secondary',!on)})}
+  else if(act==='simge-al')simgeYaz(btn.dataset.v);
+  else if(act==='simge-geri')simgeYaz('');
   else if(act==='pick')pick(Number(btn.dataset.slot),btn.dataset.key);
   else if(act==='back')ui()?.back?.();
 }
@@ -203,7 +246,10 @@ function onInput(e){
   const f=e.target.closest?.('[data-ne-filter]');
   if(!f)return;
   const q=fold(f.value),root=$('#v2ModuleRoot');
-  $$('[data-ne-hay]',root).forEach(el=>{el.hidden=!!q&&!el.dataset.neHay.includes(q)});
+  $$('[data-ne-hay]',root).forEach(el=>{el.hidden=!!q&&!q.split(/\s+/).every(s=>el.dataset.neHay.includes(s))});
+  /* boş kalan bölümün başlığı da gizlenir */
+  $$('.ka-ne-palet>section,.ka-nav-section',root).forEach(s=>{const l=$$('[data-ne-hay]',s);if(l.length)s.hidden=l.every(x=>x.hidden)});
+  const yok=$('[data-ne-yok]',root);if(yok)yok.hidden=$$('.ka-ne-palet>section',root).some(s=>!s.hidden);
 }
 
 /* Düzenleme sayfaları Ben'e bağlıdır; Ben alt menüde değilse Menü'ye bağlanır. */
@@ -211,6 +257,14 @@ const door=r=>{const keys=nav().tabs(r).map(t=>t.key);return keys.includes('me')
 pages().register('menu-edit',{
   info:(arg,r)=>arg?{id:`menu-edit:${arg}`,tab:door(r),title:'Menüyü düzenle',parent:'menu-edit'}:{id:'menu-edit',tab:door(r),title:'Menüyü düzenle',parent:door(r)},
   html:arg=>arg?menuHtml(arg):homeHtml()
+});
+pages().register('simgeler',{
+  info:(arg,r)=>({id:'simgeler',tab:door(r),title:'Simgeler',parent:'menu-edit'}),
+  html:()=>simgelerHtml()
+});
+pages().register('simge-sec',{
+  info:(arg,r)=>({id:`simge-sec:${arg}`,tab:door(r),title:'Simge seç',parent:'simgeler'}),
+  html:arg=>simgeSecHtml(arg)
 });
 pages().register('bar-pick',{
   info:(arg,r)=>({id:`bar-pick:${arg}`,tab:door(r),title:`${Number(arg)+1}. yuva`,parent:'menu-edit'}),

@@ -88,11 +88,32 @@ GLYPHS['acil-plan']='🚨';
 GLYPHS['tymm-olcek']='📏';
 GLYPHS['ogretmen-dosyasi']='📁';
 /* Üç boyutlu simgeler (assets/tema/simge/<kod>.webp): sayfa ve menü kimliğine göre; yeni görünümlü temalar kullanır, Klasik tema çizgi simgede kalır. */
-const SIMGE_SAYFA={'classes':'1fa91','students':'1f9d2','student-attendance':'2705','student-list':'1f4cb','class-seats':'1f4ba','school-age-calculator':'1f382','parentmeeting':'1f481','veli-toplantisi':'1f46a','diploma-request':'1f393','diploma-response':'1f4dc','sinif-rehberlik':'1f9ed','form-rehberlik':'1f6df','bep-hazirla':'1f9e9','mal-bildirim':'1f3e0','tahta':'1f5a5','written':'270f','yazili-teslim':'1f4e6','trial':'23f1','results':'1f3c5','sinav-analizi':'1f4ca','grades':'1f4af','homework':'1f4d3','rubric':'1f64b','project':'1f4d0','tymm-olcek':'1f4cf','ortak-gorevler':'1f575','ortak-tutanak':'1f5c3','plans':'1f4c5','form-maarif':'1f331','form-bep':'1f4e5','schedule':'1f5d3','duty':'1f6e1','meeting-schedule':'1f9d1-200d-1f91d-200d-1f9d1','calendar':'1f4c6','acad-calendar':'1f3db','notes':'1f5d2','ogretmen-dosyasi':'1f4c2','form-sok':'1f91d','form-zumre':'1f4da','tutanak':'1f4dd','dilekce-olustur':'1f4c4','ders-kesim':'1f514','form-diger':'1f4ce','gezi':'1f5fa','sosyal-etkinlik':'1f3ad','form-kulup':'2b50','form-belirli':'1f389','dilimiz':'1f4d6','oyun-nedir':'1fa81','oyun-aylik':'1f3b2','oyun-ilkokul':'1f9f8','oyun-ortaokul':'1f3c0','kudus-benim':'1f54c','transport':'1f68c','bus-seats':'1f68d','food':'1f372','food-audit':'1f37d','messages':'1f4ac','news':'1f4f0','announcements':'1f4e2','polls':'1f5f3','search':'1f50e','documents':'1f4c1','pdf-images':'1f4f7','pdf-merge':'1f4d1','checklists':'2611','folder-spine':'1f5c2','idareci-pano':'1f5a5','teachers':'1f469-200d-1f3eb','staff':'1f9d1-200d-1f4bc','isg':'1f9ba','teftis':'1f50d','brifing':'1f4d8','acil-plan':'1f6a8','reports':'1f4c8','committees':'2696','monthflow':'1f504','tasks':'1f501','kat-plani':'1f3e2','map':'1f30d','staff-leaves':'1f3d6','puantaj':'1f558','dilekce-izin':'1f58a','attendance':'274c','payroll':'1f4b5','ek-ders':'1f9fe','teacher-list-builder':'1f4c7','evrak':'1f4e8','evrak-teslim':'270d','evrak-teblig-donem1':'1f4ee','evrak-teblig-sonu':'1f4ec','teblig':'1f4cc','ortak-teblig':'1f4e3','settings':'2699','school-info':'1f3eb','holiday':'1f31e','guide':'1f4a1','about':'2139'};
+const SIMGE_SAYFA={'classes':'1f6aa','students':'1f9d2','student-attendance':'2705','student-list':'1f4cb','class-seats':'1f4ba','school-age-calculator':'1f382','parentmeeting':'1f4ac','veli-toplantisi':'1f46a','diploma-request':'1f393','diploma-response':'1f4dc','sinif-rehberlik':'1f9ed','form-rehberlik':'1f4cb','bep-hazirla':'1f9e9','mal-bildirim':'1f3e0','tahta':'1f5a5','written':'270f','yazili-teslim':'1f4e6','trial':'23f1','results':'1f3c5','sinav-analizi':'1f4ca','grades':'1f522','homework':'1f4d3','rubric':'1f64b','project':'1f4d0','tymm-olcek':'1f4cf','ortak-gorevler':'1f575','ortak-tutanak':'1f5c3','plans':'1f4c5','form-maarif':'1f331','form-bep':'1f4e5','schedule':'1f5d3','duty':'1f6e1','meeting-schedule':'1f9d1-200d-1f91d-200d-1f9d1','calendar':'1f4c6','acad-calendar':'1f4c6','notes':'1f5d2','ogretmen-dosyasi':'1f4c2','form-sok':'1f91d','form-zumre':'1f4da','tutanak':'1f4dd','dilekce-olustur':'1f4c4','ders-kesim':'1f4d1','form-diger':'1f4ce','gezi':'1f5fa','sosyal-etkinlik':'1f3ad','form-kulup':'2b50','form-belirli':'1f389','dilimiz':'1f4d6','oyun-nedir':'1fa81','oyun-aylik':'1f3b2','oyun-ilkokul':'1f9f8','oyun-ortaokul':'1f3c0','kudus-benim':'1f54c','transport':'1f68c','bus-seats':'1f68d','food':'1f372','food-audit':'1f37d','messages':'1f4ac','news':'1f4f0','announcements':'1f4e2','polls':'1f5f3','search':'1f50e','documents':'1f4c1','pdf-images':'1f4f7','pdf-merge':'1f4d1','checklists':'2611','folder-spine':'1f5c2','idareci-pano':'1f4fa','teachers':'1f469-200d-1f3eb','staff':'1f9d1-200d-1f4bc','isg':'1f9ba','teftis':'1f50d','brifing':'1f4d8','acil-plan':'1f6a8','reports':'1f4c8','committees':'1f3db','monthflow':'1f504','tasks':'1f501','kat-plani':'1f3e2','map':'1f30d','staff-leaves':'1f3d6','puantaj':'1f558','dilekce-izin':'1f58a','attendance':'1f4c5','payroll':'1f4b5','ek-ders':'1f9fe','teacher-list-builder':'1f4c7','evrak':'1f4e8','evrak-teslim':'270d','evrak-teblig-donem1':'1f4ee','evrak-teblig-sonu':'1f4ec','teblig':'1f4cc','ortak-teblig':'1f4e3','settings':'2699','school-info':'1f3eb','holiday':'1f31e','guide':'1f4a1','about':'2139'};
 const SIMGE_MENU={'ogrenci':'1f392','rehberlik':'1f9ed','sinav':'1f4af','program':'1f5d3','evrak':'1f4dd','etkinlik':'1f3ad','hizmet':'1f68c','iletisim':'1f4ac','belge':'1f9f0','okul':'1f3eb','personel':'1f4bc','resmi':'1f4ec','ayar':'2699'};
 const simgeYolu=k=>k?`assets/tema/simge/${k}.webp?v=2`:'';
-const simge=id=>simgeYolu(SIMGE_SAYFA[id]);
-const menuSimge=id=>simgeYolu(SIMGE_MENU[id]||'1f5c2');
+/* Seçilen simgeler: anahtar 's:<sayfa>' ya da 'm:<menü>'. Sıra: kişinin kendi seçimi, okulun seçimi (AppConfig.simgeler, yönetici), yerleşik simge. */
+const SIMGE_KOD=/^[0-9a-f]{2,6}(-[0-9a-f]{2,6}){0,6}$/;
+const temizSimge=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,v])=>/^[sm]:[a-z0-9_-]{1,40}$/.test(k)&&typeof v==='string'&&SIMGE_KOD.test(v)).slice(0,400));
+const simgeAnahtari=()=>`ka-simgeler:${user().uid||'-'}`;
+let simgeOnbellek={};
+function kendiSimge(){
+  const k=simgeAnahtari();if(simgeOnbellek.k===k)return simgeOnbellek.v;
+  let o={};try{o=JSON.parse(store.get(k)||'{}')||{}}catch(_){}
+  simgeOnbellek={k,v:{t:Number(o.t)||0,s:temizSimge(o.s)}};return simgeOnbellek.v;
+}
+const yerlesikSimge=a=>a.startsWith('m:')?SIMGE_MENU[a.slice(2)]||'1f5c2':SIMGE_SAYFA[a.slice(2)]||'';
+const simgeKod=a=>kendiSimge().s[a]||global.AppConfig?.simgeler?.()?.[a]||yerlesikSimge(a);
+const simge=id=>simgeYolu(simgeKod(`s:${id}`));
+const menuSimge=id=>simgeYolu(simgeKod(`m:${id}`));
+/* kod boşsa seçim kalkar. herkes: yönetici okulun simgesini değiştirir (kendi seçimi de kalkar ki aynısını görsün). */
+async function simgeSec(anahtar,kod,{herkes=false}={}){
+  const uygula=o=>{const y={...o};if(kod)y[anahtar]=kod;else delete y[anahtar];return temizSimge(y)};
+  if(herkes){if(!canPublishDefault())throw new Error('yetkisiz');await global.AppConfig.save({simgeler:uygula(global.AppConfig.simgeler())})}
+  const kendi=kendiSimge().s,s=herkes?(({[anahtar]:_,...k})=>k)(kendi):uygula(kendi);
+  if(!herkes||anahtar in kendi)kendiSimgeYaz({t:Date.now(),s});
+  emitLayoutChanged(role());
+}
+function kendiSimgeYaz(v,uzak=true){store.set(simgeAnahtari(),JSON.stringify(v));simgeOnbellek={};if(uzak)global.KaPrefs?.remoteSet?.({simgeler:JSON.stringify(v.s),simgelerT:v.t})}
 /* Gerçekçi simge + çizgi simge birlikte yazılır; hangisinin görüneceğini tema belirler (css: .ka-gercek) */
 const gercek=(yol,cizgi,px=30)=>`${yol?`<img class="ka-gercek" src="${yol}" alt="" width="${px}" height="${px}" loading="lazy">`:''}${cizgi}`;
 /* Fotoğrafı olmayan öğrencinin resmi: beş farklı görünümden biri, öğrenciye göre hep aynı */
@@ -523,6 +544,9 @@ function placeOrphans(r=role()){
 /* Hesaba eşitleme: hesap belgesi canlı dinlenir; başka cihazdaki daha yeni düzen bu cihaza hemen gelir, cihazdaki daha yeniyse hesaba gider. */
 function applyRemoteLayouts(x){
   if(!x)return;
+  const st=Number(x.simgelerT)||0,sy=kendiSimge();
+  if(st>sy.t){let s={};try{s=JSON.parse(x.simgeler||'{}')}catch(_){}kendiSimgeYaz({t:st,s:temizSimge(s)},false);emitLayoutChanged(role())}
+  else if(sy.t>st)kendiSimgeYaz(sy);
   for(const r of ['ogretmen','idareci']){
     const rt=Number(x[`menuDuzeniT_${r}`])||0,local=readOverride(r),lt=local?.t||0;
     if(rt>lt){
@@ -665,7 +689,7 @@ function webMenu(){
 }
 
 global.AppNav={
-  icon,ICONS,simge,menuSimge,gercek,simgeYolu,ogrenciResmi,glyph,glyphOf,markGlyphs,role,derivedRole,setRole,canSwitch,otherRole,roleLabel,allowedRole,linkedTeacher,
+  icon,ICONS,simge,menuSimge,simgeKod,yerlesikSimge,simgeSec,kendiSimgeVar:a=>a in kendiSimge().s,yeniGorunum,gercek,simgeYolu,ogrenciResmi,glyph,glyphOf,markGlyphs,role,derivedRole,setRole,canSwitch,otherRole,roleLabel,allowedRole,linkedTeacher,
   tabs,tab,homeTab,tabOf,parentOf,hub,menus,menu,toolCount,tool,findTool,allTools,inNoMenu,
   layoutRaw,saveLayout,resetLayout,placeOrphans,moveTool,defaultLayout:r=>clone(defaultOf(r)),hasSchoolDefault,canPublishDefault,publishDefault,clearDefault,MENU_ICONS,MENU_TONES,BAR_SLOTS,MENU_MAX,MENU_NAME_MAX,TAB_LABEL,
   catalog:()=>Object.values(TOOLS).map(t=>({id:t.id,label:t.label,kat:t.kat,y:t.y,route:t.route,page:t.page})),menuTree:()=>MENU_TREE.map(m=>({...m})),menuOrder:r=>[...MENU_SIRA[r]],scopeIds,LAYOUT_SURUM,
