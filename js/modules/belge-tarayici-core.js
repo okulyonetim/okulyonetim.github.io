@@ -3,6 +3,7 @@
  * Görüntü = {width,height,data:Uint8ClampedArray(RGBA)} — tarayıcıdaki ImageData ile aynı biçim.
  *
  *  Köşe algılama ........ kenarBul (açık/koyu zemin, eşik çeşitlemesi, en büyük içbükey olmayan dörtgen)
+ *  Yazı düzleştirme ..... satirlar (taban eğrileri), yaziAlani/yaziCoz (satırları yatay yapan yumuşak kaydırma)
  *  Kenar noktaları ...... kenarYollari (eğri), cerceveSirala/Dondur; kıvrık kenar perspektif içinde düzleşir
  *  Perspektif ........... homografi + perspektif (ters eşleme, çift doğrusal örnekleme), hedefBoyut
  *  Filtreler ............ orijinal · sihirli renk · beyaz belge · siyah-beyaz (uyarlamalı eşik) · gri · canlı
@@ -175,8 +176,8 @@ function hedefBoyut(k,{maksKenar=3000,oran='serbest'}={}){
   return{w:Math.max(8,Math.round(W)),h:Math.max(8,Math.round(H))};
 }
 /** Kaynak görüntüde piksel cinsinden verilen dörtgeni W×H dikdörtgene düzleştirir (çift doğrusal). */
-function perspektif(img,k,W,H,kenar){
-  if(kenarVar(kenar))return kivrikDuzelt(img,k,W,H,kenar);
+function perspektif(img,k,W,H,kenar,alan,yakin){
+  if(kenarVar(kenar)||alan)return kivrikDuzelt(img,k,W,H,kenar,alan,yakin);
   const sw=img.width,sh=img.height,s=img.data,out=yeni(W,H),o=out.data;
   const Hm=homografi([{x:0,y:0},{x:W-1,y:0},{x:W-1,y:H-1},{x:0,y:H-1}],k);
   const h0=Hm[0],h1=Hm[1],h2=Hm[2],h3=Hm[3],h4=Hm[4],h5=Hm[5],h6=Hm[6],h7=Hm[7];
@@ -199,14 +200,19 @@ function perspektif(img,k,W,H,kenar){
 }
 
 /** perspektif ile aynı; kenarları kıvrık sayfayı da düzleştirir. */
-function kivrikDuzelt(img,k,W,H,kenar){
+function kivrikDuzelt(img,k,W,H,kenar,alan,yakin){
   const sw=img.width,sh=img.height,s=img.data,out=yeni(W,H),o=out.data,w1=W-1,h1=H-1,mx=sw-1,my=sh-1;
   const h=homografi([{x:0,y:0},{x:w1,y:0},{x:w1,y:h1},{x:0,y:h1}],k),f=kenarSapma(k,kenar,w1,h1);
   const ust=new Float32Array(W),alt=new Float32Array(W);for(let x=0;x<W;x++){ust[x]=f[0](x);alt[x]=f[2](x)}
+  /* yazı alanı: her sütunun x ağırlıkları bir kez, her satırın düğüm değerleri satır başında hesaplanır */
+  const ax=alan&&Array.from({length:W},(_,x)=>izgaraAgirlik(x/w1,alan.nx)),sat=alan&&new Float64Array(alan.nx);
+  /* Kenarın sapması içeriye doğrusal azalır; satırlar yazıdan düzeltiliyorsa (yakin) yalnız kenara yakın şeritte kalır, buruşuk kenarın dalgası yazıya geçmez. */
+  const pay=yakin?t=>t<.2?(1-t*5)*(1-t*5):0:t=>1-t;
   for(let y=0;y<H;y++){
-    const t=y/h1,sag=f[1](y),sol=f[3](y);
+    if(alan){sat.fill(0);for(const[j,wy]of izgaraAgirlik(y/h1,alan.ny))for(let i=0;i<alan.nx;i++)sat[i]+=alan.c[j*alan.nx+i]*wy*h1}
     for(let x=0;x<W;x++){
-      const u0=x/w1,X=x+(1-u0)*sol+u0*sag,Y=y+(1-t)*ust[x]+t*alt[x],z=h[6]*X+h[7]*Y+1||1e-9;
+      let yy=y;if(alan){const a=ax[x];yy+=a[0][1]*sat[a[0][0]]+a[1][1]*sat[a[1][0]]+a[2][1]*sat[a[2][0]]+a[3][1]*sat[a[3][0]]}
+      const u0=x/w1,t=yy/h1,X=x+pay(u0)*f[3](yy)+pay(1-u0)*f[1](yy),Y=yy+pay(t)*ust[x]+pay(1-t)*alt[x],z=h[6]*X+h[7]*Y+1||1e-9;
       let fx=(h[0]*X+h[1]*Y+h[2])/z,fy=(h[3]*X+h[4]*Y+h[5])/z;
       if(fx<0)fx=0;else if(fx>mx)fx=mx;if(fy<0)fy=0;else if(fy>my)fy=my;
       const x0=fx|0,y0=fy|0,x1=x0<mx?x0+1:x0,y1=y0<my?y0+1:y0,u=fx-x0,v=fy-y0;
@@ -217,6 +223,103 @@ function kivrikDuzelt(img,k,W,H,kenar){
     }
   }
   return out;
+}
+
+/* ── yazı satırlarını düzleştirme ──
+ * Mürekkep parçaları (harf, nokta) tabanlarına göre satır satır zincirlenir, her zincire yumuşak bir taban eğrisi oturtulur. Bütün eğrileri yatay yapan
+ * en yumuşak dikey kaydırma alanı ızgara düğümlerinde (aralarda kübik) çözülür. Üst ve alt kenar sabittir: kâğıt kenarı bozulmaz. */
+function kubik(u){const a=u*u,b=a*u;return[(-b+2*a-u)/2,(3*b-5*a+2)/2,(-3*b+4*a+u)/2,(b-a)/2]}
+function izgaraAgirlik(t,n){const v=Math.max(0,Math.min(n-1,t*(n-1))),i=Math.min(n-2,v|0),w=kubik(v-i),o=[];for(let k=0;k<4;k++)o.push([Math.max(0,Math.min(n-1,i+k-1)),w[k]]);return o}
+const ortanca=a=>{const s=a.slice().sort((p,q)=>p-q);return s.length?s[s.length>>1]:0};
+/** Yerel ortalamadan koyu piksellerin bağlı parçaları: [{x0,x1,y0,b,n}] (b: taban). Geniş parçadaki (tablo) yatay çizgiler `cizgi` dizisine kısa parçalar olarak eklenir. */
+function parcalar(img,cizgi){
+  const w=img.width,h=img.height,g=new Float32Array(w*h),d=img.data;for(let i=0;i<w*h;i++)g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+  const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let t=0;for(let x=0;x<w;x++){t+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+t}}
+  const R=Math.max(8,Math.round(Math.max(w,h)*.014)),px=Math.round(w*.015),py=Math.round(h*.015),m=new Uint8Array(w*h);
+  for(let y=py;y<h-py;y++)for(let x=px;x<w-px;x++){const a=Math.max(0,x-R),b=Math.min(w,x+R+1),c=Math.max(0,y-R),e=Math.min(h,y+R+1),o=(I[e*(w+1)+b]-I[c*(w+1)+b]-I[e*(w+1)+a]+I[c*(w+1)+a])/((b-a)*(e-c));if(g[y*w+x]<o*.84)m[y*w+x]=1}
+  const o=[],yigin=new Int32Array(w*h);
+  for(let s=0;s<w*h;s++){
+    if(m[s]!==1)continue;let u=0,n=0,x0=w,x1=0,y0=h,b=0;yigin[u++]=s;m[s]=2;
+    while(u){const p=yigin[--u],x=p%w,y=(p-x)/w;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>b)b=y;
+      for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=p+j*w+i;if(q>=0&&q<w*h&&m[q]===1){m[q]=2;yigin[u++]=q}}}
+    if(n>2)o.push({x0,x1,y0,b,n});
+    if(cizgi&&x1-x0>w*.25){   /* parçanın pikselleri 3 ile işaretlenir; 6 pikselde bir sütunda ince dikey kesitler çizgi parçasıdır */
+      yigin[0]=s;u=1;m[s]=3;while(u){const p=yigin[--u];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=p+j*w+i;if(q>=0&&q<w*h&&m[q]===2){m[q]=3;yigin[u++]=q}}}
+      for(let x=x0;x<=x1;x+=6)for(let y=y0;y<=b;y++){if(m[y*w+x]!==3)continue;let e=y;while(e<=b&&m[e*w+x]===3)e++;if(e-y<=6)cizgi.push({x0:x,x1:x+1,y0:y,b:(y+e-1)/2});y=e}
+      for(let y=y0;y<=b;y++)for(let x=x0;x<=x1;x++)if(m[y*w+x]===3)m[y*w+x]=4;
+    }
+  }
+  return o;
+}
+/** Soldan sağa komşu parçaları zincirler: her parça sağındaki en yakın, tabanı uyan parçaya bağlanır. */
+function zincirle(l,ara,uyar){
+  l.sort((a,b)=>a.x0-b.x0);const son=l.map(()=>-1),once=l.map(()=>[-1,1e9]);
+  l.forEach((a,i)=>{
+    let en=-1,m=1e9;const orta=(a.x0+a.x1)/2;
+    for(let j=i+1;j<l.length&&l[j].x0-a.x1<ara;j++){const b=l[j];if(b.x0<=orta||b.x1<=a.x1)continue;const dx=Math.max(0,b.x0-a.x1),dy=Math.abs((b.a===undefined?b.b:b.a)-a.b-(a.egim||0)*dx);if(dy>uyar(dx))continue;const c=dx+2.5*dy;if(c<m){m=c;en=j}}
+    if(en>=0&&m<once[en][1]){if(once[en][0]>=0)son[once[en][0]]=-1;once[en]=[i,m];son[i]=en}
+  });
+  const o=[];l.forEach((_,i)=>{if(once[i][0]>=0)return;const n=[];for(let j=i;j>=0;j=son[j])n.push(l[j]);o.push(n)});return o;
+}
+/** Satırların taban eğrileri: her biri [[x,y]…]. */
+function satirlar(img){
+  const W=img.width,cizgi=[],p=parcalar(img,cizgi),harf=p.filter(k=>{const y=k.b-k.y0+1,g=k.x1-k.x0+1;return y>=6&&y<=48&&g>=3&&g<=70});
+  if(p.length>12000)return[];
+  const o=[],h=harf.length<12?0:ortanca(harf.map(k=>k.b-k.y0+1)),bant=Math.max(h*3,W*.035),adim=Math.max(6,W*.012);
+  /* yerel doğrusal uydurma; kuyruklu harfler (g, ş, y) ağırlığını yitirir */
+  const uydur=(n,k)=>{
+    const w=n.map(()=>1),f=x=>{let s=0,sx=0,sy=0,sxx=0,sxy=0;n.forEach((q,k)=>{const u=(q[0]-x)/bant;if(Math.abs(u)>3)return;const v=w[k]*Math.exp(-u*u),t=q[0]-x;s+=v;sx+=v*t;sy+=v*q[1];sxx+=v*t*t;sxy+=v*t*q[1]});const D=s*sxx-sx*sx;return D>s*s*4?(sy*sxx-sx*sxy)/D:s?sy/s:null};
+    for(let t=0;t<4;t++){const r=n.map(q=>q[1]-f(q[0]));r.forEach((e,i)=>{const u=Math.min(1,Math.abs(e)/(k*(t?.28:.5)));w[i]=Math.max(.02,(1-u*u)**2)})}
+    if(ortanca(n.map(q=>Math.abs(q[1]-f(q[0]))))>k*.2)return null;
+    const e=[],a=n[0][0],z=n[n.length-1][0];for(let x=a;x<=z;x+=adim){const y=f(x);if(y!==null)e.push([x,y])}return e.length>3?e:null;
+  };
+  const egim=e=>{const a=e[Math.max(0,e.length-5)],z=e[e.length-1];return Math.max(-.25,Math.min(.25,(z[1]-a[1])/((z[0]-a[0])||1)))};
+  if(h){
+    /* nokta, şapka ve çengel gibi altında harf olan küçük parçalar satır sanılmasın */
+    const gov=harf.filter(k=>k.b-k.y0>h*.5).sort((a,b)=>a.x0-b.x0),ust=k=>k.b-k.y0<h*.5&&gov.some(g=>g.x0<=k.x1&&g.x1>=k.x0&&g.y0>=k.b-2&&g.y0-k.b<h*.6);
+    const l=p.filter(k=>k.b-k.y0<h*2.6&&k.x1-k.x0<W*.2&&!ust(k));
+    const parca=zincirle(l,h*3.2,dx=>h*.42+dx*.08).filter(n=>n.length>=4&&n[n.length-1].x1-n[0].x0>h*3).map(n=>uydur(n.map(k=>[(k.x0+k.x1)/2,k.b]),h)).filter(Boolean);
+    /* aynı satırın kopuk parçaları (geniş boşluk, kuyruklu harf) birleşir */
+    zincirle(parca.map(e=>({x0:e[0][0],x1:e[e.length-1][0],a:e[0][1],b:e[e.length-1][1],egim:egim(e),e})),W*.12,dx=>h*.35+dx*.04).forEach(n=>{const e=[].concat(...n.map(k=>k.e));if(e[e.length-1][0]-e[0][0]>W*.09)o.push(e)});
+  }
+  zincirle(cizgi,20,()=>3).forEach(n=>{const a=n[0],z=n[n.length-1],u=z.x0-a.x0;if(u>W*.3&&Math.abs(z.b-a.b)<u*.12){const e=uydur(n.map(k=>[k.x0,k.b]),14);if(e)o.push(e)}});
+  return o;
+}
+/** Dönüş: {nx,ny,c (yüksekliğe oranla dikey kayma), satir, once, sonra (satırların ortalama dalgası, piksel)} ya da yeterli satır yoksa null. */
+function yaziAlani(img){
+  const a=satirAlani(img);if(!a)return null;
+  /* ikinci geçiş: ilk düzeltmeden sonra satırlar düze yakındır, parçaları doğru birleşir; iki alan tek alanda toplanır */
+  const im=kenarSinirla(img,1300),w=im.width-1,h=im.height-1,b=satirAlani(perspektif(im,[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],w+1,h+1,null,a));
+  if(!b||b.sonra>a.sonra*1.15)return a;
+  const c=b.c.map((v,q)=>{const i=q%b.nx,j=(q-i)/b.nx;let t=v;for(const[k,wy]of izgaraAgirlik(j/(b.ny-1)+v,a.ny))t+=a.c[k*a.nx+i]*wy;return t});
+  return{...b,c,once:a.once};
+}
+function satirAlani(img){
+  const im=kenarSinirla(img,1300),W=im.width,H=im.height,L=satirlar(im);if(!L.length)return null;
+  const uyum=L.map(()=>1),nx=15,ny=Math.max(8,Math.min(22,Math.round(H/48)+1)),c=new Float64Array(nx*ny),seviye=L.map(e=>e.reduce((t,q)=>t+q[1],0)/e.length);
+  let M;
+  for(let tur=0;tur<6;tur++){
+    M=[];L.forEach((e,k)=>{const ay=izgaraAgirlik(seviye[k]/(H-1),ny);e.forEach(q=>{const t=new Map();for(const[j,wy]of ay)for(const[i,wx]of izgaraAgirlik(q[0]/(W-1),nx)){const s=j*nx+i;t.set(s,(t.get(s)||0)+wx*wy)}M.push({k,h:q[1]-seviye[k],a:[...t]})})});
+    /* normal denklemler: veri + x'te eğrilik + y'de eğim cezası; üst ve alt satır 0 */
+    const n=nx*ny,A=Array.from({length:n},()=>new Float64Array(n)),B=new Float64Array(n),ek=(t,v,w)=>{for(const[i,a]of t){B[i]+=w*a*v;for(const[j,b]of t)A[i][j]+=w*a*b}};
+    M.forEach(m=>ek(m.a,m.h,uyum[m.k]));
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const s=j*nx+i;if(i>0&&i<nx-1)ek([[s-1,1],[s,-2],[s+1,1]],0,.12);if(i<nx-1)ek([[s,1],[s+1,-1]],0,.004);if(j<ny-1)ek([[s,1],[s+nx,-1]],0,.05);if(j===0||j===ny-1)ek([[s,1]],0,1e4)}
+    c.set(gauss(A.map(r=>Array.from(r)),Array.from(B)));
+    /* satırın yeni hizası: alan uygulandıktan sonraki ortalaması */
+    const t=L.map(()=>[0,0,0]);M.forEach(m=>{let v=0;for(const[i,a]of m.a)v+=a*c[i];const e=m.h-v;t[m.k][0]+=e;t[m.k][1]++;t[m.k][2]+=e*e});
+    /* çevresiyle uyuşmayan satır (yanlış birleşmiş parça, imza) etkisini yitirir */
+    t.forEach((v,k)=>{const o=v[0]/v[1];uyum[k]=1/(1+((v[2]/v[1]-o*o)/2.5)**2);seviye[k]=Math.max(0,Math.min(H-1,seviye[k]+o))});
+  }
+  /* satırlar üst üste binmesin: komşu düğüm farkı ızgara aralığının yarısını aşmaz */
+  const ara=(H-1)/(ny-1);for(let i=0;i<nx;i++)for(let j=1;j<ny;j++){const a=(j-1)*nx+i,b=j*nx+i;c[b]=Math.max(c[a]-ara*.55,Math.min(c[a]+ara*.9,c[b]))}
+  let once=0,sonra=0;M.forEach(m=>{let v=0;for(const[i,a]of m.a)v+=a*c[i];once+=m.h*m.h;sonra+=(m.h-v)**2});
+  return{nx,ny,c:Array.from(c,v=>v/(H-1)),satir:L.length,once:Math.sqrt(once/M.length),sonra:Math.sqrt(sonra/M.length)};
+}
+
+/** Sayfanın yazı alanı: kenar noktası varsa iki yayılım denenir, satırları daha düz bırakan seçilir. Dönüş yaziAlani + {yakin} ya da null. */
+function yaziCoz(img,k,kenar){
+  const b=hedefBoyut(k,{maksKenar:1300}),dene=y=>{const a=yaziAlani(perspektif(img,k,b.w,b.h,kenar,null,y));if(a)a.yakin=y;return a},a=dene(false),c=kenarVar(kenar)?dene(true):null;
+  return a&&c?(c.sonra<=a.sonra?c:a):a||c;
 }
 
 /* ───────────────────────── köşe (belge kenarı) algılama ───────────────────────── */
@@ -626,7 +729,7 @@ function pdfYaz(sayfalar,sec){
 
 /* ───────────────────────── dışa aktarım ───────────────────────── */
 Object.assign(K,{
-  yeni,kopya,boyutla,kenarSinirla,dondur,koseSirala,koseDondur,homografi,hedefBoyut,perspektif,BOS_KENAR,kenarVar,kenarYollari,cerceveSirala,cerceveDondur,
+  yeni,kopya,boyutla,kenarSinirla,dondur,koseSirala,koseDondur,homografi,hedefBoyut,perspektif,BOS_KENAR,kenarVar,kenarYollari,cerceveSirala,cerceveDondur,yaziAlani,satirlar,yaziCoz,
   kenarBul,isle,varsayilanAyar,FILTRELER,jpegBilgi,sayfaYerlesim,pdfYaz,SAYFA_MM,
   _t:{duzAlan,uyarlamaliEsik,kutuBulanik,otsu,zarf,enBuyukDortgen}
 });

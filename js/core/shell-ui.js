@@ -64,7 +64,7 @@ function installBuiltInPageRoutes(){if(global.__shellBuiltInPageRoutes)return;gl
   };
   registerPageRoute('pdf-images',async(ctx)=>{
     clearDocumentsRoot(ctx);
-    if(!global.BelgeTarayici?.open)await global.AppLoader?.loadScript?.('js/modules/belge-tarayici.js?v=4');
+    if(!global.BelgeTarayici?.open)await global.AppLoader?.loadScript?.('js/modules/belge-tarayici.js?v=5');
     if(!global.BelgeTarayici?.open)throw new Error('Belge Tarayıcı hazır değil.');
     /* Tarayıcı tam ekran açılır; kapanınca bir önceki sayfaya (Menü) dönülür. */
     await global.BelgeTarayici.open({onClose:()=>global.ShellUI?.back?.()});

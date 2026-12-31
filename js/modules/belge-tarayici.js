@@ -11,7 +11,7 @@
 'use strict';
 if(global.BelgeTarayici)return;
 const D=document;
-const SRC=['js/modules/belge-tarayici-core.js?v=2','js/modules/belge-tarayici-kamera.js?v=1'];
+const SRC=['js/modules/belge-tarayici-core.js?v=3','js/modules/belge-tarayici-kamera.js?v=1'];
 const core=()=>global.BelgeTarayiciCore,kam=()=>global.BelgeTarayiciKamera;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -60,6 +60,7 @@ const ICONS={
   paylas:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
   indir:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',klasor:'<path d="M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/>',
   onay:'<path d="M5 12l5 5 9-10"/>',belge:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 8V5M4 8h2" opacity="0"/>',
+  duzle:'<path d="M4 6c3-3 5 3 8 0s5 3 8 0M12 10v4M10 12.5l2 2 2-2M4 18h16M4 21h10"/>',
   yeni:'<path d="M12 5v14M5 12h14"/>'
 };
 const ic=n=>`<svg class="bts-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
@@ -99,19 +100,29 @@ async function kaynakCoz(p,maks){
   return core().dondur(veriAl(c),p.dondurme);
 }
 /** Köşeler (0..1) → düzleştirilmiş görüntü. Tam kare ise yeniden örnekleme yapılmaz. */
-function kirp(img,k,maks,kenar){
+function kirp(img,k,maks,kenar,alan){
   const kv=core().kenarVar(kenar);
-  if(!kv&&tamMi(k))return core().kenarSinirla(img,maks);
+  if(!kv&&!alan&&tamMi(k))return core().kenarSinirla(img,maks);
   const px=a=>({x:a.x*(img.width-1),y:a.y*(img.height-1)}),pk=k.map(px),hb=core().hedefBoyut(pk,{maksKenar:maks});
-  return core().perspektif(img,pk,hb.w,hb.h,kv?kenar.map(e=>e.map(px)):null);
+  return core().perspektif(img,pk,hb.w,hb.h,kv?kenar.map(e=>e.map(px)):null,alan,!!alan?.yakin);
+}
+/* Yazıyı düzleştirme: p.duzle true/false kişinin seçimi, null ise yalnız kenarına nokta eklenmiş (kıvrık) sayfada kendiliğinden açıktır.
+   Sonuç köşe, nokta ve yön değişmedikçe sayfada saklanır. */
+const duzleAcik=p=>p.duzle===null?core().kenarVar(p.kenar):p.duzle;
+function yaziAlaniAl(p,img){
+  if(!duzleAcik(p))return null;
+  const ad=JSON.stringify([p.koseler,p.kenar,p.dondurme]);if(p.alanAd===ad)return p.alan;
+  const px=a=>({x:a.x*(img.width-1),y:a.y*(img.height-1)});let a=null;
+  try{a=core().yaziCoz(img,p.koseler.map(px),p.kenar.map(e=>e.map(px)))}catch(e){console.warn('[BelgeTarayici/yazi]',e)}
+  p.alan=a;p.alanAd=ad;return a;
 }
 async function sayfaCiktisi(p,maks,kalite){
-  const img=await kaynakCoz(p,MAKS_KAYNAK),k=kirp(img,p.koseler,maks,p.kenar),son=core().isle(k,p.ayar);
+  const img=await kaynakCoz(p,MAKS_KAYNAK),k=kirp(img,p.koseler,maks,p.kenar,yaziAlaniAl(p,img)),son=core().isle(k,p.ayar);
   const b=await tuvalBlob(veriTuval(son),kalite);
   return new Uint8Array(await b.arrayBuffer());
 }
 async function kucukUret(p){
-  const s=p.surum,img=await kaynakCoz(p,640),k=kirp(img,p.koseler,MAKS_KUCUK,p.kenar),son=core().isle(k,p.ayar);
+  const s=p.surum,img=await kaynakCoz(p,duzleAcik(p)?MAKS_DUZEN:640),k=kirp(img,p.koseler,MAKS_KUCUK,p.kenar,yaziAlaniAl(p,img)),son=core().isle(k,p.ayar);
   const b=await tuvalBlob(veriTuval(son),.8);
   if(p.kucukUrl)URL.revokeObjectURL(p.kucukUrl);
   p.kucukUrl=URL.createObjectURL(b);p.kucukSurum=s;
@@ -141,7 +152,7 @@ function kucukGoster(p){
   const son=R('camson');if(son&&S.kam?.son===p)camSonGoster(p);
 }
 function sayfaYarat(kaynak,koseler,algilandi){
-  return{id:++S.sayac,kaynak,dondurme:0,koseler,kenar:core().BOS_KENAR(),algilandi,kirpildi:false,ayar:core().varsayilanAyar(),surum:1,kucukSurum:0,kucukUrl:''};
+  return{id:++S.sayac,kaynak,dondurme:0,koseler,kenar:core().BOS_KENAR(),duzle:null,alan:null,alanAd:'',algilandi,kirpildi:false,ayar:core().varsayilanAyar(),surum:1,kucukSurum:0,kucukUrl:''};
 }
 /** Bitmap/img/canvas/blob → yeni sayfa (köşeler otomatik aranır). */
 async function resimEkle(girdi){
@@ -512,7 +523,7 @@ function kirpBitir(){
 }
 function kirpikHazirla(){
   const d=S.duzen;if(d.kirpikGecerli&&d.kirpik)return;
-  d.kirpik=kirp(d.src,d.p.koseler,MAKS_DUZEN,d.p.kenar);d.kirpikCv=veriTuval(d.kirpik);d.kirpikGecerli=true;d.sonuc=null;
+  d.kirpik=kirp(d.src,d.p.koseler,MAKS_DUZEN,d.p.kenar,yaziAlaniAl(d.p,d.src));d.kirpikCv=veriTuval(d.kirpik);d.kirpikGecerli=true;d.sonuc=null;
 }
 /** Önizlemeyi (süzgeç+ayarlar) yeniden üretir; art arda gelen istekler tek turda birleştirilir. */
 function yenile(){
@@ -545,7 +556,7 @@ function panelCiz(){
     kirpDugmeleri();
   }else if(d.sekme==='filtre'){
     pn.innerHTML=`<div class="bts-filtreler" data-r="filtreler">${core().FILTRELER.map(f=>`<button type="button" class="bts-fcard${a.filtre===f.id?' is-on':''}" data-act="filtre" data-f="${f.id}" aria-pressed="${a.filtre===f.id}"><canvas width="72" height="96" data-fc="${f.id}" aria-hidden="true"></canvas><span>${esc(f.ad)}</span></button>`).join('')}</div>
-      <div class="bts-chips"><button type="button" class="bts-chip" data-act="hepsine">${ic('onay')}Tüm sayfalara uygula</button></div>`;
+      <div class="bts-chips"><button type="button" class="bts-chip${duzleAcik(d.p)?' is-on':''}" data-act="duzle" aria-pressed="${duzleAcik(d.p)}">${ic('duzle')}Yazıyı düzleştir</button><button type="button" class="bts-chip" data-act="hepsine">${ic('onay')}Tüm sayfalara uygula</button></div>`;
     pn.querySelector('.bts-fcard.is-on')?.scrollIntoView?.({inline:'center',block:'nearest'});
     filtreKucukleri();
   }else if(d.sekme==='ayarla'){
@@ -731,12 +742,16 @@ function tikla(e){
     case'sekme':if(S.duzen)sekmeGec(b.dataset.k);break;
     case'otokose':otoKose();break;
     case'tamkose':{const d=S.duzen;d.p.koseler=TAM();noktasiz(d);ciz();break}
+    case'duzle':{
+      const d=S.duzen,p=d.p,ac=!duzleAcik(p);p.duzle=ac;
+      if(ac&&!yaziAlaniAl(p,d.src)){p.duzle=false;toast('Düzleştirilecek yazı satırı bulunamadı.')}
+      d.kirpikGecerli=false;p.surum++;panelCiz();yenile();break}
     case'noktasil':noktaSil();break;
     case'kenarkaydir':S.duzen.kaydir=!S.duzen.kaydir;kirpDugmeleri();break;
     case'filtre':{const d=S.duzen;d.p.ayar.filtre=b.dataset.f;d.p.surum++;
       root.querySelectorAll('.bts-fcard').forEach(x=>{const on=x.dataset.f===b.dataset.f;x.classList.toggle('is-on',on);x.setAttribute('aria-pressed',String(on))});yenile();break}
     case'sifirla':{const d=S.duzen,f=d.p.ayar.filtre;d.p.ayar=Object.assign(core().varsayilanAyar(),{filtre:f});panelCiz();yenile();break}
-    case'hepsine':{const d=S.duzen;for(const p of S.sayfalar){if(p!==d.p){p.ayar=Object.assign({},d.p.ayar);p.surum++}}toast('Ayarlar tüm sayfalara uygulandı.');break}
+    case'hepsine':{const d=S.duzen;for(const p of S.sayfalar){if(p!==d.p){p.ayar=Object.assign({},d.p.ayar);if(d.p.duzle!==null)p.duzle=d.p.duzle;p.surum++}}toast('Ayarlar tüm sayfalara uygulandı.');break}
     case'dondursol':dondurSayfa(3);break;
     case'dondursag':dondurSayfa(1);break;
     case'duzensil':onayAc('Sayfa silinsin mi?',`${S.duzen.i+1}. sayfa silinecek.`,'Sil',()=>sayfaSil(S.duzen.i),true);break;

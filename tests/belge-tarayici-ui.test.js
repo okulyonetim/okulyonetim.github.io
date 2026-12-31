@@ -16,8 +16,8 @@ for(const [ad,src] of [['belge-tarayici.js',ui],['belge-tarayici-kamera.js',kame
   const src=m[1].split(',').map(s=>s.trim().replace(/^'|'$/g,''));
   assert.strictEqual(src.length,2);
   for(const s of src)assert(sw.includes("'./"+s+"'"),'Service Worker ön belleğinde yok: '+s);
-  assert(sw.includes("'./js/modules/belge-tarayici.js?v=4'"),'Ana modül ön bellekte olmalı');
-  assert(shell.includes("loadScript?.('js/modules/belge-tarayici.js?v=4')"),'Menü rotası ana modülü aynı sürümle yüklemeli');
+  assert(sw.includes("'./js/modules/belge-tarayici.js?v=5'"),'Ana modül ön bellekte olmalı');
+  assert(shell.includes("loadScript?.('js/modules/belge-tarayici.js?v=5')"),'Menü rotası ana modülü aynı sürümle yüklemeli');
 }
 
 /* --- menü ve rota: araç kimliği korunur (izin/favori anahtarları), ad ve açıklama yenilenir --- */

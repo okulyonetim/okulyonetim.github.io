@@ -227,4 +227,16 @@ function dondurNokta(cx,cy,hw,hh,aci){const a=aci*Math.PI/180,c=Math.cos(a),s=Ma
   const n=[{x:.1,y:.1},{x:.9,y:.12},{x:.88,y:.9},{x:.12,y:.88}],kn=[[{x:.5,y:.05}],[],[],[{x:.06,y:.4}]],d=K.cerceveDondur(n,kn,1);
   assert.deepStrictEqual(d.kenar.map(e=>e.length),[1,1,0,0]);assert(Math.abs(d.kenar[1][0].x-.95)<1e-9&&Math.abs(d.kenar[1][0].y-.5)<1e-9);
 }
+/* ── yazıyı düzleştirme: dalgalı satırlar yatay olur, düz sayfa bozulmaz, yazısız görselde çalışmaz ── */
+{
+  const W=800,H=1100,ciz=g=>{const im=K.yeni(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const s=y+g(x),r=Math.floor((s-100)/40),t=(s-100)-r*40,h=(x-80)%12,ic=x>=80&&x<720&&r>=0&&r<22&&h<8&&(x-80)%96<84&&t>=0&&t<14&&(h<2||h>5||t<2||t>11),v=ic?30:240,p=(y*W+x)*4;
+    im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}return im};
+  const dalga=r=>{let en=0;for(const y0 of[180,500,860]){const l=[];for(let c=0;c<6;c++){let alt=-1;for(let y=y0-22;y<y0+22;y++){let n=0;for(let x=90+c*105;x<130+c*105;x++)if(r.data[(y*W+x)*4]<120)n++;if(n>12&&alt<0)alt=y}l.push(alt)}const t=l.map(v=>((v%40)+40)%40);en=Math.max(en,Math.max(...t)-Math.min(...t))}return en};
+  const k=[{x:0,y:0},{x:W-1,y:0},{x:W-1,y:H-1},{x:0,y:H-1}],egri=ciz(x=>9*Math.sin(x/110)),a=K.yaziCoz(egri,k,null);
+  assert(a&&a.satir>=20,'Satırlar bulunmalı');assert(a.once>3&&a.sonra<.8,'Satır dalgası giderilmeli: '+a.once+' → '+a.sonra);
+  const o=K.perspektif(egri,k,W,H,null,a);assert(dalga(egri)>6&&dalga(o)<=3,'Görselde satırlar yatay olmalı: '+dalga(egri)+' → '+dalga(o));
+  const d=K.yaziCoz(ciz(()=>0),k,null);assert(!d||Math.max(...d.c.map(Math.abs))*H<4,'Düz sayfa kaydırılmamalı');
+  const bos=K.yeni(W,H);bos.data.fill(230);assert.strictEqual(K.yaziCoz(bos,k,null),null);
+}
 console.log('Belge Tarayıcı çekirdeği testleri başarılı.');
