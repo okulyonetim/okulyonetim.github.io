@@ -118,7 +118,7 @@ const YARDIM={
 'settings:statistics':['Uygulamayı kimlerin ne kadar kullandığı.','Bir kişiye dokununca ayrıntısı açılır; Son bilgiler için “Yenile”ye dokunun'],
 'settings:social':['Okulun sosyal medya adresleri.','Adresleri yazıp kaydedin; ana sayfadaki simgeler bu adresleri açar'],
 'settings:app':['Ana sayfadaki kartlar ve düzeni.','Kartları açıp kapatın, sıralarını değiştirin'],
-'settings:storage':['Yedekler ve veri şablonları.','Yedeği buradan indirin; Geri yüklemeden önce yeni bir yedek alın']
+'settings:storage':['Yedekler ve çevrimdışı kullanım.','“Yedeği İndir” bütün kayıtları, belge ve resimleri tek dosyada indirir; “Çevrimdışı için indir” uygulamayı internetsiz kullanıma hazırlar; Geri yüklemeden önce yeni bir yedek alın']
 };
 /* Asistanın bildiği konuların ait olduğu sayfalar: bekleyen iş o sayfada en üste gelir. */
 const KONU={nobet:['duty'],defter:['duty'],kazanimDers:['plans','schedule'],kazanimGun:['plans','schedule'],yazili:['written'],analiz:['sinav-analizi','written'],belirli:['form-belirli'],oturma:['class-seats']};

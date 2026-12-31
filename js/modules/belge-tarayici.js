@@ -653,7 +653,7 @@ async function pdfUret(){
   }
 }
 async function reportEngine(){
-  if(!global.ReportEngine?.savePdfBlob)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
+  if(!global.ReportEngine?.savePdfBlob)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=19');
   if(!global.ReportEngine?.savePdfBlob)throw new Error('Dosya işlemleri hazır değil.');
   return global.ReportEngine;
 }

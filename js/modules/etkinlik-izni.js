@@ -133,7 +133,7 @@ function baglam(){
 async function belge(tur){
  await kaydet();
  const yukle=s=>global.AppLoader?.loadScript?.(s);
- if(!global.ReportEngine?.printReport)await yukle('js/modules/report-engine.js?v=18');
+ if(!global.ReportEngine?.printReport)await yukle('js/modules/report-engine.js?v=19');
  if(!global.OgretmenDosyasiCore)await yukle('js/modules/ogretmen-dosyasi-core.js?v=5');
  if(!global.WordOnizleme)await yukle('js/modules/word-onizleme.js?v=1');
  const b=baglam(),ad=`${tur==='olur'?'Etkinlik Oluru':'Etkinlik Dilekçesi'} - ${S.k.etkinlikler.length>1?hedefAdi(S.k):S.k.etkinlikler[0].ad}`,html=C[tur](S.k,b);

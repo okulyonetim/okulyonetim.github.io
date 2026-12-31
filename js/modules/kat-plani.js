@@ -12,7 +12,7 @@
 if(global.KatPlani)return;
 const D=document;
 const TIP='katPlanlari';
-const SRC=['js/modules/kat-plani-core.js?v=4','js/modules/kat-plani-simge.js?v=4','js/modules/kat-plani-image.js?v=4','js/modules/kat-plani-cizim.js?v=4'];
+const SRC=['js/modules/kat-plani-core.js?v=4','js/modules/kat-plani-simge.js?v=4','js/modules/kat-plani-image.js?v=5','js/modules/kat-plani-cizim.js?v=5'];
 const core=()=>global.KatPlaniCore,G=()=>global.KatPlaniSimge,Z=()=>global.KatPlaniCizim,IM=()=>global.KatPlaniImage;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -735,7 +735,7 @@ async function cikti(tur){
       }
       toast(L.length>1?L.length+' JPEG hazırlandı.':'JPEG hazırlandı.');
     }else if(tur==='yazdir'){
-      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
+      if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=19');
       if(!global.ReportEngine?.printReport)throw new Error('Yazdırma altyapısı yüklenemedi.');
       cBilgi('Sayfalar hazırlanıyor…');
       const govde=await Z().yazdirGovde(L.length,uret('A4',6.5));

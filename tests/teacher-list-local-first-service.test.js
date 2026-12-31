@@ -29,7 +29,7 @@ assert(service.includes("next={left:'center',center:'right',right:'left'}"),'Sü
 assert(service.includes('ReportEngine.printReport'),'A4/PDF çıktısı ortak ReportEngine üzerinden açılmalı.');
 assert(service.includes("width:${widthFor(c.key)}px"),'A4 çıktısı kaydedilmiş sütun genişliğini kullanmalı.');
 assert(service.includes("bs.yon==='landscape'?'yatay':'dikey'"),'Legacy portrait/landscape tercihi ReportEngine yönüne çevrilmeli.');
-assert(service.includes('exceljs/4.4.0/exceljs.min.js'),'ExcelJS yalnız dışa aktarma sırasında lazy-load edilmeli.');
+assert(service.includes('assets/vendor/exceljs.min.js'),'ExcelJS yalnız dışa aktarma sırasında lazy-load edilmeli.');
 assert(service.includes('uygulamaDosyaKaydet'),'Android Excel dışa aktarma ortak native kaydetme yardımcısını kullanmalı.');
 assert(service.includes('wb.xlsx.writeBuffer()'),'Excel çalışma kitabı istemci tarafında üretilmeli.');
 assert(service.includes('Math.round(widthFor(c.key)/7)'),'Excel çıktısı kaydedilmiş sütun genişliğini kullanmalı.');

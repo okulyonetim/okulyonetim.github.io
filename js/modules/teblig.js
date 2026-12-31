@@ -77,7 +77,7 @@ const belgeHtml=()=>kisiler().map(x=>`<div class="tbb-sayfa">${nusha(x)}<div cla
 async function yazdir(tur){
   if(!kisiler().length)return global.toast?.('Önce muhatap seçin.');
   try{
-    if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18');
+    if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=19');
     sakla();const b=tur==='belge';
     await global.ReportEngine.printReport(b?'Tebliğ-Tebellüğ Belgesi':'Tebliğ-Tebellüğ İmza Sirküsü',b?belgeHtml():sirkuHtml(),{fileName:b?'Teblig_Tebellug_Belgesi':'Teblig_Tebellug_Imza_Sirkusu',yon:'dikey',logoGoster:false,baslikGoster:false,tarihGoster:false,okulAdi:' ',ozellestirilebilir:false,duzenle:true,kenarBosluk:b?15:20,fontSize:11.5,extraHead:CSS,akis:true});
     render();

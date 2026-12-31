@@ -11,7 +11,7 @@ const C=global.AcilPlanCore,B=global.SinifBaglam,K=global.BrifingCore;
 if(!C||!B||!K)throw new Error('Acil Durum Eylem Planı için gerekli bileşenler yüklenmedi.');
 /* Plan kayıtları ve görselleri katPlanlari'ndadır: giriş yapan herkes okur, yönetim yazar. */
 const {esc}=C,{rows}=B,TIP='katPlanlari',KAT=TIP,ESKI='idariBilgiler',EK=['personel',TIP],MM=96/25.4,BOS_PAY=.97,OLCEK_ENCOK=1.7;
-const KAT_SRC=['js/modules/kat-plani-core.js?v=4','js/modules/kat-plani-simge.js?v=4','js/modules/kat-plani-cizim.js?v=4'];
+const KAT_SRC=['js/modules/kat-plani-core.js?v=4','js/modules/kat-plani-simge.js?v=4','js/modules/kat-plani-cizim.js?v=5'];
 const KAYNAK={oto:'Kendiliğinden dolduruldu',hazir:'Hazır bilgi',miras:'Önceki yılın planından',elle:'Elle yazıldı',bos:''};
 let S=null,unsubs=[],zaman=0,metin=null,gorunum='form';
 const resimBellek=new Map(),katBellek=new Map(),olcuBellek=new Map(),olcekBellek=new Map();

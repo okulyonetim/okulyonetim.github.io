@@ -24,7 +24,7 @@ const COL = {
   konusmalar:'oy_konusmalar', mesajlar:'oy_mesajlar', duyurular:'oy_duyurular', anketler:'oy_anketler', kullaniciIstatistikleri:'oy_kullaniciIstatistikleri', akademikTakvim:'oy_akademikTakvim', kontrolListeleri:'oy_kontrolListeleri',
   kontrolListeTamamlama:'oy_kontrolListeTamamlama', denemeSonuclari:'oy_denemeSonuclari', testSonuclari:'oy_testSonuclari', yillikPlanBasliklari:'oy_yillikPlanBasliklari', yillikPlanTanimlari:'oy_yillikPlanTanimlari',
   ogretmenYillikPlanSecimleri:'oy_ogretmenYillikPlanSecimleri', devamsizlikCizelgesi:'oy_devamsizlikCizelgesi', yillikPlanNotlari:'oy_yillikPlanNotlari',
-  ogretmenListeSablon:'oy_ogretmenListeSablon', ogretmenListeKayit:'oy_ogretmenListeKayit', toplantiCizelgesi:'oy_toplantiCizelgesi', idariBilgiler:'oy_idariBilgiler', yemekMenuleri:'oy_yemekMenuleri', kurulKomisyonlar:'oy_kurulKomisyonlar', tutanaklar:'oy_tutanaklar', dilekceKayitlari:'oy_dilekceKayitlari'
+  ogretmenListeSablon:'oy_ogretmenListeSablon', ogretmenListeKayit:'oy_ogretmenListeKayit', toplantiCizelgesi:'oy_toplantiCizelgesi', idariBilgiler:'oy_idariBilgiler', yemekMenuleri:'oy_yemekMenuleri', kurulKomisyonlar:'oy_kurulKomisyonlar', tutanaklar:'oy_tutanaklar', dilekceKayitlari:'oy_dilekceKayitlari', kullaniciTercihleri:'oy_kullaniciTercihleri', optikSablonlar:'oy_optikSablonlar'
 };
 window.firebaseConfig = firebaseConfig;
 window.VAPID_KEY = VAPID_KEY;
@@ -65,6 +65,7 @@ function dosyaDeposuHazirla(){
             xhr.send(form);
           });
           gorev.snapshot = { ref:r, bytesTransferred:boyut, totalBytes:boyut };
+          window.KorukDosyalar?.sakla?.(temiz, dosya);
           return gorev.snapshot;
         })();
         gorev.then = (a, b) => bitti.then(a, b);
@@ -72,8 +73,9 @@ function dosyaDeposuHazirla(){
         gorev.on = (olay, sonraki, hata, tamam) => { dinleyici.sonraki = sonraki; bitti.then(() => { if(sonraki) sonraki(gorev.snapshot); if(tamam) tamam(); }, e => { if(hata) hata(e); }); return () => {}; };
         return gorev;
       },
-      async getDownloadURL(){ return (await cagri('oku', temiz)).url; },
-      async delete(){ await cagri('sil', temiz); },
+      /* Ağ yoksa cihazdaki kopyanın adresi (js/core/cevrimdisi.js) döner; {ag:true} yalnız sunucu adresini ister. */
+      async getDownloadURL({ ag=false } = {}){ try{ return (await cagri('oku', temiz)).url; }catch(e){ const yerel = ag ? '' : await window.KorukDosyalar?.yerelAdres?.(temiz); if(yerel) return yerel; throw e; } },
+      async delete(){ await cagri('sil', temiz); window.KorukDosyalar?.sil?.(temiz); },
       async getMetadata(){ return { customMetadata:{} }; },
       async updateMetadata(m){ return m; }
     };
@@ -96,13 +98,14 @@ window.firebaseStorageHazirla = firebaseStorageHazirla;
     const hit=cache.get(key);if(hit&&hit.expires>Date.now())return hit.url;
     if(inFlight.has(key))return inFlight.get(key);
     const task=(async()=>{
+      if(navigator.onLine===false){const yerel=await window.KorukDosyalar?.yerelAdres?.(key);if(yerel)return yerel}
       const current=window.auth?.currentUser;
       if(!current||typeof current.getIdToken!=='function')throw new Error('Dosya bağlantısı için oturum gerekli.');
       const store=window.storage||window.firebaseStorageHazirla?.();
       if(!store)throw new Error('Supabase dosya servisi hazır değil.');
       const fresh=await store.ref(key).getDownloadURL();
-      if(!/^https?:\/\//i.test(String(fresh||'')))throw new Error('Dosya bağlantısı geçersiz.');
-      cache.set(key,{url:fresh,expires:Date.now()+TTL});
+      if(!/^(https?:\/\/|blob:)/i.test(String(fresh||'')))throw new Error('Dosya bağlantısı geçersiz.');
+      if(!/^blob:/.test(fresh))cache.set(key,{url:fresh,expires:Date.now()+TTL});
       return fresh;
     })().finally(()=>inFlight.delete(key));
     inFlight.set(key,task);
@@ -167,7 +170,7 @@ function firebaseyiBaslat(){
 }
 (function appNavigationBehaviorFeatureLoad(){if(document.querySelector('script[data-app-navigation-behavior]'))return;const script=document.createElement('script');script.src='js/core/app-navigation-behavior.js?v=949';script.async=false;script.dataset.appNavigationBehavior='';document.head.appendChild(script)})();
 (function teacherDeleteLifecycleFeatureLoad(){if(document.querySelector('script[data-teacher-delete-lifecycle]'))return;const script=document.createElement('script');script.src='js/core/teacher-delete-lifecycle.js?v=934';script.async=false;script.dataset.teacherDeleteLifecycle='';document.head.appendChild(script)})();
-(function loginSecurityFeatureLoad(){if(document.querySelector('script[data-login-security-feature]'))return;const script=document.createElement('script');script.src='js/core/login-security.js?v=889';script.async=false;script.dataset.loginSecurityFeature='';document.head.appendChild(script)})();
+(function loginSecurityFeatureLoad(){if(document.querySelector('script[data-login-security-feature]'))return;const script=document.createElement('script');script.src='js/core/login-security.js?v=890';script.async=false;script.dataset.loginSecurityFeature='';document.head.appendChild(script)})();
 (function dutyReportLivePlacesFeatureLoad(){if(document.querySelector('script[data-duty-report-live-places]'))return;const script=document.createElement('script');script.src='js/core/duty-report-live-places.js?v=913';script.async=false;script.dataset.dutyReportLivePlaces='';document.head.appendChild(script)})();
 (function dutyHolidayModeSourceFeatureLoad(){if(document.querySelector('script[data-duty-holiday-mode-source]'))return;const script=document.createElement('script');script.src='js/core/duty-holiday-mode-source.js?v=930';script.async=false;script.dataset.dutyHolidayModeSource='';document.head.appendChild(script)})();
 (function transportHolidayModeBridgeFeatureLoad(){if(document.querySelector('script[data-transport-holiday-mode-bridge]'))return;const script=document.createElement('script');script.src='js/core/transport-holiday-mode-bridge.js?v=931';script.async=false;script.dataset.transportHolidayModeBridge='';document.head.appendChild(script)})();
@@ -219,7 +222,7 @@ function firebaseyiBaslat(){
 (function readOptimizedSyncFeatureLoad(){
   if(document.querySelector('script[data-read-optimized-sync]'))return;
   const script=document.createElement('script');
-  script.src='js/core/read-optimized-sync.js?v=1113';
+  script.src='js/core/read-optimized-sync.js?v=1114';
   script.async=false;
   script.dataset.readOptimizedSync='';
   document.head.appendChild(script);

@@ -329,7 +329,7 @@ function storage(){
 <article class="ka-card"><div class="ka-card__body ka-stack" data-sync-status>
   <div><strong>🔄 Eşitleme Durumu</strong><div class="ka-muted">Bu cihazın diğer cihazlarla (telefon, bilgisayar, uygulama) veri eşitlemesi.</div></div>
   <div class="ka-stack" data-sync-status-body><div class="ka-muted">Okunuyor…</div></div>
-  <div class="ka-row ka-wrap"><button class="ka-btn ka-btn--primary ka-btn--sm" type="button" data-sync-now>Şimdi eşitle</button></div>
+  <div class="ka-row ka-wrap"><button class="ka-btn ka-btn--primary ka-btn--sm" type="button" data-sync-now>Şimdi eşitle</button><button class="ka-btn ka-btn--secondary ka-btn--sm" type="button" data-cevrimdisi-indir>Çevrimdışı için indir</button></div>
 </div></article>
 
 ${admin()&&window.KorukAutoBackup?`<article class="ka-card"><div class="ka-card__body ka-stack" data-autobackup>
@@ -341,57 +341,41 @@ ${admin()&&window.KorukAutoBackup?`<article class="ka-card"><div class="ka-card_
 </div></article>
 
 `:''}<article class="ka-card"><div class="ka-card__body ka-stack">
-  <div><strong>💾 Veri Yedekleme ve Aktarım</strong><div class="ka-muted">Tüm uygulama verilerini JSON formatında dışa aktarın veya içe aktarın.</div></div>
+  <div><strong>💾 Veri Yedekleme ve Aktarım</strong><div class="ka-muted">Bütün kayıtlar, yüklenen belgeler ve resimler tek dosyada iner.</div></div>
   <div class="ka-row">
-    <button class="ka-btn" type="button" data-storage-export>⬇ Yedeği İndir (JSON)</button>
+    <button class="ka-btn" type="button" data-storage-export${yedekSuruyor?' disabled':''}>⬇ Yedeği İndir</button>
     ${admin()?'<button class="ka-btn ka-btn--secondary" type="button" data-storage-import>⬆ Yedekten Geri Yükle</button>':''}
   </div>
-  <div class="ka-muted">Yedek dosyası cihazınızdaki IndexedDB verilerini içerir. Raporlar, programlar, öğrenci ve öğretmen kayıtları dahildir. Öğrenci Tanıma Formları bu cihazda saklanır ve yalnızca yönetici yedeğine eklenir.</div>
+  <div class="ka-stack" data-yedek-durum aria-live="polite">${yedekYazi}</div>
+  <div class="ka-muted">${admin()?'Bütün kullanıcıların kayıtları, öğrenci tanıma formları ve belge şablonları içindedir. Dosyada öğrenci bilgileri olduğu için güvenli yerde saklayın.':'Yalnız sizin görebildiğiniz kayıtlar ve belgeler iner.'}</div>
 </div></article>
 </section>`;}
+const yedekHazir=async()=>{await window.AppLoader?.loadScript?.('js/modules/yedek.js');if(!window.KorukYedek)throw new Error('Yedek bileşeni yüklenemedi.');return window.KorukYedek};
+/* Sayfa eşitleme sırasında yeniden çizilir; ilerleme ve sonuç yazısı burada tutulur. */
+let yedekYazi='',yedekSuruyor=false;
+const yedekDurum=t=>{yedekYazi=t;const k=document.querySelector('[data-yedek-durum]');if(k)k.innerHTML=t};
+/* Bütün kayıtlar, belgeler ve resimler tek .zip dosyasında (js/modules/yedek.js). Alınamayan olursa adıyla yazılır. */
 async function exportAllData(){
+  if(yedekSuruyor)return;yedekSuruyor=true;const dugme=()=>document.querySelector('[data-storage-export]');if(dugme())dugme().disabled=true;
   try{
-    toast?.('Veriler toplanıyor…');
-    const TYPES=window.KorukAutoBackup?.TYPES||['ogretmenler','dersProgrami','dersSaatleri','siniflar','ogrenciler','veliler','servisler','nobetAtamalari','nobetYerleri','sinavlar','denemeSinavlari','ogretmenIzinleri','notlar','yemekMenuleri','sosyalKulupler','belirliGunler','zumre','sokProgrami','bepPlani','dokumanlar','yoklama','konusmalar','mesajlar','anketler','akademikTakvim','kontrolListeleri','denemeSonuclari','testSonuclari','yillikPlanBasliklari','yillikPlanTanimlari','ogretmenYillikPlanSecimleri','toplantiCizelgesi','ogretmenListeSablon','ogretmenListeKayit','idariBilgiler','okulBilgileri','depolamaAyarlari','hatirlatmaAyarlari'];
-    const snapshot={exportTarihi:new Date().toISOString(),versiyon:2,veri:{}};
-    for(const t of TYPES){try{snapshot.veri[t]=arr(t)}catch(_){}}
-    /* Öğrenci Tanıma Formları cihaz içi depoda tutulur (senkronize değil); sağlık verisi içerdiği için yalnız yönetici yedeğine girer. */
-    if(admin()){try{await window.AppLoader?.loadScript?.('js/modules/student-intake.js');const forms=await window.StudentIntake?.store?.exportAll?.();if(Array.isArray(forms)&&forms.length)snapshot.tanimaFormlari=forms}catch(_){toast?.('Tanıma formları yedeğe eklenemedi.')}}
-    const json=JSON.stringify(snapshot,null,2);
-    const blob=new Blob([json],{type:'application/json'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;
-    const dateStr=new Date().toISOString().slice(0,10);
-    a.download=`koruk-asistan-yedek-${dateStr}.json`;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
-    toast?.('Yedek dosyası indirildi.');
-  }catch(e){toast?.('Yedek alınamadı: '+(e?.message||e));}
+    const Y=await yedekHazir(),o=await Y.hazirla(t=>yedekDurum(`<div class="ka-muted">${esc(t)}</div>`));
+    await Y.kaydet(o.blob,o.ad);
+    yedekDurum(`<div><strong>${o.eksik.length?'Yedek indirildi, bazı kısımlar eksik':'Yedek indirildi, eksik yok'}</strong><div class="ka-muted">${o.kayit} kayıt, ${o.dosya} belge ve resim, ${autoBackupBytes(o.blob.size)}.${navigator.onLine?'':' İnternet olmadığı için cihazdaki son hâliyle alındı.'}</div></div>${o.eksik.length?`<ul>${o.eksik.map(x=>`<li>${esc(x.ad)}: ${esc(x.neden)}</li>`).join('')}</ul>`:''}<details><summary>Yedeğin içindekiler</summary><ul>${o.ozet.map(([a,n])=>`<li>${esc(a)}: ${n}</li>`).join('')}</ul></details>`);
+    toast?.(o.eksik.length?'Yedek indirildi; eksik kalanlar sayfada yazıyor.':'Yedek dosyası indirildi.');
+  }catch(e){yedekDurum('');toast?.('Yedek alınamadı: '+(e?.message||e))}finally{yedekSuruyor=false;if(dugme())dugme().disabled=false}
 }
 async function importBackupData(file){
   if(!admin()){toast?.('Bu işlem için yönetici yetkisi gerekir.');return;}
   if(!file)return;
-  if(!confirm('DİKKAT: Yedekten geri yükleme mevcut verilerin üzerine yazar. Devam edilsin mi?'))return;
   try{
-    const text=await file.text();
-    const snapshot=JSON.parse(text);
-    if(!snapshot?.veri||typeof snapshot.veri!=='object')throw new Error('Geçersiz yedek dosyası formatı.');
-    let toplam=0,hata=0;
-    for(const[type,rows] of Object.entries(snapshot.veri)){
-      if(!Array.isArray(rows)||!window.COL?.[type])continue;
-      for(const row of rows){
-        const id=row.id||row.uid;
-        if(!id)continue;
-        try{await window.DeviceData?.set?.(type,window.COL[type],id,row,{merge:false});toplam++;}
-        catch(_){hata++;}
-      }
-    }
-    let formSayisi=0;
-    if(Array.isArray(snapshot.tanimaFormlari)&&snapshot.tanimaFormlari.length){try{await window.AppLoader?.loadScript?.('js/modules/student-intake.js');formSayisi=await window.StudentIntake?.store?.importAll?.(snapshot.tanimaFormlari)||0}catch(_){hata++}}
-    toast?.(`Geri yükleme tamamlandı: ${toplam} kayıt işlendi${formSayisi?`, ${formSayisi} tanıma formu`:''}${hata?`, ${hata} hata`:''}.`);
-    window.SyncEngine?.schedule?.(60);
-  }catch(e){toast?.('Geri yükleme başarısız: '+(e?.message||e));}
+    const Y=await yedekHazir(),yaz=t=>yedekDurum(`<div class="ka-muted">${esc(t)}</div>`);yaz('Yedek okunuyor…');
+    const paket=await Y.ac(file),plan=await Y.farklar(paket),n=plan.reduce((a,x)=>a+x[1].length,0),dosya=paket.zip?Object.values(paket.zip.files).filter(f=>!f.dir&&f.name.startsWith('dosyalar/')).length:0;
+    if(!n&&!dosya&&!paket.yedek.tanimaFormlari?.length){yedekDurum('');toast?.('Yedekteki kayıtlar uygulamadakilerle aynı; değişecek bir şey yok.');return}
+    if(!confirm(`DİKKAT: ${new Date(paket.yedek.exportTarihi).toLocaleString('tr-TR')} tarihli yedekten ${n} kayıt mevcut hâlinin üzerine yazılacak (${plan.map(([t,l])=>`${Y.ad(t)} ${l.length}`).join(', ')||'kayıt yok'}).${n>15000?' Sunucunun günlük yazma hakkı 20.000 kayıttır; kalanı ertesi gün gönderilir.':''} Yedekten sonra eklenen kayıtlar silinmez. Devam edilsin mi?`)){yedekDurum('');return}
+    const s=await Y.geriYukle(paket,plan,yaz);
+    yedekDurum(s.hata.length?`<strong>Yüklenemeyenler</strong><ul>${s.hata.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:'');
+    toast?.(`Geri yükleme tamamlandı: ${s.kayit} kayıt${s.dosya?`, ${s.dosya} dosya`:''}${s.form?`, ${s.form} tanıma formu`:''}${s.hata.length?`, ${s.hata.length} hata`:''}.`);
+  }catch(e){yedekDurum('');toast?.('Geri yükleme başarısız: '+(e?.message||e));}
 }
 function autoBackupBytes(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 async function renderAutoBackup(out){
@@ -413,6 +397,9 @@ function syncVersionText(){
     return '—';
   })());
 }
+/* Cihazda internetsiz açılmaya hazır olanlar */
+let cevrimdisiYazi='—';
+async function cevrimdisiOku(){const D=window.KorukDosyalar;if(!D)return;try{const[l,d,v]=await Promise.all([D.listeDurumu(),D.dosyaDurumu(),D.varlikDurumu()]);cevrimdisiYazi=l.hazir===l.toplam&&d.hazir===d.toplam&&v.hazir===v.toplam?'Her şey hazır':`${l.hazir}/${l.toplam} liste, ${d.hazir}/${d.toplam} belge${v.paketli?'':`, ${v.hazir}/${v.toplam} uygulama dosyası`}`}catch(_){}const k=document.querySelector('[data-cevrimdisi-ozet]');if(k)k.textContent=cevrimdisiYazi}
 async function renderSyncStatus(out){
   const box=out.querySelector('[data-sync-status-body]'),E=window.SyncEngine;if(!box)return;
   if(!E?.status){box.innerHTML='<div class="ka-muted">Eşitleme motoru henüz hazır değil.</div>';return}
@@ -428,16 +415,18 @@ async function renderSyncStatus(out){
     +row('Sunucuya yazılamayan kayıt',`<span class="ka-badge ka-badge--${st.failed?'danger':'success'}">${st.failed}</span>`)
     +(st.failed?`<div class="ka-muted">${esc(String(st.failedItems.at(-1)?.error||'').slice(0,180))} · Bu kayıtlar yalnız bu cihazda görünür.</div><div class="ka-row"><button class="ka-btn ka-btn--secondary ka-btn--sm" type="button" data-sync-retry>Yeniden gönder</button></div>`:'')
     +row('Son sunucu eşitlemesi',`<span>${esc(syncAgo(st.lastSyncAt))}</span>`)
+    +row('Çevrimdışı hazır',`<span data-cevrimdisi-ozet>${esc(cevrimdisiYazi)}</span>`)
     +row('Sürüm',`<span>${esc(ver)}</span>`)
     +(hint?`<div class="ka-muted">${esc(hint)}</div>`:'')
     +'<div class="ka-muted">Cihazlarda aynı sürüm çalışmalı: eski sürüm, diğer cihazlardaki değişiklikleri geç görür ya da geç bildirir.</div>';
 }
 function bindSyncStatus(out){
   const card=out.querySelector('[data-sync-status]');if(!card)return;
-  renderSyncStatus(out);
+  renderSyncStatus(out);cevrimdisiOku();
   const timer=setInterval(()=>{if(!card.isConnected){clearInterval(timer);return}renderSyncStatus(out)},5000);
   card.addEventListener('click',async e=>{
-    const E=window.SyncEngine,now=e.target.closest('[data-sync-now]'),retry=e.target.closest('[data-sync-retry]');
+    const E=window.SyncEngine,now=e.target.closest('[data-sync-now]'),retry=e.target.closest('[data-sync-retry]'),indir=e.target.closest('[data-cevrimdisi-indir]');
+    if(indir){indir.disabled=true;try{if(!navigator.onLine)throw new Error('internet bağlantısı yok');const o=await window.KorukDosyalar.hepsiniHazirla(t=>{const k=document.querySelector('[data-cevrimdisi-ozet]');cevrimdisiYazi=t;if(k)k.textContent=t});await cevrimdisiOku();toast?.(o.liste.eksik.length||o.dosya.eksik.length?'Bazıları indirilemedi; biraz sonra yeniden deneyin.':'Uygulama çevrimdışı kullanıma hazır.')}catch(err){await cevrimdisiOku();toast?.('İndirilemedi: '+(err?.message||err))}indir.disabled=false;return}
     if(now){now.disabled=true;try{await E?.flush?.();await E?.sync?.(undefined,{force:true,manual:true});toast?.('Eşitlendi.')}catch(err){toast?.('Eşitlenemedi: '+(err?.message||err))}now.disabled=false;renderSyncStatus(out)}
     else if(retry){retry.disabled=true;try{const n=await E?.retryFailed?.();toast?.(n?`${n} kayıt yeniden gönderiliyor.`:'Yeniden gönderilecek kayıt yok.');await E?.flush?.()}catch(err){toast?.('Gönderilemedi: '+(err?.message||err))}renderSyncStatus(out)}
   });
@@ -452,7 +441,7 @@ function bindStorage(out){
   out.querySelector('[data-storage-export]')?.addEventListener('click',exportAllData);
   out.querySelector('[data-storage-import]')?.addEventListener('click',()=>{
     let inp=out.querySelector('[data-storage-import-input]');
-    if(!inp){inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.hidden=true;inp.dataset.storageImportInput='';out.appendChild(inp);inp.addEventListener('change',async()=>{const f=inp.files?.[0];inp.value='';if(f)await importBackupData(f)});}
+    if(!inp){inp=document.createElement('input');inp.type='file';inp.accept='.zip,.json,application/zip,application/json';inp.hidden=true;inp.dataset.storageImportInput='';out.appendChild(inp);inp.addEventListener('change',async()=>{const f=inp.files?.[0];inp.value='';if(f)await importBackupData(f)});}
     inp.click();
   });
   out.querySelectorAll('[data-storage-sablon-sil]').forEach(b=>b.addEventListener('click',async()=>{

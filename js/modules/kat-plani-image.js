@@ -12,8 +12,8 @@ const num=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:d};
 const MAX_EDGE=3200;                    /* çalışma tuvalinin en uzun kenarı */
 const SAKLA_KENAR=2400;                 /* kayıtlı altlığın en uzun kenarı (üst sınır) */
 const HEDEF_BAYT=520*1024;              /* base64 ile ~700 KB: 1 MiB belge sınırının altında */
-const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFJS='assets/vendor/pdf/pdf.min.js';
+const PDFJS_WORKER='assets/vendor/pdf/pdf.worker.min.js';
 
 const VARSAYILAN={mod:'auto',renk:'tum',esik:14,silik:35,kalin:1};
 function secenek(o){

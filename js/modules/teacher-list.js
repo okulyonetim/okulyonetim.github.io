@@ -4,7 +4,7 @@
  */
 (function(global){
 'use strict';
-const CORE='js/modules/teacher-list-core.js?v=1067';
+const CORE='js/modules/teacher-list-core.js?v=1068';
 const STUDENT_PAGE='js/modules/student-list-page.js?v=1069';
 let corePromise=null,pagePromise=null;
 const GLOBAL='__GENEL__';

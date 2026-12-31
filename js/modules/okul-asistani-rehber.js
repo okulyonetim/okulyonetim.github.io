@@ -118,7 +118,7 @@ const AYARLAR={
 'settings:statistics':['Kullanıcı İstatistikleri','kullanıcı istatistikleri; kim girdi; kimler kullanıyor; kullanım istatistiği; son giriş'],
 'settings:social':['Sosyal Medya','sosyal medya; instagram adresi; facebook; okul web sitesi adresi'],
 'settings:app':['Ana Sayfa','ana sayfa kartları; ana sayfa düzeni; ana sayfayı düzenle; kartların sırası; konum ayarı'],
-'settings:storage':['Veriler','yedek al; yedekle; yedekten geri yükle; veriler; depolama; şablon indir']
+'settings:storage':['Veriler','yedek al; yedekle; çevrimdışı kullanım; internetsiz kullan; yedekten geri yükle; veriler; depolama; şablon indir']
 };
 const norm=v=>String(v||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/['’]/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 /* İşi anlatmayan sözcükler: hangi sayfanın istendiğini belirlemez. */

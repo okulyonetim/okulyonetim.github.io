@@ -1,12 +1,13 @@
 /* Koruk Asistan — Otomatik cihaz yedeği (Firestore/sunucu gerektirmez)
  * Uygulama açıldığında (günde en çok bir kez) cihazdaki yerel verinin (AppStore/IndexedDB) tam bir kopyası
- * bu cihazda ayrı bir IndexedDB deposuna yazılır; son 7 yedek saklanır. Yedek biçimi Ayarlar > Veriler'deki
- * elle JSON yedeğiyle aynıdır, bu yüzden "Yedekten Geri Yükle" ile geri yüklenir. Yalnız yönetici hesaplarında çalışır. */
+ * bu cihazda ayrı bir IndexedDB deposuna yazılır; son 7 yedek saklanır. Yedek biçimi eski
+ * JSON yedeğiyle aynıdır, bu yüzden "Yedekten Geri Yükle" ile geri yüklenir. Yalnız yönetici hesaplarında çalışır. */
 (function(global){
 'use strict';
 if(global.KorukAutoBackup)return;
 const DB_NAME='koruk-auto-backup',KEEP=7,DAY=86400000,PREF='ka-auto-backup',DELAY=20000;
-const TYPES=['ogretmenler','dersProgrami','dersSaatleri','siniflar','ogrenciler','veliler','servisler','nobetAtamalari','nobetYerleri','sinavlar','denemeSinavlari','ogretmenIzinleri','notlar','yemekMenuleri','sosyalKulupler','belirliGunler','zumre','sokProgrami','bepPlani','dokumanlar','yoklama','konusmalar','mesajlar','anketler','akademikTakvim','kontrolListeleri','denemeSonuclari','testSonuclari','yillikPlanBasliklari','yillikPlanTanimlari','ogretmenYillikPlanSecimleri','toplantiCizelgesi','ogretmenListeSablon','ogretmenListeKayit','idariBilgiler','okulBilgileri','depolamaAyarlari','hatirlatmaAyarlari'];
+/* Bütün koleksiyonlar: liste window.COL'dan gelir, yeni eklenen kendiliğinden girer. Haberler ve bildirim jetonları yedeklenmez. */
+const tipler=()=>[...Object.keys(global.COL||{}),'ogrenciler'].filter(t=>!['cihazlar','haberler'].includes(t));
 const user=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
 const isAdmin=()=>user().admin===true;
 function prefs(){try{return JSON.parse(localStorage.getItem(PREF)||'{}')||{}}catch(_){return{}}}
@@ -28,7 +29,7 @@ const asPromise=req=>new Promise((res,rej)=>{req.onsuccess=()=>res(req.result);r
 
 function snapshot(){
   const veri={};let count=0;
-  for(const t of TYPES){try{const rows=global.AppStore?.data?.(t);if(Array.isArray(rows)&&rows.length){veri[t]=rows;count+=rows.length}}catch(_){}}
+  for(const t of tipler()){try{const rows=global.AppStore?.data?.(t);if(Array.isArray(rows)&&rows.length){veri[t]=rows;count+=rows.length}}catch(_){}}
   return{snapshot:{exportTarihi:new Date().toISOString(),versiyon:2,otomatik:true,veri},count}}
 
 async function list(){
@@ -59,5 +60,5 @@ async function check(){
   try{await backupNow();return true}catch(e){console.warn('[Otomatik yedek]',e?.message||e);setPrefs({error:String(e?.message||e)});return false}}
 function schedule(){clearTimeout(timer);timer=setTimeout(check,DELAY)}
 global.addEventListener('koruk:app-ready',schedule);
-global.KorukAutoBackup={TYPES,enabled,setEnabled,list,get,remove,backupNow,check,due,snapshot,KEEP,lastError:()=>prefs().error||'',lastTime:()=>Number(prefs().last)||0};
+global.KorukAutoBackup={get TYPES(){return tipler()},enabled,setEnabled,list,get,remove,backupNow,check,due,snapshot,KEEP,lastError:()=>prefs().error||'',lastTime:()=>Number(prefs().last)||0};
 })(window);

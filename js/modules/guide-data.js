@@ -1427,7 +1427,7 @@ const D={
     {
       id:'ayarlar-veriler',kategori:'ayarlar',ikon:'⚙️',baslik:'Ayarlar ve Veriler',
       ozet:'Hesap, akademik yapı ve sistem ayarlarına ulaşın; verilerinizin yedeğini alın.',
-      anahtar:'ayarlar veriler yedek yedekleme json geri yükle depolama sınırları güncellemeleri kontrol et ders saatleri okul bilgileri kullanıcı roller görünüm tema',
+      anahtar:'ayarlar veriler yedek yedekleme çevrimdışı internetsiz zip geri yükle depolama sınırları güncellemeleri kontrol et ders saatleri okul bilgileri kullanıcı roller görünüm tema',
       ne:'**Ayarlar** sayfası ayarları üç grupta toplar: **Hesap ve Güvenlik**, **Akademik Yapı** ve **Sistem Yönetimi**. **Veriler** sayfası depolama sınırlarını gösterir ve tüm uygulama verilerinin yedeğini almayı sağlar.',
       yol:['Ben','Ayarlar'],
       yolNot:'Hangi ayarları göreceğiniz hesabınızın yetkisine göre değişir. **Veriler** için **Ben › Ayarlar › Sistem Yönetimi › Veriler** yolunu kullanın.',
@@ -1450,10 +1450,10 @@ const D={
           ]
         },
         {
-          id:'veriler-yedek',baslik:'Veri yedekleme',dosya:'veriler-yedek.webp',alt:'Veriler sayfası: Yedeği İndir (JSON) ve Yedekten Geri Yükle düğmeleri',
+          id:'veriler-yedek',baslik:'Veri yedekleme',dosya:'veriler-yedek.webp',alt:'Veriler sayfası: Yedeği İndir ve Yedekten Geri Yükle düğmeleri',
           cekim:{rota:['settings','data'],adimlar:[['goster','[data-storage-export]']]},
           isaretler:[
-            {n:1,baslik:'Yedeği İndir (JSON)',aciklama:'Uygulamadaki verilerin yedeğini “koruk-asistan-yedek-TARİH.json” dosyası olarak indirir.',sec:'[data-storage-export]'},
+            {n:1,baslik:'Yedeği İndir',aciklama:'Bütün kayıtları, yüklenen belgeleri ve resimleri “koruk-asistan-yedek-TARİH.zip” dosyası olarak indirir.',sec:'[data-storage-export]'},
             {n:2,baslik:'Yedekten Geri Yükle',aciklama:'Yalnızca yönetici hesaplarında görünür. Seçtiğiniz yedek dosyasındaki kayıtları mevcut verilerin üzerine yazar.',sec:'[data-storage-import]'}
           ]
         }
@@ -1463,9 +1463,9 @@ const D={
         {baslik:'Grubu açın',metin:'**Hesap ve Güvenlik**, **Akademik Yapı** ya da **Sistem Yönetimi** grubuna dokunun ve ilgili ayarı seçin.',ekran:'ayarlar-ana',isaret:2},
         {baslik:'Güncellemeleri kontrol edin',metin:'**Hesap ve Güvenlik** grubundaki **Güncellemeleri Kontrol Et** ayarı mevcut sürümü gösterir; Android uygulamasında yeni sürümü buradan yükleyebilirsiniz.'},
         {baslik:'Veriler sayfasına gidin',metin:'**Ben › Ayarlar › Sistem Yönetimi** altından **Veriler** sayfasını açın.',ekran:'veriler-sayfa',isaret:1},
-        {baslik:'Yedek alın',metin:'**Yedeği İndir (JSON)** düğmesine dokunun. “Yedek dosyası indirildi.” bildirimi çıkar ve dosya cihazınıza kaydedilir.',ekran:'veriler-yedek',isaret:1}
+        {baslik:'Yedek alın',metin:'**Yedeği İndir** düğmesine dokunun. Dosya cihazınıza kaydedilir; altında kaç kayıt ve belge indiği, alınamayan varsa adı yazar.',ekran:'veriler-yedek',isaret:1}
       ],
-      kayit:'Yedek indirme verileri değiştirmez; yalnızca bir dosya oluşturur ve “Yedek dosyası indirildi.” bildirimi gösterir. Yedekten geri yükleme ise mevcut kayıtların üzerine yazar; bu yüzden önce “DİKKAT: Yedekten geri yükleme mevcut verilerin üzerine yazar. Devam edilsin mi?” onayı sorulur. Bitince “Geri yükleme tamamlandı: N kayıt işlendi” bildirimi çıkar.',
+      kayit:'Yedek indirme verileri değiştirmez; yalnızca bir dosya oluşturur ve “Yedek dosyası indirildi.” bildirimi gösterir. Yedekten geri yükleme ise mevcut kayıtların üzerine yazar; bu yüzden önce kaç kaydın değişeceğini yazan bir onay sorulur. Bitince “Geri yükleme tamamlandı: N kayıt” bildirimi çıkar.',
       uyarilar:[
         'Yedek dosyası öğrenci, öğretmen ve veli bilgileri gibi **kişisel veriler** içerir. Dosyayı güvenli bir yerde saklayın, başkalarıyla paylaşmayın.',
         '**Yedekten Geri Yükle** geri alınamayan sonuçlar doğurabilir: yedekteki kayıtlar mevcut kayıtların üzerine yazılır. Yalnızca ne yaptığınızdan eminseniz ve yönetici hesabıyla kullanın.',
@@ -1473,7 +1473,7 @@ const D={
       ],
       sorunlar:[
         {s:'Yedekten Geri Yükle düğmesi görünmüyor.',c:'Bu düğme yalnızca yönetici hesaplarında görünür. Yönetici dışındaki bir hesapla “Bu işlem için yönetici yetkisi gerekir.” uyarısı alırsınız.'},
-        {s:'“Geçersiz yedek dosyası formatı” hatası alıyorum.',c:'Seçtiğiniz dosya bu uygulamanın indirdiği bir yedek dosyası (.json) değildir. “koruk-asistan-yedek-…json” dosyasını seçin.'},
+        {s:'“Geçersiz yedek dosyası formatı” hatası alıyorum.',c:'Seçtiğiniz dosya bu uygulamanın indirdiği bir yedek değildir. “koruk-asistan-yedek-…zip” dosyasını açmadan seçin; eski .json yedekleri de yüklenir.'},
         {s:'Bir ayarı Ayarlar listesinde göremiyorum.',c:'Ayarlar yetkinize göre listelenir. Gereken ayara erişiminiz yoksa uygulama yöneticisine başvurun.'}
       ],
       iliskili:['hakkinda','giris-gezinme']

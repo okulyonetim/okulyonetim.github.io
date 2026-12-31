@@ -190,7 +190,7 @@ function rapor(tur,d=donemi()){const l=belgeler(d);return l.map(tur==='kisi'?kis
 async function yazdir(tur){
   const l=belgeler();if(!l.length)return global.toast?.('Önce en az bir evrak seçin ve muhatabını belirleyin.');
   try{
-    if(!global.ReportEngine?.printReport)await global.AppLoader.loadScript('js/modules/report-engine.js?v=18');
+    if(!global.ReportEngine?.printReport)await global.AppLoader.loadScript('js/modules/report-engine.js?v=19');
     const d=donemi(),yatay=tur==='cizelge',ad=tur==='cizelge'?'Evrak Teslim İmza Çizelgesi':tur==='kisi'?'Kişiye Özel Evrak Teslim Tebliği':DONEM_KONU[d].baslik;
     return await global.ReportEngine.printReport(ad,rapor(tur),{fileName:tur==='cizelge'?`Evrak_Teslim_Imza_Cizelgesi_${d}`:`${DONEM_KONU[d].dosya}${tur==='kisi'?'_Kisiye_Ozel':''}`,yon:yatay?'yatay':'dikey',logoGoster:false,baslikGoster:false,tarihGoster:false,ozellestirilebilir:false,duzenle:true,okulAdi:' ',kenarBosluk:yatay?15:20,fontSize:yatay?8.5:11.5,extraHead:RAPOR_CSS+(yatay?CIZELGE_CSS:''),akis:true});
   }catch(e){global.toast?.(e?.message||'Belge oluşturulamadı.')}

@@ -6,7 +6,7 @@ const shell=fs.readFileSync('js/core/shell-ui.js','utf8');
 
 assert(!fs.existsSync('js/map-libs.js'),'Ayrı map-libs.js geri dönmemeli.');
 assert(!fs.existsSync('js/harita.js'),'Emekli root harita.js geri dönmemeli.');
-for(const token of ["LEAFLET_JS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'","LEAFLET_CSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'",'function leafletCssReady()','function leafletJsReady()','async function ensureLibs()','global.HaritaUI={']) assert(map.includes(token),`Harita tek-dosya sözleşmesi eksik: ${token}`);
+for(const token of ["LEAFLET_JS='assets/vendor/leaflet/leaflet.js'","LEAFLET_CSS='assets/vendor/leaflet/leaflet.css'",'function leafletCssReady()','function leafletJsReady()','async function ensureLibs()','global.HaritaUI={']) assert(map.includes(token),`Harita tek-dosya sözleşmesi eksik: ${token}`);
 assert(!map.includes("loadScript?.('js/map-libs.js')"),'Harita eski map-libs loader yoluna dönmemeli.');
 assert(!map.includes('global.MapLibs'),'MapLibs global köprüsü geri dönmemeli.');
 assert(map.includes("link.dataset.korukExternal='leaflet'"),'Leaflet vendor CSS capability olarak işaretlenmeli.');

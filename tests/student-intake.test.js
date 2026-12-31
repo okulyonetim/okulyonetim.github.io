@@ -146,7 +146,7 @@ assert.strictEqual(T.validate({d:{veliAdres:'x'.repeat(400)},yakinlar:[],kardesl
   assert(sw.includes("'./js/modules/student-intake.js'"),'SW önbelleği');
   assert(dir.includes("['intake','Tanıma Formu']")&&dir.includes('StudentIntake?.hydrate'),'Sekme bağlantısı');
   assert(cls.includes('data-cmp-intake-bulk')&&cls.includes('Tanıma Formlarını Toplu Yazdır')&&cls.includes('StudentIntake?.openBulk'),'Toplu yazdır butonu');
-  assert(set.includes('tanimaFormlari')&&set.includes('StudentIntake?.store?.importAll'),'Yedek bağlantısı');
+  assert(set.includes('js/modules/yedek.js')&&rd('js/modules/yedek.js').includes('tanimaFormlari')&&/formlar\(\)\)\?\.importAll/.test(rd('js/modules/yedek.js')),'Yedek bağlantısı');
   assert(!/firebase|Firestore|SyncEngine|DeviceData|fetch\(/.test(src.replace(/\/\*[\s\S]*?\*\//g,'')),'Form modülü ağa/senkrona dokunmamalı');
   assert(!/console\.(log|info|warn)/.test(src),'Kişisel veri loglanmamalı');
   assert(!/createElement\(\s*['"]style['"]/.test(src),'Stil enjeksiyonu yok');

@@ -7,8 +7,8 @@
 if(global.LoginSecurityFeature)return;
 
 const STATS_TYPE='kullaniciIstatistikleri';
-const LEAFLET_JS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-const LEAFLET_CSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+const LEAFLET_JS='assets/vendor/leaflet/leaflet.js';
+const LEAFLET_CSS='assets/vendor/leaflet/leaflet.css';
 let locationAttempted=false,locationSaving=false,locationSaved=false,leafletPromise=null,loginMap=null,locationLayer=null,loginMarkers=new Map(),lastMapSignature='',mapFitted=false,observer=null;
 /* Konum bölümünün süzgeci: yalnız kişilerin son girişi ya da bütün girişler; platform */
 const KONUM={hepsi:false,platform:'',cok:false};

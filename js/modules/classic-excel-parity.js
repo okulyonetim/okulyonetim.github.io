@@ -11,7 +11,7 @@ const norm=v=>String(v??'').toLocaleUpperCase('tr').replace(/\./g,'').replace(/\
 let observer=null,scheduled=false,busy=false;
 function can(key){return global.PermissionService?.can?.(key,'edit')??true}
 function loadScript(src,test){if(test())return Promise.resolve();return new Promise((ok,no)=>{const old=[...document.scripts].find(s=>s.src===src);if(old){old.addEventListener('load',ok,{once:true});old.addEventListener('error',no,{once:true});return}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-const ensureXlsx=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>!!global.XLSX);
+const ensureXlsx=()=>loadScript('assets/vendor/xlsx.full.min.js',()=>!!global.XLSX);
 async function workbook(file){await ensureXlsx();return global.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true})}
 function sheetRows(wb,name=wb.SheetNames[0]){const ws=wb.Sheets[name];if(!ws)throw new Error('Excel sayfası okunamadı.');return global.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null})}
 function headerIndex(data,test){return data.findIndex(r=>Array.isArray(r)&&test(r))}

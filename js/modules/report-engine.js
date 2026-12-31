@@ -8,7 +8,7 @@
 if(global.ReportEngine)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PX_PER_MM=96/25.4;
-const JSPDF_SRC='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const JSPDF_SRC='assets/vendor/jspdf.umd.min.js';
 let pdfObjectUrl=null,reportBackBound=false,nativeBackBound=false;
 function fileName(v){return String(v||'Koruk_Rapor').replace(/[^\w\sÇĞİÖŞÜçğıöşü-]/g,'').trim().replace(/\s+/g,'_')||'Koruk_Rapor';}
 function pdfFileName(v,def='Koruk_Belge'){let s=String(v||def).trim().replace(/[\u0000-\u001f<>:"/\\|?*]+/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/g,'');if(!s)s=def;if(!/\.pdf$/i.test(s))s+='.pdf';return s;}

@@ -6,8 +6,9 @@
 (function(g){if(g.KaPrefs)return;g.KaPrefs=Object.freeze({get(k,d=''){try{const v=g.localStorage?.getItem('ka-pref:'+k);return v==null?d:v}catch(_){return d}},set(k,v){try{g.localStorage?.setItem('ka-pref:'+k,String(v))}catch(_){}},
 /* Hesap bazlı küçük tercih eşitlemesi: kullanıcının kendi oy_kullaniciTercihleri/{uid} belgesi (mevcut kural, yeni koleksiyon yok). Hata/çevrimdışıysa sessizce yerel çalışır. */
 remoteRef(){try{const u=g.auth?.currentUser;return u&&g.db?g.db.collection('oy_kullaniciTercihleri').doc(u.uid):null}catch(_){return null}},
-remoteGet(){const r=this.remoteRef();return r?r.get().then(d=>d.exists?d.data():null).catch(()=>null):Promise.resolve(null)},
-remoteSet(obj){const r=this.remoteRef();return r?r.set(obj,{merge:true}).catch(()=>{}):Promise.resolve()},
+remoteGet(){const r=this.remoteRef(),u=g.auth?.currentUser?.uid||'';return r?r.get().then(d=>{const v=d.exists?d.data():null;if(v&&!d.metadata?.fromCache)g.KorukLocalFirst?.meta?.(u,'tercihBelgesi',v)?.catch?.(()=>{});return v}).catch(()=>g.KorukLocalFirst?.meta?.(u,'tercihBelgesi')||null).catch(()=>null):Promise.resolve(null)},
+/* İnternet yokken yazılan, uygulama kapansa da kaybolmayan yazma kuyruğuna girer. */
+remoteSet(obj){const r=this.remoteRef(),u=g.auth?.currentUser?.uid||'';if(!r)return Promise.resolve();const L=g.KorukLocalFirst;if(g.navigator?.onLine===false&&L?.queue)return L.queue(u,{kind:'set-doc',collection:'oy_kullaniciTercihleri',id:u,data:obj,merge:true}).catch(()=>{});return r.set(obj,{merge:true}).catch(()=>{})},
 /* Aynı belgeyi canlı dinler (tek dinleyici, çok abone): başka cihazdaki değişiklik gelince fn(veri) çağrılır; abone olunca son bilinen veri hemen verilir. Yerel yazma yankıları ve önbellek anlık görüntüleri atlanır. */
 remoteListen(fn){
   if(typeof fn!=='function')return null;
@@ -19,7 +20,7 @@ remoteListen(fn){
     hub.uid=uid;hub.has=false;hub.last=null;
     try{hub.off=ref.onSnapshot({includeMetadataChanges:true},snap=>{
       if(snap.metadata?.fromCache||snap.metadata?.hasPendingWrites||(g.auth?.currentUser?.uid||'')!==hub.uid)return;
-      hub.has=true;hub.last=snap.exists?snap.data():null;
+      hub.has=true;hub.last=snap.exists?snap.data():null;if(hub.last)g.KorukLocalFirst?.meta?.(hub.uid,'tercihBelgesi',hub.last)?.catch?.(()=>{});
       hub.fns.forEach(f=>{try{f(hub.last)}catch(e){console.warn('[KaPrefs]',e?.message||e)}});
     },()=>{hub.off=null})}catch(_){hub.off=null}
   }else if(hub.has)Promise.resolve().then(()=>{if(hub.fns.has(fn))fn(hub.last)});
@@ -112,8 +113,20 @@ async function deviceAdd(type,collection,data,{id=null}={}){beginDeviceWrite(typ
 async function deviceUpdate(type,collection,id,data){if(!id)throw new Error('id-gerekli');beginDeviceWrite(type);try{const rows=deviceList(type),i=rows.findIndex(x=>x?.id===id),patch=writeTimestamp(data),row=i>=0?{...rows[i],...patch}:{id,...patch},next=i>=0?rows.map((x,n)=>n===i?row:x):[...rows,row];await devicePersist(type,next);await queue(uid(),{kind:'update-doc',collection,id,data:patch,dataType:type});AppStore.set('ui.pendingWrites',(await pending()).length);return row}finally{endDeviceWrite(type)}}
 async function deviceSet(type,collection,id,data,{merge=false}={}){if(!id)throw new Error('id-gerekli');beginDeviceWrite(type);try{const rows=deviceList(type),i=rows.findIndex(x=>x?.id===id),patch=writeTimestamp(data),row=merge&&i>=0?{...rows[i],...patch}:{id,...patch},next=i>=0?rows.map((x,n)=>n===i?row:x):[...rows,row];await devicePersist(type,next);await queue(uid(),{kind:'set-doc',collection,id,data:patch,merge,dataType:type});AppStore.set('ui.pendingWrites',(await pending()).length);return row}finally{endDeviceWrite(type)}}
 async function deviceRemove(type,collection,id){if(!id)throw new Error('id-gerekli');beginDeviceWrite(type);try{await devicePersist(type,deviceList(type).filter(x=>x?.id!==id));const u=uid();if(u)await tombstone(u,type,id,true);await queue(u,{kind:'delete-doc',collection,id,tombType:type,tombId:id,dataType:type});AppStore.set('ui.pendingWrites',(await pending()).length);return true}finally{endDeviceWrite(type)}}
+/* Toplu yazma (yedekten geri yükleme): liste bir kez saklanır, işlemler kuyruğa tek seferde girer; silinmiş işareti kalkar. satirlar: [{id,…}] */
+async function deviceSetMany(type,collection,satirlar){
+  const l=(satirlar||[]).filter(x=>x?.id),u=uid();if(!l.length||!u)return 0;
+  beginDeviceWrite(type);
+  try{
+    const simdi=new Date(),yeni=new Map(deviceList(type).map(x=>[String(x?.id||''),x])),ts=await tombstones(u,type);
+    const isler=l.map((x,i)=>{const{id,...veri}=x,v={...veri,guncellenmeTarihi:simdi};yeni.set(String(id),{id,...v});delete ts[id];return{kind:'set-doc',collection,id:String(id),data:v,merge:false,dataType:type,qid:`${Date.now()}-g${i}-${Math.random().toString(36).slice(2)}`,createdAt:Date.now(),tries:0}});
+    await devicePersist(type,[...yeni.values()]);await set(key(u,`tomb:${type}`),ts);
+    const ids=new Set(isler.map(o=>o.id));await mutateQueue(u,q=>[...q.filter(o=>!(o.dataType===type&&ids.has(String(o.id)))),...isler]);
+    AppStore.set('ui.pendingWrites',(await pending()).length);scheduleFlush();return isler.length;
+  }finally{endDeviceWrite(type)}
+}
 function deviceGet(type,id){return deviceList(type).find(x=>x?.id===id)||null}
-window.DeviceData={list:deviceList,get:deviceGet,listen:deviceListen,persist:devicePersist,add:deviceAdd,update:deviceUpdate,set:deviceSet,remove:deviceRemove,newId:deviceId};
+window.DeviceData={list:deviceList,get:deviceGet,listen:deviceListen,persist:devicePersist,add:deviceAdd,update:deviceUpdate,set:deviceSet,setMany:deviceSetMany,remove:deviceRemove,newId:deviceId};
 function dutyBookTeacherId(){const u=window.AKTIF_KULLANICI||AppStore.get('session.user')||{};return u.bagliOgretmenId||u.ogretmenId||''}function dutyBookCanToggle(atama){const u=window.AKTIF_KULLANICI||AppStore.get('session.user')||{},tid=dutyBookTeacherId();return!!(u.admin===true||(tid&&atama?.ogretmenId===tid))}async function dutyBookToggle(atama,deger){if(!atama?.id)throw new Error('atama-yok');if(!dutyBookCanToggle(atama))throw new Error('sahip-degil');if(!window.COL?.nobetAtamalari)throw new Error('nobet-koleksiyonu-yok');return deviceUpdate('nobetAtamalari',COL.nobetAtamalari,atama.id,{defterDolduruldu:!!deger})}window.DutyBookService={teacherId:dutyBookTeacherId,canToggle:dutyBookCanToggle,toggle:dutyBookToggle};
 let syncing=false,syncPromise=null,syncTimer=null;const registered=new Map();const REMOTE_BATCH_SIZE=4;
 /* Modüllerin yerelden açtığı (localHydrate) tipler: zamanlı eşitleme (schedule) yalnız AUTO tipleri değil bunları da — bayatsa — sunucudan çeker. Aksi halde yalnız yerel kopyadan okunur, başka cihazdaki değişiklik hiç görünmezdi. */
@@ -126,7 +139,7 @@ const aktifKisi=()=>window.AKTIF_KULLANICI||AppStore.get('session.user')||{};
 const benim=(alan,op='==')=>(q,u)=>q.where(alan,op,u.uid),ogretmenimin=(q,u)=>q.where('ogretmenId','==',u.bagliOgretmenId||'');
 const KISISEL_SORGU={gorevler:benim('sahipUid'),hatirlaticilar:benim('sahipUid'),notlar:benim('sahipUid'),odevTakip:benim('sahipUid'),notCizelgesi:benim('sahipUid'),bepDosyalari:benim('sahipUid'),tymmOlcekleri:benim('sahipUid'),sinavAnalizleri:benim('sahipUid'),haritaFavoriler:benim('olusturanUid'),cihazlar:benim('uid'),konusmalar:benim('katilimciUidler','array-contains'),ogretmenListeSablon:ogretmenimin,ogretmenListeKayit:ogretmenimin,kullaniciIstatistikleri:(q,u)=>q.where(firebase.firestore.FieldPath.documentId(),'==',u.uid)};
 /* Listesi yalnız yetkiliye açık olanlar yetkisiz hesapta hiç istenmez (öğretmen dökümanı ve iletiyi modüllerin kendi süzgeçli tipleriyle alır). */
-const YETKILI_LISTE={dokumanlar:()=>false,mesajlar:()=>false,idariBilgiler:()=>window.PermissionService?.isManager?.()!==false,ogretmenListeSablon:u=>!!u.bagliOgretmenId,ogretmenListeKayit:u=>!!u.bagliOgretmenId};
+const YETKILI_LISTE={kullaniciTercihleri:()=>false,dokumanlar:()=>false,mesajlar:()=>false,idariBilgiler:()=>window.PermissionService?.isManager?.()!==false,ogretmenListeSablon:u=>!!u.bagliOgretmenId,ogretmenListeKayit:u=>!!u.bagliOgretmenId};
 const kisisel=type=>!!KISISEL_SORGU[type]&&aktifKisi().admin!==true;
 function istenebilir(type){const def=registered.get(type),u=aktifKisi();return !def||!!def.ozelSorgu||u.admin===true||!YETKILI_LISTE[type]||YETKILI_LISTE[type](u)}
 function register(type,collection,opts={}){if(type&&collection){const ozel=typeof opts.query==='function',f=KISISEL_SORGU[type];registered.set(type,{type,collection,...opts,ozelSorgu:ozel,...(!ozel&&f?{query:q=>{const u=aktifKisi();return u.admin===true||!u.uid?q:f(q,u)}}:{})});signalCatchUp(type)}}
@@ -145,8 +158,8 @@ async function pendingDocIds(u,type){const ops=await pending(u),ids=new Set(),co
 async function pendingDataTypes(u){const ops=await pending(u),blocked=new Set();for(const op of Array.isArray(ops)?ops:[]){if(op?.dataType){blocked.add(op.dataType);continue}for(const[name,def]of registered)if(def.collection===op?.collection)blocked.add(name)}return blocked}
 async function localHydrate(types){const u=uid();if(!u)return{};const names=types?.length?[...types]:ALL_SYNC_TYPES.slice();names.forEach(n=>wanted.add(n));const started=revisionSnapshot(names),data=await hydrateLocal(u,names,{}),safe={};for(const name of names)if(dataRevision(name)===started[name]&&!deviceWriteActive(name)&&Object.prototype.hasOwnProperty.call(data,name))safe[name]=data[name];AppStore.hydrate(safe);return safe}
 function remoteTimestamp(row){const v=row?.guncellenmeTarihi||row?.updatedAt||row?.updated_at||row?.createdAt||row?.created_at;if(v==null)return 0;if(typeof v==='number')return v;try{const d=v?.toDate?v.toDate():new Date(v);const n=d.getTime();return Number.isFinite(n)?n:0}catch(_){return 0}}
-function timestampValue(v){if(v==null)return 0;if(typeof v==='number')return Number.isFinite(v)?v:0;try{const d=v?.toDate?v.toDate():new Date(v);const n=d.getTime();return Number.isFinite(n)?n:0}catch(_){return 0}}
-const DELTA_EXCLUDED_TYPES=new Set(['odevTakip','notCizelgesi','bepDosyalari','tymmOlcekleri','sinavAnalizleri']);
+function timestampValue(v){if(v==null)return 0;if(typeof v==='number')return Number.isFinite(v)?v:0;/* cihaz deposundan okunan Firestore damgası sınıfını yitirir: {seconds,nanoseconds} */if(typeof v.toDate!=='function'&&Number.isFinite(v.seconds))return v.seconds*1000+Math.floor(Number(v.nanoseconds||0)/1e6);try{const d=v?.toDate?v.toDate():new Date(v);const n=d.getTime();return Number.isFinite(n)?n:0}catch(_){return 0}}
+const DELTA_EXCLUDED_TYPES=new Set(['odevTakip','notCizelgesi','bepDosyalari','tymmOlcekleri','sinavAnalizleri','kullaniciTercihleri','optikSablonlar']);
 async function collectionDeltaReady(u,type,rows){const k=`deltaReady:${type}`;if(DELTA_EXCLUDED_TYPES.has(type)){await meta(u,k,false);return false}let ready=await meta(u,k);if(ready===true)return true;if(!Array.isArray(rows))return false;ready=rows.every(row=>timestampValue(row?.guncellenmeTarihi)>0);await meta(u,k,ready);return ready}
 async function deltaFetchCollection(def,u,last,metinDamgali=false){let q=db.collection(def.collection);if(typeof def.query==='function')q=def.query(q)||q;if(!last)return null;try{const since=last-DELTA_SKEW_MS,ts=(typeof firebase!=='undefined'&&firebase.firestore?.Timestamp)?firebase.firestore.Timestamp.fromMillis(since):new Date(since);/* Eski sürümler guncellenmeTarihi'ni metin (ISO) yazmıştı; Firestore farklı türleri karşılaştırmadığından, koleksiyonda böyle belge varsa ikinci sorgu onları da yakalar. */const base=q;const[snap,eski]=await Promise.all([base.where('guncellenmeTarihi','>',ts).get(),metinDamgali?base.where('guncellenmeTarihi','>',new Date(since).toISOString()).get():null]);const map=new Map();snap.docs.forEach(doc=>map.set(doc.id,{id:doc.id,...doc.data()}));eski?.docs?.forEach(doc=>map.set(doc.id,{id:doc.id,...doc.data()}));return[...map.values()]}catch(error){console.warn('[DeltaSync] fallback:',def.type,error?.message||error);return null}}
 /* Delta yalnız "yerelde imlece kadarki her şey var" varsayımıyla doğrudur. Yerel liste boşsa bu varsayım denetlenemez (önbellek silinmiş, çekim uygulanmamış, belgeler sonradan eski damgayla gelmiş olabilir): tam çekim yapılır; sunucu da boşsa maliyeti tek boş sorgudur. */

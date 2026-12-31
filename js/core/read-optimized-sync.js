@@ -44,7 +44,9 @@ const EXTRA_TYPES=[
   'akademikTakvim','kontrolListeleri','kontrolListeTamamlama','denemeSonuclari',
   'testSonuclari','yillikPlanBasliklari','yillikPlanTanimlari',
   'ogretmenYillikPlanSecimleri','devamsizlikCizelgesi','yillikPlanNotlari',
-  'ogretmenListeSablon','ogretmenListeKayit','toplantiCizelgesi','idariBilgiler','veliGorusmeleri','kurulKomisyonlar','tutanaklar','dilekceKayitlari'
+  'ogretmenListeSablon','ogretmenListeKayit','toplantiCizelgesi','idariBilgiler','veliGorusmeleri','kurulKomisyonlar','tutanaklar','dilekceKayitlari',
+  'evrak','bepDosyalari','tymmOlcekleri','sinavAnalizleri','nobetciAmirleri','resmiTatiller','periyodikIsler','periyodikSablon',
+  'depolamaAyarlari','hatirlatmaAyarlari','dersListesi','bransListesi','sinifOturma','katPlanlari','kullaniciTercihleri','optikSablonlar'
 ];
 
 function status(){
@@ -91,6 +93,21 @@ async function missingTypes(){
   return out;
 }
 
+/* Modüllerin kendi süzgeciyle açtığı listeler de (öğretmenin göreceği dökümanlar, kullanıcının konuşmaları) sayfası hiç açılmadan cihaza iner. */
+function registerPersonal(){
+  const u=global.KorukLocalFirst?.uid?.(),E=global.SyncEngine,col=global.COL||{},admin=(global.AKTIF_KULLANICI||{}).admin===true;
+  if(!u||!E?.register)return;
+  const var_=new Set(registeredNames());
+  if(!admin&&col.dokumanlar){
+    if(!var_.has('dokumanlarAcik'))E.register('dokumanlarAcik',col.dokumanlar,{query:q=>q.where('gorunurluk','==','herkes')});
+    if(!var_.has('dokumanlarBenim'))E.register('dokumanlarBenim',col.dokumanlar,{query:q=>q.where('olusturanUid','==',u)});
+  }
+  for(const k of global.AppStore?.data?.('konusmalar')||[]){
+    const t=`mesajlar:${k?.id}`;
+    if(k?.id&&col.mesajlar&&(k.katilimciUidler||[]).includes(u)&&!var_.has(t))E.register(t,col.mesajlar,{query:q=>q.where('konusmaId','==',k.id)});
+  }
+}
+
 let initialRunning=null;
 function initialRemoteSync(){
   return initialRunning||(initialRunning=runInitialSync().finally(()=>{initialRunning=null}));
@@ -102,10 +119,15 @@ async function runInitialSync(){
   registerCollections();
   /* Cihazdaki kopya belleğe alınır; güncelleme değişim işaretiyle ve süre dolunca artımlı gelir. Sunucudan yalnız eksik tipler istenir. */
   await global.SyncEngine.localLoad?.(registeredNames());
+  registerPersonal();
+  await global.SyncEngine.localLoad?.(registeredNames());
   if(!navigator.onLine)return false;
   const missing=await missingTypes();
   if(!missing.length)return false;
   await global.SyncEngine.sync(missing,{force:true});
+  registerPersonal();
+  const kisisel=(await missingTypes()).filter(t=>/^(mesajlar:|dokumanlar[AB])/.test(t));
+  if(kisisel.length)await global.SyncEngine.sync(kisisel,{force:true});
   return true;
 }
 

@@ -21,7 +21,7 @@ assert(documents.includes("s.src='js/modules/document-viewer.js'"),'Documents vi
 assert(documents.includes("PermissionService?.can?.('documents.view','preview')"),'Documents view permission korunmalı.');
 assert(documents.includes('await viewer.ac('),'Desteklenen belgeler uygulama içi viewer ile açılmalı.');
 assert(!documents.includes('js/dokuman-okuyucu.js'),'Emekli root viewer geri dönmemeli.');
-for(const lib of ['pdf.js/3.11.174/pdf.min.js','docx-preview@0.3.6','exceljs/4.4.0/exceljs.min.js','xlsx/0.18.5/xlsx.full.min.js']) assert(viewer.includes(lib),`Viewer lazy bağımlılığı eksik: ${lib}`);
+for(const lib of ['assets/vendor/pdf/pdf.min.js','assets/vendor/docx-preview.min.js','assets/vendor/exceljs.min.js','assets/vendor/xlsx.full.min.js']) assert(viewer.includes(lib),`Viewer lazy bağımlılığı eksik: ${lib}`);
 assert(viewer.includes('window.DokumanOkuyucu={'),'Tek DokumanOkuyucu capability korunmalı.');
 assert(!/createElement\(\s*['"]style['"]\s*\)/.test(viewer),'Viewer ikinci runtime style katmanı oluşturmamalı.');
 for(const selector of ['dv3','dv3h','dv3body','dv3pdfpage','dv3wordviewport','dv3sheet']) assert(new RegExp(`\\.${selector}\\s*\\{`).test(design),`Viewer stili design-system.css içinde olmalı: .${selector}`);

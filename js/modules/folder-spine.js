@@ -353,7 +353,7 @@ function blankItems(){
   return Array.from({length:n},()=>({title:'',sub:'',no:'',code:'',year:String(st.year||'').trim(),school:school()}));
 }
 async function print(){
-  if(!global.ReportEngine?.previewHtml){try{await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=18')}catch(_){}}
+  if(!global.ReportEngine?.previewHtml){try{await global.AppLoader?.loadScript?.('js/modules/report-engine.js?v=19')}catch(_){}}
   const RE=global.ReportEngine;
   if(!RE?.previewHtml){global.toast?.('Yazdırma altyapısı yüklenemedi. Uygulamayı yenileyip tekrar deneyin.');return}
   let items=curItems();
@@ -405,7 +405,7 @@ function logoPrepare(){
 let kip='sablon';
 const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest tasarım açılamadı: '+(e?.message||e),{tur:'hata'})};
 async function tasarimHazir(){
-  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=3'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=5']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
+  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=3'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=6']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
   await logoReady;return global.FolderSpineTasarim;
 }
 async function kipAc(k){

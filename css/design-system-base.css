@@ -11663,6 +11663,8 @@ html[data-theme] :is(.dv3,.ka-report-preview):not(#_x){
   color:var(--gl-fg)!important;-webkit-backdrop-filter:blur(32px) saturate(1.9);backdrop-filter:blur(32px) saturate(1.9);
 }
 html[data-theme] .dv3h:not(#_x){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border-bottom:1px solid var(--gl-sep)!important}
+html[data-theme] .dv3tabs button:not(#_x):not(#_y){color:var(--ka-text)!important}
+html[data-theme] .dv3tabs button.active:not(#_x):not(#_y){background:var(--ka-primary)!important;color:var(--ka-on-accent)!important}
 html[data-theme] :is(.dv3pdftools,.dv3exceltools,.dv3wordtools,.dv3tabs,.dv3info):not(#_x){background:var(--gl-field)!important;border-color:var(--gl-sep)!important;color:var(--gl-fg)!important}
 html[data-theme] .dv3btn:not(#_x):not(.primary){background:var(--gl-field)!important;color:var(--gl-fg)!important;border:1px solid var(--gl-edge)!important;border-radius:12px;-webkit-text-fill-color:currentColor!important}
 html[data-theme] .dv3btn.primary:not(#_x){border-radius:12px}

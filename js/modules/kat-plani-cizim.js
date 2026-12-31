@@ -9,7 +9,7 @@
 'use strict';
 if(global.KatPlaniCizim)return;
 const core=()=>global.KatPlaniCore,G=()=>global.KatPlaniSimge;
-const JSPDF_SRC='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const JSPDF_SRC='assets/vendor/jspdf.umd.min.js';
 const upper=s=>String(s||'').toLocaleUpperCase('tr-TR');
 const rr=(...a)=>G().rr(...a),yazitipi=()=>G().yazitipi();
 
