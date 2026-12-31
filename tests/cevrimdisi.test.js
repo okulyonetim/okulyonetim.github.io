@@ -18,6 +18,10 @@ assert.strictEqual(+Y.okunur({t:{seconds:1,nanoseconds:5e8}}).t,1500);
 assert.strictEqual(Y.oz({b:1,a:2,guncellenmeTarihi:1}),Y.oz({a:2,b:1,guncellenmeTarihi:9}),'Yalnız damgası değişen kayıt aynı sayılır.');
 (async()=>{
  const{veri}=await Y.kayitlariTopla();assert.deepStrictEqual(J(veri),{mesajlar:[{id:'m1'}],notlar:[{id:'n1',ad:'x'}],dokumanlar:[{id:'d1',storagePath:'dokumanlar/u/a.pdf'}]});
+ /* önemli dosyalar dökümde kendi adıyla durur */
+ const on=Object.fromEntries(Y.onemliler({katPlanlari:[{id:'acil-plan-2026',tur:'acil-plan'},{id:'k',tur:'altlik'}],idariBilgiler:[{tur:'brifing'},{tur:'isg'},{tur:'teftis'},{id:'ayarlar'}],kullaniciTercihleri:[{id:'u',kulup_a_2026:'{}',ogretmenDosyasi_2026:'{}'}]}));
+ for(const a of['Acil Durum Eylem Planı','Brifing Dosyası','İSG Dosyası','Teftişe Hazırlık','Kulüp evrakları','Öğretmen Dosyası','Kat planları'])assert.strictEqual(on[a],1,a);
+ assert.strictEqual(on['Tutanaklar'],0);
  const c={console,location:{href:'https://x/'},URL,Response};c.window=c;vm.runInNewContext(rd('js/core/cevrimdisi.js'),c);
  assert.deepStrictEqual(J(c.KorukDosyalar.yollar({a:[{storagePath:'dokumanlar/u/a b.pdf'}],b:'https://s/object/sign/okul_dosyalar/duyurular/r%20s.jpg?token=1',c:'dokumanlar'})),['dokumanlar/u/a b.pdf','duyurular/r s.jpg']);
  /* kütüphaneler uygulamanın içindedir */

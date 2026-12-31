@@ -20,7 +20,7 @@ assert(!settings.includes('db.collection(')&&!settings.includes('firebase.firest
 for(const token of ['.ka-ist-kutular{display:grid;grid-template-columns:repeat(2','.ka-ist-kisi{','.ka-ist-harita__govde{','.ka-ist-konumlar{'])assert(design.includes(token),`Kullanıcı istatistik tasarımı eksik: ${token}`);
 assert(!/ka-statistics-/.test(design+settings),'Eski istatistik görünümü kalmamalı.');
 /* Titreme: sayfa ve harita bir kez kurulur, veri değişince yalnız değişen bölge yazılır; harita modülü kendisi eşitleme başlatmaz. */
-assert(settings.includes("if(active==='statistics'&&updateStatistics(out))return;out.innerHTML="),'İstatistik sayfası her eşitlemede yeniden kurulmamalı.');
+assert(settings.includes("if(active==='statistics'&&updateStatistics(out))return;"),'İstatistik sayfası her eşitlemede yeniden kurulmamalı.');
 const harita=feature.slice(feature.indexOf('function visibleRecords()'),feature.indexOf('function enhance()'));
 assert(harita.length>500&&!/IstatistikService|SyncEngine|MutationObserver|AppStore/.test(harita),'Harita çizimi eşitleme başlatmamalı ve sayfayı izlememeli (sonsuz yenileme döngüsü).');
 assert(feature.includes('signature===lastMapSignature&&!fit)return;'),'Kayıtlar aynıysa harita yeniden çizilmemeli.');

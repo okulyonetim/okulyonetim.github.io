@@ -1,8 +1,9 @@
 /* Koruk Asistan — Eksiksiz yedek
  * Bu hesabın görebildiği bütün kayıtlar (window.COL'daki her koleksiyon), yüklenen belge ve resimler, yalnız bu cihazda duran öğrenci tanıma formları ve cihaz tercihleri tek .zip dosyasında toplanır:
- *   yedek.json   { versiyon:3, exportTarihi, veri:{tür:[kayıt]}, tanimaFormlari, tercihler, eksik }
+ *   yedek.json   { versiyon:3, exportTarihi, veri:{tür:[kayıt]}, tanimaFormlari, tercihler, cihazda, eksik }
  *   dosyalar/…   depodaki yoluyla belge ve resimler
  *   OKU.txt      neyin kaç kayıt olduğunu yazan döküm
+ * Cihazdaki otomatik yedek (js/core/auto-backup.js) de aynı içeriği buradan alır; yalnız belge ve resim dosyaları onda yoktur.
  * Liste COL'dan türetilir: uygulamaya eklenen yeni koleksiyon kendiliğinden yedeğe girer. Alınamayan bir şey olursa yedek sessizce eksik kalmaz, adıyla bildirilir.
  * Tarih alanları {seconds,nanoseconds} olarak yazılır, geri yüklerken yeniden tarihe çevrilir. Eski .json yedekleri de (versiyon 2) geri yüklenir. */
 (function(global){
@@ -14,6 +15,19 @@ const HARIC=new Set(['cihazlar']);
 const YAZILMAZ=new Set(['haberler']);
 const ADLAR={ogretmenler:'Öğretmenler',dersProgrami:'Ders programı',hatirlaticilar:'Hatırlatıcılar',gorevler:'Görevler',evrak:'Evrak takibi',notlar:'Notlar',sosyalKulupler:'Sosyal kulüpler',belirliGunler:'Belirli gün ve haftalar',zumre:'Zümre',sok:'Şube öğretmenler kurulu',bepPlani:'BEP planı',bepDosyalari:'BEP dosyaları',tymmOlcekleri:'TYMM ölçekleri',sinavAnalizleri:'Sınav analizleri',rehberlik:'Rehberlik',maarifRapor:'Maarif raporları',digerEvrak:'Diğer evrak',nobetYerleri:'Nöbet yerleri',nobetAtamalari:'Nöbet atamaları',nobetciAmirleri:'Nöbetçi amirler',resmiTatiller:'Resmî tatiller',periyodikIsler:'Periyodik işler',periyodikSablon:'Periyodik iş şablonları',dersSaatleri:'Ders saatleri',depolamaAyarlari:'Depolama ayarları',hatirlatmaAyarlari:'Hatırlatma ayarları',siniflar:'Sınıflar',veliler:'Öğrenciler ve veliler',servisler:'Servisler',sinavlar:'Yazılı sınavlar',denemeSinavlari:'Deneme sınavları',okulBilgileri:'Okul bilgileri',dersListesi:'Ders listesi',bransListesi:'Branş listesi',servisOturma:'Servis oturma planları',sinifOturma:'Sınıf oturma planları',katPlanlari:'Kat planları',nobetRotasyon:'Nöbet rotasyonu',dokumanlar:'Dokümanlar',yoklama:'Yoklama',haritaFavoriler:'Harita kayıtları',personel:'Personel',odevTakip:'Ödev takibi',notCizelgesi:'Not çizelgeleri',dilekceler:'İzin dilekçeleri',veliGorusmeleri:'Veli görüşmeleri',personelIzinler:'Personel izinleri',ogretmenIzinleri:'Öğretmen izinleri',haberler:'Haberler',haberKaynaklari:'Haber kaynakları',kullanicilar:'Kullanıcılar',roller:'Roller ve yetkiler',ozelMenu:'Özel menü',navDuzeni:'Menü düzeni',konusmalar:'Konuşmalar',mesajlar:'Mesajlar',duyurular:'Duyurular',anketler:'Anketler',kullaniciIstatistikleri:'Kullanım istatistikleri',akademikTakvim:'Akademik takvim',kontrolListeleri:'Kontrol listeleri',kontrolListeTamamlama:'Kontrol listesi işaretleri',denemeSonuclari:'Deneme sonuçları',testSonuclari:'Test sonuçları',yillikPlanBasliklari:'Yıllık plan başlıkları',yillikPlanTanimlari:'Yıllık plan tanımları',ogretmenYillikPlanSecimleri:'Yıllık plan seçimleri',devamsizlikCizelgesi:'Devamsızlık çizelgesi',yillikPlanNotlari:'Yıllık plan notları',ogretmenListeSablon:'Öğretmen listesi şablonları',ogretmenListeKayit:'Öğretmen listesi kayıtları',toplantiCizelgesi:'Toplantı çizelgeleri',idariBilgiler:'Yönetim kayıtları (sosyal etkinlik, brifing, teftiş, acil durum…)',yemekMenuleri:'Yemek menüleri',kurulKomisyonlar:'Kurul ve komisyonlar',tutanaklar:'Tutanaklar',dilekceKayitlari:'Dilekçeler ve etkinlik olurları',kullaniciTercihleri:'Hesap kayıtları (kulüp, öğretmen dosyası, rehberlik, belge şablonları)',optikSablonlar:'Optik form şablonları'};
 const ad=t=>ADLAR[t]||t;
+/* Aynı koleksiyonda duran ayrı dosyalar dökümde kendi adıyla görünür. */
+const BOLUMLER={'acil-plan':'Acil Durum Eylem Planı',brifing:'Brifing Dosyası',teftis:'Teftişe Hazırlık',isg:'İSG Dosyası',sosyal:'Sosyal etkinlik planları'};
+const HESAP=[[/^ogretmenDosyasi_/,'Öğretmen Dosyası'],[/^kulup_/,'Kulüp evrakları'],[/^rehberlik_/,'Rehberlik Dosyası'],[/^maas_/,'Maaş değişikliği formları']];
+const bolum=(t,x)=>(t==='idariBilgiler'||t==='katPlanlari')&&BOLUMLER[x?.tur]||(t==='idariBilgiler'?'Yönetim bilgileri':ad(t));
+/* Yedekte olduğu her seferinde adıyla gösterilen dosyalar. */
+const ONEMLI=[...Object.values(BOLUMLER),...HESAP.map(h=>h[1]),'Kat planları','Kurul ve komisyonlar','Tutanaklar','Dilekçeler ve etkinlik olurları'];
+/* veri → Map(ad → kayıt sayısı) */
+function dokum(veri){
+ const m=new Map(),ekle=(a,n=1)=>m.set(a,(m.get(a)||0)+n);
+ for(const[t,l]of Object.entries(veri||{}))for(const x of Array.isArray(l)?l:[]){ekle(bolum(t,x));if(t==='kullaniciTercihleri')for(const k in x){const h=HESAP.find(q=>q[0].test(k)&&x[k]);if(h)ekle(h[1])}}
+ return m;
+}
+const onemliler=veri=>{const m=dokum(veri);return ONEMLI.map(a=>[a,m.get(a)||0])};
 const kisi=()=>global.AKTIF_KULLANICI||global.AppStore?.get?.('session.user')||{};
 const damgaMi=v=>v&&typeof v==='object'&&Number.isFinite(v.seconds)&&Number.isFinite(v.nanoseconds)&&Object.keys(v).length===2;
 /* Kayıt → JSON'a uygun kopya: tarih ve Firestore damgası tek biçime iner. */
@@ -34,9 +48,10 @@ function okunur(v){
 function oz(v){const s=x=>x&&typeof x==='object'?(Array.isArray(x)?x.map(s):Object.fromEntries(Object.keys(x).sort().map(k=>[k,s(x[k])]))):x;const{guncellenmeTarihi,updatedAt,...k}=yazilir(v);return JSON.stringify(s(k))}
 
 const turler=()=>Object.keys(global.COL||{}).filter(t=>!HARIC.has(t)&&global.SyncEngine?.wanted?.(t)!==false);
+const CIHAZDA=/^(folder-spine|rubric-settings:)/;
 /* Cihazdaki bütün listeler, koleksiyonuna göre tek türde birleşir (ör. dokumanlarBenim + dokumanlarAcik → dokumanlar; mesajlar:{konuşma} → mesajlar). */
 async function kayitlariTopla(){
- const L=global.KorukLocalFirst,u=L?.uid?.(),onbellek=(await L?.userSnapshot?.(u))?.caches||{},bellek=global.AppStore?.state?.data||{};
+ const L=global.KorukLocalFirst,u=L?.uid?.(),anlik=await L?.userSnapshot?.(u),onbellek=anlik?.caches||{},bellek=global.AppStore?.state?.data||{};
  const kolTur=Object.fromEntries(Object.entries(global.COL||{}).map(([t,k])=>[k,t])),tanim=Object.fromEntries((global.SyncEngine?.definitions?.()||[]).map(d=>[d.type,d.collection]));
  const m={};
  for(const kaynak of[onbellek,bellek])for(const[t,satirlar]of Object.entries(kaynak)){
@@ -45,12 +60,21 @@ async function kayitlariTopla(){
   if(!asil||HARIC.has(asil))continue;
   const h=m[asil]||(m[asil]=new Map());satirlar.forEach((x,i)=>h.set(String(x?.id||x?.uid||`sira-${i}`),x));
  }
- return{veri:Object.fromEntries(Object.entries(m).map(([t,h])=>[t,[...h.values()].map(yazilir)])),onbellek};
+ /* Yalnız cihazda duran düzenlemeler: klasör sırtlığı tasarımları ve kişisel ölçüt ayarları. */
+ return{veri:Object.fromEntries(Object.entries(m).map(([t,h])=>[t,[...h.values()].map(yazilir)])),onbellek,cihazda:Object.fromEntries(Object.entries(anlik?.meta||{}).filter(([k,v])=>v!=null&&CIHAZDA.test(k)))};
 }
 const zipYukle=async()=>{if(!global.JSZip)await global.AppLoader?.loadScript?.('assets/vendor/jszip.min.js');if(!global.JSZip)throw new Error('Sıkıştırma bileşeni yüklenemedi.');return global.JSZip};
 async function formlar(){await global.AppLoader?.loadScript?.('js/modules/student-intake.js');return global.StudentIntake?.store}
 function tercihler(){const o={};try{const s=global.localStorage;for(let i=0;i<s.length;i++){const k=s.key(i);if(k?.startsWith('ka-pref:'))o[k.slice(8)]=s.getItem(k)}}catch(_){}return o}
 
+/* Yedeğin kayıt kısmı → {yedek, onbellek, form, formHata} */
+async function icerik(){
+ const{veri,onbellek,cihazda}=await kayitlariTopla(),yedek={uygulama:'Koruk Asistan',versiyon:3,exportTarihi:new Date().toISOString(),hazirlayan:String(kisi().adSoyad||kisi().ad||''),veri,tercihler:tercihler(),cihazda};
+ let form=0,formHata='';
+ /* Tanıma formları yalnız cihazda durur ve sağlık bilgisi içerir; yalnız yönetici yedeğine girer. */
+ if(kisi().admin===true)try{const f=await(await formlar())?.exportAll?.();if(Array.isArray(f)&&f.length){yedek.tanimaFormlari=f;form=f.length}}catch(e){formHata=String(e?.message||e)}
+ return{yedek,onbellek,form,formHata};
+}
 /* → {blob, ad, ozet:[[ad,sayı]], kayit, dosya, eksik:[…], guncel} */
 async function hazirla(ilerleme=()=>{}){
  const bas=Date.now(),L=global.KorukLocalFirst,u=L?.uid?.(),eksik=[];if(!u)throw new Error('Yedek için oturum açık olmalı.');
@@ -66,12 +90,8 @@ async function hazirla(ilerleme=()=>{}){
   }catch(e){console.warn('[Yedek/eşitleme]',e?.message||e)}
  }
  ilerleme('Kayıtlar toplanıyor…');
- const{veri,onbellek}=await kayitlariTopla();
+ const{yedek,onbellek,form,formHata}=await icerik(),veri=yedek.veri;if(formHata)eksik.push({ad:'Öğrenci tanıma formları',neden:formHata});
  for(const t of liste)if(!veri[t]&&!Array.isArray(onbellek[t])){const v=eksik.find(x=>x.t===t);if(v)v.neden='alınamadı';else eksik.push({ad:ad(t),t,neden:'bu cihaza hiç inmemiş'})}
- const yedek={uygulama:'Koruk Asistan',versiyon:3,exportTarihi:new Date().toISOString(),hazirlayan:String(kisi().adSoyad||kisi().ad||''),veri,tercihler:tercihler()};
- let form=0;
- /* Tanıma formları yalnız cihazda durur ve sağlık bilgisi içerir; yalnız yönetici yedeğine girer. */
- if(kisi().admin===true)try{const f=await(await formlar())?.exportAll?.();if(Array.isArray(f)&&f.length){yedek.tanimaFormlari=f;form=f.length}}catch(e){eksik.push({ad:'Öğrenci tanıma formları',neden:String(e?.message||e)})}
  const Z=new(await zipYukle())(),D=global.KorukDosyalar,yollar=D?.yollar?.(veri)||[];let dosya=0;
  for(const yol of yollar){
   ilerleme(`Belgeler ve resimler: ${dosya+1}/${yollar.length}`);
@@ -79,13 +99,13 @@ async function hazirla(ilerleme=()=>{}){
   if(b){Z.file(`dosyalar/${yol}`,b);dosya++}else eksik.push({ad:`Dosya: ${yol.split('/').pop()}`,neden:'depoda bulunamadı ya da indirilemedi'});
  }
  yedek.eksik=eksik.map(({ad:a,neden})=>({ad:a,neden}));
- const ozet=Object.entries(veri).map(([t,l])=>[ad(t),l.length]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0],'tr')),kayit=ozet.reduce((a,x)=>a+x[1],0);
+ const onemli=onemliler(veri),ozet=[...dokum(veri)].filter(x=>!ONEMLI.includes(x[0])).sort((a,b)=>a[0].localeCompare(b[0],'tr')),kayit=Object.values(veri).reduce((a,l)=>a+l.length,0);
  if(form)ozet.push(['Öğrenci tanıma formları',form]);
  Z.file('yedek.json',JSON.stringify(yedek));
- Z.file('OKU.txt',`KORUK ASİSTAN YEDEĞİ\r\n${new Date().toLocaleString('tr-TR')}\r\n\r\nGeri yüklemek için: Ayarlar > Veriler > Yedekten Geri Yükle. Zip dosyasını açmadan seçin.\r\nBu dosyada öğrenci ve veli bilgileri vardır; güvenli yerde saklayın.\r\n\r\n${ozet.map(([a,n])=>`${a}: ${n}`).join('\r\n')}\r\nBelge ve resim: ${dosya}\r\n${eksik.length?`\r\nALINAMAYANLAR\r\n${eksik.map(x=>`${x.ad}: ${x.neden}`).join('\r\n')}\r\n`:'\r\nEksik yok.\r\n'}`);
+ Z.file('OKU.txt',`KORUK ASİSTAN YEDEĞİ\r\n${new Date().toLocaleString('tr-TR')}\r\n\r\nGeri yüklemek için: Ayarlar > Veriler > Yedekten Geri Yükle. Zip dosyasını açmadan seçin.\r\nBu dosyada öğrenci ve veli bilgileri vardır; güvenli yerde saklayın.\r\n\r\nÖNEMLİ DOSYALAR\r\n${onemli.map(([a,n])=>`${a}: ${n||'kayıt yok'}`).join('\r\n')}\r\n\r\nDİĞER KAYITLAR\r\n${ozet.map(([a,n])=>`${a}: ${n}`).join('\r\n')}\r\nBelge ve resim: ${dosya}\r\n${eksik.length?`\r\nALINAMAYANLAR\r\n${eksik.map(x=>`${x.ad}: ${x.neden}`).join('\r\n')}\r\n`:'\r\nEksik yok.\r\n'}`);
  ilerleme('Dosya hazırlanıyor…');
  const blob=await Z.generateAsync({type:'blob',mimeType:'application/zip',compression:'DEFLATE',compressionOptions:{level:6}}),d=new Date(),p=n=>String(n).padStart(2,'0');
- return{blob,ad:`koruk-asistan-yedek-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.zip`,ozet,kayit,dosya,eksik:yedek.eksik,guncel};
+ return{blob,ad:`koruk-asistan-yedek-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.zip`,onemli,ozet,kayit,dosya,eksik:yedek.eksik,guncel};
 }
 async function kaydet(blob,dosyaAdi){
  if(typeof global.uygulamaDosyaKaydet==='function'){
@@ -120,6 +140,7 @@ async function geriYukle(paket,plan,ilerleme=()=>{}){
  const{yedek,zip}=paket;
  if(Array.isArray(yedek.tanimaFormlari)&&yedek.tanimaFormlari.length)try{form=await(await formlar())?.importAll?.(yedek.tanimaFormlari)||0}catch(e){hata.push(`Tanıma formları: ${e?.message||e}`)}
  for(const[k,v]of Object.entries(yedek.tercihler||{}))global.KaPrefs?.set?.(k,v);
+ for(const[k,v]of Object.entries(yedek.cihazda||{}))if(CIHAZDA.test(k))try{await global.KorukLocalFirst.meta(global.KorukLocalFirst.uid(),k,v)}catch(e){hata.push(`${k}: ${e?.message||e}`)}
  const D=global.KorukDosyalar,girdiler=zip?Object.values(zip.files).filter(f=>!f.dir&&f.name.startsWith('dosyalar/')):[];
  for(const f of girdiler){
   const yol=f.name.slice(9);ilerleme(`Belgeler ve resimler: ${dosya+1}/${girdiler.length}`);
@@ -133,5 +154,5 @@ async function geriYukle(paket,plan,ilerleme=()=>{}){
  global.SyncEngine?.schedule?.(60);
  return{kayit,dosya,form,hata};
 }
-global.KorukYedek={turler,ad,yazilir,okunur,oz,kayitlariTopla,hazirla,kaydet,ac,farklar,geriYukle};
+global.KorukYedek={turler,ad,dokum,onemliler,icerik,yazilir,okunur,oz,kayitlariTopla,hazirla,kaydet,ac,farklar,geriYukle};
 })(window);

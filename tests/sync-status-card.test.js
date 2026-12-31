@@ -16,7 +16,8 @@ assert(core.includes('function signalBlocked()')&&!/signalState==='reddedildi'\)
 
 /* Ayarlar > Veriler kartı */
 assert(settings.includes('data-sync-status')&&settings.includes('data-sync-now')&&settings.includes('data-sync-retry'),'Eşitleme Durumu kartı olmalı');
-assert(/function bindStorage\(out\)\{\s*bindSyncStatus\(out\);/.test(settings),'kart Veriler sayfasında bağlanmalı');
+assert(/function bindStorage\(out\)\{[\s\S]{0,600}?bindSyncStatus\(out\);/.test(settings),'kart Veriler sayfasında bağlanmalı');
+assert(settings.includes("if(active==='storage'&&updateStorage(out))return;")&&settings.includes('data-sync-status-body data-patch-sig'),'Veriler sayfası eşitleme sırasında baştan kurulmaz (titreme).');
 assert(!/style=["'][^"']*#[0-9a-fA-F]{3,8}/.test(settings.slice(settings.indexOf('async function renderSyncStatus'),settings.indexOf('function bindStorage(out)'))),'kartta sabit renk yok');
 
 /* yükleme sürümleri: kabuklar + Service Worker + yükleyici aynı */

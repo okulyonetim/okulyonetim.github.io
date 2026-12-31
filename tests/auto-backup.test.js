@@ -3,7 +3,7 @@ const src=fs.readFileSync('js/core/auto-backup.js','utf8'),settings=fs.readFileS
 assert(!/firestore|firebase/i.test(src.replace(/\/\*[\s\S]*?\*\//,'')),'Otomatik yedek Firestore/Firebase kullanmamalı.');
 assert(/KEEP=7/.test(src)&&/DAY=86400000/.test(src),'Günde bir kez, son 7 yedek.');
 assert(/isAdmin\(\)/.test(src)&&/koruk:app-ready/.test(src),'Yalnız yönetici; uygulama açılınca çalışmalı.');
-assert(/versiyon:2/.test(src)&&/veri\[t\]=rows/.test(src),'Elle yedekle aynı biçim (versiyon 2, veri[tür]).');
+assert(/KorukYedek\.icerik\(\)/.test(src),'İçerik elle yedekle aynı yerden gelir; belleğe alınmamış listeler de girer.');
 for(const k of ['data-autobackup-toggle','data-autobackup-now','data-autobackup-dl','data-autobackup-restore'])assert(settings.includes(k),'Ayarlar > Veriler: '+k);
 assert(settings.includes('importBackupData(new File('),'Geri yükleme mevcut içe aktarma akışını kullanmalı.');
 for(const f of ['index.html','beta.html'])assert(fs.readFileSync(f,'utf8').includes('js/core/auto-backup.js'),f+' betiği yüklemeli.');
