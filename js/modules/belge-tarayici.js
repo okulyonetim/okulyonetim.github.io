@@ -11,7 +11,7 @@
 'use strict';
 if(global.BelgeTarayici)return;
 const D=document;
-const SRC=['js/modules/belge-tarayici-core.js?v=1','js/modules/belge-tarayici-kamera.js?v=1'];
+const SRC=['js/modules/belge-tarayici-core.js?v=2','js/modules/belge-tarayici-kamera.js?v=1'];
 const core=()=>global.BelgeTarayiciCore,kam=()=>global.BelgeTarayiciKamera;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -99,18 +99,19 @@ async function kaynakCoz(p,maks){
   return core().dondur(veriAl(c),p.dondurme);
 }
 /** Köşeler (0..1) → düzleştirilmiş görüntü. Tam kare ise yeniden örnekleme yapılmaz. */
-function kirp(img,k,maks){
-  if(tamMi(k))return core().kenarSinirla(img,maks);
-  const pk=k.map(a=>({x:a.x*(img.width-1),y:a.y*(img.height-1)})),hb=core().hedefBoyut(pk,{maksKenar:maks});
-  return core().perspektif(img,pk,hb.w,hb.h);
+function kirp(img,k,maks,kenar){
+  const kv=core().kenarVar(kenar);
+  if(!kv&&tamMi(k))return core().kenarSinirla(img,maks);
+  const px=a=>({x:a.x*(img.width-1),y:a.y*(img.height-1)}),pk=k.map(px),hb=core().hedefBoyut(pk,{maksKenar:maks});
+  return core().perspektif(img,pk,hb.w,hb.h,kv?kenar.map(e=>e.map(px)):null);
 }
 async function sayfaCiktisi(p,maks,kalite){
-  const img=await kaynakCoz(p,MAKS_KAYNAK),k=kirp(img,p.koseler,maks),son=core().isle(k,p.ayar);
+  const img=await kaynakCoz(p,MAKS_KAYNAK),k=kirp(img,p.koseler,maks,p.kenar),son=core().isle(k,p.ayar);
   const b=await tuvalBlob(veriTuval(son),kalite);
   return new Uint8Array(await b.arrayBuffer());
 }
 async function kucukUret(p){
-  const s=p.surum,img=await kaynakCoz(p,640),k=kirp(img,p.koseler,MAKS_KUCUK),son=core().isle(k,p.ayar);
+  const s=p.surum,img=await kaynakCoz(p,640),k=kirp(img,p.koseler,MAKS_KUCUK,p.kenar),son=core().isle(k,p.ayar);
   const b=await tuvalBlob(veriTuval(son),.8);
   if(p.kucukUrl)URL.revokeObjectURL(p.kucukUrl);
   p.kucukUrl=URL.createObjectURL(b);p.kucukSurum=s;
@@ -140,7 +141,7 @@ function kucukGoster(p){
   const son=R('camson');if(son&&S.kam?.son===p)camSonGoster(p);
 }
 function sayfaYarat(kaynak,koseler,algilandi){
-  return{id:++S.sayac,kaynak,dondurme:0,koseler,algilandi,kirpildi:false,ayar:core().varsayilanAyar(),surum:1,kucukSurum:0,kucukUrl:''};
+  return{id:++S.sayac,kaynak,dondurme:0,koseler,kenar:core().BOS_KENAR(),algilandi,kirpildi:false,ayar:core().varsayilanAyar(),surum:1,kucukSurum:0,kucukUrl:''};
 }
 /** Bitmap/img/canvas/blob → yeni sayfa (köşeler otomatik aranır). */
 async function resimEkle(girdi){
@@ -338,7 +339,7 @@ async function duzenAc(i,sekme){
   kameraKapat();
   const p=S.sayfalar[i];
   S.ekran='duzen';
-  S.duzen={i,p,sekme:'',src:null,srcCv:null,kirpik:null,kirpikCv:null,kirpikGecerli:false,sonuc:null,sonucCv:null,goster:'sonuc',istek:false,calisiyor:false,drag:null,degisti:false,W:0,H:0,r:null,dpr:1,renkler:null};
+  S.duzen={i,p,sekme:'',src:null,srcCv:null,kirpik:null,kirpikCv:null,kirpikGecerli:false,sonuc:null,sonucCv:null,goster:'sonuc',istek:false,calisiyor:false,drag:null,secili:null,kaydir:false,sonDokun:0,degisti:false,W:0,H:0,r:null,dpr:1,renkler:null};
   const d=S.duzen;
   duzenKabuk();
   d.renkler={accent:renk('--bts-accent'),ink:renk('--bts-ink'),line:renk('--bts-line-strong'),scrim:renk('--bts-scrim'),surface:renk('--bts-surface'),muted:renk('--bts-muted')};
@@ -381,11 +382,15 @@ function ciz(){
     const r=d.r=sigdir(d.srcCv.width,d.srcCv.height,d.W,d.H,PAD_KIRP);
     x.imageSmoothingQuality='high';x.drawImage(d.srcCv,r.x,r.y,r.w,r.h);
     const q=d.p.koseler.map(k=>({x:r.x+k.x*r.w,y:r.y+k.y*r.h}));
-    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);q.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();
-    x.fillStyle=c.scrim;x.fill('evenodd');x.restore();
-    x.beginPath();q.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();
-    x.lineWidth=2.5;x.lineJoin='round';x.strokeStyle=c.accent;x.stroke();
-    for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;x.beginPath();x.arc(mx,my,7,0,Math.PI*2);x.fillStyle=c.surface;x.fill();x.lineWidth=2;x.strokeStyle=c.accent;x.stroke()}
+    const yollar=d.yollar=core().kenarYollari(q,d.p.kenar.map(e=>e.map(k=>({x:r.x+k.x*r.w,y:r.y+k.y*r.h}))));
+    const cerceve=()=>yollar.forEach((y,i)=>y.forEach((p,j)=>i||j?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)));
+    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);cerceve();x.closePath();x.fillStyle=c.scrim;x.fill('evenodd');x.restore();
+    x.beginPath();cerceve();x.closePath();x.lineWidth=2.5;x.lineJoin='round';x.strokeStyle=c.accent;x.stroke();
+    /* noktası olmayan kenarın ortasında artı: sürükleyince oraya nokta eklenir */
+    for(let i=0;i<4;i++){
+      if(!d.p.kenar[i].length){const o=yolOrtasi(yollar[i]);x.beginPath();x.arc(o.x,o.y,9,0,Math.PI*2);x.fillStyle=c.surface;x.fill();x.lineWidth=2;x.strokeStyle=c.accent;x.stroke();x.beginPath();x.moveTo(o.x-4,o.y);x.lineTo(o.x+4,o.y);x.moveTo(o.x,o.y-4);x.lineTo(o.x,o.y+4);x.stroke()}
+      d.p.kenar[i].forEach(k=>{const secili=d.secili===k;x.beginPath();x.arc(r.x+k.x*r.w,r.y+k.y*r.h,secili?9:7,0,Math.PI*2);x.fillStyle=c.accent;x.fill();x.lineWidth=secili?4:2.5;x.strokeStyle=c.surface;x.stroke()});
+    }
     for(const p of q){x.beginPath();x.arc(p.x,p.y,12,0,Math.PI*2);x.fillStyle=c.accent;x.globalAlpha=.28;x.fill();x.globalAlpha=1;x.beginPath();x.arc(p.x,p.y,8,0,Math.PI*2);x.fillStyle=c.surface;x.fill();x.lineWidth=3;x.strokeStyle=c.accent;x.stroke()}
     return;
   }
@@ -395,53 +400,85 @@ function ciz(){
   x.imageSmoothingQuality='high';x.drawImage(kaynak,r.x,r.y,r.w,r.h);
   x.lineWidth=1;x.strokeStyle=c.line;x.strokeRect(r.x-.5,r.y-.5,r.w+1,r.h+1);
 }
-/* köşe sürükleme */
+/* köşe ve kenar noktası sürükleme */
+const yolOrtasi=y=>y.length===2?{x:(y[0].x+y[1].x)/2,y:(y[0].y+y[1].y)/2}:y[y.length>>1];
+const EN_COK_NOKTA=12;
 function koseNoktasi(i){const d=S.duzen,r=d.r,k=d.p.koseler[i];return{x:r.x+k.x*r.w,y:r.y+k.y*r.h}}
 function dokunNoktasi(e){const cv=R('cv'),b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
 function enYakin(pt){
   const d=S.duzen,esik=34;let en=null,mesafe=esik;
   for(let i=0;i<4;i++){const k=koseNoktasi(i),m=Math.hypot(k.x-pt.x,k.y-pt.y);if(m<mesafe){mesafe=m;en={t:'k',i}}}
   if(en)return en;
-  for(let i=0;i<4;i++){const a=koseNoktasi(i),b=koseNoktasi((i+1)%4),m=Math.hypot((a.x+b.x)/2-pt.x,(a.y+b.y)/2-pt.y);if(m<mesafe){mesafe=m;en={t:'e',i}}}
-  return en;
+  d.p.kenar.forEach((e,i)=>e.forEach(k=>{const m=Math.hypot(d.r.x+k.x*d.r.w-pt.x,d.r.y+k.y*d.r.h-pt.y);if(m<mesafe){mesafe=m;en={t:'n',i,k}}}));
+  if(en&&!d.kaydir)return en;
+  /* çizginin herhangi bir yeri */
+  mesafe=30;let kenar=null;
+  (d.yollar||[]).forEach((y,i)=>{for(let j=0;j<y.length-1;j++){const a=y[j],b=y[j+1],ux=b.x-a.x,uy=b.y-a.y,u=clamp(((pt.x-a.x)*ux+(pt.y-a.y)*uy)/(ux*ux+uy*uy||1),0,1),m=Math.hypot(a.x+ux*u-pt.x,a.y+uy*u-pt.y);if(m<mesafe){mesafe=m;kenar={t:'e',i,yer:{x:a.x+ux*u,y:a.y+uy*u}}}}});
+  return kenar||en;
+}
+const oranla=pt=>{const r=S.duzen.r;return{x:clamp((pt.x-r.x)/r.w,0,1),y:clamp((pt.y-r.y)/r.h,0,1)}};
+function noktaSil(){
+  const d=S?.duzen;if(!d?.secili)return;
+  d.p.kenar=d.p.kenar.map(e=>e.filter(k=>k!==d.secili));d.secili=null;d.degisti=true;ciz();kirpDugmeleri();
+}
+function kirpDugmeleri(){
+  const d=S?.duzen,s=R('noktasil'),k=R('kaydir');if(!d||!s||!k)return;
+  s.disabled=!d.secili;k.setAttribute('aria-pressed',String(d.kaydir));k.classList.toggle('is-on',d.kaydir);
 }
 function kirpBas(e){
   const d=S?.duzen;if(!d||d.sekme!=='kirp'||!d.r)return;
-  const pt=dokunNoktasi(e),h=enYakin(pt);if(!h)return;
+  if(d.drag)return;
+  const pt=dokunNoktasi(e);let h=enYakin(pt);
+  if(!h){if(d.secili){d.secili=null;ciz();kirpDugmeleri()}return}
   e.preventDefault();
+  /* aynı noktaya iki kez dokunmak siler */
+  if(h.t==='n'){const simdi=performance.now();if(d.secili===h.k&&simdi-d.sonDokun<350){noktaSil();return}d.sonDokun=simdi}
+  else if(h.t==='e'&&!d.kaydir){
+    if(d.p.kenar[h.i].length>=EN_COK_NOKTA){toast(`Bir kenara en çok ${EN_COK_NOKTA} nokta eklenebilir.`);return}
+    const k=oranla(h.yer);d.p.kenar[h.i].push(k);d.degisti=true;d.sonDokun=0;h={t:'n',i:h.i,k};
+  }
+  d.secili=h.t==='n'?h.k:null;kirpDugmeleri();
   try{R('cv').setPointerCapture(e.pointerId)}catch(_){}
-  d.drag={...h,id:e.pointerId,son:pt,bas:d.p.koseler.map(k=>({x:k.x,y:k.y}))};
-  lupeGoster(pt,h);
+  d.drag={...h,id:e.pointerId,son:pt,ilk:pt,bas:d.p.koseler.map(k=>({x:k.x,y:k.y}))};
+  ciz();  lupeGoster(pt,h);
 }
 function kirpHareket(e){
   const d=S?.duzen;if(!d?.drag||d.drag.id!==e.pointerId)return;
   e.preventDefault();
   const pt=dokunNoktasi(e),g=d.drag,r=d.r,k=d.p.koseler;
-  if(g.t==='k'){
-    k[g.i]={x:clamp((pt.x-r.x)/r.w,0,1),y:clamp((pt.y-r.y)/r.h,0,1)};
+  if(g.t==='k')k[g.i]=oranla(pt);
+  else if(g.t==='n'){
+    if(!g.oynadi&&Math.hypot(pt.x-g.ilk.x,pt.y-g.ilk.y)<5)return;   /* yalnız dokunmak noktayı kaydırmaz */
+    g.oynadi=true;d.sonDokun=0;Object.assign(g.k,oranla(pt));
   }else{
     const a=g.i,b=(g.i+1)%4,A=g.bas[a],B=g.bas[b];
     const ex=(B.x-A.x)*r.w,ey=(B.y-A.y)*r.h,uz=Math.hypot(ex,ey)||1,nx=-ey/uz,ny=ex/uz;
     const dp=(pt.x-g.son.x)*nx+(pt.y-g.son.y)*ny;
     let dx=nx*dp/r.w,dy=ny*dp/r.h;
-    /* iki köşe de 0..1 içinde kalacak kadar kaydırılır */
-    for(const q of[A,B]){dx=clamp(dx,-q.x,1-q.x);dy=clamp(dy,-q.y,1-q.y)}
-    k[a]={x:A.x+dx,y:A.y+dy};k[b]={x:B.x+dx,y:B.y+dy};
+    /* iki köşe ve kenarın noktaları da 0..1 içinde kalacak kadar kaydırılır */
+    for(const q of[A,B,...d.p.kenar[a]]){dx=clamp(dx,-q.x,1-q.x);dy=clamp(dy,-q.y,1-q.y)}
+    k[a]={x:A.x+dx,y:A.y+dy};k[b]={x:B.x+dx,y:B.y+dy};d.p.kenar[a].forEach(q=>{q.x+=dx;q.y+=dy});
     g.son=pt;g.bas=[0,1,2,3].map(j=>({x:k[j].x,y:k[j].y}));
     ciz();lupeGoster(pt,g);d.degisti=true;return;
   }
   d.degisti=true;g.son=pt;ciz();lupeGoster(pt,g);
 }
+/** Köşe sırası değişmediyse kenar noktaları (ve seçili nokta) aynı nesne olarak kalır. */
+function sirala(){
+  const p=S.duzen.p,y=core().cerceveSirala(p.koseler,p.kenar);
+  if(y.koseler.every((k,i)=>k.x===p.koseler[i].x&&k.y===p.koseler[i].y))return;
+  p.koseler=y.koseler;p.kenar=y.kenar;S.duzen.secili=null;
+}
 function kirpBitirDokunus(e){
   const d=S?.duzen;if(!d?.drag||d.drag.id!==e.pointerId)return;
   d.drag=null;
   const l=R('lupe');if(l)l.hidden=true;
-  if(d.degisti){d.p.koseler=core().koseSirala(d.p.koseler);ciz()}
+  if(d.degisti){sirala();ciz();kirpDugmeleri()}
 }
 function lupeGoster(pt,h){
   const d=S.duzen,l=R('lupe');if(!l||!d.srcCv||!d.r)return;
   const L=96,dpr=d.dpr,r=d.r;
-  const nokta=h.t==='k'?koseNoktasi(h.i):pt;
+  const nokta=h.t==='k'?koseNoktasi(h.i):h.t==='n'?{x:r.x+h.k.x*r.w,y:r.y+h.k.y*r.h}:pt;
   if(l.width!==Math.round(L*dpr)){l.width=Math.round(L*dpr);l.height=Math.round(L*dpr)}
   l.hidden=false;
   l.classList.toggle('is-sag',pt.x<d.W/2);
@@ -470,12 +507,12 @@ function sekmeGec(ad){
 }
 function kirpBitir(){
   const d=S.duzen;
-  if(d.degisti){d.p.koseler=core().koseSirala(d.p.koseler);d.p.surum++;d.kirpikGecerli=false;d.degisti=false}
+  if(d.degisti){sirala();d.p.surum++;d.kirpikGecerli=false;d.degisti=false}
   d.p.kirpildi=true;
 }
 function kirpikHazirla(){
   const d=S.duzen;if(d.kirpikGecerli&&d.kirpik)return;
-  d.kirpik=kirp(d.src,d.p.koseler,MAKS_DUZEN);d.kirpikCv=veriTuval(d.kirpik);d.kirpikGecerli=true;d.sonuc=null;
+  d.kirpik=kirp(d.src,d.p.koseler,MAKS_DUZEN,d.p.kenar);d.kirpikCv=veriTuval(d.kirpik);d.kirpikGecerli=true;d.sonuc=null;
 }
 /** Önizlemeyi (süzgeç+ayarlar) yeniden üretir; art arda gelen istekler tek turda birleştirilir. */
 function yenile(){
@@ -503,8 +540,9 @@ function panelCiz(){
   const d=S.duzen,pn=R('panel');if(!pn)return;
   const a=d.p.ayar;
   if(d.sekme==='kirp'){
-    pn.innerHTML=`<p class="bts-ipucu">Köşeleri sürükleyerek belgenin kenarlarına oturtun; perspektif otomatik düzelir.</p>
-      <div class="bts-chips"><button type="button" class="bts-chip" data-act="otokose">${ic('tara')}Otomatik algıla</button><button type="button" class="bts-chip" data-act="tamkose">${ic('tam')}Tüm görsel</button></div>`;
+    pn.innerHTML=`<p class="bts-ipucu">Köşeleri kâğıda oturtun. Kenar kıvrıksa çizginin istediğiniz yerine dokunup sürükleyin, oraya nokta eklenir. Noktaya iki kez dokunmak siler.</p>
+      <div class="bts-chips"><button type="button" class="bts-chip" data-act="otokose">${ic('tara')}Otomatik algıla</button><button type="button" class="bts-chip" data-act="tamkose">${ic('tam')}Tüm görsel</button><button type="button" class="bts-chip" data-act="noktasil" data-r="noktasil" disabled>${ic('sil')}Noktayı sil</button><button type="button" class="bts-chip" data-act="kenarkaydir" data-r="kaydir" aria-pressed="false">Kenarı bütün kaydır</button></div>`;
+    kirpDugmeleri();
   }else if(d.sekme==='filtre'){
     pn.innerHTML=`<div class="bts-filtreler" data-r="filtreler">${core().FILTRELER.map(f=>`<button type="button" class="bts-fcard${a.filtre===f.id?' is-on':''}" data-act="filtre" data-f="${f.id}" aria-pressed="${a.filtre===f.id}"><canvas width="72" height="96" data-fc="${f.id}" aria-hidden="true"></canvas><span>${esc(f.ad)}</span></button>`).join('')}</div>
       <div class="bts-chips"><button type="button" class="bts-chip" data-act="hepsine">${ic('onay')}Tüm sayfalara uygula</button></div>`;
@@ -535,15 +573,16 @@ async function filtreKucukleri(){
     }catch(_){}
   }
 }
+const noktasiz=d=>{d.p.kenar=core().BOS_KENAR();d.secili=null;d.degisti=true;kirpDugmeleri()};
 function otoKose(){
   const d=S.duzen;
   const r=core().kenarBul(d.src);
-  if(r&&r.guven>=.25){d.p.koseler=iceriAl(core().koseSirala(r.koseler));d.degisti=true;ciz();toast('Belge kenarları bulundu.')}
+  if(r&&r.guven>=.25){d.p.koseler=iceriAl(core().koseSirala(r.koseler));noktasiz(d);ciz();toast('Belge kenarları bulundu.')}
   else toast('Belge kenarı bulunamadı. Köşeleri elle ayarlayın.');
 }
 function dondurSayfa(q){
   const d=S.duzen;
-  d.p.dondurme=(d.p.dondurme+q+4)%4;d.p.koseler=core().koseDondur(d.p.koseler,q);
+  d.p.dondurme=(d.p.dondurme+q+4)%4;{const y=core().cerceveDondur(d.p.koseler,d.p.kenar,q);d.p.koseler=y.koseler;d.p.kenar=y.kenar;d.secili=null}
   d.src=core().dondur(d.src,q);d.srcCv=veriTuval(d.src);d.kirpikGecerli=false;d.p.surum++;
   ciz();yenile();
 }
@@ -691,7 +730,9 @@ function tikla(e){
     case'sonraki':sayfayaGit(S.duzen.i+1);break;
     case'sekme':if(S.duzen)sekmeGec(b.dataset.k);break;
     case'otokose':otoKose();break;
-    case'tamkose':{const d=S.duzen;d.p.koseler=TAM();d.degisti=true;ciz();break}
+    case'tamkose':{const d=S.duzen;d.p.koseler=TAM();noktasiz(d);ciz();break}
+    case'noktasil':noktaSil();break;
+    case'kenarkaydir':S.duzen.kaydir=!S.duzen.kaydir;kirpDugmeleri();break;
     case'filtre':{const d=S.duzen;d.p.ayar.filtre=b.dataset.f;d.p.surum++;
       root.querySelectorAll('.bts-fcard').forEach(x=>{const on=x.dataset.f===b.dataset.f;x.classList.toggle('is-on',on);x.setAttribute('aria-pressed',String(on))});yenile();break}
     case'sifirla':{const d=S.duzen,f=d.p.ayar.filtre;d.p.ayar=Object.assign(core().varsayilanAyar(),{filtre:f});panelCiz();yenile();break}

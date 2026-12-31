@@ -204,4 +204,27 @@ function dondurNokta(cx,cy,hw,hh,aci){const a=aci*Math.PI/180,c=Math.cos(a),s=Ma
   /* tamamen koyu / tamamen boş girdi çökmemeli */
   for(const v of[0,255]){const t=K.yeni(64,64);t.data.fill(v);for(let i=3;i<t.data.length;i+=4)t.data[i]=255;for(const f of K.FILTRELER)assert.strictEqual(K.isle(t,{filtre:f.id}).width,64)}
 }
+/* ── kenar noktaları: kıvrık kâğıt düzleşir ── */
+{
+  const W=500,H=640,im=K.yeni(W,H),kay=x=>34*Math.sin(Math.PI*(x-50)/400);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const p=(y*W+x)*4,s=y+kay(x),ic=x>=50&&x<=450&&s>=80&&s<=580,cizgi=ic&&(Math.abs(s-330)<2||Math.abs(s-200)<2);
+    const v=ic?(cizgi?0:240):60;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255;
+  }
+  const k=[{x:50,y:80},{x:450,y:80},{x:450,y:580},{x:50,y:580}],N=(y,l)=>l.map(x=>({x,y:y-kay(x)}));
+  const kenar=[N(80,[250,150,350]),[],N(580,[150,250,350]),[]];
+  const {w,h}=K.hedefBoyut(k,{}),o=K.perspektif(im,k,w,h,kenar),duz=K.perspektif(im,k,w,h);
+  const cizgiY=(r,x)=>{let t=0,n=0;for(let y=200;y<300;y++)if(r.data[(y*w+x)*4]<120){t+=y;n++}return n?t/n:-1};
+  const fark=r=>{const l=[20,100,200,300,380].map(x=>cizgiY(r,x));return Math.max(...l)-Math.min(...l)};
+  assert(fark(duz)>25,'Noktasız düzeltmede çizgi eğri kalmalı (deneyin geçerliliği): '+fark(duz));
+  assert(fark(o)<2,'Kenar noktalarıyla sayfa ortasındaki çizgi düzleşmeli: '+fark(o));
+  for(const x of[100,200,300])for(const y of[4,h-5])assert(o.data[(y*w+x)*4]>200,'Kenarda masa kalmamalı');
+  const y=K.kenarYollari(k,kenar);assert.strictEqual(y.length,4);assert(y[0].some(p=>Math.hypot(p.x-250,p.y-46)<2),'Çizilen eğri eklenen noktadan geçmeli');
+  y.forEach((e,i)=>{const s=e[e.length-1];assert(Math.hypot(s.x-k[(i+1)%4].x,s.y-k[(i+1)%4].y)<1e-6)});
+  /* boş kenarlar eski sonucu birebir verir */
+  assert.deepStrictEqual(Buffer.from(K.perspektif(im,k,w,h,K.BOS_KENAR()).data),Buffer.from(duz.data));
+  /* döndürünce ve köşe sırası değişince noktalar kendi kenarında kalır */
+  const n=[{x:.1,y:.1},{x:.9,y:.12},{x:.88,y:.9},{x:.12,y:.88}],kn=[[{x:.5,y:.05}],[],[],[{x:.06,y:.4}]],d=K.cerceveDondur(n,kn,1);
+  assert.deepStrictEqual(d.kenar.map(e=>e.length),[1,1,0,0]);assert(Math.abs(d.kenar[1][0].x-.95)<1e-9&&Math.abs(d.kenar[1][0].y-.5)<1e-9);
+}
 console.log('Belge Tarayıcı çekirdeği testleri başarılı.');

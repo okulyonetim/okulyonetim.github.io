@@ -3,6 +3,7 @@
  * Görüntü = {width,height,data:Uint8ClampedArray(RGBA)} — tarayıcıdaki ImageData ile aynı biçim.
  *
  *  Köşe algılama ........ kenarBul (açık/koyu zemin, eşik çeşitlemesi, en büyük içbükey olmayan dörtgen)
+ *  Kenar noktaları ...... kenarYollari (eğri), cerceveSirala/Dondur; kıvrık kenar perspektif içinde düzleşir
  *  Perspektif ........... homografi + perspektif (ters eşleme, çift doğrusal örnekleme), hedefBoyut
  *  Filtreler ............ orijinal · sihirli renk · beyaz belge · siyah-beyaz (uyarlamalı eşik) · gri · canlı
  *  Kâğıt beyazlatma ..... duzAlan: yerel kâğıt rengi tahmini → gölge ve renk sapması giderilir, kâğıt saf beyaza çekilir;
@@ -106,6 +107,62 @@ function homografi(src,dst){
   const h=gauss(A,B);return[h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1];
 }
 const uzak=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+/* ── kenar noktaları: kâğıdın kıvrılan kenarları ──
+ * kenar[i], i. köşeden (i+1). köşeye giden kenara eklenmiş noktalardır (sıra önemsiz). Köşeler düzleştirilmiş dikdörtgene taşınır, noktaların düz kenardan
+ * sapması yumuşak bir eğriyle bulunur; sayfanın içi dört kenarın sapmasıyla orantılı kaydırılır (Coons yüzeyi). */
+const BOS_KENAR=()=>[[],[],[],[]];
+const kenarVar=k=>!!k&&k.some(e=>e&&e.length);
+const uygula=(h,x,y)=>{const z=h[6]*x+h[7]*y+1||1e-9;return{x:(h[0]*x+h[1]*y+h[2])/z,y:(h[3]*x+h[4]*y+h[5])/z}};
+const clampS=(v,m)=>Math.max(-m,Math.min(m,v));
+/** Artan t'li noktalardan geçen yumuşak eğri (kübik). */
+function egri(n){
+  const m=n.length,h=[],s=[],e=[];
+  for(let i=0;i<m-1;i++){h[i]=n[i+1].t-n[i].t;s[i]=(n[i+1].d-n[i].d)/h[i]}
+  if(m===2)e[0]=e[1]=s[0];
+  else{
+    /* eğim, komşu üç noktadan geçen parabolden alınır (kâğıt kıvrımına en yakın); dik kırıkta taşmasın diye sınırlanır */
+    const sinir=(v,a)=>clampS(v,3*Math.abs(a));
+    e[0]=sinir(((2*h[0]+h[1])*s[0]-h[0]*s[1])/(h[0]+h[1]),s[0]);
+    e[m-1]=sinir(((2*h[m-2]+h[m-3])*s[m-2]-h[m-2]*s[m-3])/(h[m-2]+h[m-3]),s[m-2]);
+    for(let i=1;i<m-1;i++){const v=(h[i]*s[i-1]+h[i-1]*s[i])/(h[i-1]+h[i]);e[i]=s[i-1]*s[i]>0?sinir(v,Math.min(Math.abs(s[i-1]),Math.abs(s[i]))):v}
+  }
+  let j=0;
+  return t=>{
+    if(t<=n[0].t)return n[0].d;if(t>=n[m-1].t)return n[m-1].d;
+    while(j>0&&t<n[j].t)j--;while(j<m-2&&t>n[j+1].t)j++;
+    const u=(t-n[j].t)/h[j],a=u*u,b=a*u;
+    return(2*b-3*a+1)*n[j].d+(b-2*a+u)*h[j]*e[j]+(-2*b+3*a)*n[j+1].d+(b-a)*h[j]*e[j+1];
+  };
+}
+/** Dört kenarın W×H dikdörtgendeki sapma işlevleri: üst/alt x'e göre dikey, sağ/sol y'ye göre yatay. */
+function kenarSapma(k,kenar,W,H){
+  const ters=homografi(k,[{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}]);
+  return[0,1,2,3].map(i=>{
+    const yatay=i%2===0,U=yatay?W:H,taban=i===1?W:i===2?H:0,n=[{t:0,d:0}];
+    ((kenar&&kenar[i])||[]).map(p=>uygula(ters,p.x,p.y)).map(p=>yatay?{t:p.x,d:p.y-taban}:{t:p.y,d:p.x-taban})
+      .filter(p=>p.t>U*.004&&p.t<U*.996&&isFinite(p.d)).sort((a,b)=>a.t-b.t).forEach(p=>{if(p.t-n[n.length-1].t>U*.004)n.push(p)});
+    n.push({t:U,d:0});return egri(n);
+  });
+}
+/** Ekranda çizmek için kenar eğrileri: her kenar, köşeden köşeye saat yönünde nokta dizisi (k ile aynı birimde). */
+function kenarYollari(k,kenar,adim=32){
+  const{w:W,h:H}=hedefBoyut(k,{maksKenar:1000}),h=homografi([{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}],k),f=kenarSapma(k,kenar,W,H);
+  return[0,1,2,3].map(i=>{
+    if(!kenar||!kenar[i]||!kenar[i].length)return[k[i],k[(i+1)%4]].map(p=>({x:p.x,y:p.y}));
+    const o=[];for(let j=0;j<=adim;j++){const u=(i<2?j:adim-j)/adim;o.push(i%2===0?uygula(h,u*W,(i?H:0)+f[i](u*W)):uygula(h,(i===1?W:0)+f[i](u*H),u*H))}
+    return o;
+  });
+}
+/** Köşeleri sıralar; kenar noktaları kendi kenarıyla birlikte taşınır (köşeler çaprazlanıp kenar yok olduysa bırakılır). */
+function cerceveSirala(k,kenar){
+  const y=koseSirala(k),ne=y.map(p=>k.findIndex(q=>q.x===p.x&&q.y===p.y)),kn=BOS_KENAR();
+  for(let i=0;i<4;i++){const a=ne[i],b=ne[(i+1)%4],e=(a+1)%4===b?a:(b+1)%4===a?b:-1;if(e>=0)kn[i]=((kenar&&kenar[e])||[]).map(p=>({x:p.x,y:p.y}))}
+  return{koseler:y,kenar:kn};
+}
+function cerceveDondur(k,kenar,q){
+  q=((q%4)+4)%4;const f=p=>{let a={x:p.x,y:p.y};for(let i=0;i<q;i++)a={x:1-a.y,y:a.x};return a};
+  return cerceveSirala(k.map(f),(kenar||BOS_KENAR()).map(e=>e.map(f)));
+}
 /** Piksel cinsinden köşelerden (sol-üst, sağ-üst, sağ-alt, sol-alt) çıktı boyutu. oran:'a4' → A4 oranına yakınsa oturtur. */
 function hedefBoyut(k,{maksKenar=3000,oran='serbest'}={}){
   let W=Math.max(uzak(k[0],k[1]),uzak(k[3],k[2])),H=Math.max(uzak(k[0],k[3]),uzak(k[1],k[2]));
@@ -118,7 +175,8 @@ function hedefBoyut(k,{maksKenar=3000,oran='serbest'}={}){
   return{w:Math.max(8,Math.round(W)),h:Math.max(8,Math.round(H))};
 }
 /** Kaynak görüntüde piksel cinsinden verilen dörtgeni W×H dikdörtgene düzleştirir (çift doğrusal). */
-function perspektif(img,k,W,H){
+function perspektif(img,k,W,H,kenar){
+  if(kenarVar(kenar))return kivrikDuzelt(img,k,W,H,kenar);
   const sw=img.width,sh=img.height,s=img.data,out=yeni(W,H),o=out.data;
   const Hm=homografi([{x:0,y:0},{x:W-1,y:0},{x:W-1,y:H-1},{x:0,y:H-1}],k);
   const h0=Hm[0],h1=Hm[1],h2=Hm[2],h3=Hm[3],h4=Hm[4],h5=Hm[5],h6=Hm[6],h7=Hm[7];
@@ -134,6 +192,27 @@ function perspektif(img,k,W,H){
       o[q]=s[a]*w00+s[b]*w10+s[c]*w01+s[d]*w11;
       o[q+1]=s[a+1]*w00+s[b+1]*w10+s[c+1]*w01+s[d+1]*w11;
       o[q+2]=s[a+2]*w00+s[b+2]*w10+s[c+2]*w01+s[d+2]*w11;
+      o[q+3]=255;
+    }
+  }
+  return out;
+}
+
+/** perspektif ile aynı; kenarları kıvrık sayfayı da düzleştirir. */
+function kivrikDuzelt(img,k,W,H,kenar){
+  const sw=img.width,sh=img.height,s=img.data,out=yeni(W,H),o=out.data,w1=W-1,h1=H-1,mx=sw-1,my=sh-1;
+  const h=homografi([{x:0,y:0},{x:w1,y:0},{x:w1,y:h1},{x:0,y:h1}],k),f=kenarSapma(k,kenar,w1,h1);
+  const ust=new Float32Array(W),alt=new Float32Array(W);for(let x=0;x<W;x++){ust[x]=f[0](x);alt[x]=f[2](x)}
+  for(let y=0;y<H;y++){
+    const t=y/h1,sag=f[1](y),sol=f[3](y);
+    for(let x=0;x<W;x++){
+      const u0=x/w1,X=x+(1-u0)*sol+u0*sag,Y=y+(1-t)*ust[x]+t*alt[x],z=h[6]*X+h[7]*Y+1||1e-9;
+      let fx=(h[0]*X+h[1]*Y+h[2])/z,fy=(h[3]*X+h[4]*Y+h[5])/z;
+      if(fx<0)fx=0;else if(fx>mx)fx=mx;if(fy<0)fy=0;else if(fy>my)fy=my;
+      const x0=fx|0,y0=fy|0,x1=x0<mx?x0+1:x0,y1=y0<my?y0+1:y0,u=fx-x0,v=fy-y0;
+      const a=(y0*sw+x0)*4,b=(y0*sw+x1)*4,c=(y1*sw+x0)*4,d=(y1*sw+x1)*4,q=(y*W+x)*4;
+      const w00=(1-u)*(1-v),w10=u*(1-v),w01=(1-u)*v,w11=u*v;
+      for(let n=0;n<3;n++)o[q+n]=s[a+n]*w00+s[b+n]*w10+s[c+n]*w01+s[d+n]*w11;
       o[q+3]=255;
     }
   }
@@ -547,7 +626,7 @@ function pdfYaz(sayfalar,sec){
 
 /* ───────────────────────── dışa aktarım ───────────────────────── */
 Object.assign(K,{
-  yeni,kopya,boyutla,kenarSinirla,dondur,koseSirala,koseDondur,homografi,hedefBoyut,perspektif,
+  yeni,kopya,boyutla,kenarSinirla,dondur,koseSirala,koseDondur,homografi,hedefBoyut,perspektif,BOS_KENAR,kenarVar,kenarYollari,cerceveSirala,cerceveDondur,
   kenarBul,isle,varsayilanAyar,FILTRELER,jpegBilgi,sayfaYerlesim,pdfYaz,SAYFA_MM,
   _t:{duzAlan,uyarlamaliEsik,kutuBulanik,otsu,zarf,enBuyukDortgen}
 });

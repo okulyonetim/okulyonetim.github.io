@@ -12801,6 +12801,7 @@ html #v2ModuleRoot .ka-home .ka-ozet:focus-visible{outline:var(--ka-ring-w) soli
 .bts-root .bts-chips{display:flex;flex-wrap:wrap;gap:var(--ka-sp-6)}
 .bts-root .bts-chip{min-height:38px;display:inline-flex;align-items:center;gap:var(--ka-sp-6);padding:0 var(--ka-sp-12);border:var(--ka-border-w) solid var(--bts-line-strong);border-radius:var(--ka-r-10);background:var(--bts-surface-2);font-size:var(--ka-fs-13);font-weight:var(--ka-fw-650)}
 .bts-root .bts-chip .bts-ic{width:18px;height:18px}
+.bts-root .bts-chip.is-on{border-color:var(--bts-accent);box-shadow:inset 0 0 0 var(--ka-border-w) var(--bts-accent)}.bts-root .bts-chip:disabled{opacity:.45}
 .bts-root .bts-chip--dng{color:var(--bts-danger);border-color:var(--bts-danger)}
 .bts-root .bts-chips--b .bts-chip{flex:1 1 140px;justify-content:center}
 .bts-root .bts-filtreler{display:flex;gap:var(--ka-sp-8);overflow-x:auto;padding-bottom:var(--ka-sp-4);scrollbar-width:none}
