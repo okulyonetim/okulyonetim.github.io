@@ -312,8 +312,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.BelirliGunlerCatalog)await global.AppLoader?.loadScript?.('js/modules/belirli-gunler-catalog.js?v=6');
       if(!global.SosyalEtkinlikCore)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik-core.js?v=1');
       if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=8');
-      if(!global.EtkinlikIzniCore)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni-core.js?v=2');
-      if(!global.EtkinlikIzniModule)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni.js?v=3');
+      if(!global.EtkinlikIzniCore)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni-core.js?v=3');
+      if(!global.EtkinlikIzniModule)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni.js?v=4');
       setBottomActive(bottom);setTitle('Etkinlik Dilekçesi');
       if(!global.EtkinlikIzniModule?.open({kulupId}))throw new Error('Etkinlik dilekçesi açılamadı.');
       if(remember)rememberView({kind:'route',name,bottom,page,title:'Etkinlik Dilekçesi',kulupId});

@@ -22,6 +22,21 @@ assert(duz(C.olur({tarih:''},b(1,{sinif:'6/B'}))).includes('Okulumuz 6/B Sınıf
  assert(n(d)===1&&!d.includes('data-wb-sayfa'),'Belgenin altında: yeni sayfa açılmaz.');
  assert(duz(C.olur({tarih:'',liste:'tek'},x)).includes('ekli listede adları'));assert.strictEqual(n(C.dilekce({tarih:'',liste:'ayri'},x)),2);}
 assert.deepStrictEqual(C.eksikler({kapsam:'kulup',kulupId:'',etkinlikler:[C.bosEtkinlik('a')]}),['kulüp','adı','tarihi']);
+/* e-Okul alanları: listeler ekrandakiyle aynı sayıda, yinelenen yok */
+assert.deepStrictEqual(C.TEMALAR.map(t=>[t.kod,t.alt.length,t.kategori.length]),[['B',5,27],['DÇT',6,22],['KD',5,75],['S',5,59],['SP',5,84]]);
+for(const t of C.TEMALAR){assert.strictEqual(new Set(t.kategori).size,t.kategori.length);assert(t.kategori.includes('Sosyal Sorumluluk')&&t.alt.every(a=>/(tir|tır|dir|dır)\.$/.test(a)),t.kod)}
+assert.strictEqual(C.KURUMLAR.length,9);
+/* birden çok gün */
+{const x=b(3,{kulup:'X Kulübü'});x.etkinlikler[0].sonTarih='2027-02-20';x.etkinlikler[0].kulupAdlari=['X Kulübü','Y Kulübü'];
+ assert(duz(C.dilekce({tarih:''},x)).includes('18.02.2027-20.02.2027 tarihlerinde “Satranç')&&duz(C.dilekce({tarih:''},x)).includes('X Kulübü, Y Kulübü')&&duz(C.olur({tarih:''},x)).includes('20.02.2027 tarihlerinde 14.00-15.20 saatleri'));
+ const o=C.eokul({olurTarihi:'2027-02-10',olurSayisi:'123',ek1Sayi:'456'},x.etkinlikler)[0],m=Object.fromEntries(o.satirlar);
+ assert(m['Etkinlik Türü']==='Okul Etkinliği'&&m['Bitiş Tarihi']==='20/02/2027'&&m['Ek-1 Onay Tarihi']==='10/02/2027'&&m['Ek-1 Onay Sayısı']==='456'&&m['Etkinlik Teması']==='Spor'&&m['Etkinliği Düzenleyen Kulüp(ler)']==='X Kulübü, Y Kulübü'&&!('Kurum-Kuruluş Adı' in m)&&o.siniflar[0][1].length===3);}
+/* okul dışı bireysel etkinlik */
+{const x=b(3,{sinif:'6/B'});Object.assign(x.etkinlikler[0],{kurum:C.KURUMLAR[2],kurumAdi:'Demo Belediyesi'});const k={tarih:'',eTur:'dis'},d=duz(C.dilekce(k,x)),o=duz(C.olur(k,x)),m=Object.fromEntries(C.eokul(k,x.etkinlikler)[0].satirlar);
+ assert(d.includes('Demo Belediyesi tarafından 18.02.2027 Perşembe günü düzenlenen “Satranç Turnuvası” adlı etkinliğe okul dışı bireysel')&&!d.includes('13 üncü')&&o.includes('yazılı 3 öğrencinin, Demo Belediyesi')&&!o.includes('gözetim'));
+ assert(m['Kurum-Kuruluş Adı']==='Demo Belediyesi'&&!('Etkinliği Düzenleyen Kulüp(ler)' in m));}
+/* eski kayıt: yeni alanlar boş gelir */
+{const e=C.temizEtkinlik({id:'a',ad:'X',tarih:'2027-01-01'});assert(e.sonTarih===''&&Array.isArray(e.kulupler)&&!e.kulupler.length);assert.deepStrictEqual(C.eksikler({kapsam:'sinif',sinifId:'1',etkinlikler:[{...e,sonTarih:'2026-12-31'}]}).length,1)}
 /* öneriler: her kod gerçek bir alt hedefe karşılık gelir */
 const o=JSON.parse(fs.readFileSync('data/kulup/etkinlikler.json','utf8')),kat=JSON.parse(fs.readFileSync('data/kulup/katalog.json','utf8'));
 for(const k of kat.kulupler){assert(o[k.id]?.length>5,k.id);for(const [ay,ad,kod] of o[k.id])assert(ay&&ad&&(!kod||C.altMetin(kod)),`${k.id}: ${ad}`)}
