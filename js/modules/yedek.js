@@ -18,9 +18,9 @@ const ad=t=>ADLAR[t]||t;
 /* Aynı koleksiyonda duran ayrı dosyalar dökümde kendi adıyla görünür. */
 const BOLUMLER={'acil-plan':'Acil Durum Eylem Planı',brifing:'Brifing Dosyası',teftis:'Teftişe Hazırlık',isg:'İSG Dosyası',sosyal:'Sosyal etkinlik planları'};
 const HESAP=[[/^ogretmenDosyasi_/,'Öğretmen Dosyası'],[/^kulup_/,'Kulüp evrakları'],[/^rehberlik_/,'Rehberlik Dosyası'],[/^maas_/,'Maaş değişikliği formları']];
-const bolum=(t,x)=>(t==='idariBilgiler'||t==='katPlanlari')&&BOLUMLER[x?.tur]||(t==='idariBilgiler'?'Yönetim bilgileri':ad(t));
+const bolum=(t,x)=>t==='tymmOlcekleri'&&x?.kayit==='sirtlik-sablon'?'Klasör sırtlığı şablonları':(t==='idariBilgiler'||t==='katPlanlari')&&BOLUMLER[x?.tur]||(t==='idariBilgiler'?'Yönetim bilgileri':ad(t));
 /* Yedekte olduğu her seferinde adıyla gösterilen dosyalar. */
-const ONEMLI=[...Object.values(BOLUMLER),...HESAP.map(h=>h[1]),'Kat planları','Kurul ve komisyonlar','Tutanaklar','Dilekçeler ve etkinlik olurları'];
+const ONEMLI=[...Object.values(BOLUMLER),...HESAP.map(h=>h[1]),'Klasör sırtlığı şablonları','Kat planları','Kurul ve komisyonlar','Tutanaklar','Dilekçeler ve etkinlik olurları'];
 /* veri → Map(ad → kayıt sayısı) */
 function dokum(veri){
  const m=new Map(),ekle=(a,n=1)=>m.set(a,(m.get(a)||0)+n);

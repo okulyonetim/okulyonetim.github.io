@@ -237,10 +237,9 @@ function pageHtml(){
   const dots=(attr,key,label)=>`<div class="ka-spine-sw">${sw.map(c=>`<button type="button" class="ka-spine-sw__dot" data-${attr}="${esc(c)}" style="--sw:${esc(c)}" aria-label="${esc(label)} ${esc(c)}"></button>`).join('')}<label class="ka-spine-sw__custom" title="Özel renk"><input type="color" data-k="${key}" aria-label="${esc(label)} (özel)"></label></div>`;
   return `<section class="ka-page ka-stack" data-folder-spine>
 <header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">🗂️</span><div><small>ARAÇLAR</small><h2>Klasör Sırtlığı</h2><p>Ölçüyü seçin, bilgileri yazın; sırtlıklar A4’e kesim çizgisiyle dizilir ve yazdırılır.</p></div></header>
-<div class="ka-spine-seg" role="group" aria-label="Hazırlama biçimi"><button type="button" class="ka-tab active" data-kip="sablon" aria-pressed="true">Hazır şablon</button><button type="button" class="ka-tab" data-kip="serbest" aria-pressed="false">Serbest tasarım</button></div>
-<div data-serbest hidden></div>
+<div class="ka-spine-seg" role="group" aria-label="Hazırlama biçimi"><button type="button" class="ka-tab active" data-kip="sablon" aria-pressed="true">Hazır şablon</button><button type="button" class="ka-tab" data-kip="serbest" aria-pressed="false">Serbest şablonlarım</button></div>
+<div class="ka-stack" data-serbest hidden></div>
 <div class="ka-stack" data-sablon>
-<article class="ka-card" data-sablonlarim hidden></article>
 <div class="ka-spine-layout">
 <article class="ka-card ka-spine-viewbox"><div class="ka-card__body ka-stack">
 <div class="ka-spine-seg" role="group" aria-label="Önizleme"><button type="button" class="ka-tab" data-view="label" aria-pressed="true">Sırtlık</button><button type="button" class="ka-tab" data-view="sheet" aria-pressed="false">A4 dizilim</button></div>
@@ -248,7 +247,7 @@ function pageHtml(){
 <div class="ka-spine-pager" data-pager hidden><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-page="-1" aria-label="Önceki">‹</button><span data-pager-text></span><button type="button" class="ka-btn ka-btn--secondary ka-btn--sm" data-page="1" aria-label="Sonraki">›</button></div>
 <p class="ka-muted ka-spine-info" data-info></p>
 <p class="ka-spine-note ka-spine-stale" data-stale hidden role="alert">Sırtlık görünümü (kutu ve çerçeve) bu cihazda eski sürümde kalmış. Uygulamayı tamamen kapatıp açın; tarayıcıdaysanız sayfayı yenileyin (Ctrl + F5).</p>
-<div class="ka-spine-actions"><button type="button" class="ka-btn" data-print>🖨 Önizle ve yazdır</button><button type="button" class="ka-btn ka-btn--secondary" data-serbeste>✏️ Serbest tasarımda düzenle</button></div>
+<div class="ka-spine-actions"><button type="button" class="ka-btn" data-print>🖨 Önizle ve yazdır</button><button type="button" class="ka-btn ka-btn--secondary" data-serbeste>✏️ Serbest şablona çevir</button></div>
 </div></article>
 <div class="ka-stack ka-spine-form">
 <article class="ka-card"><div class="ka-card__body ka-stack"><h3 class="ka-spine-h">1 · Ölçü</h3>
@@ -377,7 +376,7 @@ function onClick(e){
   const t=e.target.closest?.('button');if(!t||!pg?.contains(t))return;
   if(t.dataset.kip){kipAc(t.dataset.kip).catch(kipHata);return}
   if(t.hasAttribute('data-serbeste')){serbeste().catch(kipHata);return}
-  if(!t.closest('[data-sablon]')||t.closest('[data-sablonlarim]'))return;   /* serbest tasarım ve şablon kartı kendi düğmelerini yönetir */
+  if(!t.closest('[data-sablon]'))return;   /* serbest şablonlar kendi düğmelerini yönetir */
   touched=true;
   if(t.dataset.set){st[t.dataset.set]=t.dataset.val;save();ui.idx=0;refresh();return}
   if(t.dataset.view){ui.view=t.dataset.view;ui.idx=0;refresh();return}
@@ -401,22 +400,21 @@ function logoPrepare(){
   if(!url)return Promise.resolve();
   return fetch(url,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('logo');return r.blob()}).then(b=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result||''));fr.onerror=no;fr.readAsDataURL(b)})).then(d=>{if(d){logoSrc=d;renderStage()}}).catch(()=>{});
 }
-/* ───────── hazırlama biçimi: hazır şablon ↔ serbest tasarım ───────── */
+/* ───────── hazırlama biçimi: hazır şablon ↔ serbest şablonlarım ───────── */
 let kip='sablon';
-const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest tasarım açılamadı: '+(e?.message||e),{tur:'hata'})};
+const kipHata=e=>{console.error('[FolderSpine]',e);global.toast?.('Serbest şablonlar açılamadı: '+(e?.message||e),{tur:'hata'})};
 async function tasarimHazir(){
-  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=3'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=6']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
+  for(const [ad,yol] of [['YerlesimMotoru','js/modules/yerlesim-motoru.js?v=3'],['FolderSpineTasarim','js/modules/folder-spine-tasarim.js?v=7']]){if(!global[ad])await global.AppLoader?.loadScript?.(yol);if(!global[ad])throw new Error('bileşen yüklenemedi')}
   await logoReady;return global.FolderSpineTasarim;
 }
-async function kipAc(k){
+async function kipAc(k,ac=''){
   const T=await tasarimHazir();if(!pg||!pg.isConnected)return;
   kip=k==='serbest'?'serbest':'sablon';
   pg.querySelectorAll('[data-kip]').forEach(b=>{const on=b.dataset.kip===kip;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
   const el=pg.querySelector('[data-serbest]');el.hidden=kip!=='serbest';pg.querySelector('[data-sablon]').hidden=kip==='serbest';
-  if(kip==='serbest')await T.open(el,{kapat:()=>kipAc('sablon').catch(kipHata)});else{T.close();el.replaceChildren();sablonlariCiz();refresh()}
+  if(kip==='serbest')await T.open(el,{ac});else{T.close();el.replaceChildren();refresh()}
 }
-async function serbeste(){const T=await tasarimHazir();await T.ekle(T.sablondan(st));await kipAc('serbest');global.toast?.('Şablon serbest tasarıma aktarıldı. Her parçayı taşıyıp değiştirebilirsiniz.')}
-async function sablonlariCiz(){const T=await tasarimHazir(),el=pg?.querySelector('[data-sablonlarim]');if(el)await T.sablonlarim(el,()=>kipAc('serbest').catch(kipHata))}
+async function serbeste(){const T=await tasarimHazir(),id=await T.ekle(T.sablondan(st));await kipAc('serbest',id);global.toast?.('Sırtlık, serbest şablonlarınıza eklendi. Her parçayı taşıyıp değiştirebilirsiniz.')}
 async function open(target){
   root=target||D.getElementById('v2ModuleRoot');
   if(!root)return false;
@@ -430,7 +428,6 @@ async function open(target){
   refresh();
   pg.querySelector('[data-stale]').hidden=cssOk();
   kip='sablon';
-  global.KorukLocalFirst?.meta?.(uid(),'folder-spine-sablon')?.then?.(l=>{if(l?.length&&pg?.isConnected)sablonlariCiz().catch(()=>{})});
   loadPrefs().then(saved=>{if(saved&&!touched&&pg&&pg.isConnected){applyPrefs(saved);refresh()}});
   const stage=pg.querySelector('[data-stage]');
   if(global.ResizeObserver){ro=new ResizeObserver(()=>{if(!stage.isConnected){close();return}renderStage()});ro.observe(stage)}

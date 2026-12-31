@@ -120,3 +120,11 @@ test('çerçeveler: logo çerçevesi ve dış çerçeve varsayılan açık, ayar
   for(const th of ['okul','klasik','serit','koyu','cerceve','minimal'])assert(/lf-on fr-on/.test(E.labelHtml(it,P,{...d,theme:th})),th);
   assert(/lf-off fr-off/.test(E.labelHtml(it,P,{...d,logoFrame:false,frame:false})));
 });
+
+test('serbest şablonlar: her biri kişiye özel ayrı kayıt, bütün cihazlara eşitlenir', ()=>{
+  const fs=require('fs'),t=fs.readFileSync('js/modules/folder-spine-tasarim.js','utf8'),rules=fs.readFileSync('firestore.rules','utf8');
+  assert(t.includes("TUR='tymmOlcekleri'")&&t.includes("kayit:KAYIT,sahipUid:u")&&t.includes('x.sahipUid===uid()'));
+  assert(/match \/oy_tymmOlcekleri\/\{id\}[\s\S]{0,200}sahipUid == request\.auth\.uid/.test(rules));
+  assert(t.indexOf('await yaz({...klon(x)')<t.indexOf('L.meta(u,ESKI.tasarim,null)'),'eski kopya taşınmadan silinmez');
+  assert(t.includes("addEventListener('visibilitychange',gizlendi)")&&t.includes("removeEventListener('visibilitychange',gizlendi);bosalt()"),'uygulama kapanırken bekleyen değişiklik yazılır');
+});
