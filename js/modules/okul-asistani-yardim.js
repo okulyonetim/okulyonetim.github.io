@@ -50,6 +50,7 @@ const YARDIM={
 'ders-kesim':['Dönem sonu ders kesim raporunu hazırlar.','Dönemi ve öğretmeni seçin; Dersler programdan satırlara gelir; Eksik satırı “Satır ekle” ile yazın'],
 'form-diger':['Hiçbir gruba girmeyen öğretmen evrakını kaydedersiniz.','“Yeni Evrak”a dokunup evrakı ve öğretmeni seçin; Kayıt, öğretmenin kendi sayfasında da görünür'],
 'gezi':['Gezi planı, onay ve veli izin belgesini birlikte hazırlar.','Geziyi, tarihini ve yerini yazın; Sınıfları seçince öğrenci sayısı ve listesi gelir; “Tüm belgeleri tek PDF’de al” ile hepsini indirin'],
+'etkinlik-izni':['Kulüp ya da sınıf etkinliğinin izin dilekçesini ve olur yazısını hazırlar.','Kulübü ya da sınıfı seçin; Etkinliği plandan seçip tarih, saat ve yerini girin; Katılacak öğrencileri işaretleyin; Dilekçeyi yazdırın ya da Word olarak alın'],
 'sosyal-etkinlik':['Sosyal Etkinlikler Kurulu, plan ve toplum hizmeti belgeleri burada.','Üstten ilkokulu ya da ortaokulu seçin; Kurul üyelerini belirleyin; Plan ve belgeler bu üyelerle hazırlanır'],
 'form-kulup':['Kulübünüzün bütün yıl evrakını hazırlarsınız.','Kulübü seçin, üyeleri ekleyin; Aylık çalışmaları tek tek ya da “Bütün aylar” ile alın; Dönem raporundan önce katılım ve sonuç alanlarını doldurun'],
 'form-belirli':['Belirli gün ve haftaların görevlilerini izlersiniz.','“Yeni Etkinlik” ile gün ve görevli ekleyin; Etkinlik bitince dosyanın teslimini işaretleyin; Listeyi “Rapor” ile yazdırın','Görevli olduğum etkinlikler','Yaklaşan belirli günler'],

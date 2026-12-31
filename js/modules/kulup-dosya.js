@@ -66,7 +66,8 @@ function hazirla(kod,b,girdi={}){
    const secim=(girdi.aylar||[]).map(a=>(paket.aylar||[]).indexOf(a));
    if(secim.some(i=>i<0))throw new Error('Seçilen ay için rapor bulunamadı.');
    const onayYok=al('mudurOnay')!=='1';   // müdür onay ve imza bölümü isteğe bağlı; varsayılan: yok
-   if(onayYok||secim.length)cikti.donustur=xml=>{if(onayYok)xml=k.onaySil(xml);return secim.length?k.bolumSec(xml,secim):xml};
+   const tarihler=(paket.aylar||[]).map(a=>{const t=al(`aylikTarih:${a}`);return t?k.gunAy(t):''});
+   cikti.donustur=(xml,yaz)=>{if(onayYok)xml=k.onaySil(xml);xml=k.raporTarihleri(xml,tarihler,yaz);return secim.length?k.bolumSec(xml,secim):xml};
    if(secim.length===1){cikti.ek=girdi.aylar[0];cikti.etiket=k.baslikHarfi(girdi.aylar[0])}
    break;
   }
@@ -94,7 +95,7 @@ async function sablon(bl,paket){
 function doldur(c,tampon,isaretle){
  const v=isaretle?Object.fromEntries(Object.entries(c.v).map(([a,x])=>[a,isaretle(a,x)])):c.v;
  if(c.bolumler)return O().docxBolumlu(tampon,c.bolumler.map(x=>({v:isaretle?Object.fromEntries(Object.entries(x.v).map(([a,y])=>[a,isaretle(a,y)])):x.v,satirlar:c.satirlar})),c.gruplar);
- return O().docxDoldur(tampon,v,c.satirlar,c.gruplar,c.donustur);
+ return O().docxDoldur(tampon,v,c.satirlar,c.gruplar,c.donustur&&(xml=>c.donustur(xml,isaretle?x=>isaretle('RAPOR_TARIHI',x):undefined)));
 }
 const dosyaAdi=(c,b)=>O().dosyaAdi(`${K().kulupAdi(b.kulup?.ad||b.kulup?.kulupAdi)||'Kulup'} ${c.bl.ad}${c.ek?` ${c.ek}`:''}`,'','docx');
 /* → { blob, ad } */

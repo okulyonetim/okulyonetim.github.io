@@ -69,13 +69,12 @@ function toplumHtml(d){
  <article class="ka-card"><div class="ka-card__body ka-stack"><h3>Çalışma ekle</h3>${alan('Alan',`<select class="ka-select" data-se-talan>${secenek(C.TOPLUM_ALANLARI,'Çevre')}</select>`)}${alan('Çalışma',giris('data-se-tyeni','','list="se-toplum" placeholder="Çalışmanın adı"'))}${alan('Zamanı',`<select class="ka-select" data-se-tay>${secenek(C.AYLAR,S.ay)}</select>`)}${dugme('data-se-tekle','Ekle','primary')}</div></article>
  <datalist id="se-toplum">${C.ONERILER['Toplum hizmeti'].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
 }
-function belgeHtml(d){
- const ayPlan=d.plan.filter(x=>x.ay===S.ay);
- return`<article class="ka-card"><div class="ka-card__body ka-stack"><h3>Kurul belgeleri</h3>${[['olur','Kurul oluru'],['plan','Yıllık çalışma planı'],['toplum','Toplum hizmeti çizelgesi'],['tutanak','Kurul tutanağı']].map(([id,ad])=>dugme(`data-se-yazdir="${id}"`,ad)).join('')}</div></article>
+function belgeHtml(){
+ return`<article class="ka-card"><div class="ka-card__body ka-stack"><h3>Kulüp ve sınıf etkinlikleri</h3><p class="ka-muted">Öğretmenin dilekçesi, tek ya da toplu etkinlik oluru ve katılacak öğrenci listesi.</p>${dugme('data-se-izin','Etkinlik dilekçesi ve oluru','primary')}</div></article>
+ <article class="ka-card"><div class="ka-card__body ka-stack"><h3>Kurul belgeleri</h3>${[['olur','Kurul oluru'],['plan','Yıllık çalışma planı'],['toplum','Toplum hizmeti çizelgesi'],['tutanak','Kurul tutanağı']].map(([id,ad])=>dugme(`data-se-yazdir="${id}"`,ad)).join('')}</div></article>
  <article class="ka-card"><div class="ka-card__body ka-stack"><h3>Olur yazısı</h3>
- ${alan('Kapsam',`<select class="ka-select" data-se-kapsam>${[['aylik','Aylık toplu'],['tek','Tek etkinlik'],['yillik','Yıllık genel']].map(([v,a])=>`<option value="${v}"${S.kapsam===v?' selected':''}>${a}</option>`).join('')}</select>`)}
+ ${alan('Kapsam',`<select class="ka-select" data-se-kapsam>${[['aylik','Aylık toplu'],['yillik','Yıllık genel']].map(([v,a])=>`<option value="${v}"${S.kapsam===v?' selected':''}>${a}</option>`).join('')}</select>`)}
  ${S.kapsam==='yillik'?'':alan('Ay',`<select class="ka-select" data-se-oay>${secenek(C.AYLAR,S.ay)}</select>`)}
- ${S.kapsam==='tek'?alan('Etkinlik',`<select class="ka-select" data-se-etkinlik>${ayPlan.map(x=>`<option value="${esc(x.id)}"${S.etkinlik===x.id?' selected':''}>${esc(x.ad)}</option>`).join('')}</select>`):''}
  ${dugme('data-se-yazdir="yazi"','Olur yazısını hazırla','primary')}<p class="ka-muted">Tarih, sorumlu ve katılacaklar Plan sekmesindeki kayıttan gelir.</p></div></article>`;
 }
 function ciz(){
@@ -111,6 +110,7 @@ function baglan(p){
    if(!global.confirm(`“${k.querySelector('summary b').textContent}” ${d.seSil==='f'?'plandan çıkarılsın mı?':'silinsin mi?'}`))return;
    yaz(`${d.seSil}_${id}`,{silindi:true});ciz();
   }
+  else if('seIzin' in d)global.ShellUI?.routeModule?.('etkinlik-izni',{title:'Etkinlik Dilekçesi'});
   else if(d.seYazdir)yazdir(d.seYazdir).catch(hata);
  });
  p.addEventListener('change',e=>{
@@ -127,7 +127,6 @@ function baglan(p){
   }
   else if('seKapsam' in d){S.kapsam=x.value;ciz()}
   else if('seOay' in d){S.ay=x.value;ciz()}
-  else if('seEtkinlik' in d)S.etkinlik=x.value;
  });
  p.addEventListener('toggle',e=>{const id=e.target.dataset?.seAc;if(id)e.target.open?S.acik.add(id):S.acik.delete(id)},true);
 }
@@ -185,11 +184,11 @@ function belge(tur){
   govde=yazi(`${d.yil} sosyal etkinlikleri`,`<p>${d.yil} eğitim öğretim yılında okulumuzda yapılacak sosyal etkinlikler, Millî Eğitim Bakanlığı Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği doğrultusunda hazırlanan Sosyal Etkinlik Yıllık Çalışma Planı ile öğrenci kulüplerinin yıllık çalışma planlarında belirlenmiştir. Etkinliklerin sorumlu öğretmenlerin gözetiminde yürütülmesi ve e-Okul Sosyal Etkinlik Modülüne zamanında işlenmesi planlanmaktadır. Okul dışında yapılacak gezi ve etkinlikler için ayrıca izin alınacaktır.</p>`,'<p style="margin-top:10mm">Ek: 1) Sosyal etkinlik yıllık çalışma planı 2) Öğrenci kulüpleri yıllık çalışma planları</p>');
  }
  else{
-  const ayPlan=d.plan.filter(x=>x.ay===S.ay),l=S.kapsam==='tek'?[ayPlan.find(x=>x.id===S.etkinlik)||ayPlan[0]].filter(Boolean):ayPlan;
+  const l=d.plan.filter(x=>x.ay===S.ay);
   if(!l.length)throw new Error(`${S.ay} ayında planda etkinlik yok.`);
-  ad=S.kapsam==='tek'?`Etkinlik Oluru - ${l[0].ad}`:`${S.ay} Ayı Etkinlik Oluru`;
+  ad=`${S.ay} Ayı Etkinlik Oluru`;
   const ayKucuk=S.ay.toLocaleLowerCase('tr');
-  govde=yazi(S.kapsam==='tek'?'Sosyal etkinlik onayı':`${S.ay} ayı sosyal etkinlikleri`,`<p>Sosyal Etkinlik Yıllık Çalışma Planında ${S.kapsam==='tek'?'yer alan aşağıdaki sosyal etkinliğin':`${ayKucuk} ayı için yer alan aşağıdaki sosyal etkinliklerin`}, sorumlu öğretmen gözetiminde yapılması planlanmaktadır.</p>${tablo(['No','Etkinlik','Alan','Tarih','Sorumlu','Katılacaklar'],[6,30,14,15,20,15],l.map((x,i)=>[i+1,esc(x.ad),esc(x.alan),esc(x.tarih||''),esc(x.sorumlu||''),esc(x.katilan||'')]))}`);
+  govde=yazi(`${S.ay} ayı sosyal etkinlikleri`,`<p>Sosyal Etkinlik Yıllık Çalışma Planında ${ayKucuk} ayı için yer alan aşağıdaki sosyal etkinliklerin, sorumlu öğretmen gözetiminde yapılması planlanmaktadır.</p>${tablo(['No','Etkinlik','Alan','Tarih','Sorumlu','Katılacaklar'],[6,30,14,15,20,15],l.map((x,i)=>[i+1,esc(x.ad),esc(x.alan),esc(x.tarih||''),esc(x.sorumlu||''),esc(x.katilan||'')]))}`);
  }
  return{ad,yatay,html:`<div class="se-r">${STIL}${govde}</div>`,yil:d.yil};
 }
@@ -213,7 +212,7 @@ function temizle(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
 function open(){
  temizle();
  const ay=new Date().getMonth();
- S={kademe:kademeler()[0],sekme:'kurul',ay:C.AYLAR[ay>=8?ay-8:ay<=5?ay+4:0],kapsam:'aylik',etkinlik:'',yerel:{},acik:new Set()};
+ S={kademe:kademeler()[0],sekme:'kurul',ay:C.AYLAR[ay>=8?ay-8:ay<=5?ay+4:0],kapsam:'aylik',yerel:{},acik:new Set()};
  const ok=render(),yenile=()=>{if(!kokBul())return temizle();if(!kademeler().includes(S.kademe))S.kademe=kademeler()[0];ciz()};
  B.abonelik([TIP]).forEach(y=>{const u=global.AppStore?.subscribe?.(y,yenile);if(u)unsubs.push(u)});
  yenile();

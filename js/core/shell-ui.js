@@ -306,6 +306,23 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     }
     return true;
   }
+  if(name==='etkinlik-izni'){
+    try{
+      if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
+      if(!global.BelirliGunlerCatalog)await global.AppLoader?.loadScript?.('js/modules/belirli-gunler-catalog.js?v=6');
+      if(!global.SosyalEtkinlikCore)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik-core.js?v=1');
+      if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=8');
+      if(!global.EtkinlikIzniCore)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni-core.js?v=1');
+      if(!global.EtkinlikIzniModule)await global.AppLoader?.loadScript?.('js/modules/etkinlik-izni.js?v=1');
+      setBottomActive(bottom);setTitle('Etkinlik Dilekçesi');
+      if(!global.EtkinlikIzniModule?.open({kulupId}))throw new Error('Etkinlik dilekçesi açılamadı.');
+      if(remember)rememberView({kind:'route',name,bottom,page,title:'Etkinlik Dilekçesi',kulupId});
+    }catch(e){
+      console.error('[Shell/etkinlik-izni]',e);global.toast?.('Etkinlik dilekçesi açılamadı.');
+      await routeModule('management',{bottom,remember});
+    }
+    return true;
+  }
   if(name==='mal-bildirim'){
     try{
       if(!global.ReportEngine?.printReport)await global.AppLoader?.loadScript?.('js/modules/report-engine.js');
@@ -391,7 +408,7 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
       if(!global.BelirliGunlerCatalog)await global.AppLoader?.loadScript?.('js/modules/belirli-gunler-catalog.js?v=6');
       if(!global.SosyalEtkinlikCore)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik-core.js?v=1');
-      if(!global.SosyalEtkinlikModule)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik.js?v=1');
+      if(!global.SosyalEtkinlikModule)await global.AppLoader?.loadScript?.('js/modules/sosyal-etkinlik.js?v=2');
       if(!global.SosyalEtkinlikModule?.open)throw new Error('Sosyal Etkinlik modülü yüklenemedi.');
       setBottomActive(bottom);setTitle('Sosyal Etkinlik');
       if(!global.SosyalEtkinlikModule.open())throw new Error('Sosyal Etkinlik açılamadı.');
@@ -710,8 +727,8 @@ async function routeModuleCore(name,{bottom='',page='',title='',remember=true,pa
     try{
       global.ToolsModule?.unmount?.();
       if(!global.SinifBaglam)await global.AppLoader?.loadScript?.('js/modules/sinif-baglam.js?v=2');
-      if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=7');
-      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=11');
+      if(!global.KulupCore)await global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=8');
+      if(!global.KulupModule?.open)await global.AppLoader?.loadScript?.('js/modules/kulup.js?v=12');
       if(routeToken!==routeEpoch||AppStore?.get?.('ui.route')!==name)return false;
       if(!global.KulupModule?.open)throw new Error('Sosyal Kulüpler modülü yüklenemedi.');
       if(!global.KulupModule.open({kulupId}))throw new Error('Sosyal Kulüpler açılamadı.');
@@ -879,7 +896,7 @@ function renderProfile({remember=true}={}){
   $$('[data-profile-acil-ac]',root).forEach(b=>b.addEventListener('click',()=>routeModule('acil-plan')));
   profileAcilYukle(root);
   $$('[data-profile-kulup]',root).forEach(b=>b.addEventListener('click',()=>routeModule('tools',{page:'form-kulup',title:'Sosyal Kulüpler',kulupId:b.dataset.profileKulup})));
-  if(clubs.length&&!global.KulupCore?.takipDurumu)global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=7').then(()=>{if(global.KulupCore?.takipDurumu&&root.isConnected&&root.querySelector('[data-profile-kulup-section]'))renderProfile({remember:false})}).catch(()=>{});
+  if(clubs.length&&!global.KulupCore?.takipDurumu)global.AppLoader?.loadScript?.('js/modules/kulup-core.js?v=8').then(()=>{if(global.KulupCore?.takipDurumu&&root.isConnected&&root.querySelector('[data-profile-kulup-section]'))renderProfile({remember:false})}).catch(()=>{});
   const photoInput=root.querySelector('[data-profile-photo-input]');$$('[data-profile-photo-pick]',root).forEach(b=>b.addEventListener('click',()=>photoInput?.click()));if(photoInput)photoInput.addEventListener('change',()=>{const file=photoInput.files?.[0];photoInput.value='';if(file)profilePhotoCrop(file)});
 }
 function profileCommitteeBody(rows){return rows.length?rows.map(x=>'<article class="ka-card"><div class="ka-card__body ka-row"><span class="ka-avatar">🏛️</span><div class="ka-grow"><strong>'+esc(x.ad)+'</strong><div class="ka-muted">'+esc(x.yil||'')+'</div></div><span class="ka-badge">'+esc(x.rol)+'</span></div></article>').join(''):'<div class="ka-empty">Görev aldığınız kurul veya komisyon bulunmuyor.</div>'}

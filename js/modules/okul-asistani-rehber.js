@@ -48,6 +48,7 @@ const SAYFALAR={
 'ders-kesim':'ders kesim raporu; dönem sonu ders kesim; müfredat tamamlama raporu; yıl sonu ders kesimi',
 'form-diger':'diğer evraklar; evrak kaydet; evrak ekle; öğretmenden alınan evrak; teslim alınan evrak',
 'gezi':'gezi; gezi planı; gezi düzenle; gezi veli izin belgesi; gezi oluru; okul gezisi',
+'etkinlik-izni':'etkinlik dilekçesi; sosyal etkinlik dilekçesi; etkinlik oluru; kulüp etkinliği izni; sınıf etkinliği izni; etkinlik onay sayısı; katılacak öğrenci listesi',
 'sosyal-etkinlik':'sosyal etkinlikler kurulu; sosyal etkinlik planı; toplum hizmeti; etkinlik olur yazısı; sosyal etkinlik izin yazısı',
 'form-kulup':'sosyal kulüp; kulüp evrakları; kulüp yıllık planı; kulüp tutanağı; kulüp raporu; kulüp üyeleri; kulüp öğrenci listesi; kulübüm',
 'form-belirli':'belirli gün ve haftalar; belirli günler; anma programı; kutlama programı; pano görevi; belirli gün görevlileri; 29 ekim; 23 nisan; öğretmenler günü',

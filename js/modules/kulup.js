@@ -12,10 +12,10 @@ if(global.KulupModule)return;
 if(!global.SinifBaglam||!global.KulupCore)throw new Error('Sosyal Kulüpler bileşenleri yüklenmeden açılamaz.');
 
 const SB=global.SinifBaglam,K=global.KulupCore;
-const WORD_CORE='js/modules/ogretmen-dosyasi-core.js?v=5',WORD_DOSYA='js/modules/kulup-dosya.js?v=6',WORD_ONIZLEME='js/modules/word-onizleme.js?v=1',RAPOR_MOTORU='js/modules/report-engine.js?v=18';
+const WORD_CORE='js/modules/ogretmen-dosyasi-core.js?v=5',WORD_DOSYA='js/modules/kulup-dosya.js?v=7',WORD_ONIZLEME='js/modules/word-onizleme.js?v=1',RAPOR_MOTORU='js/modules/report-engine.js?v=18';
 const toast=m=>global.toast?.(m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={yil:'',kulupId:'',istenenId:'',takipId:'',katalog:null,katalogHata:false,paket:null,paketId:'',yukleniyor:false,durum:null,acik:new Set(),uyeSinif:''};
+const S={yil:'',kulupId:'',istenenId:'',takipId:'',katalog:null,katalogHata:false,paket:null,paketId:'',yukleniyor:false,durum:null,acik:new Set(),uyeSinif:'',ay:''};
 let mounted=false,bagli=false,unsubs=[],offPrefs=null,pushT=0,yazT=0;
 
 /* ── bağlam: kulüpler, danışmanlar, üyeler ── */
@@ -139,13 +139,42 @@ function raporDuzenle(onEk,aylarListesi,paket,etiketler){
  return `<div class="klp-aylar-liste">${satirlar}</div>${field(etiketler[0],metin(`${onEk}genel`,v.GENEL))}${field(etiketler[1],metin(`${onEk}gucluk`,v.GUCLUK,2))}${field(etiketler[2],metin(`${onEk}oneri`,v.ONERI,2))}`;
 }
 
+/* ── aylık rapor: sayfadaki canlı önizleme ──
+ * Seçilen ayın raporu, tarih ve onay tercihiyle kart içinde A4 olarak durur; kart görünür olunca hazırlanır, aynı seçim yeniden üretilmez. */
+const seciliAy=l=>l.includes(S.ay)?S.ay:l.find(a=>a.split('-').includes(K.AYLAR[(new Date().getMonth()+4)%12]))||l[0]||'';
+let onIz={anahtar:'',html:''},onGoz=null;
+function onizlemeCiz(){
+ onGoz?.disconnect?.();const kutu=document.querySelector('[data-klp-onizleme]');if(!kutu||!S.paket)return;
+ const ay=seciliAy(S.paket.aylar||[]),an=JSON.stringify([S.kulupId,S.paket.id,ay,deger(`aylikTarih:${ay}`),deger('mudurOnay'),danismanlar(kulup()),baglam().okul,SB.okulMuduru()]);
+ const goster=html=>{
+  if(!kutu.isConnected)return;
+  const f=document.createElement('iframe');f.title=`${K.baslikHarfi(ay)} raporu önizlemesi`;f.tabIndex=-1;
+  f.onload=()=>{const h=Math.max(1123,f.contentDocument?.documentElement?.scrollHeight||0),k=Math.min(1,kutu.clientWidth/794);f.style.height=`${h}px`;f.style.transform=`scale(${k})`;kutu.style.height=`${Math.ceil(h*k)}px`};
+  f.srcdoc=html;kutu.replaceChildren(f);
+ };
+ if(onIz.anahtar===an)return goster(onIz.html);
+ const uret=async()=>{
+  try{
+   await yukleDosya();
+   const o=await global.KulupDosya.onizleme('aylik',baglam(),{aylar:[ay]}),R=global.ReportEngine;
+   const html=R.inlineReportCss(await R.inlineReportAssets(R.documentHtml(o.baslik,o.html,R.normalizeOptions(raporSecenek(o)))));
+   onIz={anahtar:an,html};goster(html);
+  }catch(e){console.warn('[Sosyal Kulüpler/aylık önizleme]',e);if(kutu.isConnected)kutu.innerHTML='<p class="ka-muted">Önizleme hazırlanamadı. İnternet bağlantınızı kontrol edip sayfayı yeniden açın.</p>'}
+ };
+ if(!global.IntersectionObserver)return void uret();
+ onGoz=new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)){onGoz.disconnect();uret()}},{rootMargin:'300px'});onGoz.observe(kutu);
+}
+
 /* ── evrak kartları ── */
 function ciktilar(kod,paket){
  if(kod==='tutanak'&&K.kulubunToplantilari(paket))return `<div class="klp-cikti">${K.TOPLANTILAR.map(t=>dugme('tutanak',esc(t.ad.replace(/^./,c=>c.toLocaleUpperCase('tr')).replace(/ toplantısı$/,'')),`data-klp-toplanti="${t.k}"`)).join('')}</div>`;
  if(kod==='veli'){const n=uyeler().length;return `<div class="klp-cikti">${n?dugme('veli',`Üyeler için (${n} öğrenci)`,'data-klp-ogrenci="uyeler"'):''}${dugme('veli','Boş belge','data-klp-ogrenci="bos"',n?'ka-btn--secondary':'ka-btn--primary')}</div>${n?'<p class="ka-muted">Her öğrenciye bir sayfa: sınıf, numara ve ad öğrenci kaydından yazılır.</p>':''}`}
  if(kod==='aylik'){
-  const l=paket.aylar||[];
-  return `<label class="klp-onay"><input type="checkbox" data-klp-onay ${deger('mudurOnay')==='1'?'checked':''}><span>Okul müdürü onay ve imza bölümünü ekle (isteğe bağlı)</span></label><div class="klp-cikti">${dugme('aylik','Bütün aylar (tek dosya)','data-klp-ay=""')}</div><div class="klp-aylar">${l.map(a=>dugme('aylik',esc(K.baslikHarfi(a)),`data-klp-ay="${esc(a)}"`,'ka-btn--secondary ka-btn--sm')).join('')}</div>`;
+  const l=paket.aylar||[],ay=seciliAy(l);
+  return `<div class="ka-grid">${field('Ay',`<select class="ka-input" data-klp-alan="raporay">${l.map(a=>`<option value="${esc(a)}" ${a===ay?'selected':''}>${esc(K.baslikHarfi(a))}</option>`).join('')}</select>`)}${field('Rapor tarihi',girdi(`aylikTarih:${ay}`,'date',deger(`aylikTarih:${ay}`)))}</div>
+<label class="klp-onay"><input type="checkbox" data-klp-onay ${deger('mudurOnay')==='1'?'checked':''}><span>Okul müdürü onay ve imza bölümünü ekle (isteğe bağlı)</span></label>
+<div class="klp-onizleme" data-klp-onizleme><p class="ka-muted">Önizleme hazırlanıyor…</p></div>
+<div class="klp-cikti">${dugme('aylik','Düzenle, yazdır ya da Word al',`data-klp-ay="${esc(ay)}"`)}${dugme('aylik','Bütün aylar (tek dosya)','data-klp-ay=""','ka-btn--secondary')}</div>`;
  }
  if(kod==='denetleme')return `<div class="klp-cikti">${dugme('denetleme','1. Dönem','data-klp-donem="1"')}${dugme('denetleme','2. Dönem','data-klp-donem="2"')}</div>`;
  if(kod==='donem')return `<div class="klp-cikti">${dugme('donem','1. Dönem raporu','data-klp-donem="1"')}${dugme('donem','2. Dönem raporu','data-klp-donem="2"')}</div>`;
@@ -215,7 +244,7 @@ function viewHtml(){
  const liste=gorunenKulupler(),yonetici=SB.isManager();
  const sekmeler=yonetici?`<nav class="ka-tabs klp-tabs" role="tablist" aria-label="Sosyal Kulüpler"><button type="button" role="tab" class="active" aria-selected="true">Kulüp evrakları</button><button type="button" role="tab" aria-selected="false" data-klp-act="takip">Evrak takibi</button></nav>`:'';
  const bos=!liste.length?`<div class="klp-bos"><strong>${yonetici?'Kayıtlı kulüp yok':'Danışmanı olduğunuz kulüp yok'}</strong><p>${yonetici?'Kulüpler “Evrak takibi” bölümünden eklenir.':'Kulüp danışmanlığınız okul yönetimi tarafından tanımlanır; tanımlandığında evraklarınız burada görünür.'}</p></div>`:'';
- const icerik=kulup()?`${eslesmeKarti()}<div class="klp-liste">${gorunenBelgeler().map((b,i)=>evrakKarti(b,i+1)).join('')}</div>`
+ const icerik=kulup()?`${eslesmeKarti()}<article class="ka-card"><div class="ka-card__body ka-stack"><div class="klp-evrak__ust"><span class="klp-no" aria-hidden="true">1</span><div><strong>Etkinlik dilekçesi${yonetici?' ve oluru':''}</strong><small>Kulübün planındaki etkinlik için izin dilekçesi${yonetici?', olur yazısı':''} ve katılacak üye listesi.</small></div></div><div class="klp-cikti"><button type="button" class="ka-btn ka-btn--primary" data-klp-act="etkinlik">Etkinlik dilekçesi hazırla</button></div></div></article><div class="klp-liste">${gorunenBelgeler().map((b,i)=>evrakKarti(b,i+2)).join('')}</div>`
   :liste.length?'<div class="klp-bos"><strong>Kulübü seçin</strong><p>İç tüzük, planlar, tutanak, üye listesi ve raporlar seçtiğiniz kulübe göre hazırlanır.</p></div>':'';
  return `<section class="ka-page ka-stack klp-page" data-klp-page>
 <header class="ka-page-head"><span class="ka-page-head__icon" aria-hidden="true">🌟</span><div><small>${esc(S.yil)} EĞİTİM ÖĞRETİM YILI</small><h2>Sosyal Kulüpler</h2></div></header>
@@ -224,7 +253,7 @@ ${sekmeler}${liste.length?kulupKarti(liste):''}${bos}${yonetici?'':takipKarti()}
 function render(){
  const r=document.getElementById('v2ModuleRoot');if(!r||!S.yil)return false;
  const y=global.scrollY;
- r.innerHTML=viewHtml();mounted=true;
+ r.innerHTML=viewHtml();mounted=true;onizlemeCiz();
  if(!bagli)baglan();
  global.scrollTo?.(0,y);
  return true;
@@ -256,6 +285,7 @@ async function yukleDosya(){
 }
 /* Evrak: doldurulmuş Word → A4 önizleme. Önizlemede Düzenle / Yazdır (PDF) / Word; Word düğmesi düzenlenmemiş belgede kulübün dosyasını aynen,
  * düzenlenmişte kâğıttaki hâli (özgün sayfa düzeniyle) yazar. Belge şablonu kulüp ve evrak başına tutulur. */
+const raporSecenek=o=>({yon:o.yatay?'yatay':'dikey',akis:true,kenarBosluk:o.kenarBosluk,logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',ozellestirilebilir:false});
 async function onizle(b){
  if(!kulup())return toast('Önce kulübü seçin.');
  const kod=b.dataset.klpBelge,girdi={};
@@ -268,13 +298,13 @@ async function onizle(b){
   await yukleDosya();
   const o=await global.KulupDosya.onizleme(kod,baglam(),girdi),C=global.OgretmenDosyasiCore,W=global.WordOnizleme;
   const word=async({html,duzenlendi})=>{const blob=duzenlendi?await W.htmlDocx(html,o.blob):o.blob;await C.dosyaKaydet(blob,o.ad);toast('Word dosyası indirildi.')};
-  await global.ReportEngine.printReport(o.baslik,o.html,{yon:o.yatay?'yatay':'dikey',akis:true,kenarBosluk:o.kenarBosluk,logoGoster:false,tarihGoster:false,baslikGoster:false,okulAdi:' ',
-   ozellestirilebilir:false,fileName:o.ad.replace(/\.docx$/,''),sablon:{belge:`kulup-${S.paket?.id||'ortak'}-${kod}${girdi.toplanti?`-${girdi.toplanti}`:''}`,ad:o.baslik},word});
+  await global.ReportEngine.printReport(o.baslik,o.html,{...raporSecenek(o),fileName:o.ad.replace(/\.docx$/,''),sablon:{belge:`kulup-${S.paket?.id||'ortak'}-${kod}${girdi.toplanti?`-${girdi.toplanti}`:''}`,ad:o.baslik},word});
  }catch(e){console.warn('[Sosyal Kulüpler/önizleme]',e);toast(String(e?.message||'Evrak açılamadı.'))}
  finally{b.disabled=false;b.innerHTML=eski}
 }
 const ISLEMLER={
  onizle,
+ etkinlik:()=>global.ShellUI?.routeModule?.('etkinlik-izni',{title:'Etkinlik Dilekçesi',kulupId:S.kulupId}),
  /* Evrak takibi: kulüp seçiliyse yalnız o kulübün takibi (ClassicCizelgelerParity, takipKulubu üzerinden okur); seçili değilse tüm kulüpler. */
  takip:()=>{S.takipId=S.kulupId;Promise.resolve(global.ShellUI?.routeModule?.('tools',{page:'form-kulup-kayit',title:'Evrak takibi'})).catch(e=>{console.warn('[Sosyal Kulüpler/takip]',e);toast('Evrak takibi açılamadı.')})}
 };
@@ -287,11 +317,12 @@ function onChange(e){
  if(!inPage(e))return;
  const el=e.target,a=el.dataset?.klpAlan;
  if(a==='kulup'){kulupSec(el.value);render();return}
+ if(a==='raporay'){S.ay=el.value;render();return}
  if(a==='uyesinif'){S.uyeSinif=el.value;S.acik.add('uyeler');render();return}
  if(el.dataset?.klpUye){uyeDegistir(el);return}
- if(el.dataset?.klpOnay!==undefined){K.ayarla(S.durum,'mudurOnay',el.checked?'1':'0');kaydet();return}
+ if(el.dataset?.klpOnay!==undefined){K.ayarla(S.durum,'mudurOnay',el.checked?'1':'0');kaydet();onizlemeCiz();return}
  if(a==='eslesme'){K.ayarla(S.durum,'eslesme',el.value);kaydet();S.paket=null;S.paketId='';paketiSec();render();return}
- if(el.dataset?.klpK&&(el.type==='date'||el.type==='time')){K.ayarla(S.durum,el.dataset.klpK,el.value);kaydet()}
+ if(el.dataset?.klpK&&(el.type==='date'||el.type==='time')){K.ayarla(S.durum,el.dataset.klpK,el.value);kaydet();if(el.dataset.klpK.startsWith('aylikTarih:'))onizlemeCiz()}
 }
 function onInput(e){
  if(!inPage(e))return;

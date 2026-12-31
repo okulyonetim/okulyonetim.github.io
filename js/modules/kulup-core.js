@@ -28,7 +28,7 @@ const BELGELER=Object.freeze([
  {k:'tutanak',ad:'Toplantı Tutanağı',katalog:false,aciklama:'Toplantı daveti, gündem, tutanak ve karar tutanağı (3 sayfa).'},
  {k:'uyeler',ad:'Üye Öğrenci Listesi',katalog:false,aciklama:'Kulübe kayıtlı öğrenciler sınıfa göre sıralı; görevleri yazılır.'},
  {k:'veli',ad:'Veli İzin Belgesi',katalog:true,kulube:true,secimli:true,aciklama:'Kulüp çalışmalarına katılım için veli izni; üyeler için her öğrenciye bir sayfa.'},
- {k:'aylik',ad:'Aylık Faaliyet Raporları',katalog:true,aciklama:'Her ay için hazır faaliyet raporu. Bütün aylar tek dosyada ya da ay ay.'},
+ {k:'aylik',ad:'Aylık Faaliyet Raporları',katalog:true,aciklama:'Ayı ve rapor tarihini seçin; rapor aşağıda A4 olarak görünür.'},
  {k:'donem',ad:'Dönem Sonu Faaliyet Raporu',katalog:true,aciklama:'Dönemin ay ay çalışmaları; katılım, sonuç, kazanımlar ve öneriler.'},
  {k:'yil',ad:'Yıl Sonu Faaliyet Raporu',katalog:true,aciklama:'Eylül–Haziran çalışmaları; katılım, sonuç, genel değerlendirme ve öneriler.'},
  {k:'denetleme',ad:'Denetleme Kurulu Raporu',katalog:false,aciklama:'İncelenen hususlar, sonuç ve denetleme kurulu imzaları.'}
@@ -239,6 +239,19 @@ function onaySil(xml){
  let r=sonuc;for(let g=0;g<60&&r.includes('UYGUNDUR');g++){const y=paragrafKaldir(r);if(y===r)break;r=y}
  return r;
 }
+/* Aylık raporların tarihi: seçilen gün, bölümdeki “Rapor tarihi” satırının noktalı yerine yazılır; satırı olmayan raporda (Siberay) rapor numarasının yanına eklenir.
+ * tarihler: bölüm sırasıyla 'gg.aa.yyyy' ya da '' (boş kalan elle yazılır). yaz: önizleme işareti. */
+function raporTarihleri(xml,tarihler,yaz=x=>x){
+ if(!tarihler.some(Boolean))return xml;
+ const bas=xml.indexOf('<w:body>')+8,son=xml.lastIndexOf('</w:body>'),govde=xml.slice(bas,son),ks=govde.lastIndexOf('<w:sectPr'),icerik=ks<0?govde:govde.slice(0,ks),sect=ks<0?'':govde.slice(ks);
+ const {ayirac,bolumler}=bolumle(icerik);
+ return xml.slice(0,bas)+bolumler.map((b,i)=>{
+  const t=tarihler[i];if(!t)return b;
+  const y=/rapor tar[iİ]h[iİ]/i.exec(b);
+  if(y)return b.slice(0,y.index)+b.slice(y.index).replace(/…+\s*\/\s*…+\s*\/\s*20\d\d/,()=>yaz(t));
+  return b.replace(/(<w:t(?:\s[^>]*)?>)(Rapor No:\s*\d+)(<\/w:t>)/,(m,a,n,z)=>`${a.includes('xml:space')?a:'<w:t xml:space="preserve">'}${n}     Rapor Tarihi: ${yaz(t)}${z}`);
+ }).join(ayirac)+sect+xml.slice(son);
+}
 function bolumSec(xml,secim){
  const bas=xml.indexOf('<w:body>')+8,son=xml.lastIndexOf('</w:body>');
  if(bas<8||son<0)throw new Error('Word belgesi okunamadı.');
@@ -256,5 +269,5 @@ function degerlendirme(paket,onEk,durum){
 
 global.KulupCore={NOKTA,AYLAR,BELGELER,DONEM_AYLARI,TOPLANTILAR,VELI_BOS,norm,buyuk,baslikHarfi,egitimYili,donemOf,kulupAdi,kulupYonelme,okulYonelme,katalogBul,kulupKademesi,planSecimi,
  paketEvraklari,evrakVar,kulubunToplantilari,yilParcasi,saatEki,saatMetni,kulupOgretmenIdleri,kulupBenim,
- uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,imzaSatirlari,toplantiDegerleri,veliOgrencisi,islerSatirlari,bolumle,bolumSec,onaySil,degerlendirme};
+ uyeler,gorevAdi,takipDurumu,bosDurum,durumTemizle,durumBirlestir,durumAyni,deger,ayarla,durumAnahtari,gunAy,ortakDegerler,uyeSatirlari,imzaSatirlari,toplantiDegerleri,veliOgrencisi,islerSatirlari,bolumle,bolumSec,raporTarihleri,onaySil,degerlendirme};
 })(window);
