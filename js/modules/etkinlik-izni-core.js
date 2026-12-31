@@ -52,17 +52,30 @@ const imza=(satirlar,ust)=>satirlar.map((s,i)=>P(s,`text-align:center;margin-lef
 const etkinlikTablosu=l=>tablo([12,46,46,38,20],['Sıra','Etkinlik','Tarih ve saat','Yer','Öğrenci sayısı'],l.map((e,i)=>[i+1,esc(e.ad),`${tarih(e.tarih)} ${gun(e.tarih)}<br>${saat(e)}`,esc(e.yer||''),e.ogrenciler.length||'']),[0,2,4]);
 const SAYFA=80;
 const sayfaSayisi=l=>l.reduce((a,e)=>a+Math.max(1,Math.ceil(e.ogrenciler.length/SAYFA)),0);
-const ekYazi=(l,ust)=>P(l.length>1?`Ek: Katılacak Öğrenci Listeleri (${sayfaSayisi(l)} Sayfa)`:`Ek: Katılacak Öğrenci Listesi (${sayfaSayisi(l)} Sayfa)`,`margin-top:${ust}mm;`);
-/* Etkinlik başına ayrı sayfa; yan yana iki sütun, sayfa başına en çok 80 öğrenci. */
-function listeler(l){
- return l.map(e=>{
-  const o=e.ogrenciler,parca=[];for(let i=0;i<Math.max(1,o.length);i+=SAYFA)parca.push([i,o.slice(i,i+SAYFA)]);
-  return parca.map(([ilk,p])=>{
-   const n=p.length?Math.ceil(p.length/2):15,h=i=>p[i]?[ilk+i+1,esc(p[i].no),esc(p[i].ad),esc(p[i].sinif)]:['&nbsp;','','',''];
-   const satir=Array.from({length:n},(_,i)=>[...h(i),...h(i+n)]);
-   return`<div class="wb-sayfa-sonu" data-wb-sayfa style="break-after:page;page-break-after:always"></div><p style="margin:0;text-align:center;font-weight:bold;font-size:13pt;">KATILACAK ÖĞRENCİ LİSTESİ</p>${P(esc(e.ad||NOKTA),'text-align:center;margin-bottom:3mm;')}<div style="font-size:10pt;">${tablo([10,14,44,16,10,14,44,16],['Sıra','No','Adı soyadı','Sınıf','Sıra','No','Adı soyadı','Sınıf'],satir).replace(/padding:1mm 1\.6mm/g,'padding:.55mm 1.2mm')}</div>`;
-  }).join('');
+/* Liste düzeni: 'ayri' her etkinliğe ayrı sayfa, 'tek' hepsi için ayrı sayfada tek ortak liste, 'devam' tek listenin belgenin altında, yeni sayfa açmadan gelmesi. */
+const LISTE=[['ayri','Her etkinliğe ayrı sayfa'],['tek','Tek ortak liste, ayrı sayfada'],['devam','Tek liste, belgenin altında aynı sayfada']];
+const duzen=(k,l)=>k.liste==='devam'?'devam':k.liste==='tek'&&l.length>1?'tek':'ayri';
+/* Etkinliklerin öğrencileri tek listede; katılanlar farklıysa kimin hangi etkinliğe katıldığı sıra numarasıyla yazılır. */
+function ortakListe(l){
+ const m=new Map();l.forEach((e,i)=>e.ogrenciler.forEach(o=>{const a=o.id||`${o.no}|${o.ad}|${o.sinif}`,x=m.get(a)||{...o,et:[]};x.et.push(i+1);m.set(a,x)}));
+ const o=[...m.values()].sort((a,b)=>String(a.sinif).localeCompare(String(b.sinif),'tr',{numeric:true})||Number(a.no||0)-Number(b.no||0)||String(a.ad).localeCompare(String(b.ad),'tr'));
+ return{o,farkli:l.length>1&&o.some(x=>x.et.length!==l.length)};
+}
+const ekYazi=(k,l,ust)=>duzen(k,l)==='devam'?P('Ek: Katılacak Öğrenci Listesi',`margin-top:${ust}mm;`):duzen(k,l)==='tek'?P(`Ek: Katılacak Öğrenci Listesi (${Math.max(1,Math.ceil(ortakListe(l).o.length/SAYFA))} Sayfa)`,`margin-top:${ust}mm;`):P(l.length>1?`Ek: Katılacak Öğrenci Listeleri (${sayfaSayisi(l)} Sayfa)`:`Ek: Katılacak Öğrenci Listesi (${sayfaSayisi(l)} Sayfa)`,`margin-top:${ust}mm;`);
+/* Yan yana iki sütun, sayfa başına en çok 80 öğrenci. */
+const SAYFA_SONU='<div class="wb-sayfa-sonu" data-wb-sayfa style="break-after:page;page-break-after:always"></div>';
+function listeTablosu(o,ad,farkli,yeniSayfa){
+ const gen=farkli?[9,12,34,13,16]:[10,14,44,16],bas=['Sıra','No','Adı soyadı','Sınıf',...(farkli?['Etkinlik']:[])],bos=bas.map((_,i)=>i?'':'&nbsp;'),parca=[];
+ for(let i=0;i<Math.max(1,o.length);i+=SAYFA)parca.push([i,o.slice(i,i+SAYFA)]);
+ return parca.map(([ilk,p],s)=>{
+  const n=p.length?Math.ceil(p.length/2):15,h=i=>p[i]?[ilk+i+1,esc(p[i].no),esc(p[i].ad),esc(p[i].sinif),...(farkli?[p[i].et.join(', ')]:[])]:bos;
+  return`${yeniSayfa||s?SAYFA_SONU:BOS(16)}<div style="break-inside:avoid;page-break-inside:avoid;"><p style="margin:0;text-align:center;font-weight:bold;font-size:13pt;">KATILACAK ÖĞRENCİ LİSTESİ</p>${P(ad,'text-align:center;margin-bottom:3mm;')}<div style="font-size:10pt;">${tablo([...gen,...gen],[...bas,...bas],Array.from({length:n},(_,i)=>[...h(i),...h(i+n)])).replace(/padding:1mm 1\.6mm/g,'padding:.55mm 1.2mm')}</div></div>`;
  }).join('');
+}
+function listeler(k,l){
+ const d=duzen(k,l);if(d==='ayri')return l.map(e=>listeTablosu(e.ogrenciler,esc(e.ad||NOKTA),false,true)).join('');
+ const{o,farkli}=ortakListe(l);
+ return listeTablosu(o,l.map((e,i)=>`${l.length>1?`${i+1}. `:''}${esc(e.ad||NOKTA)}`).join(', '),farkli,d==='tek');
 }
 /* Katılan sınıflar: tek şube ise 6/B, değilse “5, 6 ve 8. sınıflar” */
 function katilan(o){
@@ -77,24 +90,24 @@ const kagit=ic=>`<div class="wb-kagit" data-wb-kagit style="font-family:'Times N
 function dilekce(k,b){
  const l=b.etkinlikler,e=l[0],coklu=l.length>1,ad=`“${esc(e.ad||NOKTA)}”`,kul=esc(b.kulup||NOKTA),snf=esc(b.sinif||'……');
  const kim=b.kulup!==undefined?`Danışmanlığını yürütmekte olduğum ${kul}nün ${b.yil} eğitim ve öğretim yılı`:`Okulumuzun ${b.yil} eğitim ve öğretim yılı sosyal etkinlikler`,sorumlu=b.kulup!==undefined?'':`sorumlu öğretmeni olduğum ${snf} sınıfınca `;
- const giris=coklu?`${kim} çalışma planında ${k.planDisi?'yer almayan':'yer alan'} ve aşağıda bilgileri verilen etkinliklerin ${k.planDisi?'ek planlamaya alınarak ':''}${sorumlu}düzenlenmesi planlanmaktadır. Katılacak öğrencilerin listeleri ekte sunulmuştur.`
+ const giris=coklu?`${kim} çalışma planında ${k.planDisi?'yer almayan':'yer alan'} ve aşağıda bilgileri verilen etkinliklerin ${k.planDisi?'ek planlamaya alınarak ':''}${sorumlu}düzenlenmesi planlanmaktadır. Katılacak öğrencilerin ${duzen(k,l)==='ayri'?'listeleri':'listesi'} ekte sunulmuştur.`
   :`${kim} çalışma planı${k.planDisi?`nda yer almayan ${ad} adlı etkinliğin ek planlamaya alınarak ${sorumlu}${tarih(e.tarih)} ${gun(e.tarih)} günü`:` kapsamında, ${sorumlu}${tarih(e.tarih)} ${gun(e.tarih)} günü ${ad}`} düzenlenmesi planlanmaktadır. Etkinliğe ilişkin bilgiler aşağıda, katılacak öğrencilerin listesi ekte sunulmuştur.`;
  const istek=`Söz konusu ${coklu?'etkinliklerin':'etkinliğin'} Millî Eğitim Bakanlığı Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği’nin 13 üncü maddesi uyarınca gerçekleştirilebilmesi için gerekli olurun alınması ve e-Okul Sosyal Etkinlik Modülüne işlenmek üzere olurun tarih ve sayısının tarafıma bildirilmesi hususunda gereğini bilgilerinize arz ederim.`;
  const im=imza([tarih(k.tarih),`<br>${esc(b.ogretmen||NOKTA)}`,b.kulup!==undefined?'Danışman Öğretmen':'Sorumlu Öğretmen'],6);
  const t=temaBul(e.alt||e.tema);
  const bilgi=coklu?'':`${BOS(20)}${tablo([42,120],null,[['Yer ve saat',`${esc(e.yer||NOKTA)}, ${saat(e)}`],['Katılacak öğrenciler',esc(katilan(e.ogrenciler))],['Tema',esc(t?.ad||'')],['Alt hedef',esc(altMetin(e.alt))],['e-Okul kategorisi',esc(e.kategori||'')]].map(r=>[r[0],r[1]||'&nbsp;']))}`;
- return kagit(`${P(`${esc(buyuk(b.okul))||NOKTA} MÜDÜRLÜĞÜNE`,'text-align:center;margin-top:8mm;margin-bottom:9mm;')}${P(giris,METIN)}${coklu?`${BOS(10)}${etkinlikTablosu(l)}${BOS(10)}`:''}${P(istek,METIN)}${im}${bilgi}${ekYazi(l,9)}${listeler(l)}`);
+ return kagit(`${P(`${esc(buyuk(b.okul))||NOKTA} MÜDÜRLÜĞÜNE`,'text-align:center;margin-top:8mm;margin-bottom:9mm;')}${P(giris,METIN)}${coklu?`${BOS(10)}${etkinlikTablosu(l)}${BOS(10)}`:''}${P(istek,METIN)}${im}${bilgi}${ekYazi(k,l,9)}${listeler(k,l)}`);
 }
 function olur(k,b){
  const l=b.etkinlikler,e=l[0],coklu=l.length>1,kl=b.kulup!==undefined,ad=esc(e.ad||NOKTA),og=esc(b.ogretmen||NOKTA),gorevli=kl?'danışman öğretmenin':'sorumlu öğretmenin';
  const kimlik=kl?esc(b.kulup||NOKTA):`${esc(b.sinif||'……')} Sınıfı`,konu=coklu?`${kimlik} Etkinlikleri`:`${kimlik} Etkinliği (${ad})`;
  const plan=`${kl?'kulübün':'okulumuzun sosyal etkinlikler'} yıllık çalışma planında yer ${k.planDisi?'almayan':'alan'}`,yer=e.disarida?`okul dışında (${esc(e.yer||NOKTA)})`:`okulumuz ${esc(yerde(e.yer))}`;
  const p1=`Okulumuz ${kimlik} ${kl?'Danışman':'Sorumlu'} Öğretmeni ${og} ilgi (b) dilekçesi ile ${plan} ${coklu?'ve aşağıda bilgileri verilen etkinlikleri düzenlemek istediğini bildirmiştir.':`“${ad}”${e.ad?belirtme(e.ad):' etkinliğini'} ${tarih(e.tarih)} ${gun(e.tarih)} günü ${saat(e)} saatleri arasında ${yer} düzenlemek istediğini bildirmiştir.`}`;
- const n=e.ogrenciler.length||'……',katilim=coklu?'ekli listelerde adları yazılı öğrencilerin katılımıyla':`ekli listede adları yazılı ${n} öğrencinin katılımıyla`;
+ const n=e.ogrenciler.length||'……',katilim=coklu?`ekli ${duzen(k,l)==='ayri'?'listelerde':'listede'} adları yazılı öğrencilerin katılımıyla`:`ekli listede adları yazılı ${n} öğrencinin katılımıyla`;
  const p2=`Söz konusu ${coklu?'etkinliklerin':'etkinliğin'} ${k.planDisi?`ilgi (a) Yönetmelik’in 14 üncü maddesinin ikinci fıkrasının (b) bendi uyarınca ek planlamaya alınması ve ${gorevli} gözetim ve sorumluluğunda, ${katilim}`:`ilgi (a) Yönetmelik kapsamında, ${gorevli} gözetim ve sorumluluğunda ve ${katilim}`} yapılması uygun görülmektedir.`;
  const satir=(a,c,ek='')=>`<tr><td style="width:16mm;border:0 none;vertical-align:top;">${a}</td><td style="width:4mm;border:0 none;vertical-align:top;">:</td><td style="width:${ek===null?150:95}mm;border:0 none;vertical-align:top;">${c}</td>${ek===null?'':`<td style="width:55mm;border:0 none;text-align:right;vertical-align:top;">${ek}</td>`}</tr>`;
  const sayi=k.olurSayisi?esc(k.olurSayisi):'E-........-........-........',ot=k.olurTarihi?tarih(k.olurTarihi):'...../...../20.....';
- return kagit(`${['T.C.',esc(b.yer||''),`${esc(buyuk(b.okul))} MÜDÜRLÜĞÜ`].filter(Boolean).map(x=>P(x,'text-align:center;')).join('')}${BOS(20)}<table style="width:170mm;"><colgroup><col style="width:16mm"><col style="width:4mm"><col style="width:95mm"><col style="width:55mm"></colgroup><tbody>${satir('Sayı',sayi,ot)}${satir('Konu',konu)}</tbody></table>${P('MÜDÜRLÜK MAKAMINA','text-align:center;margin-top:9mm;margin-bottom:8mm;')}<table style="width:170mm;"><colgroup><col style="width:16mm"><col style="width:4mm"><col style="width:150mm"></colgroup><tbody>${satir('İlgi','a) Millî Eğitim Bakanlığı Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği.<br>'+`b) ${og}${b.ogretmen?tamlayan(b.ogretmen):'’ın'} ${tarih(k.tarih)} tarihli dilekçesi.`,null)}</tbody></table>${P(p1,`${METIN}margin-top:5mm;`)}${coklu?`${BOS(10)}${etkinlikTablosu(l)}${BOS(10)}`:''}${P(p2,METIN)}${P('Makamlarınızca da uygun görüldüğü takdirde olurlarınıza arz ederim.',METIN)}${imza([esc(b.sunan||NOKTA),'Müdür Yardımcısı'],12)}${P('OLUR','text-align:center;margin-top:12mm;margin-bottom:10mm;')}${P(esc(b.mudur||NOKTA),'text-align:center;')}${P('Okul Müdürü','text-align:center;')}${ekYazi(l,12)}${listeler(l)}`);
+ return kagit(`${['T.C.',esc(b.yer||''),`${esc(buyuk(b.okul))} MÜDÜRLÜĞÜ`].filter(Boolean).map(x=>P(x,'text-align:center;')).join('')}${BOS(20)}<table style="width:170mm;"><colgroup><col style="width:16mm"><col style="width:4mm"><col style="width:95mm"><col style="width:55mm"></colgroup><tbody>${satir('Sayı',sayi,ot)}${satir('Konu',konu)}</tbody></table>${P('MÜDÜRLÜK MAKAMINA','text-align:center;margin-top:9mm;margin-bottom:8mm;')}<table style="width:170mm;"><colgroup><col style="width:16mm"><col style="width:4mm"><col style="width:150mm"></colgroup><tbody>${satir('İlgi','a) Millî Eğitim Bakanlığı Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği.<br>'+`b) ${og}${b.ogretmen?tamlayan(b.ogretmen):'’ın'} ${tarih(k.tarih)} tarihli dilekçesi.`,null)}</tbody></table>${P(p1,`${METIN}margin-top:5mm;`)}${coklu?`${BOS(10)}${etkinlikTablosu(l)}${BOS(10)}`:''}${P(p2,METIN)}${P('Makamlarınızca da uygun görüldüğü takdirde olurlarınıza arz ederim.',METIN)}${imza([esc(b.sunan||NOKTA),'Müdür Yardımcısı'],12)}${P('OLUR','text-align:center;margin-top:12mm;margin-bottom:10mm;')}${P(esc(b.mudur||NOKTA),'text-align:center;')}${P('Okul Müdürü','text-align:center;')}${ekYazi(k,l,12)}${listeler(k,l)}`);
 }
 /* ── kayıt ── */
 const bosEtkinlik=(id=Date.now().toString(36)+Math.random().toString(36).slice(2,5))=>({id,ad:'',tarih:'',bas:'',bit:'',yer:'',disarida:false,tema:'',alt:'',kategori:'',ogr:null});
@@ -106,7 +119,7 @@ function eksikler(k){
  k.etkinlikler.forEach((e,i)=>{const on=k.etkinlikler.length>1?`${i+1}. etkinliğin `:'';if(!e.ad)x.push(`${on}adı`);if(!e.tarih)x.push(`${on}tarihi`)});
  return x;
 }
-const api={TEMALAR,YERLER,tamlayan,belirtme,yerde,tarih,gun,saat,temaBul,altMetin,katilan,dilekce,olur,bosEtkinlik,temizEtkinlik,eksikler,sayfaSayisi};
+const api={LISTE,TEMALAR,YERLER,tamlayan,belirtme,yerde,tarih,gun,saat,temaBul,altMetin,katilan,dilekce,olur,bosEtkinlik,temizEtkinlik,eksikler,sayfaSayisi};
 global.EtkinlikIzniCore=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

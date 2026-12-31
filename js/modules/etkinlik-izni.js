@@ -43,6 +43,14 @@ function duzey(k){
  return kd==='ilkokul'?1:kd==='ortaokul'?5:0;
 }
 
+/* ── belge başlığı: okul adı ve üst makam ──
+ * okul: '' → kulübün ya da sınıfın kademesine göre; makam: '' → ilçe varsa kaymakamlık, yoksa valilik, '-' → yazılmaz; diğer değerler olduğu gibi basılır. */
+const buyuk=v=>String(v||'').trim().toLocaleUpperCase('tr');
+const okullar=()=>[...new Set([B.okulAdi(5),B.okulAdi(1),String(B.okulKaydi().okulAdi||B.okulKaydi().ad||'').trim()].filter(Boolean))];
+const makamlar=()=>{const o=B.okulKaydi(),ilce=buyuk(o.ilce||o.ilceAdi),il=buyuk(o.il||o.ilAdi);return[ilce&&`${ilce} KAYMAKAMLIĞI`,il&&`${il} VALİLİĞİ`].filter(Boolean)};
+const okulu=k=>k.okul||B.okulAdi(duzey(k));
+const makami=k=>k.makam==='-'?'':k.makam||makamlar()[0]||'';
+
 /* ── plan önerileri ── */
 async function onerileriYukle(){
  if(oneriler)return;
@@ -65,16 +73,16 @@ const kayitlar=()=>B.rows(T).filter(x=>x.tur==='etkinlik'&&(yonetici()||x.olustu
 const hedefAdi=k=>k.kapsam==='kulup'?kulupAdi(kulupBul(k.kulupId))||k.hedef||'':sinifBul(k.sinifId)?.ad||k.hedef||'';
 function yeni(kapsam,kulupId=''){
  const kl=kulupler(),benim=siniflar().find(c=>c.ogretmenId&&c.ogretmenId===B.teacherId());
- const k={id:'',kapsam,kulupId:kapsam==='kulup'?String(kulupId||(kl.length===1?kl[0].id:'')):'',sinifId:kapsam==='sinif'?benim?.id||'':'',ogretmen:'',tarih:bugun(),planDisi:false,sunan:'',olurTarihi:'',olurSayisi:'',etkinlikler:[C.bosEtkinlik()]};
+ const k={id:'',kapsam,kulupId:kapsam==='kulup'?String(kulupId||(kl.length===1?kl[0].id:'')):'',sinifId:kapsam==='sinif'?benim?.id||'':'',ogretmen:'',tarih:bugun(),planDisi:false,sunan:'',olurTarihi:'',olurSayisi:'',okul:'',makam:kayitlar().find(x=>x.makam)?.makam||'',liste:kayitlar().find(x=>x.liste)?.liste||'ayri',etkinlikler:[C.bosEtkinlik()]};
  k.ogretmen=sorumluAdi(k);return k;
 }
-const ac=x=>({id:String(x.id),kapsam:x.kapsam==='sinif'?'sinif':'kulup',kulupId:String(x.kulupId||''),sinifId:String(x.sinifId||''),hedef:x.hedef||'',ogretmen:x.ogretmen||'',tarih:x.tarih||'',planDisi:!!x.planDisi,sunan:x.sunan||'',olurTarihi:x.olurTarihi||'',olurSayisi:x.olurSayisi||'',etkinlikler:(x.etkinlikler?.length?x.etkinlikler:[{}]).map(e=>({...C.bosEtkinlik(),...C.temizEtkinlik({...e,id:e.id||C.bosEtkinlik().id})}))});
+const ac=x=>({id:String(x.id),kapsam:x.kapsam==='sinif'?'sinif':'kulup',kulupId:String(x.kulupId||''),sinifId:String(x.sinifId||''),hedef:x.hedef||'',ogretmen:x.ogretmen||'',tarih:x.tarih||'',planDisi:!!x.planDisi,sunan:x.sunan||'',olurTarihi:x.olurTarihi||'',olurSayisi:x.olurSayisi||'',okul:x.okul||'',makam:x.makam||'',liste:x.liste||'ayri',etkinlikler:(x.etkinlikler?.length?x.etkinlikler:[{}]).map(e=>({...C.bosEtkinlik(),...C.temizEtkinlik({...e,id:e.id||C.bosEtkinlik().id})}))});
 async function kaydet(){
  const k=S.k,D=global.DeviceData,kol=global.COL?.[T];if(!D?.add||!kol)throw new Error('Kayıt hazır değil; biraz sonra yeniden deneyin.');
  const eksik=C.eksikler(k);if(eksik.length)throw new Error(`Önce şunları doldurun: ${eksik.join(', ')}.`);
  /* Liste kayıt anındaki hâliyle saklanır: üyeler sonradan değişse de verilen dilekçe değişmez. */
  const et=k.etkinlikler.map(e=>({...C.temizEtkinlik(e),ogr:katilanlar(k,e).map(o=>o.id)}));
- const v={tur:'etkinlik',kapsam:k.kapsam,kulupId:k.kulupId,sinifId:k.sinifId,hedef:hedefAdi(k),ogretmen:k.ogretmen,tarih:k.tarih,planDisi:k.planDisi,etkinlikler:et,baslik:et.length>1?`${hedefAdi(k)} etkinlikleri`:et[0].ad,yil:B.egitimYili(),...(yonetici()?{sunan:k.sunan||yardimcilar()[0]||'',olurTarihi:k.olurTarihi,olurSayisi:k.olurSayisi.trim()}:{})};
+ const v={tur:'etkinlik',kapsam:k.kapsam,kulupId:k.kulupId,sinifId:k.sinifId,hedef:hedefAdi(k),ogretmen:k.ogretmen,tarih:k.tarih,planDisi:k.planDisi,okul:k.okul.trim(),makam:k.makam.trim(),liste:k.liste,etkinlikler:et,baslik:et.length>1?`${hedefAdi(k)} etkinlikleri`:et[0].ad,yil:B.egitimYili(),...(yonetici()?{sunan:k.sunan||yardimcilar()[0]||'',olurTarihi:k.olurTarihi,olurSayisi:k.olurSayisi.trim()}:{})};
  if(k.id)await D.update(T,kol,k.id,v);
  else{const x=await D.add(T,kol,{...v,olusturanUid:B.user().uid||'',olusturanAd:B.user().adSoyad||B.user().ad||'',eklenmeTarihi:new Date().toISOString()});k.id=String(x?.id||(typeof x==='string'?x:'')||'')}
  k.etkinlikler=et;S.degisti=false;
@@ -85,6 +93,8 @@ const alan=(ad,ic,cls='')=>`<label class="ka-field ${cls}"><span class="ka-field
 const giris=(oz,v,ek='')=>`<input class="ka-input" ${oz} value="${esc(v)}" autocomplete="off" ${ek}>`;
 const secim=(oz,l,v,bos='Seçin…')=>`<select class="ka-select" ${oz}>${bos===null?'':`<option value="">${bos}</option>`}${l.map(([d,a])=>`<option value="${esc(d)}"${String(d)===String(v)?' selected':''}>${esc(a)}</option>`).join('')}</select>`;
 const dugme=(oz,ad,tur='secondary')=>`<button type="button" class="ka-btn ka-btn--${tur}" ${oz}>${ad}</button>`;
+/* Hazır seçenekler + “Başka yaz…”: seçilince altında yazı alanı açılır. */
+const secYaz=(ad,anahtar,l,v,ph)=>{const elle=S.elle.has(anahtar)||!!v&&!l.some(x=>x[0]===v);return`${alan(ad,`<select class="ka-select" data-ei-sec="${anahtar}">${l.map(([d,a])=>`<option value="${esc(d)}"${!elle&&d===v?' selected':''}>${esc(a)}</option>`).join('')}<option value="__elle"${elle?' selected':''}>Başka yaz…</option></select>`)}${elle?alan(`${ad} (elle)`,giris(`data-ei-k="${anahtar}"`,v,`placeholder="${ph}"`)):''}`};
 const kutu=(oz,v,ad)=>`<label class="ei-kutu"><input type="checkbox" ${oz}${v?' checked':''}><span>${ad}</span></label>`;
 function listeHtml(){
  const l=kayitlar();
@@ -113,11 +123,13 @@ function formHtml(){
  <article class="ka-card"><div class="ka-card__body ka-stack"><h3>${kl?'Kulüp etkinliği':'Sınıf etkinliği'}</h3>
  ${kl?alan('Kulüp',secim('data-ei-k="kulupId"',kulupler().map(x=>[x.id,kulupAdi(x)]),k.kulupId)):alan('Sınıf',secim('data-ei-k="sinifId"',siniflar().map(c=>[c.id,c.ad]),k.sinifId))}
  <div class="ei-iki">${alan(kl?'Danışman öğretmen':'Sorumlu öğretmen',secim('data-ei-k="ogretmen"',kisi.map(a=>[a,a]),k.ogretmen))}${alan('Dilekçe tarihi',giris('data-ei-k="tarih"',k.tarih,'type="date"'))}</div>
+ <div class="ei-iki">${secYaz('Okul adı','okul',[['',`${kl?'Kulübe':'Sınıfa'} göre: ${B.okulAdi(duzey(k))||'okul adı girilmemiş'}`],...okullar().map(a=>[a,a])],k.okul,'Örn. Koruk Ortaokulu')}${y?secYaz('Kaymakamlık ya da valilik','makam',[...(makamlar().length?makamlar().map((a,i)=>[i?a:'',a]):[['','Okul bilgilerinde il ve ilçe yok']]),['-','Yazılmasın']],k.makam===makamlar()[0]?'':k.makam,'Örn. KOVANCILAR KAYMAKAMLIĞI'):''}</div>
  ${kutu('data-ei-k="planDisi"',k.planDisi,'Bu etkinlik yıllık çalışma planında yok')}</div></article>
  ${k.etkinlikler.map((e,i)=>etkinlikHtml(k,e,i,plan)).join('')}
  ${dugme('data-ei-ekle','Aynı dilekçeye etkinlik ekle')}
  <article class="ka-card"><div class="ka-card__body ka-stack"><h3>Belgeler</h3>${y?alan('Oluru sunan müdür yardımcısı',secim('data-ei-k="sunan"',[...new Set([...yardimcilar(),k.sunan].filter(Boolean))].map(a=>[a,a]),k.sunan||yardimcilar()[0]||'')):''}
- <div class="ei-dugmeler">${dugme('data-ei-belge="dilekce"','Dilekçe','primary')}${y?dugme('data-ei-belge="olur"','Olur yazısı','primary'):''}${dugme('data-ei-kaydet','Yalnız kaydet')}</div><p class="ka-muted">Öğrenci listesi belgenin ekinde ayrı sayfada gelir. Önizlemeden yazdırabilir ya da Word olarak alabilirsiniz.</p></div></article>
+ ${alan('Öğrenci listesi',secim('data-ei-k="liste"',C.LISTE.filter(([d])=>d!=='tek'||k.etkinlikler.length>1).map(([d,a])=>[d,d==='ayri'&&k.etkinlikler.length<2?'Ayrı sayfada':a]),k.etkinlikler.length<2&&k.liste==='tek'?'ayri':k.liste,null))}
+ <div class="ei-dugmeler">${dugme('data-ei-belge="dilekce"','Dilekçe','primary')}${y?dugme('data-ei-belge="olur"','Olur yazısı','primary'):''}${dugme('data-ei-kaydet','Yalnız kaydet')}</div><p class="ka-muted">Önizlemeden yazdırabilir ya da Word olarak alabilirsiniz.</p></div></article>
  ${y||k.olurSayisi?`<article class="ka-card"><div class="ka-card__body ka-stack"><h3>Olurun tarihi ve sayısı</h3>${y?`<div class="ei-iki">${alan('Olur tarihi',giris('data-ei-k="olurTarihi"',k.olurTarihi,'type="date"'))}${alan('Olur sayısı',giris('data-ei-k="olurSayisi"',k.olurSayisi,'placeholder="EBYS’nin verdiği sayı"'))}</div><p class="ka-muted">Kaydedince öğretmen kendi sayfasında görür ve e-Okul’a işler. e-Okul’daki sayı kutusu en çok 20 karakter alır.</p>`:`<p class="ei-sonuc"><b>${esc(C.tarih(k.olurTarihi))}</b> <b>${esc(k.olurSayisi)}</b></p><p class="ka-muted">Bu tarih ve sayıyı e-Okul Sosyal Etkinlik Modülünde onay alanlarına yazın.</p>`}</div></article>`:''}`;
 }
 function ciz(zorla=false){
@@ -127,8 +139,8 @@ function ciz(zorla=false){
 }
 /* ── belgeler ── */
 function baglam(){
- const k=S.k,o=B.okulKaydi(),ilce=o.ilce||o.ilceAdi||'',il=o.il||o.ilAdi||'',b=v=>String(v).toLocaleUpperCase('tr');
- return{okul:B.okulAdi(duzey(k)),yer:ilce?`${b(ilce)} KAYMAKAMLIĞI`:il?`${b(il)} VALİLİĞİ`:'',mudur:B.okulMuduru(),yil:B.egitimYili(),ogretmen:k.ogretmen,sunan:k.sunan||yardimcilar()[0]||'',[k.kapsam==='kulup'?'kulup':'sinif']:hedefAdi(k),etkinlikler:k.etkinlikler.map(e=>({...e,ogrenciler:katilanlar(k,e)}))};
+ const k=S.k;
+ return{okul:okulu(k),yer:makami(k),mudur:B.okulMuduru(),yil:B.egitimYili(),ogretmen:k.ogretmen,sunan:k.sunan||yardimcilar()[0]||'',[k.kapsam==='kulup'?'kulup':'sinif']:hedefAdi(k),etkinlikler:k.etkinlikler.map(e=>({...e,ogrenciler:katilanlar(k,e)}))};
 }
 async function belge(tur){
  await kaydet();
@@ -147,8 +159,8 @@ function hedefDegisti(){S.k.ogretmen=sorumluAdi(S.k);S.k.etkinlikler.forEach(e=>
 function baglan(p){
  p.addEventListener('click',e=>{
   const x=e.target.closest('button');if(!x)return;const d=x.dataset;
-  if(d.eiYeni){S.k=yeni(d.eiYeni);ciz(true);global.scrollTo?.(0,0)}
-  else if(d.eiAc){const r=kayitlar().find(q=>String(q.id)===d.eiAc);if(r){S.k=ac(r);S.degisti=false;ciz(true);global.scrollTo?.(0,0)}}
+  if(d.eiYeni){S.elle.clear();S.k=yeni(d.eiYeni);ciz(true);global.scrollTo?.(0,0)}
+  else if(d.eiAc){const r=kayitlar().find(q=>String(q.id)===d.eiAc);if(r){S.elle.clear();S.k=ac(r);S.degisti=false;ciz(true);global.scrollTo?.(0,0)}}
   else if(d.eiSil){const r=kayitlar().find(q=>String(q.id)===d.eiSil);if(r&&global.confirm(`“${r.baslik||'Etkinlik'}” dilekçesi silinsin mi?`))Promise.resolve(global.DeviceData.remove(T,global.COL[T],r.id)).then(()=>{toast('Dilekçe silindi.');ciz(true)}).catch(hata)}
   else if('eiListe' in d){if(S.degisti&&!global.confirm('Kaydedilmemiş değişiklikler silinsin mi?'))return;S.k=null;S.degisti=false;ciz(true)}
   else if('eiEkle' in d){const son=S.k.etkinlikler[S.k.etkinlikler.length-1];S.k.etkinlikler.push({...C.bosEtkinlik(),yer:son.yer,bas:son.bas,bit:son.bit});S.degisti=true;ciz(true)}
@@ -159,7 +171,8 @@ function baglan(p){
  });
  p.addEventListener('change',e=>{
   const x=e.target,d=x.dataset;if(!S.k)return;const q=etkinlikOf(x);S.degisti=true;
-  if(d.eiK){S.k[d.eiK]=x.type==='checkbox'?x.checked:x.value;if(/^(kulupId|sinifId)$/.test(d.eiK))hedefDegisti();if(/^(kulupId|sinifId|planDisi)$/.test(d.eiK))ciz(true)}
+  if(d.eiSec){const a=d.eiSec;if(x.value==='__elle'){S.elle.add(a);S.k[a]=a==='okul'?okulu(S.k):makami(S.k)}else{S.elle.delete(a);S.k[a]=x.value}ciz(true)}
+  else if(d.eiK){S.k[d.eiK]=x.type==='checkbox'?x.checked:x.value;if(/^(kulupId|sinifId)$/.test(d.eiK))hedefDegisti();if(/^(kulupId|sinifId|planDisi)$/.test(d.eiK))ciz(true)}
   else if(d.eiPlan!==undefined&&x.value){const o=planOnerileri(S.k)[Number(x.value)];if(o){q.ad=o[1];if(o[2]){q.alt=o[2];q.tema=o[2].split('.')[0]}ciz(true)}}
   else if(d.eiA&&q){q[d.eiA]=x.type==='checkbox'?x.checked:x.value.trim();if(d.eiA==='tema')q.alt='';if(/^(tema|disarida)$/.test(d.eiA))ciz(true)}
   else if('eiSinif' in d){S.sinif[q.id]=x.value;ciz(true)}
@@ -171,7 +184,7 @@ function temizle(){unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[]}
 /* kulupId: Sosyal Kulüpler sayfasından gelindiğinde o kulüp için yeni dilekçe açılır. */
 function open({kulupId=''}={}){
  temizle();const r=document.getElementById('v2ModuleRoot');if(!r)return false;
- S={k:null,degisti:false,acik:new Set(),sinif:{}};
+ S={k:null,elle:new Set(),degisti:false,acik:new Set(),sinif:{}};
  r.innerHTML=`<section class="ei-page" data-ei-page><header><h2>Etkinlik Dilekçesi ve Oluru</h2><p class="ka-muted">${yonetici()?'Öğretmenin dilekçesinden olur yazısını hazırlayın, tarih ve sayısını girin.':'Kulüp ya da sınıf etkinliğiniz için izin dilekçesini öğrenci listesiyle hazırlayın.'}</p></header><div class="ei-govde" data-ei-govde></div><datalist id="ei-yerler">${C.YERLER.map(y=>`<option value="${esc(y)}">`).join('')}</datalist></section>`;
  baglan(kok());
  const tipler=['sosyalKulupler',T,...(yonetici()?['idariBilgiler']:[])],yenile=()=>{if(!kok())return temizle();if(S.k&&!S.degisti&&!S.k.id&&!S.k.ogretmen)S.k.ogretmen=sorumluAdi(S.k);ciz()};

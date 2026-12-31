@@ -15,6 +15,12 @@ assert(ko.includes('“Satranç Turnuvası”nı 18.02.2027 Perşembe günü 14.
 assert(duz(C.olur({tarih:'',planDisi:true},b(1,{kulup:'X Kulübü'}))).includes('ek planlamaya alınması ve danışman öğretmenin'));
 assert(duz(C.olur({tarih:''},b(1,{sinif:'6/B'}))).includes('Okulumuz 6/B Sınıfı Sorumlu Öğretmeni'));
 {const x=b(90,{kulup:'X Kulübü'});x.etkinlikler.push({...x.etkinlikler[0],ogrenciler:ogr(5)});const h=C.dilekce({tarih:''},x);assert(duz(h).includes('Listeleri (3 Sayfa)'));assert.strictEqual(h.split('data-wb-sayfa').length-1,3,'80 öğrenciden sonrası yeni sayfaya geçer.')}
+/* tek liste: aynı öğrenci bir kez yazılır, katılım farklıysa etkinlik numarası çıkar */
+{const x=b(13,{kulup:'X Kulübü'});x.etkinlikler.push({...x.etkinlikler[0],ad:'Şenlik',ogrenciler:ogr(20)});
+ const t=C.dilekce({tarih:'',liste:'tek'},x),d=C.dilekce({tarih:'',liste:'devam'},x),n=h=>h.split('KATILACAK ÖĞRENCİ LİSTESİ').length-1;
+ assert(n(t)===1&&t.split('data-wb-sayfa').length===2&&duz(t).includes('Listesi (1 Sayfa)')&&duz(t).includes('öğrencilerin listesi ekte')&&duz(t).includes('Etkinlik')&&(t.match(/>A5</g)||[]).length===1);
+ assert(n(d)===1&&!d.includes('data-wb-sayfa'),'Belgenin altında: yeni sayfa açılmaz.');
+ assert(duz(C.olur({tarih:'',liste:'tek'},x)).includes('ekli listede adları'));assert.strictEqual(n(C.dilekce({tarih:'',liste:'ayri'},x)),2);}
 assert.deepStrictEqual(C.eksikler({kapsam:'kulup',kulupId:'',etkinlikler:[C.bosEtkinlik('a')]}),['kulüp','adı','tarihi']);
 /* öneriler: her kod gerçek bir alt hedefe karşılık gelir */
 const o=JSON.parse(fs.readFileSync('data/kulup/etkinlikler.json','utf8')),kat=JSON.parse(fs.readFileSync('data/kulup/katalog.json','utf8'));
