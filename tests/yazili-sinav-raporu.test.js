@@ -54,5 +54,17 @@ assert(/\.kwr-tablo thead\{display:table-header-group\}/.test(kwr),'Başlık sat
 const mm=c=>Number((kwr.match(new RegExp('\\.'+c+'\\{width:([\\d.]+)mm\\}'))||[])[1]);
 assert(mm('kwr-c-tarih')>=22&&mm('kwr-c-sira')>=11,'Tarih (gg.aa.yyyy) ve Sıra sütunları tek satıra sığacak genişlikte.');
 assert(/\.kwr-tablo \.kwr-nw\{[^}]*white-space:nowrap/.test(kwr),'Tarih hücresi tek satırda kalır.');
-assert(loader.includes('academic.js?v=910')&&sw.includes('academic.js?v=910'),'academic.js sürümü yenilenmeli.');
+assert(loader.includes('academic.js?v=911')&&sw.includes('academic.js?v=911'),'academic.js sürümü yenilenmeli.');
 console.log('yazili-sinav-raporu: OK');
+
+/* Tarihi girilmeyenler: ders programı ile kayıtlı sınavların farkı */
+{
+ const a=src.indexOf('const eksikDersKey='),b=src.indexOf('function writtenEksikHtml('),d={
+  hatirlatmaAyarlari:[{id:'ayarlar',yazisizDersler:[{kademe:5,k:'gorselsanatlar',ad:'Görsel Sanatlar'}]}],
+  sinavlar:[{ders:'Türkçe',siniflar:'5-A, 6/A',donem:'1. Dönem',yaziliSirasi:'2. Yazılı',tarih:'2027-01-08'},{ders:'Matematik',siniflar:'5-A',donem:'1. Dönem',yaziliSirasi:'1. Yazılı',tarih:'2026-11-05'},{ders:'Beden Eğitimi ve Spor',siniflar:'5-A',donem:'1. Dönem',yaziliSirasi:'2. Yazılı',tarih:'2027-01-07'},{ders:'Matematik Uygulamaları',siniflar:'6-A',donem:'1. Dönem',yaziliSirasi:'2. Yazılı',tarih:'2027-01-07'},{ders:'Fen Bilimleri',siniflar:'5-A',donem:'1. Dönem',yaziliSirasi:'2. Yazılı',tarih:''}],
+  dersProgrami:[['5/A','Türkçe','o1'],['5/A','Matematik','o2'],['5/A','Matematik','o2'],['5/A','Beden Eğitimi','o1'],['5/A','Görsel Sanatlar','o1'],['5/A','Rehberlik','o1'],['5/A','Fen Bilimleri','o1'],['6/A','Türkçe','o1'],['6/A','Matematik','o2'],['6/A','Matematik Uygulamaları','o2'],['6/A','Görsel Sanatlar','o1'],['2/A','Türkçe','o1']].map(([sinif,ders,ogretmenId])=>({sinif,ders,ogretmenId}))};
+ const f=new Function('arr','writtenDonem','writtenSira','writtenClassList',src.slice(a,b)+';return writtenEksikler')(t=>d[t]||[],s=>s.donem,s=>s.yaziliSirasi,s=>s.siniflar.split(',').map(x=>x.trim()));
+ const yaz=l=>l.map(x=>`${x.sinif} ${x.ders} ${x.ogretmen}`);
+ assert.deepStrictEqual(yaz(f({donem:'1. Dönem',sira:'2. Yazılı'})),['5/A Fen Bilimleri o1','5/A Matematik o2','6/A Görsel Sanatlar o1','6/A Matematik o2'],'Kısa ad eşleşir, programda ayrı ders olan ad karışmaz; rehberlik, 2. sınıf ve yazılısı yok denen ders listelenmez; tarihsiz kayıt eksik sayılır.');
+ assert.deepStrictEqual(yaz(f({donem:'1. Dönem',sira:'2. Yazılı'},'o2')),['5/A Matematik o2','6/A Matematik o2'],'Öğretmen yalnız kendi derslerini görür.');
+}
