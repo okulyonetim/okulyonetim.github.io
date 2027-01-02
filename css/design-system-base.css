@@ -7583,8 +7583,8 @@ html[data-theme="dark"] .ka-transport-detail-actions .ka-btn--secondary:hover{
 html[data-theme="dark"] .ka-transport-info-list>div{
   border-color:var(--ka-border)!important;
 }
-html[data-theme="dark"] .ka-transport-detail [class*="icon"],
-html[data-theme="dark"] .ka-transport-detail [class*="icon"] > span{
+html[data-theme="dark"] .ka-transport-detail [class*="icon"]:not(.ka-transport-action__icon),
+html[data-theme="dark"] .ka-transport-detail [class*="icon"]:not(.ka-transport-action__icon) > span{
   background:var(--ka-muted-bg)!important;
   color:var(--ka-primary-ink)!important;
   border:var(--ka-border-w) solid var(--ka-border)!important;

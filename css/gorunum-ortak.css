@@ -695,7 +695,20 @@ html[data-yeni] .kh-sahne.o-yok :is(.kh-sahne__okul,.kh-sahne__isik,.kh-sahne__k
 html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell .kh-bell-special{display:block!important;min-height:0!important;padding:var(--ka-sp-10) var(--ka-sp-14)!important}
 html[data-yeni] #v2ModuleRoot .kh-hero #khBell :is(.kh-bell-special-icon,.kh-bell-special-copy em){display:none!important}
 html[data-yeni] #v2ModuleRoot .kh-hero #khBell .kh-bell-special-copy strong{font-size:var(--ka-fs-16)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-rest-v2{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:var(--ka-sp-12)!important;padding:var(--ka-sp-10) var(--ka-sp-14)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-v2{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:var(--ka-sp-6) var(--ka-sp-12)!important;padding:var(--ka-sp-10) var(--ka-sp-14)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern :is(.kh-bell-rest-icon,.kh-bell-rest-copy>span,.kh-bell-rest-next svg,.kh-bell-holiday-icon,.kh-bell-holiday-copy>span,.kh-bell-holiday-message){display:none!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-rest-next{grid-column:auto!important;display:grid!important;justify-items:end;gap:var(--ka-sp-2)!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern :is(.kh-bell-rest-copy,.kh-bell-rest-next,.kh-bell-holiday-copy,.kh-bell-holiday-opening) small{color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:currentColor!important;font-size:var(--ka-fs-10)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern :is(.kh-bell-rest-copy strong,.kh-bell-holiday-copy strong){color:#fff!important;font-size:var(--ka-fs-16)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern :is(.kh-bell-rest-next b,.kh-bell-holiday-opening b){color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:var(--ka-fs-14)!important;overflow:visible!important;white-space:normal!important}
 }
+/* tatil ve hafta sonu: gün sayısı koyu zeminde düz yazıdır (beyaz daire içinde okunmuyordu) */
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-countdown{display:flex!important;align-items:baseline!important;justify-content:flex-end;gap:var(--ka-sp-4);width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border:0!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-countdown::before{display:none!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-countdown :is(b,span){margin:0!important;color:#fff!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-countdown b{font-size:var(--ka-fs-22)!important}
+html[data-yeni][data-theme] #v2ModuleRoot .ka-home .kh-hero #khBell.kh-bell-modern .kh-bell-holiday-countdown span{font-size:var(--ka-fs-11)!important}
 
 /* ── GERÇEKÇİ SİMGELER: düğmelerde, menüde ve sayfa kartlarında çizgi simge yerine (AppNav.gercek) ── */
 html[data-yeni] .ka-gercek{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.32))}

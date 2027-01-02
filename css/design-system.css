@@ -1,9 +1,9 @@
 /* KORUK ASİSTAN — MERKEZİ DESIGN SYSTEM ENTRYPOINT */
 /* Mevcut merkezi tema aynen korunur; bu dosya yalnızca ortak giriş noktasıdır. */
-@import url("./design-system-base.css?v=1459");
-@import url("./gorunum-ortak.css?v=9");
+@import url("./design-system-base.css?v=1460");
+@import url("./gorunum-ortak.css?v=10");
 @import url("./tema-canli.css?v=10");
-@import url("./tema-cam.css?v=5");
+@import url("./tema-cam.css?v=6");
 @import url("./tema-zarif.css?v=3");
 
 /* Ders Programı aksiyon butonları: açık ikon kutularında ikon görünürlüğü */
